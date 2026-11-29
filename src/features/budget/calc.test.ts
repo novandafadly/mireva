@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { itemEstimate, summarizeBudget, type BudgetItemRow, type PaymentRow } from "./calc";
+import {
+  itemEstimate,
+  summarizeBudget,
+  upcomingPayments,
+  type BudgetItemRow,
+  type PaymentRow,
+} from "./calc";
 
 const item = (overrides: Partial<BudgetItemRow>): BudgetItemRow => ({
   id: "i1",
@@ -172,5 +178,42 @@ describe("summarizeBudget", () => {
     });
     expect(noTotal.totals.over).toBe(false);
     expect(noTotal.totals.planOverBy).toBe(0);
+  });
+});
+
+describe("upcomingPayments", () => {
+  const due = (id: string, dueDate: string | null, status: PaymentRow["status"] = "scheduled") => ({
+    ...payment({ id, status, amount: 1_000 }),
+    dueDate,
+  });
+
+  it("hanya yang terjadwal, dari jatuh tempo terdekat, tanpa tanggal di akhir", () => {
+    const rows = [
+      due("tanpa-tanggal", null),
+      due("maret", "2027-03-01"),
+      due("lunas", "2027-01-01", "paid"),
+      due("batal", "2027-01-02", "cancelled"),
+      due("februari", "2027-02-01"),
+    ];
+    expect(upcomingPayments(rows, "2027-01-15").map((row) => row.id)).toEqual([
+      "februari",
+      "maret",
+      "tanpa-tanggal",
+    ]);
+  });
+
+  it("terlambat bila jatuh tempo sebelum hari ini, bukan pada hari ini", () => {
+    const rows = [due("kemarin", "2027-01-14"), due("hari-ini", "2027-01-15"), due("x", null)];
+    expect(upcomingPayments(rows, "2027-01-15").map((row) => row.overdue)).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("dibatasi jumlahnya", () => {
+    const rows = Array.from({ length: 8 }, (_, i) => due(`p${i}`, `2027-02-0${i + 1}`));
+    expect(upcomingPayments(rows, "2027-01-15")).toHaveLength(5);
+    expect(upcomingPayments(rows, "2027-01-15", 2).map((row) => row.id)).toEqual(["p0", "p1"]);
   });
 });

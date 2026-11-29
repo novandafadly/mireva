@@ -126,3 +126,24 @@ export function summarizeBudget(input: {
     },
   };
 }
+
+export type DuePayment<T> = T & { overdue: boolean };
+
+/**
+ * Pembayaran terjadwal dari jatuh tempo terdekat. Yang tanpa jatuh tempo di
+ * akhir. `today` adalah tanggal di zona wedding.
+ */
+export function upcomingPayments<T extends PaymentRow & { dueDate: string | null }>(
+  payments: readonly T[],
+  today: string,
+  max = 5,
+): DuePayment<T>[] {
+  return payments
+    .filter((payment) => payment.status === "scheduled")
+    .sort((a, b) => (a.dueDate ?? "9999-99-99").localeCompare(b.dueDate ?? "9999-99-99"))
+    .slice(0, max)
+    .map((payment) => ({
+      ...payment,
+      overdue: payment.dueDate !== null && payment.dueDate < today,
+    }));
+}

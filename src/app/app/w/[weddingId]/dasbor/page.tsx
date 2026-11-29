@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { requireUser } from "@/features/auth/session";
-import {
-  getDashboardWedding,
-  listBudgetEstimates,
-  listChecklistRows,
-} from "@/features/dashboard/queries";
+import { summarizeBudget, upcomingPayments } from "@/features/budget/calc";
+import { getBudgetData } from "@/features/budget/queries";
+import { getDashboardWedding, listChecklistRows } from "@/features/dashboard/queries";
 import { checklistProgress, focusThisWeek } from "@/features/dashboard/summary";
+import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { dateInZone, daysUntil } from "@/lib/dates";
-import { formatRupiah, sumRupiah } from "@/lib/money";
+import { formatRupiah } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboard");
@@ -25,10 +25,11 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   const context = UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
   if (!context) notFound();
 
-  const [wedding, checklist, estimates, t, format] = await Promise.all([
+  const showBudget = canView(context, "budget");
+  const [wedding, checklist, budget, t, format] = await Promise.all([
     getDashboardWedding(weddingId),
     listChecklistRows(weddingId),
-    listBudgetEstimates(weddingId),
+    showBudget ? getBudgetData(weddingId) : null,
     getTranslations("dashboard"),
     getFormatter(),
   ]);
@@ -42,8 +43,9 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   const daysLeft = wedding.dateStart ? daysUntil(wedding.dateStart, now, wedding.timezone) : null;
   const progress = checklistProgress(checklist);
   const focus = focusThisWeek(checklist, today);
-  const allocated = sumRupiah(estimates);
-  const remaining = wedding.totalBudget - allocated;
+  const totals = budget ? summarizeBudget(budget).totals : null;
+  const due = budget ? upcomingPayments(budget.payments, today) : [];
+  const paymentLabels = new Map(budget?.payments.map((payment) => [payment.id, payment.label]));
 
   return (
     <div className="flex flex-col gap-8">
@@ -101,38 +103,84 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
         </section>
       </div>
 
-      <section className="flex flex-col gap-3 rounded-lg border p-4" aria-labelledby="budget">
-        <h2 id="budget" className="text-sm font-medium text-muted-foreground">
-          {t("budget.label")}
-        </h2>
-        {wedding.totalBudget === 0 && allocated === 0 ? (
-          <p className="text-sm">{t("budget.unset")}</p>
-        ) : (
-          <dl className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <dt className="text-sm text-muted-foreground">{t("budget.total")}</dt>
-              <dd className="text-lg font-semibold tabular-nums">
-                {formatRupiah(wedding.totalBudget)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">{t("budget.allocated")}</dt>
-              <dd className="text-lg font-semibold tabular-nums">{formatRupiah(allocated)}</dd>
-            </div>
-            {remaining >= 0 ? (
-              <div>
-                <dt className="text-sm text-muted-foreground">{t("budget.remaining")}</dt>
-                <dd className="text-lg font-semibold tabular-nums">{formatRupiah(remaining)}</dd>
-              </div>
-            ) : null}
-          </dl>
-        )}
-        {remaining < 0 ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t("budget.over", { amount: formatRupiah(-remaining) })}
-          </p>
-        ) : null}
-      </section>
+      {totals ? (
+        <section className="flex flex-col gap-3 rounded-lg border p-4" aria-labelledby="budget">
+          <h2 id="budget" className="text-sm font-medium text-muted-foreground">
+            {t("budget.label")}
+          </h2>
+          {totals.totalBudget === 0 && totals.estimate === 0 && totals.committed === 0 ? (
+            <p className="text-sm">{t("budget.unset")}</p>
+          ) : (
+            <dl className="flex flex-wrap gap-3">
+              {[
+                ...(totals.totalBudget > 0
+                  ? [{ label: t("budget.total"), value: totals.totalBudget }]
+                  : []),
+                { label: t("budget.allocated"), value: totals.estimate },
+                { label: t("budget.committed"), value: totals.committed },
+                { label: t("budget.realized"), value: totals.realized },
+                ...(totals.totalBudget > 0 && !totals.over
+                  ? [{ label: t("budget.remaining"), value: totals.totalBudget - totals.committed }]
+                  : []),
+              ].map((stat) => (
+                <div key={stat.label} className="grow basis-36">
+                  <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+                  <dd className="text-lg font-semibold tabular-nums">{formatRupiah(stat.value)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {totals.over ? (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {t("budget.over", { amount: formatRupiah(totals.overBy) })}
+            </p>
+          ) : null}
+          {totals.planOverBy > 0 ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t("budget.planOver", { amount: formatRupiah(totals.planOverBy) })}
+            </p>
+          ) : null}
+          <Link
+            href={`/app/w/${weddingId}/anggaran`}
+            className="flex min-h-11 items-center self-start text-sm font-medium underline underline-offset-4"
+          >
+            {t("budget.open")}
+          </Link>
+        </section>
+      ) : null}
+
+      {totals ? (
+        <section className="flex flex-col gap-3" aria-labelledby="payments">
+          <h2 id="payments" className="text-lg font-semibold">
+            {t("payments.label")}
+          </h2>
+          {due.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("payments.empty")}</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {due.map((payment) => (
+                <li
+                  key={payment.id}
+                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border p-3"
+                >
+                  <span>{paymentLabels.get(payment.id)}</span>
+                  <span className="font-medium tabular-nums">{formatRupiah(payment.amount)}</span>
+                  <span
+                    className={`w-full text-sm ${
+                      payment.overdue ? "text-destructive" : "text-muted-foreground"
+                    }`}
+                  >
+                    {payment.overdue ? `${t("payments.overdue")} · ` : ""}
+                    {payment.dueDate
+                      ? t("payments.due", { date: formatDate(payment.dueDate) })
+                      : t("payments.noDue")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
       <section className="flex flex-col gap-3" aria-labelledby="focus">
         <h2 id="focus" className="text-lg font-semibold">

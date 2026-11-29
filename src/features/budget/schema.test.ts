@@ -138,3 +138,42 @@ describe("paidSchema", () => {
     expect(paidSchema.safeParse({ paidAt: "2027-13-01", method: "" }).success).toBe(false);
   });
 });
+
+describe("batas atas", () => {
+  const item = {
+    name: "Gedung",
+    categoryId: ID,
+    pricingMode: "fixed",
+    estimatedAmount: "1.000.000.000.000",
+    unitPrice: "",
+    paxBasis: "",
+    paxManual: "",
+    notes: "",
+  };
+
+  it("estimasi sampai satu triliun, tidak lebih", () => {
+    expect(budgetItemSchema.safeParse(item).success).toBe(true);
+    expect(
+      budgetItemSchema.safeParse({ ...item, estimatedAmount: "1.000.000.000.001" }).success,
+    ).toBe(false);
+  });
+
+  it("harga per orang sampai seratus juta, tidak lebih", () => {
+    const perPax = { ...item, pricingMode: "per_pax", estimatedAmount: "" };
+    expect(budgetItemSchema.safeParse({ ...perPax, unitPrice: "100.000.000" }).success).toBe(true);
+    expect(budgetItemSchema.safeParse({ ...perPax, unitPrice: "100.000.001" }).success).toBe(false);
+  });
+
+  it("pembayaran di atas satu triliun ditolak", () => {
+    const payment = {
+      budgetItemId: ID,
+      label: "DP",
+      kind: "dp",
+      amount: "1.000.000.000.001",
+      dueDate: "",
+      method: "",
+      notes: "",
+    };
+    expect(paymentSchema.safeParse(payment).success).toBe(false);
+  });
+});

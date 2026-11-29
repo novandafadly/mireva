@@ -177,3 +177,9 @@ Format: konteks, keputusan, konsekuensi.
 **Konteks.** Body Server Action dibatasi 1 MB, dan Vercel membatasi body fungsi. Metadata lampiran yang diisi klien bisa tidak cocok dengan file aslinya.
 **Keputusan.** Server membuat signed URL unggah dengan sesi pengguna, browser mengirim file langsung ke bucket privat `wedding-files`, lalu server mencatat `attachments`. Path objek `{wedding_id}/{modul}/{entity_id}/{uuid}.{ext}`. Kebijakan `storage.objects` memeriksa `private.has_access()` dari dua segmen pertama. Trigger menolak metadata tanpa objek dan menyalin ukuran serta tipe dari objek. Unduhan lewat route aplikasi yang membuat signed URL 60 detik. Batas ukuran dan tipe ditegakkan bucket. HTML dan SVG ditolak.
 **Konsekuensi.** Tipe file adalah yang dinyatakan pengunggah, isinya tidak diperiksa. Karena itu unduhan selalu dikirim sebagai `attachment`. SQL tidak boleh menghapus objek, jadi aplikasi menghapusnya lewat Storage API. Unggahan yang terputus, dan penghapusan wedding (modul 1.9), bisa meninggalkan objek yatim yang perlu dibersihkan.
+
+## D-030 Batas atas nominal dan arti "sisa anggaran"
+
+**Konteks.** Aplikasi menjumlahkan Rupiah sebagai integer JavaScript (D-010). Kolom `bigint` menerima angka di atas 2^53, jadi satu baris yang diisi lewat API bisa membuat halaman anggaran wedding itu gagal dibuka.
+**Keputusan.** Constraint database membatasi nominal sampai 1 triliun, harga per orang sampai 100 juta, dan jumlah orang sampai 20.000. Angka yang sama ada di `src/lib/limits.ts`, dijaga tes. "Sisa anggaran" berarti total anggaran dikurangi pembayaran terikat (terjadwal dan lunas), bukan dikurangi jumlah estimasi. Selisih estimasi terhadap total ditampilkan sebagai peringatan terpisah.
+**Konsekuensi.** Penjumlahan ribuan baris tetap di dalam integer aman. Dasbor dan halaman anggaran memakai satu perhitungan (`summarizeBudget`), termasuk item per orang. Kartu anggaran di dasbor hanya tampil bagi yang punya izin modul `budget`.

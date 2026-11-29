@@ -229,11 +229,12 @@
       "total": "Total anggaran",
       "allocated": "Sudah dialokasikan",
       "remaining": "Sisa anggaran",
-      "over": "Alokasi melebihi total anggaran sebesar {amount}",
+      "over": "Pembayaran melebihi total anggaran sebesar {amount}.",
       "unset": "Total anggaran belum diisi.",
       "committed": "Terikat",
       "realized": "Sudah dibayar",
-      "planOver": "Jumlah estimasi melebihi total anggaran sebesar {amount}."
+      "planOver": "Jumlah estimasi melebihi total anggaran sebesar {amount}.",
+      "open": "Buka anggaran"
     },
     "focus": {
       "label": "Fokus minggu ini",
@@ -462,6 +463,8 @@
       "invalidInput": "Periksa lagi nominal dan tanggal.",
       "forbidden": "Anda tidak punya izin untuk mengubah pembayaran.",
       "generic": "Terjadi kesalahan. Coba lagi."
-    }
+    },
+    "edit": "Ubah",
+    "save": "Simpan"
   }
 }

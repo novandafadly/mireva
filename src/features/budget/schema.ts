@@ -1,22 +1,21 @@
 import { z } from "zod";
 import { isCalendarDate } from "@/lib/dates";
+import { MAX_AMOUNT, MAX_PAX, MAX_UNIT_PRICE } from "@/lib/limits";
 import { parseRupiah } from "@/lib/money";
 
 export const PRICING_MODES = ["fixed", "per_pax"] as const;
 export const PAX_BASES = ["guest_estimate", "manual"] as const;
 export const PAYMENT_KINDS = ["dp", "termin", "pelunasan", "lainnya"] as const;
 
-const MAX_PAX = 20_000;
-
-/** Nominal Rupiah dari teks. Kosong menjadi `emptyValue`. */
-function rupiah<T extends number | null>(emptyValue: T) {
+/** Nominal Rupiah dari teks, paling besar `max`. Kosong menjadi `emptyValue`. */
+function rupiah<T extends number | null>(emptyValue: T, max = MAX_AMOUNT) {
   return z
     .string()
     .trim()
     .transform((value, context) => {
       if (value === "") return emptyValue;
       const amount = parseRupiah(value);
-      if (amount === null) {
+      if (amount === null || amount > max) {
         context.addIssue({ code: "custom", message: "invalid_amount" });
         return z.NEVER;
       }
@@ -38,7 +37,7 @@ export const budgetItemSchema = z
     categoryId: z.uuid(),
     pricingMode: z.enum(PRICING_MODES),
     estimatedAmount: rupiah(0),
-    unitPrice: rupiah(null),
+    unitPrice: rupiah(null, MAX_UNIT_PRICE),
     paxBasis: z.enum(["", ...PAX_BASES]),
     paxManual: z
       .string()

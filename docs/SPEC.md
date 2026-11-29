@@ -1,6 +1,6 @@
 # SPEC
 
-Status: **disetujui** (16 November 2026) dengan usulan di bagian 10 sebagai keputusan. Fase 1 sedang dikerjakan: modul 1.0 sampai 1.3 selesai.
+Status: **disetujui** (16 November 2026) dengan usulan di bagian 10 sebagai keputusan. Fase 1 sedang dikerjakan: modul 1.0 sampai 1.4 selesai.
 Sumber kebutuhan: [BRIEF.md](./BRIEF.md). Keputusan arsitektur: [DECISIONS.md](./DECISIONS.md).
 
 Nama produk belum final. Dokumen ini menyebutnya "produk". Di kode, nama, tagline, dan domain hanya ada di `src/config/brand.ts`.
@@ -328,6 +328,8 @@ Rumus (diuji unit):
 - Terikat = jumlah `payments` berstatus `scheduled` + `paid`.
 - Persentase terpakai = realisasi ÷ estimasi, dibulatkan ke bawah. Estimasi nol ditangani eksplisit.
 - Over budget bila terikat > estimasi (per item, kategori, dan total terhadap `total_budget`).
+- Sisa anggaran = `total_budget` − terikat. Tidak ditampilkan bila total belum diisi atau sudah terlampaui.
+- Batas atas isian: nominal 1 triliun, harga per orang 100 juta, jumlah orang 20.000 (lihat D-030).
 
 #### Tamu
 

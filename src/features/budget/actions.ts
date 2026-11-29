@@ -4,7 +4,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { budgetItemSchema, categorySchema, paidSchema, paymentSchema } from "./schema";
+import {
+  budgetItemSchema,
+  categorySchema,
+  paidSchema,
+  paymentSchema,
+  type PaymentInput,
+} from "./schema";
 
 export type BudgetActionState = {
   error?: "invalidInput" | "forbidden" | "duplicate" | "hasPayments" | "generic";
@@ -32,6 +38,18 @@ const text = (formData: FormData, key: string) => {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
 };
+
+/**
+ * Untuk tambah dan ubah, pelanggaran FK berarti rujukannya (kategori atau item)
+ * bukan milik wedding ini: itu isian tidak sah, bukan "punya pembayaran".
+ */
+function referenceResult(
+  weddingId: string,
+  response: Parameters<typeof result>[1],
+): BudgetActionState {
+  if (response.error?.code === "23503") return { error: "invalidInput" };
+  return result(weddingId, response);
+}
 
 /** Hasil tulis: galat database, atau nol baris (disaring RLS) berarti tidak berizin. */
 function result(
@@ -161,7 +179,7 @@ export async function addBudgetItem(
     .order("sort_order", { ascending: false })
     .limit(1)
     .maybeSingle();
-  return result(
+  return referenceResult(
     weddingId,
     await supabase
       .from("budget_items")
@@ -185,7 +203,7 @@ export async function updateBudgetItem(
   if (!validIds(weddingId, itemId) || !row) return { error: "invalidInput" };
 
   const supabase = await createClient();
-  return result(
+  return referenceResult(
     weddingId,
     await supabase
       .from("budget_items")
@@ -218,13 +236,8 @@ export async function deleteBudgetItem(
 
 // --- Pembayaran -----------------------------------------------------------
 
-export async function addPayment(
-  weddingId: string,
-  _state: BudgetActionState,
-  formData: FormData,
-): Promise<BudgetActionState> {
-  await requireUser();
-  const parsed = paymentSchema.safeParse({
+function paymentFromForm(formData: FormData) {
+  return paymentSchema.safeParse({
     budgetItemId: text(formData, "budgetItemId"),
     label: text(formData, "label"),
     kind: text(formData, "kind"),
@@ -233,25 +246,60 @@ export async function addPayment(
     method: text(formData, "method"),
     notes: text(formData, "notes"),
   });
+}
+
+function paymentRow(input: PaymentInput) {
+  return {
+    budget_item_id: input.budgetItemId,
+    label: input.label,
+    kind: input.kind,
+    amount: input.amount,
+    due_date: input.dueDate,
+    method: input.method,
+    notes: input.notes,
+  };
+}
+
+export async function addPayment(
+  weddingId: string,
+  _state: BudgetActionState,
+  formData: FormData,
+): Promise<BudgetActionState> {
+  await requireUser();
+  const parsed = paymentFromForm(formData);
   if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
 
   const supabase = await createClient();
-  const response = await supabase
-    .from("payments")
-    .insert({
-      wedding_id: weddingId,
-      budget_item_id: parsed.data.budgetItemId,
-      label: parsed.data.label,
-      kind: parsed.data.kind,
-      amount: parsed.data.amount,
-      due_date: parsed.data.dueDate,
-      method: parsed.data.method,
-      notes: parsed.data.notes,
-    })
-    .select("id");
-  // Di sini 23503 berarti item anggaran bukan milik wedding ini.
-  if (response.error?.code === "23503") return { error: "invalidInput" };
-  return result(weddingId, response);
+  return referenceResult(
+    weddingId,
+    await supabase
+      .from("payments")
+      .insert({ ...paymentRow(parsed.data), wedding_id: weddingId })
+      .select("id"),
+  );
+}
+
+/** Mengubah rincian pembayaran. Status dan tanggal bayar diubah lewat aksi terpisah. */
+export async function updatePayment(
+  weddingId: string,
+  paymentId: string,
+  _state: BudgetActionState,
+  formData: FormData,
+): Promise<BudgetActionState> {
+  await requireUser();
+  const parsed = paymentFromForm(formData);
+  if (!validIds(weddingId, paymentId) || !parsed.success) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  return referenceResult(
+    weddingId,
+    await supabase
+      .from("payments")
+      .update(paymentRow(parsed.data))
+      .eq("id", paymentId)
+      .eq("wedding_id", weddingId)
+      .select("id"),
+  );
 }
 
 export async function markPaymentPaid(
