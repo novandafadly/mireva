@@ -301,6 +301,24 @@
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
+  "attachments": {
+    "listLabel": "Lampiran untuk {title}",
+    "add": "Tambah lampiran",
+    "hint": "PDF, foto, Word, atau Excel. Maksimal 10 MB.",
+    "uploading": "Mengunggah…",
+    "delete": "Hapus",
+    "deleteLabel": "Hapus lampiran {name}",
+    "deleteConfirm": "Hapus lampiran \"{name}\"?",
+    "errors": {
+      "invalidInput": "Lampiran tidak bisa disimpan. Muat ulang halaman, lalu coba lagi.",
+      "forbidden": "Anda tidak punya izin untuk mengubah lampiran ini.",
+      "tooLarge": "Ukuran file lebih dari 10 MB.",
+      "type": "Jenis file ini tidak didukung.",
+      "empty": "File ini kosong.",
+      "upload": "Unggahan gagal. Periksa koneksi, lalu coba lagi.",
+      "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
   "rundown": {
     "title": "Rundown",
     "lead": "Susunan acara hari H per sesi. Jam ditulis dalam {zone}.",

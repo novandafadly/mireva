@@ -171,3 +171,9 @@ Format: konteks, keputusan, konsekuensi.
 **Konteks.** Lingkungan pengembangan cloud tidak bisa mengunduh image Supabase.
 **Keputusan.** Sumber kebenaran tetap `supabase test db` di CI. Untuk putaran cepat, migrasi dan pgTAP juga dijalankan di Postgres polos dengan tiruan kecil (peran `anon`, `authenticated`, `service_role`, skema `auth`, `auth.uid()`). Migrasi hanya memakai fitur yang ada di keduanya.
 **Konsekuensi.** Perilaku khusus Supabase (Auth, Storage, Realtime) tidak teruji secara lokal di lingkungan itu, hanya di CI atau proyek hosted.
+
+## D-029 Lampiran: unggah langsung ke Storage, metadata diisi database
+
+**Konteks.** Body Server Action dibatasi 1 MB, dan Vercel membatasi body fungsi. Metadata lampiran yang diisi klien bisa tidak cocok dengan file aslinya.
+**Keputusan.** Server membuat signed URL unggah dengan sesi pengguna, browser mengirim file langsung ke bucket privat `wedding-files`, lalu server mencatat `attachments`. Path objek `{wedding_id}/{modul}/{entity_id}/{uuid}.{ext}`. Kebijakan `storage.objects` memeriksa `private.has_access()` dari dua segmen pertama. Trigger menolak metadata tanpa objek dan menyalin ukuran serta tipe dari objek. Unduhan lewat route aplikasi yang membuat signed URL 60 detik. Batas ukuran dan tipe ditegakkan bucket. HTML dan SVG ditolak.
+**Konsekuensi.** Tipe file adalah yang dinyatakan pengunggah, isinya tidak diperiksa. Karena itu unduhan selalu dikirim sebagai `attachment`. SQL tidak boleh menghapus objek, jadi aplikasi menghapusnya lewat Storage API. Unggahan yang terputus, dan penghapusan wedding (modul 1.9), bisa meninggalkan objek yatim yang perlu dibersihkan.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { listChecklistAttachments } from "@/features/attachments/queries";
 import { requireUser } from "@/features/auth/session";
 import { AddItemForm } from "@/features/checklist/add-item-form";
 import { ItemRow } from "@/features/checklist/item-row";
@@ -30,8 +31,9 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
     return <p className="text-muted-foreground">{t("noAccess")}</p>;
   }
 
-  const [items, members, wedding, format] = await Promise.all([
+  const [items, attachments, members, wedding, format] = await Promise.all([
     listChecklist(weddingId),
+    listChecklistAttachments(weddingId),
     listMembers(weddingId),
     getDashboardWedding(weddingId),
     getFormatter(),
@@ -97,6 +99,7 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
                   canEdit={editable}
                   canSetStatus={editable || (isMine && active)}
                   isMine={isMine}
+                  attachments={attachments.get(item.id) ?? []}
                 />
               );
             })}

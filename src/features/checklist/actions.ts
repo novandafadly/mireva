@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { removeObjects } from "@/features/attachments/storage";
 import { requireUser } from "@/features/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { checklistItemSchema, statusSchema } from "./schema";
@@ -161,6 +162,13 @@ export async function deleteChecklistItem(
   }
 
   const supabase = await createClient();
+  // Path dicatat dulu: metadata ikut terhapus bersama tugasnya.
+  const { data: attachments } = await supabase
+    .from("attachments")
+    .select("path")
+    .eq("wedding_id", weddingId)
+    .eq("entity_type", "checklist_item")
+    .eq("entity_id", itemId);
   const { data, error } = await supabase
     .from("checklist_items")
     .delete()
@@ -170,6 +178,10 @@ export async function deleteChecklistItem(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
+  await removeObjects(
+    supabase,
+    (attachments ?? []).map((row) => row.path as string),
+  );
   revalidatePath(checklistPath(weddingId));
   return {};
 }
