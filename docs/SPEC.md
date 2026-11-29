@@ -25,7 +25,7 @@ Tingkat detail: Fase 1 dirinci sampai kolom, index, dan kebijakan RLS. Fase 2 sa
 ## 1. Ringkasan arsitektur
 
 - **Aplikasi**: satu aplikasi Next.js (App Router, TypeScript strict), Tailwind, shadcn/ui, di-deploy ke Vercel.
-- **Data**: Supabase Postgres. Satu wedding adalah satu tenant. Setiap tabel data membawa `wedding_id` dan dilindungi RLS.
+- **Data**: Supabase Postgres, di-host sendiri untuk MVP dan beta (D-031). Satu wedding adalah satu tenant. Setiap tabel data membawa `wedding_id` dan dilindungi RLS.
 - **Tiga jalur akses data**:
   1. **Pengguna login** (owner, keluarga, panitia): Server Components dan Server Actions memakai sesi Supabase pengguna. RLS berlaku penuh.
   2. **Tamu dan crew** (tanpa akun): hanya lewat Route Handler di server. Server memvalidasi token, menerapkan rate limit, lalu memanggil fungsi SQL sempit dengan service role. Peran `anon` tidak punya hak atas tabel apa pun.
