@@ -102,7 +102,7 @@ function AttachmentRow({
             <Button
               type="submit"
               variant="ghost"
-              className="h-11"
+
               disabled={deleting}
               aria-label={t("deleteLabel", { name: attachment.fileName })}
             >

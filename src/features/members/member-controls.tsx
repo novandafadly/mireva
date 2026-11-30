@@ -35,7 +35,7 @@ export function MemberControls({
       <form action={saveAction} className="flex flex-col gap-3">
         <PermissionFields idPrefix={`perm-${memberId}`} defaults={permissions} />
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" variant="outline" className="h-11" disabled={saving}>
+          <Button type="submit" variant="outline" disabled={saving}>
             {t("savePermissions")}
           </Button>
           {saveState.saved ? (
@@ -51,7 +51,7 @@ export function MemberControls({
           if (!window.confirm(t("removeConfirm", { name }))) event.preventDefault();
         }}
       >
-        <Button type="submit" variant="destructive" className="h-11" disabled={removing}>
+        <Button type="submit" variant="destructive" disabled={removing}>
           {t("remove")}
         </Button>
       </form>

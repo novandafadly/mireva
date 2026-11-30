@@ -11,8 +11,42 @@
   },
   "home": {
     "title": "{brand}",
-    "lead": "Satu tempat untuk merencanakan pernikahan, dari lamaran sampai laporan akhir.",
-    "status": "Sedang dibangun."
+    "headline": "Rencana pernikahan, rapi sampai Hari H",
+    "lead": "Checklist, anggaran, dan rundown dalam satu tempat, dikerjakan bersama.",
+    "signIn": "Masuk",
+    "signUp": "Daftar",
+    "sample": {
+      "label": "Contoh tampilan Dasbor",
+      "couple": "Sari & Bima",
+      "daysLeft": "hari lagi",
+      "date": "14 Maret 2027",
+      "focus": "Fokus minggu ini",
+      "items": {
+        "a": "Bayar uang muka katering",
+        "b": "Konfirmasi fitting kebaya",
+        "c": "Pilih desain undangan cetak"
+      },
+      "late": "Terlambat 4 hari",
+      "dateA": "24 November",
+      "dateB": "26 November",
+      "timeline": "Posisi hari ini di garis waktu: lewat tahap 12, 9, dan 6 bulan sebelum, menuju tahap 3 bulan sebelum dan hari H"
+    },
+    "steps": {
+      "title": "Tiga langkah menuju rencana siap",
+      "one": {
+        "title": "Jawab beberapa pertanyaan",
+        "body": "Nama mempelai, tanggal, kota, adat, jumlah tamu, dan anggaran, dalam lima langkah singkat."
+      },
+      "two": {
+        "title": "Dapat rencana awal",
+        "body": "{brand} menyiapkan checklist per tahap, rundown hari H, dan kerangka anggaran. Semuanya draf yang bisa Anda ubah."
+      },
+      "three": {
+        "title": "Kerjakan bersama pasangan",
+        "body": "Undang pasangan, keluarga, dan panitia. Setiap orang melihat tugas dan jadwal bagiannya."
+      }
+    },
+    "closing": "Mulai dari tanggal pernikahan Anda"
   },
   "auth": {
     "signIn": {
@@ -61,7 +95,13 @@
       "invalidInput": "Periksa lagi isian Anda.",
       "linkInvalid": "Link tidak berlaku atau sudah kedaluwarsa. Minta link baru.",
       "generic": "Terjadi kesalahan. Coba lagi."
-    }
+    },
+    "subtitle": {
+      "signIn": "Lanjutkan rencana pernikahan Anda.",
+      "signUp": "Buat akun untuk mulai merencanakan."
+    },
+    "showPassword": "Tampilkan sandi",
+    "hidePassword": "Sembunyikan sandi"
   },
   "weddings": {
     "list": {
@@ -71,7 +111,8 @@
       "roleOwner": "Owner",
       "roleCollaborator": "Panitia",
       "archived": "Diarsipkan",
-      "dateUnset": "Tanggal belum ditentukan"
+      "dateUnset": "Tanggal belum ditentukan",
+      "daysLeft": "hari lagi"
     },
     "create": {
       "title": "Buat wedding",
@@ -207,7 +248,16 @@
     "label": "Menu wedding",
     "checklist": "Checklist",
     "rundown": "Rundown",
-    "budget": "Anggaran"
+    "budget": "Anggaran",
+    "groups": {
+      "plan": "Rencana",
+      "money": "Uang",
+      "day": "Hari H",
+      "settings": "Pengaturan"
+    },
+    "payments": "Pembayaran",
+    "account": "Akun",
+    "menu": "Navigasi utama"
   },
   "dashboard": {
     "title": "Dasbor",
@@ -217,12 +267,20 @@
       "past": "Acara sudah lewat",
       "unset": "Tanggal belum ditentukan",
       "estimate": "Perkiraan, dari awal rentang tanggal",
-      "date": "{date}"
+      "date": "{date}",
+      "unit": "hari lagi",
+      "today": "hari ini",
+      "dayH": "Hari H",
+      "stage": "{months} bln",
+      "timeline": "Posisi hari ini di garis waktu tahap 12, 9, 6, dan 3 bulan sebelum hari H"
     },
     "checklist": {
       "label": "Progres checklist",
       "value": "{done} dari {total} tugas selesai",
-      "empty": "Belum ada tugas."
+      "empty": "Belum ada tugas.",
+      "open": "Buka checklist",
+      "remaining": "{count, plural, other {# tugas tersisa}}",
+      "ofTotal": "dari {total} tugas selesai"
     },
     "budget": {
       "label": "Anggaran",
@@ -240,7 +298,8 @@
       "label": "Fokus minggu ini",
       "empty": "Tidak ada tugas yang jatuh tempo dalam 7 hari.",
       "overdue": "Terlambat",
-      "due": "Tenggat {date}"
+      "due": "Tenggat {date}",
+      "lateDays": "Terlambat {days, plural, other {# hari}}"
     },
     "archived": "Wedding ini diarsipkan dan hanya bisa dibaca.",
     "payments": {
@@ -248,8 +307,12 @@
       "empty": "Tidak ada pembayaran terjadwal.",
       "due": "Jatuh tempo {date}",
       "noDue": "Tanpa jatuh tempo",
-      "overdue": "Terlambat"
-    }
+      "overdue": "Terlambat",
+      "lateDays": "Terlambat {days, plural, other {# hari}}",
+      "open": "Buka semua pembayaran"
+    },
+    "hTag": "{days} hari sebelum hari H",
+    "week": "{from}–{to}"
   },
   "checklist": {
     "title": "Checklist",
@@ -300,7 +363,9 @@
       "invalidInput": "Periksa lagi judul, tahap, dan tenggat.",
       "forbidden": "Anda tidak punya izin untuk mengubah tugas ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
-    }
+    },
+    "progress": "{done} dari {total} tugas selesai",
+    "hTag": "{days} hari sebelum hari H"
   },
   "attachments": {
     "listLabel": "Lampiran untuk {title}",
@@ -366,7 +431,13 @@
       "committedHint": "Sudah dibayar dan dijadwalkan",
       "realized": "Sudah dibayar",
       "remaining": "Sisa anggaran",
-      "unset": "belum diisi"
+      "unset": "belum diisi",
+      "left": "Sisa",
+      "committedOf": "Terikat {committed} dari {total}",
+      "note": "Terikat adalah jumlah yang sudah Anda sepakati dengan vendor, termasuk yang belum dibayar.",
+      "barLabel": "Anggaran {total}, terikat {committed}, sisa {left}",
+      "segmentTitle": "{name}: {amount}",
+      "sectionTitle": "Kategori"
     },
     "alerts": {
       "over": "Pembayaran melebihi total anggaran sebesar {amount}.",
@@ -379,7 +450,8 @@
     "row": {
       "estimate": "Estimasi",
       "realized": "Dibayar",
-      "committed": "Terikat"
+      "committed": "Terikat",
+      "barLabel": "{name}: realisasi {realized} persen dan terikat {committed} persen dari estimasi"
     },
     "perPax": "{price} per orang × {pax} orang",
     "emptyCategory": "Belum ada item di kategori ini.",

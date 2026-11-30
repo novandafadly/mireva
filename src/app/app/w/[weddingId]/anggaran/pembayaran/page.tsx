@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { LateLabel } from "@/components/status-label";
 import { requireUser } from "@/features/auth/session";
 import { getBudgetData, type Payment } from "@/features/budget/queries";
 import { AddPaymentForm, PaymentControls } from "@/features/budget/payment-forms";
@@ -51,7 +52,7 @@ export default async function PaymentsPage({
   const categoryNames = new Map(data.categories.map((category) => [category.id, category.name]));
   const itemOptions = data.items.map((item) => ({
     id: item.id,
-    name: `${categoryNames.get(item.categoryId) ?? ""} · ${item.name}`,
+    name: `${categoryNames.get(item.categoryId) ?? ""}: ${item.name}`,
   }));
   const itemNames = new Map(itemOptions.map((item) => [item.id, item.name]));
 
@@ -64,8 +65,8 @@ export default async function PaymentsPage({
         {payment.status === "paid" && payment.paidAt ? (
           <span>{t("paidOn", { date: formatDate(payment.paidAt) })}</span>
         ) : (
-          <span className={overdue ? "font-medium text-destructive" : undefined}>
-            {overdue ? `${t("overdue")} · ` : ""}
+          <span className="inline-flex flex-wrap items-center gap-x-2">
+            {overdue ? <LateLabel>{t("overdue")}</LateLabel> : null}
             {payment.dueDate ? t("due", { date: formatDate(payment.dueDate) }) : t("noDue")}
           </span>
         )}
@@ -77,11 +78,11 @@ export default async function PaymentsPage({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("lead")}</p>
+        <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("lead")}</p>
         <Link
           href={`/app/w/${weddingId}/anggaran`}
-          className="flex min-h-11 items-center self-start text-sm font-medium underline underline-offset-4"
+          className="flex min-h-11 items-center self-start font-semibold text-primary"
         >
           {budgetText("toBudget")}
         </Link>
@@ -104,7 +105,7 @@ export default async function PaymentsPage({
         return (
           <section key={status} className="flex flex-col gap-3" aria-labelledby={headingId}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id={headingId} className="text-lg font-semibold">
+              <h2 id={headingId} className="font-heading text-lg leading-snug font-medium">
                 {t(`sections.${status}`)}
               </h2>
               <p className="text-sm font-medium tabular-nums">
@@ -113,7 +114,10 @@ export default async function PaymentsPage({
             </div>
             <ul className="flex flex-col gap-3">
               {payments.map((payment) => (
-                <li key={payment.id} className="flex flex-col gap-2 rounded-lg border p-4">
+                <li
+                  key={payment.id}
+                  className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-card"
+                >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-medium">{payment.label}</h3>
                     <p className="font-semibold tabular-nums">{formatRupiah(payment.amount)}</p>

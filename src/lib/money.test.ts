@@ -31,15 +31,15 @@ describe("assertRupiah", () => {
 
 describe("formatRupiah", () => {
   it("memakai titik sebagai pemisah ribuan", () => {
-    expect(formatRupiah(1_500_000)).toBe("Rp1.500.000");
+    expect(formatRupiah(1_500_000)).toBe("Rp\u00a01.500.000");
   });
 
   it("memformat nol", () => {
-    expect(formatRupiah(0)).toBe("Rp0");
+    expect(formatRupiah(0)).toBe("Rp\u00a00");
   });
 
   it("tidak menambah pemisah di bawah seribu", () => {
-    expect(formatRupiah(999)).toBe("Rp999");
+    expect(formatRupiah(999)).toBe("Rp\u00a0999");
   });
 
   it("menolak pecahan", () => {

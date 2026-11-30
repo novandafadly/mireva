@@ -2,7 +2,11 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Circle, CircleCheck, CircleDot, CircleMinus } from "lucide-react";
+import { HTag } from "@/components/h-tag";
+import { LateLabel } from "@/components/status-label";
 import { Button } from "@/components/ui/button";
+import { summaryClass } from "@/components/form-styles";
 import { AttachmentList } from "@/features/attachments/attachment-list";
 import type { Attachment } from "@/features/attachments/schema";
 import {
@@ -20,6 +24,7 @@ export function ItemRow({
   assignees,
   assigneeName,
   dueLabel,
+  hDays,
   overdue,
   canEdit,
   canSetStatus,
@@ -31,6 +36,7 @@ export function ItemRow({
   assignees: AssigneeOption[];
   assigneeName: string | null;
   dueLabel: string | null;
+  hDays: number | null;
   overdue: boolean;
   canEdit: boolean;
   canSetStatus: boolean;
@@ -53,30 +59,55 @@ export function ItemRow({
   const error = statusState.error ?? editState.error ?? deleteState.error;
   const finished = item.status === "done" || item.status === "skipped";
 
+  const StatusIcon = {
+    todo: Circle,
+    in_progress: CircleDot,
+    done: CircleCheck,
+    skipped: CircleMinus,
+  }[item.status];
+  const late = overdue && !finished;
+
   return (
-    <li className="flex flex-col gap-3 rounded-lg border p-4">
-      <div className="flex flex-col gap-1">
-        <p className={finished ? "font-medium text-muted-foreground line-through" : "font-medium"}>
-          {item.title}
-        </p>
-        <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          {!canSetStatus ? <span>{t(`statuses.${item.status}`)}</span> : null}
-          {dueLabel ? (
-            <span className={overdue && !finished ? "text-destructive" : undefined}>
-              {overdue && !finished ? `${t("overdue")} · ` : ""}
-              {t("due", { date: dueLabel })}
-            </span>
+    <li className="flex flex-col gap-3 border-t border-line-2 px-4 py-3 md:px-6">
+      <div className="flex items-start gap-3">
+        <StatusIcon
+          aria-hidden="true"
+          className={`mt-0.5 size-6 shrink-0 ${item.status === "done" ? "text-primary" : "text-muted-foreground"}`}
+          strokeWidth={1.5}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p
+            className={
+              finished ? "font-semibold text-muted-foreground line-through" : "font-semibold"
+            }
+          >
+            {item.title}
+          </p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+            <span className="sr-only">{t(`statuses.${item.status}`)}</span>
+            {!canSetStatus && item.status !== "todo" ? (
+              <span aria-hidden="true">{t(`statuses.${item.status}`)}</span>
+            ) : null}
+            {dueLabel ? (
+              <span className="inline-flex items-center gap-2">
+                {late ? <LateLabel>{t("overdue")}</LateLabel> : null}
+                {t("due", { date: dueLabel })}
+                {hDays !== null ? <HTag days={hDays} title={t("hTag", { days: hDays })} /> : null}
+              </span>
+            ) : null}
+            {assigneeName ? <span>{t("assignee", { name: assigneeName })}</span> : null}
+            {isMine ? <span className="font-semibold text-foreground">{t("mine")}</span> : null}
+            {item.needsReview ? (
+              <span className="rounded-sm border border-input px-1 text-xs leading-4">
+                {t("draft")}
+              </span>
+            ) : null}
+          </p>
+          {item.description ? <p>{item.description}</p> : null}
+          {item.notes && !canSetStatus ? (
+            <p className="text-muted-foreground">{item.notes}</p>
           ) : null}
-          {assigneeName ? <span>{t("assignee", { name: assigneeName })}</span> : null}
-          {isMine ? <span className="font-medium text-foreground">{t("mine")}</span> : null}
-          {item.needsReview ? (
-            <span className="rounded border px-1.5 text-xs font-medium">{t("draft")}</span>
-          ) : null}
-        </p>
-        {item.description ? <p className="text-sm">{item.description}</p> : null}
-        {item.notes && !canSetStatus ? (
-          <p className="text-sm text-muted-foreground">{item.notes}</p>
-        ) : null}
+        </div>
       </div>
 
       <AttachmentList
@@ -88,16 +119,19 @@ export function ItemRow({
       />
 
       {canSetStatus ? (
-        <form action={statusAction} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <form
+          action={statusAction}
+          className="flex flex-col gap-3 sm:flex-row sm:items-end sm:pl-9"
+        >
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`status-${item.id}`} className="text-sm font-medium">
+            <label htmlFor={`status-${item.id}`} className="font-semibold">
               {t("status")}
             </label>
             <select
               id={`status-${item.id}`}
               name="status"
               defaultValue={item.status}
-              className={`${fieldClass} h-11`}
+              className={`${fieldClass} h-12`}
             >
               {STATUSES.map((status) => (
                 <option key={status} value={status}>
@@ -107,7 +141,7 @@ export function ItemRow({
             </select>
           </div>
           <div className="flex flex-1 flex-col gap-1.5">
-            <label htmlFor={`notes-${item.id}`} className="text-sm font-medium">
+            <label htmlFor={`notes-${item.id}`} className="font-semibold">
               {t("fields.notes")}
             </label>
             <input
@@ -115,24 +149,22 @@ export function ItemRow({
               name="notes"
               defaultValue={item.notes}
               maxLength={2000}
-              className={`${fieldClass} h-11`}
+              className={`${fieldClass} h-12`}
             />
           </div>
-          <Button type="submit" variant="outline" className="h-11" disabled={savingStatus}>
+          <Button type="submit" variant="outline" disabled={savingStatus}>
             {t("saveStatus")}
           </Button>
         </form>
       ) : null}
 
       {canEdit ? (
-        <details>
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
-            {t("edit")}
-          </summary>
+        <details className="sm:pl-9">
+          <summary className={summaryClass}>{t("edit")}</summary>
           <div className="flex flex-col gap-4 pt-2">
             <form action={editAction} className="flex flex-col gap-4">
               <ItemFields idPrefix={`edit-${item.id}`} item={item} assignees={assignees} />
-              <Button type="submit" className="h-11 sm:self-start" disabled={saving}>
+              <Button type="submit" className="sm:self-start" disabled={saving}>
                 {t("save")}
               </Button>
             </form>
@@ -144,7 +176,7 @@ export function ItemRow({
                 }
               }}
             >
-              <Button type="submit" variant="destructive" className="h-11" disabled={deleting}>
+              <Button type="submit" variant="destructive" disabled={deleting}>
                 {t("delete")}
               </Button>
             </form>
@@ -153,7 +185,7 @@ export function ItemRow({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="font-semibold text-late sm:pl-9">
           {t(`errors.${error}`)}
         </p>
       ) : null}

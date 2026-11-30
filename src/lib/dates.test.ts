@@ -6,6 +6,7 @@ import {
   addDays,
   crewAccessExpiry,
   dateInZone,
+  daysBetween,
   daysUntil,
   isWeddingTimezone,
   startOfDayInZone,
@@ -144,5 +145,12 @@ describe("formatClock", () => {
   it("menampilkan jam di zona wedding dengan label zona", () => {
     expect(formatClock("2027-05-10T01:00:00Z", "Asia/Jakarta")).toBe("08.00 WIB");
     expect(formatClock("2027-05-10T01:05:00Z", "Asia/Makassar")).toBe("09.05 WITA");
+  });
+});
+
+describe("daysBetween", () => {
+  it("menghitung selisih hari kalender", () => {
+    expect(daysBetween("2026-11-24", "2027-03-14")).toBe(110);
+    expect(daysBetween("2027-03-14", "2027-03-13")).toBe(-1);
   });
 });

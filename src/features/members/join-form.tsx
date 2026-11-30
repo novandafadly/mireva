@@ -20,7 +20,7 @@ export function JoinForm({ token }: { token: string }) {
           <AlertDescription>{t(`errors.${state.error}`)}</AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" className="h-11 w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {t("submit")}
       </Button>
     </form>

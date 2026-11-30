@@ -1,10 +1,8 @@
 import { useTranslations } from "next-intl";
+import { fieldClass } from "@/components/form-styles";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { RundownItem, RundownSession } from "./schema";
-
-const fieldClass =
-  "rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** Kolom formulir acara rundown, dipakai untuk tambah dan ubah. */
 export function RundownFields({
@@ -29,7 +27,6 @@ export function RundownFields({
         <Input
           id={`${idPrefix}-title`}
           name="title"
-          className="h-11"
           required
           maxLength={200}
           defaultValue={item?.title}
@@ -40,7 +37,7 @@ export function RundownFields({
         <select
           id={`${idPrefix}-session`}
           name="eventSessionId"
-          className={`${fieldClass} h-11`}
+          className={`${fieldClass} h-12`}
           defaultValue={item?.eventSessionId ?? defaultSessionId ?? ""}
         >
           <option value="">{t("fields.noSession")}</option>
@@ -57,7 +54,6 @@ export function RundownFields({
           id={`${idPrefix}-starts`}
           name="startsAt"
           type="datetime-local"
-          className="h-11"
           defaultValue={startsAtLocal ?? ""}
         />
       </div>
@@ -68,26 +64,18 @@ export function RundownFields({
           name="durationMin"
           inputMode="numeric"
           pattern="[0-9]*"
-          className="h-11"
           defaultValue={item?.durationMin ?? ""}
         />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-pic`}>{t("fields.picText")}</Label>
-        <Input
-          id={`${idPrefix}-pic`}
-          name="picText"
-          className="h-11"
-          maxLength={120}
-          defaultValue={item?.picText}
-        />
+        <Input id={`${idPrefix}-pic`} name="picText" maxLength={120} defaultValue={item?.picText} />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-location`}>{t("fields.location")}</Label>
         <Input
           id={`${idPrefix}-location`}
           name="location"
-          className="h-11"
           maxLength={200}
           defaultValue={item?.location}
         />

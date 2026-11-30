@@ -7,8 +7,29 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-heading: var(--font-sans);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --color-line-2: var(--line-2);
+  --color-track: var(--track);
+  --color-green: var(--green);
+  --color-green-active: var(--green-active);
+  --color-green-label: var(--green-label);
+  --color-green-text: var(--green-text);
+  --color-btn-soft: var(--btn-soft);
+  --color-rose: var(--rose);
+  --color-late: var(--late);
+  --color-late-wash: var(--late-wash);
+  --color-soon: var(--soon);
+  --color-soon-wash: var(--soon-wash);
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
+  --color-cat-5: var(--cat-5);
+  --color-cat-6: var(--cat-6);
+  --shadow-card: 0 1px 2px oklch(0.3 0.02 85 / 0.06), 0 6px 20px oklch(0.3 0.02 85 / 0.05);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -38,90 +59,83 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Radius desain: 4 tag, 8 kontrol, 16 kartu. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /* Token "Kertas & Daun" (DESIGN.md). Nama shadcn dipetakan ke token desain. */
+  --ground: oklch(0.975 0.007 85);
+  --ink: oklch(0.25 0.012 90);
+  --muted-ink: oklch(0.48 0.012 90);
+  --line: oklch(0.9 0.008 85);
+  --line-2: oklch(0.935 0.007 85);
+  --edge: oklch(0.82 0.01 85);
+  --track: oklch(0.925 0.008 85);
+  --wash: oklch(0.945 0.012 90);
+  --green: oklch(0.27 0.03 165);
+  --green-active: oklch(0.35 0.035 165);
+  --green-label: oklch(0.78 0.025 150);
+  --green-text: oklch(0.94 0.01 120);
+  --btn: oklch(0.4 0.085 163);
+  --btn-soft: oklch(0.74 0.07 160);
+  --rose: oklch(0.54 0.17 355);
+  --late: oklch(0.5 0.19 27);
+  --late-wash: oklch(0.96 0.03 27);
+  --soon: oklch(0.48 0.12 70);
+  --soon-wash: oklch(0.96 0.045 85);
+  --cat-1: oklch(0.6 0.13 145);
+  --cat-2: oklch(0.62 0.17 320);
+  --cat-3: oklch(0.8 0.15 85);
+  --cat-4: oklch(0.58 0.15 260);
+  --cat-5: oklch(0.72 0.15 35);
+  --cat-6: oklch(0.64 0.18 5);
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--ink);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--ink);
+  --primary: var(--btn);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--wash);
+  --secondary-foreground: var(--ink);
+  --muted: var(--wash);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--wash);
+  --accent-foreground: var(--ink);
+  --destructive: var(--late);
+  --border: var(--line);
+  --input: var(--edge);
+  --ring: var(--btn);
+  --chart-1: var(--cat-1);
+  --chart-2: var(--cat-2);
+  --chart-3: var(--cat-3);
+  --chart-4: var(--cat-4);
+  --chart-5: var(--cat-5);
+  --radius: 0.5rem;
+  --sidebar: var(--green);
+  --sidebar-foreground: var(--green-text);
+  --sidebar-primary: var(--green-active);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: var(--green-active);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: var(--green-active);
+  --sidebar-ring: var(--green-label);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  /* Dasar 14px ada di body, bukan html, agar skala rem Tailwind tetap 16px. */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-sm leading-[1.45] text-foreground;
   }
   html {
     @apply font-sans;

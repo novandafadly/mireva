@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { HTag } from "@/components/h-tag";
+import { ProgressBar } from "@/components/progress-bar";
+import { LateLabel } from "@/components/status-label";
+import { Card } from "@/components/ui/card";
 import { requireUser } from "@/features/auth/session";
 import { summarizeBudget, upcomingPayments } from "@/features/budget/calc";
 import { getBudgetData } from "@/features/budget/queries";
 import { getDashboardWedding, listChecklistRows } from "@/features/dashboard/queries";
 import { checklistProgress, focusThisWeek } from "@/features/dashboard/summary";
+import { CountdownCard } from "@/features/dashboard/countdown-card";
+import { countdownTimeline } from "@/features/dashboard/timeline";
 import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
-import { dateInZone, daysUntil } from "@/lib/dates";
+import { dateInZone, daysBetween, daysUntil } from "@/lib/dates";
 import { formatRupiah } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,6 +46,31 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   const today = dateInZone(now, wedding.timezone);
   const formatDate = (date: string) =>
     format.dateTime(new Date(`${date}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" });
+  const formatShort = (date: string) =>
+    format.dateTime(new Date(`${date}T00:00:00Z`), {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    });
+  /** Tenggat di kanan baris: terlambat (ikon + hari), atau tanggal dengan tag H-n. */
+  const dueMeta = (
+    date: string,
+    overdue: boolean,
+    lateKey: "focus.lateDays" | "payments.lateDays",
+  ) =>
+    overdue ? (
+      <LateLabel>{t(lateKey, { days: daysBetween(date, today) })}</LateLabel>
+    ) : (
+      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+        {formatShort(date)}
+        {wedding.dateStart ? (
+          <HTag
+            days={daysBetween(date, wedding.dateStart)}
+            title={t("hTag", { days: daysBetween(date, wedding.dateStart) })}
+          />
+        ) : null}
+      </span>
+    );
 
   const daysLeft = wedding.dateStart ? daysUntil(wedding.dateStart, now, wedding.timezone) : null;
   const progress = checklistProgress(checklist);
@@ -48,167 +80,195 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   const paymentLabels = new Map(budget?.payments.map((payment) => [payment.id, payment.label]));
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{context.displayName}</h1>
-        {context.status === "archived" ? (
-          <p className="text-sm text-muted-foreground">{t("archived")}</p>
-        ) : null}
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+          <p className="mt-1 text-muted-foreground">{context.displayName}</p>
+          {context.status === "archived" ? (
+            <p className="mt-1 text-muted-foreground">{t("archived")}</p>
+          ) : null}
+        </div>
+        {daysLeft !== null && wedding.dateStart ? (
+          <CountdownCard
+            className="w-full md:w-110"
+            days={daysLeft}
+            dateLabel={formatDate(wedding.dateStart)}
+            note={wedding.dateIsFinal ? undefined : t("countdown.estimate")}
+            timeline={countdownTimeline(wedding.dateStart, today)}
+          />
+        ) : (
+          <p className="text-muted-foreground">{t("countdown.unset")}</p>
+        )}
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <section className="flex flex-col gap-1 rounded-lg border p-4" aria-labelledby="countdown">
-          <h2 id="countdown" className="text-sm font-medium text-muted-foreground">
-            {t("countdown.label")}
-          </h2>
-          {daysLeft === null ? (
-            <p className="text-xl font-semibold">{t("countdown.unset")}</p>
-          ) : (
-            <>
-              <p className="text-3xl font-semibold tracking-tight">
-                {daysLeft < 0 ? t("countdown.past") : t("countdown.days", { days: daysLeft })}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {formatDate(wedding.dateStart!)}
-                {wedding.dateIsFinal ? "" : ` · ${t("countdown.estimate")}`}
-              </p>
-            </>
-          )}
-        </section>
-
-        <section className="flex flex-col gap-2 rounded-lg border p-4" aria-labelledby="progress">
-          <h2 id="progress" className="text-sm font-medium text-muted-foreground">
-            {t("checklist.label")}
-          </h2>
-          {progress.total === 0 ? (
-            <p className="text-sm">{t("checklist.empty")}</p>
-          ) : (
-            <>
-              <p className="text-3xl font-semibold tracking-tight">{progress.percent}%</p>
-              <div
-                role="progressbar"
-                aria-labelledby="progress"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progress.percent}
-                className="h-2 overflow-hidden rounded-full bg-muted"
-              >
-                <div className="h-full bg-primary" style={{ width: `${progress.percent}%` }} />
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {t("checklist.value", { done: progress.done, total: progress.total })}
-              </p>
-            </>
-          )}
-        </section>
-      </div>
-
-      {totals ? (
-        <section className="flex flex-col gap-3 rounded-lg border p-4" aria-labelledby="budget">
-          <h2 id="budget" className="text-sm font-medium text-muted-foreground">
-            {t("budget.label")}
-          </h2>
-          {totals.totalBudget === 0 && totals.estimate === 0 && totals.committed === 0 ? (
-            <p className="text-sm">{t("budget.unset")}</p>
-          ) : (
-            <dl className="flex flex-wrap gap-3">
-              {[
-                ...(totals.totalBudget > 0
-                  ? [{ label: t("budget.total"), value: totals.totalBudget }]
-                  : []),
-                { label: t("budget.allocated"), value: totals.estimate },
-                { label: t("budget.committed"), value: totals.committed },
-                { label: t("budget.realized"), value: totals.realized },
-                ...(totals.totalBudget > 0 && !totals.over
-                  ? [{ label: t("budget.remaining"), value: totals.totalBudget - totals.committed }]
-                  : []),
-              ].map((stat) => (
-                <div key={stat.label} className="grow basis-36">
-                  <dt className="text-sm text-muted-foreground">{stat.label}</dt>
-                  <dd className="text-lg font-semibold tabular-nums">{formatRupiah(stat.value)}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {totals.over ? (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {t("budget.over", { amount: formatRupiah(totals.overBy) })}
-            </p>
-          ) : null}
-          {totals.planOverBy > 0 ? (
-            <p role="alert" className="text-sm text-destructive">
-              {t("budget.planOver", { amount: formatRupiah(totals.planOverBy) })}
-            </p>
-          ) : null}
-          <Link
-            href={`/app/w/${weddingId}/anggaran`}
-            className="flex min-h-11 items-center self-start text-sm font-medium underline underline-offset-4"
-          >
-            {t("budget.open")}
-          </Link>
-        </section>
-      ) : null}
-
-      {totals ? (
-        <section className="flex flex-col gap-3" aria-labelledby="payments">
-          <h2 id="payments" className="text-lg font-semibold">
-            {t("payments.label")}
-          </h2>
-          {due.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("payments.empty")}</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {due.map((payment) => (
-                <li
-                  key={payment.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border p-3"
-                >
-                  <span>{paymentLabels.get(payment.id)}</span>
-                  <span className="font-medium tabular-nums">{formatRupiah(payment.amount)}</span>
-                  <span
-                    className={`w-full text-sm ${
-                      payment.overdue ? "text-destructive" : "text-muted-foreground"
+      <div className="flex flex-wrap items-start gap-5">
+        <div className="flex min-w-0 flex-[7_1_30rem] flex-col gap-5">
+          <Card className="px-4 md:px-6" aria-labelledby="focus">
+            <h2 id="focus" className="font-heading text-lg leading-snug font-medium">
+              {t("focus.label")}
+            </h2>
+            {focus.length === 0 ? (
+              <p className="text-muted-foreground">{t("focus.empty")}</p>
+            ) : (
+              <ul>
+                {focus.map((item, index) => (
+                  <li
+                    key={item.id}
+                    className={`flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 ${
+                      index > 0 ? "border-t border-line-2" : ""
                     }`}
                   >
-                    {payment.overdue ? `${t("payments.overdue")} · ` : ""}
-                    {payment.dueDate
-                      ? t("payments.due", { date: formatDate(payment.dueDate) })
-                      : t("payments.noDue")}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ) : null}
+                    <span className="min-w-0 flex-1 font-semibold text-pretty">{item.title}</span>
+                    {dueMeta(item.dueDate, item.overdue, "focus.lateDays")}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
 
-      <section className="flex flex-col gap-3" aria-labelledby="focus">
-        <h2 id="focus" className="text-lg font-semibold">
-          {t("focus.label")}
-        </h2>
-        {focus.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("focus.empty")}</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {focus.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border p-3"
+          {totals ? (
+            <Card className="px-4 md:px-6" aria-labelledby="payments">
+              <Link
+                href={`/app/w/${weddingId}/anggaran/pembayaran`}
+                aria-label={t("payments.open")}
+                className="-my-1 flex min-h-11 items-center gap-1 self-start"
               >
-                <span>{item.title}</span>
-                <span
-                  className={
-                    item.overdue ? "text-sm text-destructive" : "text-sm text-muted-foreground"
-                  }
-                >
-                  {item.overdue ? `${t("focus.overdue")} · ` : ""}
-                  {t("focus.due", { date: formatDate(item.dueDate) })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                <h2 id="payments" className="font-heading text-lg leading-snug font-medium">
+                  {t("payments.label")}
+                </h2>
+                <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
+              </Link>
+              {due.length === 0 ? (
+                <p className="text-muted-foreground">{t("payments.empty")}</p>
+              ) : (
+                <ul>
+                  {due.map((payment, index) => (
+                    <li
+                      key={payment.id}
+                      className={`flex min-h-16 flex-col gap-0.5 py-3 ${
+                        index > 0 ? "border-t border-line-2" : ""
+                      }`}
+                    >
+                      <span className="flex justify-between gap-3 font-semibold">
+                        <span>{paymentLabels.get(payment.id)}</span>
+                        <span className="whitespace-nowrap tabular-nums">
+                          {formatRupiah(payment.amount)}
+                        </span>
+                      </span>
+                      <span className="text-muted-foreground">
+                        {payment.dueDate ? (
+                          payment.overdue ? (
+                            <LateLabel>
+                              {t("payments.lateDays", {
+                                days: daysBetween(payment.dueDate, today),
+                              })}
+                            </LateLabel>
+                          ) : (
+                            dueMeta(payment.dueDate, false, "payments.lateDays")
+                          )
+                        ) : (
+                          t("payments.noDue")
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ) : null}
+        </div>
+
+        <div className="flex min-w-0 flex-[4_1_18rem] flex-col gap-5">
+          <Card className="px-4 md:px-6" aria-labelledby="progress">
+            <Link
+              href={`/app/w/${weddingId}/checklist`}
+              aria-label={t("checklist.open")}
+              className="-my-1 flex min-h-11 items-center gap-1 self-start"
+            >
+              <h2 id="progress" className="font-heading text-lg leading-snug font-medium">
+                {t("checklist.label")}
+              </h2>
+              <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
+            </Link>
+            {progress.total === 0 ? (
+              <p>{t("checklist.empty")}</p>
+            ) : (
+              <>
+                <p className="flex items-baseline gap-2">
+                  <span className="font-heading text-[2.5rem] leading-none font-medium">
+                    {progress.done}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {t("checklist.ofTotal", { total: progress.total })}
+                  </span>
+                </p>
+                <ProgressBar
+                  percent={progress.percent}
+                  label={t("checklist.value", { done: progress.done, total: progress.total })}
+                />
+                <p className="text-muted-foreground">
+                  {t("checklist.remaining", { count: progress.total - progress.done })}
+                </p>
+              </>
+            )}
+          </Card>
+
+          {totals ? (
+            <Card className="px-4 md:px-6" aria-labelledby="budget">
+              <Link
+                href={`/app/w/${weddingId}/anggaran`}
+                aria-label={t("budget.open")}
+                className="-my-1 flex min-h-11 items-center gap-1 self-start"
+              >
+                <h2 id="budget" className="font-heading text-lg leading-snug font-medium">
+                  {t("budget.label")}
+                </h2>
+                <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
+              </Link>
+              {totals.totalBudget === 0 && totals.estimate === 0 && totals.committed === 0 ? (
+                <p>{t("budget.unset")}</p>
+              ) : (
+                <dl className="flex flex-col gap-3">
+                  {[
+                    ...(totals.totalBudget > 0
+                      ? [{ label: t("budget.total"), value: totals.totalBudget }]
+                      : []),
+                    { label: t("budget.allocated"), value: totals.estimate },
+                    { label: t("budget.committed"), value: totals.committed },
+                    { label: t("budget.realized"), value: totals.realized },
+                    ...(totals.totalBudget > 0 && !totals.over
+                      ? [
+                          {
+                            label: t("budget.remaining"),
+                            value: totals.totalBudget - totals.committed,
+                          },
+                        ]
+                      : []),
+                  ].map((stat) => (
+                    <div key={stat.label} className="flex items-baseline justify-between gap-3">
+                      <dt className="text-muted-foreground">{stat.label}</dt>
+                      <dd className="font-semibold tabular-nums">{formatRupiah(stat.value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {totals.over ? (
+                <p role="alert">
+                  <LateLabel>{t("budget.over", { amount: formatRupiah(totals.overBy) })}</LateLabel>
+                </p>
+              ) : null}
+              {totals.planOverBy > 0 ? (
+                <p role="alert">
+                  <LateLabel>
+                    {t("budget.planOver", { amount: formatRupiah(totals.planOverBy) })}
+                  </LateLabel>
+                </p>
+              ) : null}
+            </Card>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

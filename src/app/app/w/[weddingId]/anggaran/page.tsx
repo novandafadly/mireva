@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Info } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { LateLabel } from "@/components/status-label";
+import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import {
   AddCategoryForm,
@@ -10,6 +13,7 @@ import {
   ItemControls,
 } from "@/features/budget/budget-forms";
 import { summarizeBudget, type Amounts } from "@/features/budget/calc";
+import { categoryColor, compactRupiah } from "@/features/budget/category-colors";
 import { getBudgetData } from "@/features/budget/queries";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
@@ -43,93 +47,215 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
   const categories = data.categories;
   const itemsById = new Map(data.items.map((item) => [item.id, item]));
 
-  /** Persentase terpakai dalam teks, plus batang untuk yang melihat. */
-  const usage = (amounts: Amounts) => (
-    <div className="flex flex-col gap-1">
-      {amounts.percentUsed === null ? null : (
-        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full bg-primary"
-            style={{ width: `${Math.min(100, amounts.percentUsed)}%` }}
-          />
-        </div>
-      )}
-      <p className="text-sm text-muted-foreground">
-        {amounts.percentUsed === null
-          ? t("usedUnknown")
-          : t("used", { percent: amounts.percentUsed })}
-      </p>
-    </div>
-  );
+  const percentOf = (part: number, whole: number) =>
+    whole === 0 ? 0 : Math.round((part * 100) / whole);
 
-  const figures = (amounts: Amounts) => (
-    // Di layar sempit tiap angka satu baris, supaya nominal tidak terpotong.
-    <dl className="grid gap-1 text-sm sm:grid-cols-3 sm:gap-2">
-      {(["estimate", "realized", "committed"] as const).map((key) => (
-        <div key={key} className="flex justify-between gap-3 sm:flex-col sm:gap-0">
-          <dt className="text-muted-foreground">{t(`row.${key}`)}</dt>
-          <dd className="font-medium tabular-nums">{formatRupiah(amounts[key])}</dd>
+  /** Estimasi, realisasi, terikat dengan penanda warna, lalu bar dan persen terpakai. */
+  const figures = (amounts: Amounts, name: string) => {
+    const scale = Math.max(amounts.estimate, amounts.committed, 1);
+    return (
+      <>
+        <dl className="flex flex-col">
+          {(
+            [
+              ["estimate", "bg-track border border-line"],
+              ["realized", "bg-primary"],
+              ["committed", "bg-btn-soft"],
+            ] as const
+          ).map(([key, swatch]) => (
+            <div key={key} className="flex min-h-7 items-center justify-between gap-3">
+              <dt className="flex items-center gap-2 text-muted-foreground">
+                <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${swatch}`} />
+                {t(`row.${key}`)}
+              </dt>
+              <dd
+                className={`font-semibold whitespace-nowrap tabular-nums ${
+                  key === "committed" && amounts.over ? "text-late" : ""
+                }`}
+              >
+                {formatRupiah(amounts[key])}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div
+          role="img"
+          aria-label={t("row.barLabel", {
+            name,
+            realized: percentOf(amounts.realized, amounts.estimate),
+            committed: percentOf(amounts.committed, amounts.estimate),
+          })}
+          className="relative py-1"
+        >
+          <div className="relative h-3.5 overflow-hidden rounded-sm bg-track">
+            <div
+              className="absolute inset-y-0 left-0 bg-btn-soft"
+              style={{ width: `${(amounts.committed / scale) * 100}%` }}
+            />
+            <div
+              className="absolute inset-y-0 left-0 bg-primary"
+              style={{ width: `${(amounts.realized / scale) * 100}%` }}
+            />
+          </div>
+          {amounts.over ? (
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 w-0.5 bg-foreground"
+              style={{ left: `${(amounts.estimate / scale) * 100}%` }}
+            />
+          ) : null}
         </div>
-      ))}
-    </dl>
-  );
+        <p className="text-muted-foreground">
+          {amounts.percentUsed === null
+            ? t("usedUnknown")
+            : t("used", { percent: amounts.percentUsed })}
+        </p>
+      </>
+    );
+  };
 
-  const stats = [
-    {
-      label: t("summary.total"),
-      value: hasTotal ? formatRupiah(totals.totalBudget) : t("summary.unset"),
-    },
-    { label: t("summary.estimate"), value: formatRupiah(totals.estimate) },
-    {
-      label: t("summary.committed"),
-      value: formatRupiah(totals.committed),
-      hint: t("summary.committedHint"),
-    },
-    { label: t("summary.realized"), value: formatRupiah(totals.realized) },
-    ...(hasTotal && !totals.over
-      ? [
-          {
-            label: t("summary.remaining"),
-            value: formatRupiah(totals.totalBudget - totals.committed),
-          },
-        ]
-      : []),
-  ];
+  const left = hasTotal ? Math.max(0, totals.totalBudget - totals.committed) : null;
+  const segments = summary.categories
+    .map((category, index) => ({ category, color: categoryColor(index) }))
+    .filter(({ category }) => category.committed > 0);
+  const barTotal = hasTotal ? Math.max(totals.totalBudget, totals.committed) : totals.committed;
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("lead")}</p>
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+          <p className="mt-1 text-muted-foreground">{t("lead")}</p>
+        </div>
         <Link
           href={`/app/w/${weddingId}/anggaran/pembayaran`}
-          className="flex min-h-11 items-center self-start text-sm font-medium underline underline-offset-4"
+          className={buttonVariants({ variant: "outline" })}
         >
           {t("toPayments")}
         </Link>
       </header>
 
-      <div className="flex flex-col gap-3 rounded-lg border p-4">
-        <dl className="flex flex-wrap gap-3">
-          {stats.map((stat) => (
-            <div key={stat.label} className="grow basis-36">
-              <dt className="text-sm text-muted-foreground">{stat.label}</dt>
-              <dd className="font-semibold tabular-nums">{stat.value}</dd>
-              {stat.hint ? <dd className="text-xs text-muted-foreground">{stat.hint}</dd> : null}
+      <section
+        aria-label={t("summary.total")}
+        className="rounded-2xl border bg-card p-4 shadow-card md:p-6"
+      >
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            {left !== null ? (
+              <div className="flex items-baseline gap-3">
+                <span className="font-semibold">{t("summary.left")}</span>
+                <span className="font-heading text-3xl leading-tight font-medium tabular-nums md:text-[2.5rem]">
+                  {formatRupiah(left)}
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-3">
+                <span className="font-semibold">{t("summary.committed")}</span>
+                <span className="font-heading text-3xl leading-tight font-medium tabular-nums md:text-[2.5rem]">
+                  {formatRupiah(totals.committed)}
+                </span>
+              </div>
+            )}
+            <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+              {hasTotal
+                ? t("summary.committedOf", {
+                    committed: formatRupiah(totals.committed),
+                    total: formatRupiah(totals.totalBudget),
+                  })
+                : t("summary.total") + ": " + t("summary.unset")}
+            </span>
+          </div>
+
+          {barTotal > 0 ? (
+            <div
+              role="img"
+              aria-label={t("summary.barLabel", {
+                total: hasTotal ? formatRupiah(totals.totalBudget) : t("summary.unset"),
+                committed: formatRupiah(totals.committed),
+                left: formatRupiah(left ?? 0),
+              })}
+              className="flex gap-0.5"
+            >
+              {segments.map(({ category, color }) => (
+                <span
+                  key={category.id}
+                  title={t("summary.segmentTitle", {
+                    name: category.name,
+                    amount: formatRupiah(category.committed),
+                  })}
+                  className={`h-7 min-w-0 overflow-hidden rounded-sm pl-2 text-xs leading-7 font-semibold whitespace-nowrap ${color.bg} ${color.fg}`}
+                  style={{ flex: `${category.committed} 1 0%` }}
+                >
+                  {percentOf(category.committed, barTotal) >= 8
+                    ? compactRupiah(category.committed)
+                    : null}
+                </span>
+              ))}
+              {left ? (
+                <span
+                  title={t("summary.segmentTitle", {
+                    name: t("summary.left"),
+                    amount: formatRupiah(left),
+                  })}
+                  className="h-7 min-w-0 overflow-hidden rounded-sm bg-track pl-2 text-xs leading-7 font-semibold whitespace-nowrap text-muted-foreground"
+                  style={{ flex: `${left} 1 0%` }}
+                >
+                  {compactRupiah(left)}
+                </span>
+              ) : null}
             </div>
-          ))}
-        </dl>
-        {totals.over ? (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            {t("alerts.over", { amount: formatRupiah(totals.overBy) })}
+          ) : null}
+
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            {segments.map(({ category, color }) => (
+              <li key={category.id} className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${color.bg}`} />
+                {category.name}
+              </li>
+            ))}
+            {left ? (
+              <li className="inline-flex items-center gap-2 text-muted-foreground">
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 rounded-sm border border-line bg-track"
+                />
+                {t("summary.left")}
+              </li>
+            ) : null}
+          </ul>
+
+          <dl className="flex flex-wrap gap-x-6 gap-y-2">
+            {[
+              [t("summary.estimate"), totals.estimate],
+              [t("summary.realized"), totals.realized],
+            ].map(([label, value]) => (
+              <div key={label as string} className="flex items-baseline gap-2">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-semibold tabular-nums">{formatRupiah(value as number)}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {totals.over ? (
+            <p role="alert">
+              <LateLabel>{t("alerts.over", { amount: formatRupiah(totals.overBy) })}</LateLabel>
+            </p>
+          ) : null}
+          {totals.planOverBy > 0 ? (
+            <p role="alert">
+              <LateLabel>
+                {t("alerts.planOver", { amount: formatRupiah(totals.planOverBy) })}
+              </LateLabel>
+            </p>
+          ) : null}
+          <p className="flex gap-2 text-pretty text-muted-foreground">
+            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />
+            {t("summary.note")}
           </p>
-        ) : null}
-        {totals.planOverBy > 0 ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t("alerts.planOver", { amount: formatRupiah(totals.planOverBy) })}
-          </p>
-        ) : null}
-      </div>
+        </div>
+      </section>
+
+      <h2 className="font-heading text-lg leading-snug font-medium">{t("summary.sectionTitle")}</h2>
 
       {editable ? <AddCategoryForm weddingId={weddingId} /> : null}
 
@@ -137,83 +263,98 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         <p className="text-muted-foreground">{t("empty")}</p>
       ) : null}
 
-      {summary.categories.map((category) => {
-        const headingId = `category-${category.id}`;
-        return (
-          <section
-            key={category.id}
-            className="flex flex-col gap-3 rounded-lg border p-4"
-            aria-labelledby={headingId}
-          >
-            <h2 id={headingId} className="text-lg font-semibold">
-              {category.name}
-            </h2>
-            {figures(category)}
-            {usage(category)}
-            {category.over ? (
-              <p className="text-sm font-medium text-destructive">
-                {t("alerts.categoryOver", { amount: formatRupiah(category.overBy) })}
-              </p>
-            ) : null}
+      <div className="grid items-start gap-5 md:grid-cols-[repeat(auto-fit,minmax(min(26rem,100%),1fr))]">
+        {summary.categories.map((category, index) => {
+          const headingId = `category-${category.id}`;
+          return (
+            <section
+              key={category.id}
+              className={`overflow-hidden rounded-2xl border bg-card shadow-card ${
+                category.over ? "border-late" : ""
+              }`}
+              aria-labelledby={headingId}
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-line-2 px-5 py-3">
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`size-3 shrink-0 rounded-full ${categoryColor(index).bg}`}
+                  />
+                  <h2 id={headingId} className="font-heading text-lg leading-snug font-medium">
+                    {category.name}
+                  </h2>
+                </span>
+                {category.over ? (
+                  <LateLabel>
+                    {t("alerts.categoryOver", { amount: formatRupiah(category.overBy) })}
+                  </LateLabel>
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-2 px-5 py-3">
+                {figures(category, category.name)}
 
-            {category.items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("emptyCategory")}</p>
-            ) : (
-              <ul className="flex flex-col divide-y border-t">
-                {category.items.map((line) => {
-                  const item = itemsById.get(line.id)!;
-                  return (
-                    <li key={item.id} className="flex flex-col gap-2 py-3">
-                      <h3 className="font-medium">{item.name}</h3>
-                      {item.pricingMode === "per_pax" ? (
-                        <p className="text-sm text-muted-foreground">
-                          {t("perPax", {
-                            price: formatRupiah(item.unitPrice ?? 0),
-                            pax:
-                              item.paxBasis === "manual"
-                                ? (item.paxManual ?? 0)
-                                : data.guestEstimate,
-                          })}
-                        </p>
-                      ) : null}
-                      {figures(line)}
-                      {line.over ? (
-                        <p className="text-sm font-medium text-destructive">
-                          {t("alerts.itemOver", { amount: formatRupiah(line.overBy) })}
-                        </p>
-                      ) : null}
-                      {item.notes ? <p className="text-sm">{item.notes}</p> : null}
-                      {editable ? (
-                        <ItemControls
-                          weddingId={weddingId}
-                          item={item}
-                          categories={categories}
-                          guestEstimate={data.guestEstimate}
-                        />
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+                {category.items.length === 0 ? (
+                  <p className="text-muted-foreground">{t("emptyCategory")}</p>
+                ) : (
+                  <ul className="mt-1 flex flex-col divide-y divide-line-2 border-t border-line-2">
+                    {category.items.map((line) => {
+                      const item = itemsById.get(line.id)!;
+                      return (
+                        <li key={item.id} className="flex flex-col gap-2 py-3">
+                          <h3 className="font-semibold">{item.name}</h3>
+                          {item.pricingMode === "per_pax" ? (
+                            <p className="text-muted-foreground">
+                              {t("perPax", {
+                                price: formatRupiah(item.unitPrice ?? 0),
+                                pax:
+                                  item.paxBasis === "manual"
+                                    ? (item.paxManual ?? 0)
+                                    : data.guestEstimate,
+                              })}
+                            </p>
+                          ) : null}
+                          {figures(line, item.name)}
+                          {line.over ? (
+                            <p>
+                              <LateLabel>
+                                {t("alerts.itemOver", { amount: formatRupiah(line.overBy) })}
+                              </LateLabel>
+                            </p>
+                          ) : null}
+                          {item.notes ? <p>{item.notes}</p> : null}
+                          {editable ? (
+                            <ItemControls
+                              weddingId={weddingId}
+                              item={item}
+                              categories={categories}
+                              guestEstimate={data.guestEstimate}
+                            />
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
 
-            {editable ? (
-              <>
-                <AddItemForm
-                  weddingId={weddingId}
-                  categoryId={category.id}
-                  categories={categories}
-                  guestEstimate={data.guestEstimate}
-                />
-                <CategoryControls
-                  weddingId={weddingId}
-                  category={{ id: category.id, name: category.name }}
-                />
-              </>
-            ) : null}
-          </section>
-        );
-      })}
+                {editable ? (
+                  <>
+                    <AddItemForm
+                      weddingId={weddingId}
+                      categoryId={category.id}
+                      categories={categories}
+                      guestEstimate={data.guestEstimate}
+                    />
+                    <CategoryControls
+                      weddingId={weddingId}
+                      category={{ id: category.id, name: category.name }}
+                    />
+                  </>
+                ) : null}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }
