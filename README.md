@@ -33,13 +33,17 @@ pnpm build
 
 Push ke branch `claude/**` menjalankan CI. Bila lulus, workflow `Auto PR` membuka PR ke branch default. Merge tetap dilakukan manusia.
 
-Penyiapan di pengaturan repo, sekali saja:
+Repo ini memakai token bawaan GitHub Actions, tanpa secret. Penyiapan di pengaturan repo, sekali saja:
 
 1. Jadikan `main` branch default. Workflow `Auto PR` hanya terpicu bila ada di branch default.
-2. **Rules → Rulesets**, untuk `main`: wajibkan pull request serta status check `check` dan `database`, tanpa daftar bypass. Tanpa ini, siapa pun yang bisa push ke `main` bisa mengubah workflow dan membaca token.
-3. **Environments → `automation`**: pada _Deployment branches and tags_ pilih _Selected branches_, isi `main` saja. Simpan token sebagai _environment secret_ `AUTO_PR_TOKEN`, bukan _repository secret_. Pakai fine-grained token dengan `Contents: read` dan `Pull requests: write`, sebatas repo yang membutuhkannya.
-4. Opsional: **General → Allow auto-merge**, lalu klik _Enable auto-merge_ pada PR.
+2. **Settings → Actions → General → Workflow permissions**: aktifkan _Allow GitHub Actions to create and approve pull requests_.
 
-Tanpa `AUTO_PR_TOKEN`, workflow memakai token bawaan. Untuk itu aktifkan **Actions → General → Allow GitHub Actions to create and approve pull requests**, dan klik _Approve workflows to run_ di tiap PR.
+CI pada PR buatan token bawaan menunggu _Approve workflows to run_. CI dari push tetap berjalan sendiri.
+
+Disarankan: **Rules → Rulesets** untuk `main` yang mewajibkan pull request serta status check `check` dan `database`, supaya tidak ada push langsung ke `main`.
+
+### Opsional: memakai token sendiri
+
+Dengan secret `AUTO_PR_TOKEN`, CI pada PR berjalan tanpa persetujuan tambahan. Pasang ruleset di atas lebih dulu, tanpa daftar bypass. Buat environment `automation`, batasi _Deployment branches and tags_ ke `main`, lalu simpan token sebagai _environment secret_, bukan _repository secret_. Pakai fine-grained token dengan `Contents: read` dan `Pull requests: write`, sebatas repo yang membutuhkannya.
 
 Pada paket GitHub Free, environment dan pembatasan branch-nya hanya tersedia untuk repo publik. Bila repo ini dijadikan privat, jangan memindahkan token ke _repository secret_: workflow di branch mana pun bisa membacanya.
