@@ -1,0 +1,64 @@
+# Membuka PR otomatis setelah CI lulus pada push ke branch claude/**.
+# Merge tetap keputusan manusia (tombol merge atau "Enable auto-merge").
+#
+# Dipicu lewat workflow_run, bukan push, dengan sengaja: berjalan dengan
+# GITHUB_REF branch default, sehingga environment `automation` yang dibatasi ke
+# branch default bisa menyimpan token tanpa terjangkau workflow yang diubah di
+# branch lain. Job ini tidak meng-checkout atau menjalankan kode dari branch.
+#
+# Penyiapannya ada di README.md.
+name: Auto PR
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: ["claude/**"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: auto-pr-${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  open-pr:
+    # Hanya push dari repo ini sendiri. PR dari fork tidak boleh memicunya.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: automation
+    steps:
+      - name: Buka PR bila belum ada
+        env:
+          # Tanpa AUTO_PR_TOKEN dipakai token bawaan. PR-nya tetap terbuat,
+          # tetapi CI pada PR menunggu "Approve workflows to run".
+          GH_TOKEN: ${{ secrets.AUTO_PR_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          # Nama branch dan pesan commit lewat env, tidak disisipkan ke skrip.
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          COMMIT_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+        run: |
+          set -eu
+          open=$(gh pr list --repo "$REPO" --head "$HEAD_BRANCH" --base "$BASE_BRANCH" \
+            --state open --json number --jq 'length')
+          if [ "$open" != "0" ]; then
+            echo "PR untuk branch ini sudah ada."
+            exit 0
+          fi
+          compare="repos/$REPO/compare/$BASE_BRANCH...$HEAD_BRANCH"
+          ahead=$(gh api "$compare" --jq '.ahead_by')
+          if [ "$ahead" = "0" ]; then
+            echo "Tidak ada commit baru terhadap branch dasar."
+            exit 0
+          fi
+          title=$(printf '%s\n' "$COMMIT_MESSAGE" | head -n 1)
+          commits=$(gh api "$compare" --jq '.commits[] | "- " + (.commit.message | split("\n")[0])')
+          body=$(printf 'PR dibuat otomatis setelah CI lulus.\n\n## Commit\n%s\n' "$commits")
+          gh pr create --repo "$REPO" --head "$HEAD_BRANCH" --base "$BASE_BRANCH" \
+            --title "$title" --body "$body"

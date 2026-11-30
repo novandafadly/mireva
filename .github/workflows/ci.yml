@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main, claude/product-brief-brand-config-j0gbih]
+    # claude/** ikut dijalankan: hasilnya memicu workflow Auto PR.
+    branches: [main, "claude/**"]
   pull_request:
 
 concurrency:
