@@ -117,6 +117,36 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
         </section>
       </div>
 
+      <section className="flex flex-col gap-3" aria-labelledby="focus">
+        <h2 id="focus" className="text-lg font-semibold">
+          {t("focus.label")}
+        </h2>
+        {focus.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("focus.empty")}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {focus.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={`/app/w/${weddingId}/checklist`}
+                  className="flex min-h-11 flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card p-3 shadow-card hover:bg-muted"
+                >
+                  <span>{item.title}</span>
+                  <span
+                    className={
+                      item.overdue ? "text-sm text-destructive" : "text-sm text-muted-foreground"
+                    }
+                  >
+                    {item.overdue ? `${t("focus.overdue")} · ` : ""}
+                    {t("focus.due", { date: formatDate(item.dueDate) })}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {totals ? (
         <section
           className="flex flex-col gap-3 rounded-xl border bg-card shadow-card p-4"
@@ -176,60 +206,36 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
           ) : (
             <ul className="flex flex-col gap-2">
               {due.map((payment) => (
-                <li
-                  key={payment.id}
-                  data-bucket={bucketOf(payment.budgetItemId)}
-                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card shadow-card p-3"
-                >
-                  <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-bucket" />
-                    {paymentLabels.get(payment.id)}
-                  </span>
-                  <span className="font-medium tabular-nums">{formatRupiah(payment.amount)}</span>
-                  <span
-                    className={`w-full text-sm ${
-                      payment.overdue ? "text-destructive" : "text-muted-foreground"
-                    }`}
+                <li key={payment.id} data-bucket={bucketOf(payment.budgetItemId)}>
+                  <Link
+                    href={`/app/w/${weddingId}/anggaran/pembayaran`}
+                    className="flex min-h-11 flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card p-3 shadow-card hover:bg-muted"
                   >
-                    {payment.overdue ? `${t("payments.overdue")} · ` : ""}
-                    {payment.dueDate
-                      ? t("payments.due", { date: formatDate(payment.dueDate) })
-                      : t("payments.noDue")}
-                  </span>
+                    <span className="flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full bg-bucket"
+                      />
+                      {paymentLabels.get(payment.id)}
+                    </span>
+                    <span className="font-medium tabular-nums">{formatRupiah(payment.amount)}</span>
+                    <span
+                      className={`w-full text-sm ${
+                        payment.overdue ? "text-destructive" : "text-muted-foreground"
+                      }`}
+                    >
+                      {payment.overdue ? `${t("payments.overdue")} · ` : ""}
+                      {payment.dueDate
+                        ? t("payments.due", { date: formatDate(payment.dueDate) })
+                        : t("payments.noDue")}
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
         </section>
       ) : null}
-
-      <section className="flex flex-col gap-3" aria-labelledby="focus">
-        <h2 id="focus" className="text-lg font-semibold">
-          {t("focus.label")}
-        </h2>
-        {focus.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("focus.empty")}</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {focus.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card shadow-card p-3"
-              >
-                <span>{item.title}</span>
-                <span
-                  className={
-                    item.overdue ? "text-sm text-destructive" : "text-sm text-muted-foreground"
-                  }
-                >
-                  {item.overdue ? `${t("focus.overdue")} · ` : ""}
-                  {t("focus.due", { date: formatDate(item.dueDate) })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

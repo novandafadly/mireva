@@ -71,7 +71,8 @@
       "roleOwner": "Owner",
       "roleCollaborator": "Panitia",
       "archived": "Diarsipkan",
-      "dateUnset": "Tanggal belum ditentukan"
+      "dateUnset": "Tanggal belum ditentukan",
+      "emptyTitle": "Mulai dari satu wedding"
     },
     "create": {
       "title": "Buat wedding",

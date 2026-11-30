@@ -13,7 +13,6 @@ export default async function WeddingLayout({
     { href: `${base}/rundown`, label: t("rundown") },
     { href: `${base}/anggaran`, label: t("budget") },
     { href: `${base}/pengaturan/anggota`, label: t("members") },
-    { href: "/app", label: t("weddings") },
   ];
   return (
     <div className="flex flex-col gap-8">
