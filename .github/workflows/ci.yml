@@ -8,7 +8,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Di main jangan membatalkan deploy yang sedang jalan.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -44,3 +45,55 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec supabase db start
       - run: pnpm test:db
+
+  # Deploy ke server sendiri hanya setelah check dan database lulus, dan hanya
+  # dari push ke main. Penyiapannya ada di infra/app/README.md.
+  deploy:
+    needs: [check, database]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Environment dibatasi ke branch main; kunci SSH hanya ada di sini.
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          # Samakan dengan arsitektur server (`uname -m`: x86_64 = amd64, aarch64 = arm64).
+          platforms: ${{ vars.DEPLOY_PLATFORM || 'linux/amd64' }}
+          tags: mireva-app:${{ github.sha }}
+          outputs: type=docker,dest=/tmp/app.tar
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+      - name: Kirim image dan jalankan
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          TAG: ${{ github.sha }}
+        run: |
+          set -eu
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh_run() { ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$HOST" "$@"; }
+          gzip -c /tmp/app.tar | ssh_run 'gunzip | docker load'
+          ssh_run 'cat > /opt/mireva/app/compose.yml' < infra/app/compose.yml
+          ssh_run "cd /opt/mireva/app && IMAGE_TAG=$TAG docker compose up -d --wait --wait-timeout 120" || {
+            ssh_run "cd /opt/mireva/app && IMAGE_TAG=$TAG docker compose logs --tail 80 app" || true
+            exit 1
+          }
+          # Simpan tiga image terbaru untuk rollback cepat.
+          ssh_run "docker images mireva-app --format '{{.Tag}}' | tail -n +4 | xargs -r -I{} docker rmi mireva-app:{}" || true

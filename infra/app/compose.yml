@@ -1,0 +1,13 @@
+# Aplikasi di server sendiri. Dipasang di /opt/mireva/app bersama app.env.
+# IMAGE_TAG diisi oleh CI (SHA commit); untuk rollback jalankan ulang dengan tag lama.
+services:
+  app:
+    image: mireva-app:${IMAGE_TAG:?isi IMAGE_TAG}
+    restart: unless-stopped
+    env_file: ./app.env
+    # Hanya loopback: yang terbuka ke internet cuma nginx.
+    ports:
+      - "127.0.0.1:3000:3000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
