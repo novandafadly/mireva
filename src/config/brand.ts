@@ -6,7 +6,7 @@
  * manifest, watermark, PDF, pesan wa.me). Impor dari file ini.
  */
 export const brand = {
-  name: "Wedding App",
+  name: "Mireva",
   tagline: "",
   domain: "localhost",
 } as const;

@@ -2,13 +2,65 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/figtree-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/figtree-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-heading: var(--font-sans);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Bricolage Grotesque", var(--font-sans);
+  --font-sans:
+    "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-bloom: var(--bloom);
+  --color-bloom-foreground: var(--bloom-foreground);
+  --color-shell: var(--shell);
+  --color-shell-foreground: var(--shell-foreground);
+  --color-bucket: var(--b);
+  --color-bucket-ink: var(--b-ink);
+  --color-bucket-tint: var(--b-tint);
+  --color-warning: var(--warning);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,73 +99,101 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Pasar Bunga. Satu sumber warna: token di bawah. Komponen memakai nama
+ * semantik (primary, bloom, bucket), tidak pernah nilai mentah.
+ * Mode gelap sengaja tidak ada: pemakai bekerja siang hari di HP dan laptop.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(0.972 0.014 145);
+  --foreground: oklch(0.24 0.035 160);
+  --card: oklch(0.996 0.005 145);
+  --card-foreground: oklch(0.24 0.035 160);
+  --popover: oklch(0.996 0.005 145);
+  --popover-foreground: oklch(0.24 0.035 160);
+  --primary: oklch(0.4 0.09 160);
+  --primary-foreground: oklch(0.985 0.01 145);
+  --secondary: oklch(0.93 0.035 145);
+  --secondary-foreground: oklch(0.32 0.07 160);
+  --muted: oklch(0.945 0.02 145);
+  --muted-foreground: oklch(0.46 0.035 155);
+  --accent: oklch(0.93 0.035 145);
+  --accent-foreground: oklch(0.32 0.07 160);
+  --destructive: oklch(0.5 0.2 25);
+  --warning: oklch(0.5 0.12 65);
+  --border: oklch(0.89 0.025 148);
+  --input: oklch(0.8 0.035 150);
+  --ring: oklch(0.55 0.14 160);
+  --radius: 0.75rem;
+
+  /* Mawar celosia: satu-satunya aksen hangat, untuk hitung mundur dan sorotan. */
+  --bloom: oklch(0.52 0.21 350);
+  --bloom-foreground: oklch(0.985 0.01 350);
+
+  /* Cangkang aplikasi: hijau daun pekat. */
+  --shell: oklch(0.3 0.07 160);
+  --shell-foreground: oklch(0.97 0.02 145);
+
+  --sidebar: var(--shell);
+  --sidebar-foreground: var(--shell-foreground);
+  --sidebar-primary: var(--bloom);
+  --sidebar-primary-foreground: var(--bloom-foreground);
+  --sidebar-accent: oklch(0.38 0.07 160);
+  --sidebar-accent-foreground: var(--shell-foreground);
+  --sidebar-border: oklch(0.4 0.07 160);
+  --sidebar-ring: var(--ring);
+
+  --chart-1: oklch(0.7 0.16 75);
+  --chart-2: oklch(0.62 0.16 35);
+  --chart-3: oklch(0.52 0.21 350);
+  --chart-4: oklch(0.55 0.16 265);
+  --chart-5: oklch(0.55 0.1 160);
+
+  /* Ember bunga: delapan warna kategori. Isi (b), tinta teks (b-ink), latar tipis (b-tint). */
+  --b: oklch(0.76 0.15 75);
+  --b-ink: oklch(0.42 0.1 75);
+  --b-tint: oklch(0.95 0.045 75);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+[data-bucket="1"] {
+  --b: oklch(0.76 0.15 75);
+  --b-ink: oklch(0.42 0.1 75);
+  --b-tint: oklch(0.95 0.045 75);
+}
+[data-bucket="2"] {
+  --b: oklch(0.72 0.16 40);
+  --b-ink: oklch(0.45 0.14 40);
+  --b-tint: oklch(0.95 0.035 40);
+}
+[data-bucket="3"] {
+  --b: oklch(0.62 0.21 350);
+  --b-ink: oklch(0.45 0.19 350);
+  --b-tint: oklch(0.95 0.03 350);
+}
+[data-bucket="4"] {
+  --b: oklch(0.62 0.18 310);
+  --b-ink: oklch(0.44 0.17 310);
+  --b-tint: oklch(0.95 0.03 310);
+}
+[data-bucket="5"] {
+  --b: oklch(0.6 0.16 265);
+  --b-ink: oklch(0.43 0.16 265);
+  --b-tint: oklch(0.95 0.03 265);
+}
+[data-bucket="6"] {
+  --b: oklch(0.68 0.12 215);
+  --b-ink: oklch(0.42 0.09 215);
+  --b-tint: oklch(0.95 0.03 215);
+}
+[data-bucket="7"] {
+  --b: oklch(0.66 0.15 165);
+  --b-ink: oklch(0.4 0.1 165);
+  --b-tint: oklch(0.95 0.035 165);
+}
+[data-bucket="8"] {
+  --b: oklch(0.74 0.16 120);
+  --b-ink: oklch(0.4 0.1 120);
+  --b-tint: oklch(0.95 0.045 120);
 }
 
 @layer base {
@@ -125,5 +205,33 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: oklch(0.88 0.1 350);
+    color: var(--foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--bloom);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .tabular,
+  [data-slot="amount"] {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

@@ -54,7 +54,7 @@ export function ItemRow({
   const finished = item.status === "done" || item.status === "skipped";
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border p-4">
+    <li className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div className="flex flex-col gap-1">
         <p className={finished ? "font-medium text-muted-foreground line-through" : "font-medium"}>
           {item.title}

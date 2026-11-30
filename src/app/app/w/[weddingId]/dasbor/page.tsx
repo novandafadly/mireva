@@ -50,25 +50,28 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{context.displayName}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{context.displayName}</h1>
         {context.status === "archived" ? (
           <p className="text-sm text-muted-foreground">{t("archived")}</p>
         ) : null}
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="flex flex-col gap-1 rounded-lg border p-4" aria-labelledby="countdown">
-          <h2 id="countdown" className="text-sm font-medium text-muted-foreground">
+        <section
+          className="flex flex-col gap-1 rounded-xl bg-bloom p-5 text-bloom-foreground"
+          aria-labelledby="countdown"
+        >
+          <h2 id="countdown" className="text-sm font-semibold">
             {t("countdown.label")}
           </h2>
           {daysLeft === null ? (
-            <p className="text-xl font-semibold">{t("countdown.unset")}</p>
+            <p className="text-xl font-bold">{t("countdown.unset")}</p>
           ) : (
             <>
-              <p className="text-3xl font-semibold tracking-tight">
+              <p className="font-heading text-4xl font-bold tracking-tight tabular-nums">
                 {daysLeft < 0 ? t("countdown.past") : t("countdown.days", { days: daysLeft })}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm">
                 {formatDate(wedding.dateStart!)}
                 {wedding.dateIsFinal ? "" : ` · ${t("countdown.estimate")}`}
               </p>
@@ -76,7 +79,10 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
           )}
         </section>
 
-        <section className="flex flex-col gap-2 rounded-lg border p-4" aria-labelledby="progress">
+        <section
+          className="flex flex-col gap-2 rounded-xl border bg-card p-4"
+          aria-labelledby="progress"
+        >
           <h2 id="progress" className="text-sm font-medium text-muted-foreground">
             {t("checklist.label")}
           </h2>
@@ -84,7 +90,9 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
             <p className="text-sm">{t("checklist.empty")}</p>
           ) : (
             <>
-              <p className="text-3xl font-semibold tracking-tight">{progress.percent}%</p>
+              <p className="font-heading text-4xl font-bold tracking-tight tabular-nums">
+                {progress.percent}%
+              </p>
               <div
                 role="progressbar"
                 aria-labelledby="progress"
@@ -104,7 +112,10 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
       </div>
 
       {totals ? (
-        <section className="flex flex-col gap-3 rounded-lg border p-4" aria-labelledby="budget">
+        <section
+          className="flex flex-col gap-3 rounded-xl border bg-card p-4"
+          aria-labelledby="budget"
+        >
           <h2 id="budget" className="text-sm font-medium text-muted-foreground">
             {t("budget.label")}
           </h2>
@@ -161,7 +172,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
               {due.map((payment) => (
                 <li
                   key={payment.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border p-3"
+                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card p-3"
                 >
                   <span>{paymentLabels.get(payment.id)}</span>
                   <span className="font-medium tabular-nums">{formatRupiah(payment.amount)}</span>
@@ -193,7 +204,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
             {focus.map((item) => (
               <li
                 key={item.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border p-3"
+                className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card p-3"
               >
                 <span>{item.title}</span>
                 <span

@@ -35,7 +35,10 @@ export function InviteForm({ weddingId }: { weddingId: string }) {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">{t("invite.role")}</legend>
         {(["collaborator", "owner"] as const).map((value) => (
-          <label key={value} className="flex min-h-11 items-start gap-3 rounded-lg border p-3">
+          <label
+            key={value}
+            className="flex min-h-11 items-start gap-3 rounded-xl border bg-card p-3"
+          >
             <input
               type="radio"
               name="role"

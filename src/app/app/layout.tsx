@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { PageLoading } from "@/components/page-loading";
-import { Button } from "@/components/ui/button";
 import { brand } from "@/config/brand";
 import { signOut } from "@/features/auth/actions";
 
@@ -10,15 +9,18 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const t = await getTranslations("auth");
   return (
     <>
-      <header className="border-b">
+      <header className="bg-shell text-shell-foreground">
         <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
-          <Link href="/app" className="font-semibold">
+          <Link href="/app" className="font-heading text-xl font-bold tracking-tight">
             {brand.name}
           </Link>
           <form action={signOut}>
-            <Button type="submit" variant="ghost" className="h-11">
+            <button
+              type="submit"
+              className="flex h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-sidebar-accent"
+            >
               {t("signOut")}
-            </Button>
+            </button>
           </form>
         </div>
       </header>

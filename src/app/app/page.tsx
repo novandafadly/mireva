@@ -21,7 +21,7 @@ export default async function WeddingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <Link href="/app/baru" className={buttonVariants({ className: "h-11" })}>
           {t("create")}
         </Link>
@@ -35,7 +35,7 @@ export default async function WeddingsPage() {
             <li key={wedding.id}>
               <Link
                 href={`/app/w/${wedding.id}/dasbor`}
-                className="flex flex-col gap-1 rounded-lg border p-4 hover:bg-muted"
+                className="flex flex-col gap-1 rounded-xl border bg-card p-4 hover:bg-muted"
               >
                 <span className="font-medium">{wedding.displayName}</span>
                 <span className="text-sm text-muted-foreground">

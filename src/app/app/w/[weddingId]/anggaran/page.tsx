@@ -49,7 +49,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
       {amounts.percentUsed === null ? null : (
         <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full bg-primary"
+            className="h-full rounded-full bg-bucket"
             style={{ width: `${Math.min(100, amounts.percentUsed)}%` }}
           />
         </div>
@@ -68,7 +68,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
       {(["estimate", "realized", "committed"] as const).map((key) => (
         <div key={key} className="flex justify-between gap-3 sm:flex-col sm:gap-0">
           <dt className="text-muted-foreground">{t(`row.${key}`)}</dt>
-          <dd className="font-medium tabular-nums">{formatRupiah(amounts[key])}</dd>
+          <dd className="font-semibold tabular-nums">{formatRupiah(amounts[key])}</dd>
         </div>
       ))}
     </dl>
@@ -99,7 +99,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
         <Link
           href={`/app/w/${weddingId}/anggaran/pembayaran`}
@@ -109,7 +109,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         </Link>
       </header>
 
-      <div className="flex flex-col gap-3 rounded-lg border p-4">
+      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
         <dl className="flex flex-wrap gap-3">
           {stats.map((stat) => (
             <div key={stat.label} className="grow basis-36">
@@ -137,15 +137,20 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         <p className="text-muted-foreground">{t("empty")}</p>
       ) : null}
 
-      {summary.categories.map((category) => {
+      {summary.categories.map((category, index) => {
         const headingId = `category-${category.id}`;
         return (
           <section
             key={category.id}
-            className="flex flex-col gap-3 rounded-lg border p-4"
+            data-bucket={(index % 8) + 1}
+            className="flex flex-col gap-3 rounded-xl border bg-card p-4"
             aria-labelledby={headingId}
           >
-            <h2 id={headingId} className="text-lg font-semibold">
+            <h2
+              id={headingId}
+              className="flex items-center gap-2 rounded-lg bg-bucket-tint px-3 py-2 text-lg font-bold text-bucket-ink"
+            >
+              <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-bucket" />
               {category.name}
             </h2>
             {figures(category)}

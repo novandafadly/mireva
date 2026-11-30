@@ -42,7 +42,7 @@ export default async function RundownPage({ params }: PageProps<"/app/w/[wedding
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">
           {t("lead", { zone: timezoneLabel(wedding.timezone) })}
         </p>

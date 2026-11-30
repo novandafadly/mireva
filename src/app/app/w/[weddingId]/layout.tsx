@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { WeddingNav } from "@/components/wedding-nav";
 
 export default async function WeddingLayout({
   children,
@@ -17,17 +17,7 @@ export default async function WeddingLayout({
   ];
   return (
     <div className="flex flex-col gap-8">
-      <nav aria-label={t("label")} className="-mx-1 flex flex-wrap gap-1 border-b pb-2">
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted"
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
+      <WeddingNav label={t("label")} links={links} />
       {children}
     </div>
   );

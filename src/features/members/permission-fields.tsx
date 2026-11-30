@@ -26,7 +26,7 @@ export function PermissionFields({
               name={`perm_${key}`}
               defaultValue={defaults[key] ?? "none"}
               disabled={disabled}
-              className="h-11 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+              className="h-11 rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
             >
               {ACCESS_LEVELS.map((level) => (
                 <option key={level} value={level}>

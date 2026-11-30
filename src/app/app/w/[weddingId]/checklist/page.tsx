@@ -51,12 +51,12 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
 
       {hasDrafts ? (
-        <p className="rounded-lg border p-3 text-sm" role="note">
+        <p className="rounded-xl border bg-card p-3 text-sm" role="note">
           {t("draftNote")}
         </p>
       ) : null}

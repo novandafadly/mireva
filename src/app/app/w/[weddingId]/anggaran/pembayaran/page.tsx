@@ -77,7 +77,7 @@ export default async function PaymentsPage({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
         <Link
           href={`/app/w/${weddingId}/anggaran`}
@@ -113,7 +113,7 @@ export default async function PaymentsPage({
             </div>
             <ul className="flex flex-col gap-3">
               {payments.map((payment) => (
-                <li key={payment.id} className="flex flex-col gap-2 rounded-lg border p-4">
+                <li key={payment.id} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-medium">{payment.label}</h3>
                     <p className="font-semibold tabular-nums">{formatRupiah(payment.amount)}</p>

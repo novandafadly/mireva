@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import type { RundownItem, RundownSession } from "./schema";
 
 const fieldClass =
-  "rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** Kolom formulir acara rundown, dipakai untuk tambah dan ubah. */
 export function RundownFields({

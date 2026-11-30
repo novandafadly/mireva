@@ -19,7 +19,7 @@ export function AddItemForm({
     {},
   );
   return (
-    <details className="rounded-lg border">
+    <details className="rounded-xl border bg-card">
       <summary className="flex min-h-11 cursor-pointer items-center px-4 font-medium">
         {t("add")}
       </summary>
