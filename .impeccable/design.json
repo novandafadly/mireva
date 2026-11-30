@@ -1,0 +1,636 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T12:42:11.167469Z",
+  "title": "Design System: Mireva",
+  "extensions": {
+    "colorMeta": {
+      "leaf-shell": {
+        "role": "primary",
+        "displayName": "Leaf Shell",
+        "canonical": "oklch(0.3 0.07 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.031 160)",
+          "oklch(0.25 0.041 160)",
+          "oklch(0.35 0.05 160)",
+          "oklch(0.45 0.06 160)",
+          "oklch(0.58 0.067 160)",
+          "oklch(0.72 0.053 160)",
+          "oklch(0.85 0.041 160)",
+          "oklch(0.95 0.018 160)"
+        ]
+      },
+      "leaf-shell-hover": {
+        "role": "primary",
+        "displayName": "Leaf Shell Hover",
+        "canonical": "oklch(0.38 0.07 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.031 160)",
+          "oklch(0.25 0.041 160)",
+          "oklch(0.35 0.05 160)",
+          "oklch(0.45 0.06 160)",
+          "oklch(0.58 0.067 160)",
+          "oklch(0.72 0.053 160)",
+          "oklch(0.85 0.041 160)",
+          "oklch(0.95 0.018 160)"
+        ]
+      },
+      "leaf-shell-line": {
+        "role": "primary",
+        "displayName": "Leaf Shell Line",
+        "canonical": "oklch(0.4 0.07 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.031 160)",
+          "oklch(0.25 0.041 160)",
+          "oklch(0.35 0.05 160)",
+          "oklch(0.45 0.06 160)",
+          "oklch(0.58 0.067 160)",
+          "oklch(0.72 0.053 160)",
+          "oklch(0.85 0.041 160)",
+          "oklch(0.95 0.018 160)"
+        ]
+      },
+      "leaf-shell-ink": {
+        "role": "primary",
+        "displayName": "Leaf Shell Ink",
+        "canonical": "oklch(0.97 0.02 145)",
+        "tonalRamp": [
+          "oklch(0.15 0.009 145)",
+          "oklch(0.25 0.012 145)",
+          "oklch(0.35 0.014 145)",
+          "oklch(0.45 0.017 145)",
+          "oklch(0.58 0.019 145)",
+          "oklch(0.72 0.015 145)",
+          "oklch(0.85 0.012 145)",
+          "oklch(0.95 0.005 145)"
+        ]
+      },
+      "leaf-primary": {
+        "role": "primary",
+        "displayName": "Leaf Primary",
+        "canonical": "oklch(0.4 0.09 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.04 160)",
+          "oklch(0.25 0.052 160)",
+          "oklch(0.35 0.065 160)",
+          "oklch(0.45 0.077 160)",
+          "oklch(0.58 0.086 160)",
+          "oklch(0.72 0.069 160)",
+          "oklch(0.85 0.052 160)",
+          "oklch(0.95 0.022 160)"
+        ]
+      },
+      "leaf-primary-ink": {
+        "role": "primary",
+        "displayName": "Leaf Primary Ink",
+        "canonical": "oklch(0.985 0.01 145)",
+        "tonalRamp": [
+          "oklch(0.15 0.004 145)",
+          "oklch(0.25 0.006 145)",
+          "oklch(0.35 0.007 145)",
+          "oklch(0.45 0.009 145)",
+          "oklch(0.58 0.01 145)",
+          "oklch(0.72 0.008 145)",
+          "oklch(0.85 0.006 145)",
+          "oklch(0.95 0.003 145)"
+        ]
+      },
+      "leaf-focus": {
+        "role": "primary",
+        "displayName": "Leaf Focus",
+        "canonical": "oklch(0.55 0.14 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.062 160)",
+          "oklch(0.25 0.081 160)",
+          "oklch(0.35 0.101 160)",
+          "oklch(0.45 0.12 160)",
+          "oklch(0.58 0.134 160)",
+          "oklch(0.72 0.107 160)",
+          "oklch(0.85 0.081 160)",
+          "oklch(0.95 0.035 160)"
+        ]
+      },
+      "celosia-bloom": {
+        "role": "secondary",
+        "displayName": "Celosia Bloom",
+        "canonical": "oklch(0.52 0.21 350)",
+        "tonalRamp": [
+          "oklch(0.15 0.092 350)",
+          "oklch(0.25 0.122 350)",
+          "oklch(0.35 0.151 350)",
+          "oklch(0.45 0.181 350)",
+          "oklch(0.58 0.201 350)",
+          "oklch(0.72 0.16 350)",
+          "oklch(0.85 0.122 350)",
+          "oklch(0.95 0.052 350)"
+        ]
+      },
+      "celosia-bloom-ink": {
+        "role": "secondary",
+        "displayName": "Celosia Bloom Ink",
+        "canonical": "oklch(0.985 0.01 350)",
+        "tonalRamp": [
+          "oklch(0.15 0.004 350)",
+          "oklch(0.25 0.006 350)",
+          "oklch(0.35 0.007 350)",
+          "oklch(0.45 0.009 350)",
+          "oklch(0.58 0.01 350)",
+          "oklch(0.72 0.008 350)",
+          "oklch(0.85 0.006 350)",
+          "oklch(0.95 0.003 350)"
+        ]
+      },
+      "celosia-selection": {
+        "role": "secondary",
+        "displayName": "Celosia Selection",
+        "canonical": "oklch(0.88 0.1 350)",
+        "tonalRamp": [
+          "oklch(0.15 0.044 350)",
+          "oklch(0.25 0.058 350)",
+          "oklch(0.35 0.072 350)",
+          "oklch(0.45 0.086 350)",
+          "oklch(0.58 0.096 350)",
+          "oklch(0.72 0.076 350)",
+          "oklch(0.85 0.058 350)",
+          "oklch(0.95 0.025 350)"
+        ]
+      },
+      "market-ground": {
+        "role": "neutral",
+        "displayName": "Market Ground",
+        "canonical": "oklch(0.972 0.014 145)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 145)",
+          "oklch(0.25 0.008 145)",
+          "oklch(0.35 0.01 145)",
+          "oklch(0.45 0.012 145)",
+          "oklch(0.58 0.013 145)",
+          "oklch(0.72 0.011 145)",
+          "oklch(0.85 0.008 145)",
+          "oklch(0.95 0.004 145)"
+        ]
+      },
+      "market-ink": {
+        "role": "neutral",
+        "displayName": "Market Ink",
+        "canonical": "oklch(0.24 0.035 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.015 160)",
+          "oklch(0.25 0.02 160)",
+          "oklch(0.35 0.025 160)",
+          "oklch(0.45 0.03 160)",
+          "oklch(0.58 0.034 160)",
+          "oklch(0.72 0.027 160)",
+          "oklch(0.85 0.02 160)",
+          "oklch(0.95 0.009 160)"
+        ]
+      },
+      "stall-white": {
+        "role": "neutral",
+        "displayName": "Stall White",
+        "canonical": "oklch(0.996 0.005 145)",
+        "tonalRamp": [
+          "oklch(0.15 0.002 145)",
+          "oklch(0.25 0.003 145)",
+          "oklch(0.35 0.004 145)",
+          "oklch(0.45 0.004 145)",
+          "oklch(0.58 0.005 145)",
+          "oklch(0.72 0.004 145)",
+          "oklch(0.85 0.003 145)",
+          "oklch(0.95 0.001 145)"
+        ]
+      },
+      "mist-green": {
+        "role": "neutral",
+        "displayName": "Mist Green",
+        "canonical": "oklch(0.93 0.035 145)",
+        "tonalRamp": [
+          "oklch(0.15 0.015 145)",
+          "oklch(0.25 0.02 145)",
+          "oklch(0.35 0.025 145)",
+          "oklch(0.45 0.03 145)",
+          "oklch(0.58 0.034 145)",
+          "oklch(0.72 0.027 145)",
+          "oklch(0.85 0.02 145)",
+          "oklch(0.95 0.009 145)"
+        ]
+      },
+      "mist-green-ink": {
+        "role": "neutral",
+        "displayName": "Mist Green Ink",
+        "canonical": "oklch(0.32 0.07 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.031 160)",
+          "oklch(0.25 0.041 160)",
+          "oklch(0.35 0.05 160)",
+          "oklch(0.45 0.06 160)",
+          "oklch(0.58 0.067 160)",
+          "oklch(0.72 0.053 160)",
+          "oklch(0.85 0.041 160)",
+          "oklch(0.95 0.018 160)"
+        ]
+      },
+      "quiet-green": {
+        "role": "neutral",
+        "displayName": "Quiet Green",
+        "canonical": "oklch(0.945 0.02 145)",
+        "tonalRamp": [
+          "oklch(0.15 0.009 145)",
+          "oklch(0.25 0.012 145)",
+          "oklch(0.35 0.014 145)",
+          "oklch(0.45 0.017 145)",
+          "oklch(0.58 0.019 145)",
+          "oklch(0.72 0.015 145)",
+          "oklch(0.85 0.012 145)",
+          "oklch(0.95 0.005 145)"
+        ]
+      },
+      "quiet-ink": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "oklch(0.46 0.035 155)",
+        "tonalRamp": [
+          "oklch(0.15 0.015 155)",
+          "oklch(0.25 0.02 155)",
+          "oklch(0.35 0.025 155)",
+          "oklch(0.45 0.03 155)",
+          "oklch(0.58 0.034 155)",
+          "oklch(0.72 0.027 155)",
+          "oklch(0.85 0.02 155)",
+          "oklch(0.95 0.009 155)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.89 0.025 148)",
+        "tonalRamp": [
+          "oklch(0.15 0.011 148)",
+          "oklch(0.25 0.014 148)",
+          "oklch(0.35 0.018 148)",
+          "oklch(0.45 0.022 148)",
+          "oklch(0.58 0.024 148)",
+          "oklch(0.72 0.019 148)",
+          "oklch(0.85 0.015 148)",
+          "oklch(0.95 0.006 148)"
+        ]
+      },
+      "field-edge": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "oklch(0.8 0.035 150)",
+        "tonalRamp": [
+          "oklch(0.15 0.015 150)",
+          "oklch(0.25 0.02 150)",
+          "oklch(0.35 0.025 150)",
+          "oklch(0.45 0.03 150)",
+          "oklch(0.58 0.034 150)",
+          "oklch(0.72 0.027 150)",
+          "oklch(0.85 0.02 150)",
+          "oklch(0.95 0.009 150)"
+        ]
+      },
+      "over-budget-red": {
+        "role": "neutral",
+        "displayName": "Over Budget Red",
+        "canonical": "oklch(0.5 0.2 25)",
+        "tonalRamp": [
+          "oklch(0.15 0.088 25)",
+          "oklch(0.25 0.116 25)",
+          "oklch(0.35 0.144 25)",
+          "oklch(0.45 0.172 25)",
+          "oklch(0.58 0.192 25)",
+          "oklch(0.72 0.152 25)",
+          "oklch(0.85 0.116 25)",
+          "oklch(0.95 0.05 25)"
+        ]
+      },
+      "caution-amber": {
+        "role": "neutral",
+        "displayName": "Caution Amber",
+        "canonical": "oklch(0.5 0.12 65)",
+        "tonalRamp": [
+          "oklch(0.15 0.053 65)",
+          "oklch(0.25 0.07 65)",
+          "oklch(0.35 0.086 65)",
+          "oklch(0.45 0.103 65)",
+          "oklch(0.58 0.115 65)",
+          "oklch(0.72 0.091 65)",
+          "oklch(0.85 0.07 65)",
+          "oklch(0.95 0.03 65)"
+        ]
+      },
+      "bucket-1-marigold": {
+        "role": "tertiary",
+        "displayName": "Bucket 1 Marigold",
+        "canonical": "oklch(0.76 0.15 75)",
+        "tonalRamp": [
+          "oklch(0.15 0.066 75)",
+          "oklch(0.25 0.087 75)",
+          "oklch(0.35 0.108 75)",
+          "oklch(0.45 0.129 75)",
+          "oklch(0.58 0.144 75)",
+          "oklch(0.72 0.114 75)",
+          "oklch(0.85 0.087 75)",
+          "oklch(0.95 0.037 75)"
+        ],
+        "bucketInk": "oklch(0.42 0.1 75)",
+        "bucketTint": "oklch(0.95 0.045 75)"
+      },
+      "bucket-2-coral": {
+        "role": "tertiary",
+        "displayName": "Bucket 2 Coral",
+        "canonical": "oklch(0.72 0.16 40)",
+        "tonalRamp": [
+          "oklch(0.15 0.07 40)",
+          "oklch(0.25 0.093 40)",
+          "oklch(0.35 0.115 40)",
+          "oklch(0.45 0.138 40)",
+          "oklch(0.58 0.153 40)",
+          "oklch(0.72 0.122 40)",
+          "oklch(0.85 0.093 40)",
+          "oklch(0.95 0.04 40)"
+        ],
+        "bucketInk": "oklch(0.45 0.14 40)",
+        "bucketTint": "oklch(0.95 0.035 40)"
+      },
+      "bucket-3-celosia": {
+        "role": "tertiary",
+        "displayName": "Bucket 3 Celosia",
+        "canonical": "oklch(0.62 0.21 350)",
+        "tonalRamp": [
+          "oklch(0.15 0.092 350)",
+          "oklch(0.25 0.122 350)",
+          "oklch(0.35 0.151 350)",
+          "oklch(0.45 0.181 350)",
+          "oklch(0.58 0.201 350)",
+          "oklch(0.72 0.16 350)",
+          "oklch(0.85 0.122 350)",
+          "oklch(0.95 0.052 350)"
+        ],
+        "bucketInk": "oklch(0.45 0.19 350)",
+        "bucketTint": "oklch(0.95 0.03 350)"
+      },
+      "bucket-4-orchid": {
+        "role": "tertiary",
+        "displayName": "Bucket 4 Orchid",
+        "canonical": "oklch(0.62 0.18 310)",
+        "tonalRamp": [
+          "oklch(0.15 0.079 310)",
+          "oklch(0.25 0.104 310)",
+          "oklch(0.35 0.13 310)",
+          "oklch(0.45 0.155 310)",
+          "oklch(0.58 0.172 310)",
+          "oklch(0.72 0.137 310)",
+          "oklch(0.85 0.104 310)",
+          "oklch(0.95 0.045 310)"
+        ],
+        "bucketInk": "oklch(0.44 0.17 310)",
+        "bucketTint": "oklch(0.95 0.03 310)"
+      },
+      "bucket-5-delphinium": {
+        "role": "tertiary",
+        "displayName": "Bucket 5 Delphinium",
+        "canonical": "oklch(0.6 0.16 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.07 265)",
+          "oklch(0.25 0.093 265)",
+          "oklch(0.35 0.115 265)",
+          "oklch(0.45 0.138 265)",
+          "oklch(0.58 0.153 265)",
+          "oklch(0.72 0.122 265)",
+          "oklch(0.85 0.093 265)",
+          "oklch(0.95 0.04 265)"
+        ],
+        "bucketInk": "oklch(0.43 0.16 265)",
+        "bucketTint": "oklch(0.95 0.03 265)"
+      },
+      "bucket-6-eucalyptus": {
+        "role": "tertiary",
+        "displayName": "Bucket 6 Eucalyptus",
+        "canonical": "oklch(0.68 0.12 215)",
+        "tonalRamp": [
+          "oklch(0.15 0.053 215)",
+          "oklch(0.25 0.07 215)",
+          "oklch(0.35 0.086 215)",
+          "oklch(0.45 0.103 215)",
+          "oklch(0.58 0.115 215)",
+          "oklch(0.72 0.091 215)",
+          "oklch(0.85 0.07 215)",
+          "oklch(0.95 0.03 215)"
+        ],
+        "bucketInk": "oklch(0.42 0.09 215)",
+        "bucketTint": "oklch(0.95 0.03 215)"
+      },
+      "bucket-7-fern": {
+        "role": "tertiary",
+        "displayName": "Bucket 7 Fern",
+        "canonical": "oklch(0.66 0.15 165)",
+        "tonalRamp": [
+          "oklch(0.15 0.066 165)",
+          "oklch(0.25 0.087 165)",
+          "oklch(0.35 0.108 165)",
+          "oklch(0.45 0.129 165)",
+          "oklch(0.58 0.144 165)",
+          "oklch(0.72 0.114 165)",
+          "oklch(0.85 0.087 165)",
+          "oklch(0.95 0.037 165)"
+        ],
+        "bucketInk": "oklch(0.4 0.1 165)",
+        "bucketTint": "oklch(0.95 0.035 165)"
+      },
+      "bucket-8-lime": {
+        "role": "tertiary",
+        "displayName": "Bucket 8 Lime",
+        "canonical": "oklch(0.74 0.16 120)",
+        "tonalRamp": [
+          "oklch(0.15 0.07 120)",
+          "oklch(0.25 0.093 120)",
+          "oklch(0.35 0.115 120)",
+          "oklch(0.45 0.138 120)",
+          "oklch(0.58 0.153 120)",
+          "oklch(0.72 0.122 120)",
+          "oklch(0.85 0.093 120)",
+          "oklch(0.95 0.04 120)"
+        ],
+        "bucketInk": "oklch(0.4 0.1 120)",
+        "bucketTint": "oklch(0.95 0.045 120)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Countdown days and progress percentage."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section h2 and bucket titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default reading text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, tabs, stat labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 1px 2px oklch(0.3 0.05 160 / 0.06), 0 4px 14px -6px oklch(0.3 0.05 160 / 0.12)",
+        "purpose": "Every Card."
+      },
+      {
+        "name": "auth-lift",
+        "value": "0 8px 24px -12px oklch(0.3 0.05 160 / 0.25)",
+        "purpose": "Auth form card over the shell band."
+      },
+      {
+        "name": "button-rest",
+        "value": "shadow-sm",
+        "purpose": "Primary button."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "translateY(1px) on :active, transition-all",
+        "purpose": "Button press feedback."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation/transition duration 0.01ms under prefers-reduced-motion",
+        "purpose": "Global fallback."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on a form or card.",
+      "html": "<button class=\"ds-btn-primary\">Simpan</button>",
+      "css": ".ds-btn-primary{background:oklch(0.4 0.09 160);color:oklch(0.985 0.01 145);height:40px;padding:0 16px;border:1px solid transparent;border-radius:12px;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 1px 2px rgb(0 0 0/.05);cursor:pointer}.ds-btn-primary:hover{background:oklch(0.4 0.09 160/.9)}.ds-btn-primary:focus-visible{outline:2px solid oklch(0.55 0.14 160);outline-offset:2px}.ds-btn-primary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quieter action beside a primary.",
+      "html": "<button class=\"ds-btn-secondary\">Batal</button>",
+      "css": ".ds-btn-secondary{background:oklch(0.93 0.035 145);color:oklch(0.32 0.07 160);height:40px;padding:0 16px;border:1px solid transparent;border-radius:12px;font:600 14px Figtree,system-ui,sans-serif;cursor:pointer}.ds-btn-secondary:hover{background:oklch(0.9 0.04 145)}.ds-btn-secondary:focus-visible{outline:2px solid oklch(0.55 0.14 160);outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Form field with green edge and ring focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Nama wedding\">",
+      "css": ".ds-input{height:40px;width:220px;padding:4px 12px;border:1px solid oklch(0.8 0.035 150);border-radius:12px;background:oklch(0.996 0.005 145);color:oklch(0.24 0.035 160);font:400 14px Figtree,system-ui,sans-serif;outline:none}.ds-input:focus-visible{border-color:oklch(0.55 0.14 160);box-shadow:0 0 0 3px oklch(0.55 0.14 160/.5)}"
+    },
+    {
+      "name": "Module Tabs",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Pill container; active tab fills leaf green.",
+      "html": "<nav><ul class=\"ds-tabs\"><li><a class=\"ds-tab ds-tab-active\" aria-current=\"page\" href=\"#\">Dasbor</a></li><li><a class=\"ds-tab\" href=\"#\">Checklist</a></li><li><a class=\"ds-tab\" href=\"#\">Anggaran</a></li></ul></nav>",
+      "css": ".ds-tabs{display:flex;gap:4px;list-style:none;margin:0;padding:4px;width:max-content;border:1px solid oklch(0.89 0.025 148);border-radius:16.8px;background:oklch(0.996 0.005 145)}.ds-tab{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font:600 14px Figtree,system-ui,sans-serif;color:oklch(0.46 0.035 155);text-decoration:none}.ds-tab:hover{background:oklch(0.945 0.02 145);color:oklch(0.24 0.035 160)}.ds-tab-active,.ds-tab-active:hover{background:oklch(0.4 0.09 160);color:oklch(0.985 0.01 145)}.ds-tab:focus-visible{outline:2px solid oklch(0.55 0.14 160);outline-offset:2px}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White card, hairline ring, green-tinted shadow.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Ringkasan anggaran</div><div class=\"ds-card-desc\">Total Rp 150.000.000</div></div>",
+      "css": ".ds-card{padding:20px;width:240px;border-radius:16.8px;background:oklch(0.996 0.005 145);color:oklch(0.24 0.035 160);box-shadow:0 1px 2px oklch(0.3 0.05 160/.06),0 4px 14px -6px oklch(0.3 0.05 160/.12),0 0 0 1px oklch(0.89 0.025 148)}.ds-card-title{font:500 16px/1.4 'Bricolage Grotesque',Figtree,sans-serif}.ds-card-desc{margin-top:4px;font:400 14px Figtree,system-ui,sans-serif;color:oklch(0.46 0.035 155);font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Countdown Panel",
+      "kind": "custom",
+      "refersTo": "countdown-panel",
+      "description": "The single filled rose surface on the dashboard.",
+      "html": "<section class=\"ds-countdown\"><h2>Hitung mundur</h2><p class=\"ds-days\">120 hari</p></section>",
+      "css": ".ds-countdown{width:240px;padding:20px;border-radius:16.8px;background:oklch(0.52 0.21 350);color:oklch(0.985 0.01 350)}.ds-countdown h2{margin:0;font:600 14px Figtree,system-ui,sans-serif}.ds-days{margin:4px 0 0;font:700 36px/1.1 'Bricolage Grotesque',Figtree,sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Budget Bucket",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Category card: tinted title bar, dot, usage bar in the bucket hue (marigold shown).",
+      "html": "<div class=\"ds-bucket\"><div class=\"ds-bucket-title\"><span class=\"ds-dot\"></span>Katering</div><div class=\"ds-bar\"><div class=\"ds-bar-fill\"></div></div><p class=\"ds-bucket-note\">Rp 30.000.000 dari Rp 50.000.000</p></div>",
+      "css": ".ds-bucket{--b:oklch(0.76 0.15 75);--b-ink:oklch(0.42 0.1 75);--b-tint:oklch(0.95 0.045 75);width:260px;padding:16px;display:flex;flex-direction:column;gap:12px;border:1px solid oklch(0.89 0.025 148);border-radius:16.8px;background:oklch(0.996 0.005 145)}.ds-bucket-title{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--b-tint);color:var(--b-ink);font:700 18px 'Bricolage Grotesque',Figtree,sans-serif}.ds-dot{width:12px;height:12px;border-radius:999px;background:var(--b)}.ds-bar{height:8px;border-radius:999px;background:oklch(0.945 0.02 145);overflow:hidden}.ds-bar-fill{width:60%;height:100%;border-radius:999px;background:var(--b)}.ds-bucket-note{margin:0;font:400 14px Figtree,system-ui,sans-serif;color:oklch(0.46 0.035 155);font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Pasar Bunga",
+    "overview": "Mireva is a daily work tool that looks like a flower market stall at first light rather than a grey SaaS dashboard. A deep leaf-green shell holds the product name, the active module tab and the primary action. Pale green-white ground sits under clean white cards. A single warm voice, the celosia rose, is spent on the wedding countdown. Eight flower buckets give each budget category its own dot, tinted title bar and usage bar. Dark mode is intentionally absent.",
+    "keyCharacteristics": [
+      "Leaf-green shell over pale green-white ground.",
+      "One rose accent, reserved for the countdown.",
+      "Eight category buckets (fill, ink, tint).",
+      "Bricolage Grotesque headings, Figtree body.",
+      "Soft green-tinted shadows, 12px radius.",
+      "Tabular Rupiah figures."
+    ],
+    "rules": [
+      {
+        "name": "The One Rose Rule",
+        "body": "Celosia Bloom appears once per screen as a filled surface (the countdown), plus caret and selection.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bucket Identity Rule",
+        "body": "A bucket colour marks a budget category and nothing else; dot, tinted title bar and usage bar together. Text on a bucket uses its --b-ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Names Rule",
+        "body": "Components use semantic tokens; raw colour values live only in globals.css.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Every Rupiah amount, count and percentage uses tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "h1 to h3 take Bricolage automatically; everything else Figtree. No third family.",
+        "section": "typography"
+      },
+      {
+        "name": "The Green Shadow Rule",
+        "body": "Shadows are tinted with the shell hue, never neutral black.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do colour budget categories with the bucket trio via data-bucket.",
+      "Do keep the celosia rose to one filled surface per screen.",
+      "Do use tabular numerals and Rupiah formatting for every amount.",
+      "Do keep touch targets at 44px for navigation and 40px for form controls.",
+      "Do pair status colour with a text message."
+    ],
+    "donts": [
+      "Don't fall back to white-and-grey with a single accent.",
+      "Don't use bucket fills as text colour; use --b-ink.",
+      "Don't add dark mode or neutral black shadows.",
+      "Don't use raw oklch values in components; use semantic tokens."
+    ]
+  }
+}
