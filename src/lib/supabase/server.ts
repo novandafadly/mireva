@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { publicEnv } from "@/lib/env";
 
@@ -9,6 +10,15 @@ import { publicEnv } from "@/lib/env";
 export async function createClient() {
   const env = publicEnv();
   const cookieStore = await cookies();
+  // Membuat klien ini sudah membaca jam: createServerClient memasang
+  // onAuthStateChange, lalu auth-js membandingkan masa berlaku sesi dengan
+  // Date.now() di latar belakang. Cache Components melarang itu saat prerender,
+  // termasuk runtime prefetch. io() menghentikan prerender di sini dan langsung
+  // selesai pada request biasa, server action, dan route handler.
+  // Harus sesudah cookies(): bila prerender saat build berhenti sebelum
+  // menyentuh cookies, Next menganggap shell route tidak bergantung pada sesi
+  // dan router berhenti melakukan runtime prefetch.
+  await io();
 
   return createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
