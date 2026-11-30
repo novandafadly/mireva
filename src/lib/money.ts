@@ -16,6 +16,11 @@ export function formatRupiah(amount: number): string {
   return `Rp${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 }
 
+/** Isian awal kolom nominal: "1.500.000". Nol menjadi kosong. */
+export function amountInput(amount: number): string {
+  return amount === 0 ? "" : formatRupiah(amount).slice(2);
+}
+
 /** Membaca masukan pengguna. Mengembalikan null bila bukan nominal Rupiah utuh. */
 export function parseRupiah(input: string): number | null {
   const cleaned = input

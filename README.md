@@ -5,6 +5,7 @@ Nama produk belum final dan hanya ditulis di `src/config/brand.ts`.
 - Kebutuhan: [docs/BRIEF.md](docs/BRIEF.md)
 - Spesifikasi: [docs/SPEC.md](docs/SPEC.md)
 - Keputusan arsitektur: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Supabase self-hosted: [infra/supabase/README.md](infra/supabase/README.md)
 
 ## Menjalankan
 

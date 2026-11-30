@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isCalendarDate, WEDDING_TIMEZONES } from "@/lib/dates";
+import { MAX_AMOUNT, MAX_PAX } from "@/lib/limits";
 import { parseRupiah } from "@/lib/money";
 
 /** Kunci adat yang bisa dipilih di wizard. Template adat menyusul di Fase 2. */
@@ -16,8 +17,6 @@ export const CUSTOM_KEYS = [
 
 export const CEREMONY_KEYS = ["akad", "pemberkatan", "lainnya"] as const;
 export const DATE_MODES = ["exact", "range", "unknown"] as const;
-
-const MAX_GUEST_ESTIMATE = 20_000;
 
 const name = z.string().trim().min(1).max(80);
 const optionalDate = z
@@ -45,7 +44,7 @@ const rupiah = z
   .transform((value, context) => {
     if (value === "") return 0;
     const amount = parseRupiah(value);
-    if (amount === null) {
+    if (amount === null || amount > MAX_AMOUNT) {
       context.addIssue({ code: "custom", message: "invalid_amount" });
       return z.NEVER;
     }
@@ -66,7 +65,7 @@ export const wizardSchema = z
       .transform((values) => [...new Set(values)])
       .pipe(z.array(z.enum(CUSTOM_KEYS)).max(2)),
     ceremony: z.enum(["", ...CEREMONY_KEYS]).transform((value) => (value === "" ? null : value)),
-    guestEstimate: wholeNumber(MAX_GUEST_ESTIMATE),
+    guestEstimate: wholeNumber(MAX_PAX),
     totalBudget: rupiah,
   })
   .transform((input, context) => {

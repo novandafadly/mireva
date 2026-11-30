@@ -6,6 +6,7 @@ import {
   parseRupiah,
   percentUsed,
   sumRupiah,
+  amountInput,
 } from "./money";
 
 describe("assertRupiah", () => {
@@ -140,5 +141,13 @@ describe("percentUsed", () => {
   it("estimasi nol menghasilkan null", () => {
     expect(percentUsed(500, 0)).toBeNull();
     expect(percentUsed(0, 0)).toBeNull();
+  });
+});
+
+describe("amountInput", () => {
+  it("bisa dibaca kembali oleh parseRupiah", () => {
+    expect(amountInput(1_500_000)).toBe("1.500.000");
+    expect(parseRupiah(amountInput(1_500_000))).toBe(1_500_000);
+    expect(amountInput(0)).toBe("");
   });
 });

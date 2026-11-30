@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { AttachmentList } from "@/features/attachments/attachment-list";
+import type { Attachment } from "@/features/attachments/schema";
 import {
   deleteChecklistItem,
   setChecklistStatus,
@@ -22,6 +24,7 @@ export function ItemRow({
   canEdit,
   canSetStatus,
   isMine,
+  attachments,
 }: {
   weddingId: string;
   item: ChecklistItem;
@@ -32,6 +35,7 @@ export function ItemRow({
   canEdit: boolean;
   canSetStatus: boolean;
   isMine: boolean;
+  attachments: Attachment[];
 }) {
   const t = useTranslations("checklist");
   const [statusState, statusAction, savingStatus] = useActionState<ChecklistActionState, FormData>(
@@ -74,6 +78,14 @@ export function ItemRow({
           <p className="text-sm text-muted-foreground">{item.notes}</p>
         ) : null}
       </div>
+
+      <AttachmentList
+        weddingId={weddingId}
+        itemId={item.id}
+        itemTitle={item.title}
+        attachments={attachments}
+        canEdit={canEdit}
+      />
 
       {canSetStatus ? (
         <form action={statusAction} className="flex flex-col gap-3 sm:flex-row sm:items-end">

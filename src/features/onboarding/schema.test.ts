@@ -103,3 +103,26 @@ describe("wizardSchema", () => {
     expect(wizardSchema.safeParse({ ...base, timezone: "Asia/Singapore" }).success).toBe(false);
   });
 });
+
+describe("batas total anggaran", () => {
+  it("menolak total di atas satu triliun", () => {
+    const base = {
+      partnerA: "Rina",
+      partnerB: "Dimas",
+      dateMode: "unknown",
+      dateStart: "",
+      dateEnd: "",
+      city: "",
+      timezone: "Asia/Jakarta",
+      customs: [],
+      ceremony: "",
+      guestEstimate: "300",
+    };
+    expect(wizardSchema.safeParse({ ...base, totalBudget: "1.000.000.000.000" }).success).toBe(
+      true,
+    );
+    expect(wizardSchema.safeParse({ ...base, totalBudget: "1.000.000.000.001" }).success).toBe(
+      false,
+    );
+  });
+});

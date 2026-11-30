@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { fieldClass } from "@/components/form-styles";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { STAGE_ORDER } from "@/templates/general";
@@ -6,8 +7,7 @@ import type { ChecklistItem } from "./schema";
 
 export type AssigneeOption = { id: string; name: string };
 
-export const fieldClass =
-  "rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+export { fieldClass };
 
 /** Kolom formulir tugas, dipakai untuk tambah dan ubah. */
 export function ItemFields({

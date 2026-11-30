@@ -42,15 +42,3 @@ export async function listChecklistRows(weddingId: string): Promise<ChecklistRow
     dueDate: (row.due_date as string | null) ?? null,
   }));
 }
-
-/** Estimasi item berharga tetap. Item per orang dihitung di modul anggaran (1.4). */
-export async function listBudgetEstimates(weddingId: string): Promise<number[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("budget_items")
-    .select("estimated_amount")
-    .eq("wedding_id", weddingId)
-    .eq("pricing_mode", "fixed");
-  if (error) throw new Error(`Gagal memuat anggaran: ${error.message}`);
-  return (data ?? []).map((row) => Number(row.estimated_amount));
-}
