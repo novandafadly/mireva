@@ -27,7 +27,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
 export type NavItem = { key: NavKey; href: string; label: string; group?: string };
 
 /** Anggaran aktif hanya di halamannya sendiri; Pembayaran punya jalur di bawahnya. */
-function isActive(item: NavItem, pathname: string) {
+export function isActive(item: NavItem, pathname: string) {
   if (item.key === "budget") return pathname.replace(/\/$/, "") === item.href;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

@@ -1,5 +1,5 @@
 /** Tag hitung mundur "H-110": jarak tugas ke hari H. */
-export function HTag({ days, title }: { days: number; title: string }) {
+export function HTag({ days, title }: { days: number; title?: string }) {
   if (days < 0) return null;
   return (
     <span

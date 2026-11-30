@@ -26,7 +26,7 @@ export function AddItemForm({
       <form action={formAction} className="flex flex-col gap-4 border-t p-4">
         <ItemFields idPrefix="new-item" assignees={assignees} />
         {state.error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="font-semibold text-soon">
             {t(`errors.${state.error}`)}
           </p>
         ) : null}

@@ -85,7 +85,7 @@ export default async function HomePage() {
                       <span className="flex-1 font-semibold">{t(`sample.items.${key}`)}</span>
                       <span className="inline-flex items-center gap-2 whitespace-nowrap">
                         {index === 0 ? t("sample.dateA") : t("sample.dateB")}
-                        <HTag days={index === 0 ? 110 : 108} title="" />
+                        <HTag days={index === 0 ? 110 : 108} />
                       </span>
                     </li>
                   ))}

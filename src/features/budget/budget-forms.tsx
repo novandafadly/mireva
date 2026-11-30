@@ -22,7 +22,7 @@ function ActionError({ state }: { state: BudgetActionState }) {
   const t = useTranslations("budget.errors");
   if (!state.error) return null;
   return (
-    <p role="alert" className="text-sm text-destructive">
+    <p role="alert" className="font-semibold text-soon">
       {t(state.error)}
     </p>
   );

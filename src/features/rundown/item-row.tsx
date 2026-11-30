@@ -87,7 +87,7 @@ export function RundownRow({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="font-semibold text-soon">
           {t(`errors.${error}`)}
         </p>
       ) : null}

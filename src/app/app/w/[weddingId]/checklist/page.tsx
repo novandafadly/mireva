@@ -6,6 +6,7 @@ import { ProgressBar } from "@/components/progress-bar";
 import { listChecklistAttachments } from "@/features/attachments/queries";
 import { requireUser } from "@/features/auth/session";
 import { AddItemForm } from "@/features/checklist/add-item-form";
+import { StageDetails } from "@/features/checklist/stage-details";
 import { ItemRow } from "@/features/checklist/item-row";
 import { listChecklist } from "@/features/checklist/queries";
 import { groupByStage } from "@/features/checklist/schema";
@@ -83,9 +84,9 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
       {groups.map((group) => {
         const complete = group.done === group.total;
         return (
-          <details
+          <StageDetails
             key={group.stage}
-            open={!complete}
+            defaultOpen={!complete}
             className="group/stage overflow-hidden rounded-2xl border bg-card shadow-card"
           >
             <summary
@@ -159,7 +160,7 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
                 );
               })}
             </ul>
-          </details>
+          </StageDetails>
         );
       })}
     </div>

@@ -72,6 +72,13 @@ export default async function WeddingLayout({
         <Link href="/app" className="font-heading text-xl leading-none font-medium text-white">
           {brand.name}
         </Link>
+        <Link
+          href="/app"
+          aria-label={t("weddings")}
+          className="ml-auto flex size-11 items-center justify-center text-green-text outline-none focus-visible:ring-2 focus-visible:ring-green-label"
+        >
+          <Users aria-hidden="true" className="size-5" strokeWidth={1.5} />
+        </Link>
         <form action={signOut}>
           <button
             type="submit"

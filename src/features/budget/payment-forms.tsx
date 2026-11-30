@@ -25,7 +25,7 @@ function PaymentError({ states }: { states: BudgetActionState[] }) {
   const error = states.find((state) => state.error)?.error;
   if (!error) return null;
   return (
-    <p role="alert" className="text-sm text-destructive">
+    <p role="alert" className="font-semibold text-soon">
       {t(error === "invalidInput" || error === "forbidden" ? error : "generic")}
     </p>
   );

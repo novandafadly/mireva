@@ -185,7 +185,7 @@ export function ItemRow({
       ) : null}
 
       {error ? (
-        <p role="alert" className="font-semibold text-late sm:pl-9">
+        <p role="alert" className="font-semibold text-soon sm:pl-9">
           {t(`errors.${error}`)}
         </p>
       ) : null}

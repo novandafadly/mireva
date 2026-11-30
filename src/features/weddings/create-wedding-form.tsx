@@ -11,7 +11,7 @@ import { timezoneLabel, WEDDING_TIMEZONES } from "@/lib/dates";
 import { createWedding } from "./actions";
 
 const selectClass =
-  "h-12 rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-12 rounded-lg border border-input bg-card px-3 text-base outline-none md:text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 const choiceClass =
   "flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-muted";
 

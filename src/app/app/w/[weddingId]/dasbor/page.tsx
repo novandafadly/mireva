@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { CardTitleLink } from "@/components/card-title-link";
 import { HTag } from "@/components/h-tag";
 import { ProgressBar } from "@/components/progress-bar";
 import { LateLabel } from "@/components/status-label";
@@ -53,13 +52,9 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
       timeZone: "UTC",
     });
   /** Tenggat di kanan baris: terlambat (ikon + hari), atau tanggal dengan tag H-n. */
-  const dueMeta = (
-    date: string,
-    overdue: boolean,
-    lateKey: "focus.lateDays" | "payments.lateDays",
-  ) =>
+  const dueMeta = (date: string, overdue: boolean) =>
     overdue ? (
-      <LateLabel>{t(lateKey, { days: daysBetween(date, today) })}</LateLabel>
+      <LateLabel>{t("lateDays", { days: daysBetween(date, today) })}</LateLabel>
     ) : (
       <span className="inline-flex items-center gap-2 whitespace-nowrap">
         {formatShort(date)}
@@ -104,10 +99,8 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
 
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[7_1_30rem] flex-col gap-5">
-          <Card className="px-4 md:px-6" aria-labelledby="focus">
-            <h2 id="focus" className="font-heading text-lg leading-snug font-medium">
-              {t("focus.label")}
-            </h2>
+          <Card className="px-4 md:px-6">
+            <h2 className="font-heading text-lg leading-snug font-medium">{t("focus.label")}</h2>
             {focus.length === 0 ? (
               <p className="text-muted-foreground">{t("focus.empty")}</p>
             ) : (
@@ -120,7 +113,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                     }`}
                   >
                     <span className="min-w-0 flex-1 font-semibold text-pretty">{item.title}</span>
-                    {dueMeta(item.dueDate, item.overdue, "focus.lateDays")}
+                    {dueMeta(item.dueDate, item.overdue)}
                   </li>
                 ))}
               </ul>
@@ -128,17 +121,13 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
           </Card>
 
           {totals ? (
-            <Card className="px-4 md:px-6" aria-labelledby="payments">
-              <Link
+            <Card className="px-4 md:px-6">
+              <CardTitleLink
                 href={`/app/w/${weddingId}/anggaran/pembayaran`}
-                aria-label={t("payments.open")}
-                className="-my-1 flex min-h-11 items-center gap-1 self-start"
+                label={t("payments.open")}
               >
-                <h2 id="payments" className="font-heading text-lg leading-snug font-medium">
-                  {t("payments.label")}
-                </h2>
-                <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
-              </Link>
+                {t("payments.label")}
+              </CardTitleLink>
               {due.length === 0 ? (
                 <p className="text-muted-foreground">{t("payments.empty")}</p>
               ) : (
@@ -157,19 +146,9 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                         </span>
                       </span>
                       <span className="text-muted-foreground">
-                        {payment.dueDate ? (
-                          payment.overdue ? (
-                            <LateLabel>
-                              {t("payments.lateDays", {
-                                days: daysBetween(payment.dueDate, today),
-                              })}
-                            </LateLabel>
-                          ) : (
-                            dueMeta(payment.dueDate, false, "payments.lateDays")
-                          )
-                        ) : (
-                          t("payments.noDue")
-                        )}
+                        {payment.dueDate
+                          ? dueMeta(payment.dueDate, payment.overdue)
+                          : t("payments.noDue")}
                       </span>
                     </li>
                   ))}
@@ -180,17 +159,10 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
         </div>
 
         <div className="flex min-w-0 flex-[4_1_18rem] flex-col gap-5">
-          <Card className="px-4 md:px-6" aria-labelledby="progress">
-            <Link
-              href={`/app/w/${weddingId}/checklist`}
-              aria-label={t("checklist.open")}
-              className="-my-1 flex min-h-11 items-center gap-1 self-start"
-            >
-              <h2 id="progress" className="font-heading text-lg leading-snug font-medium">
-                {t("checklist.label")}
-              </h2>
-              <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
-            </Link>
+          <Card className="px-4 md:px-6">
+            <CardTitleLink href={`/app/w/${weddingId}/checklist`} label={t("checklist.open")}>
+              {t("checklist.label")}
+            </CardTitleLink>
             {progress.total === 0 ? (
               <p>{t("checklist.empty")}</p>
             ) : (
@@ -215,17 +187,10 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
           </Card>
 
           {totals ? (
-            <Card className="px-4 md:px-6" aria-labelledby="budget">
-              <Link
-                href={`/app/w/${weddingId}/anggaran`}
-                aria-label={t("budget.open")}
-                className="-my-1 flex min-h-11 items-center gap-1 self-start"
-              >
-                <h2 id="budget" className="font-heading text-lg leading-snug font-medium">
-                  {t("budget.label")}
-                </h2>
-                <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
-              </Link>
+            <Card className="px-4 md:px-6">
+              <CardTitleLink href={`/app/w/${weddingId}/anggaran`} label={t("budget.open")}>
+                {t("budget.label")}
+              </CardTitleLink>
               {totals.totalBudget === 0 && totals.estimate === 0 && totals.committed === 0 ? (
                 <p>{t("budget.unset")}</p>
               ) : (

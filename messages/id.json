@@ -17,7 +17,6 @@
     "signUp": "Daftar",
     "sample": {
       "label": "Contoh tampilan Dasbor",
-      "couple": "Sari & Bima",
       "daysLeft": "hari lagi",
       "date": "14 Maret 2027",
       "focus": "Fokus minggu ini",
@@ -28,8 +27,7 @@
       },
       "late": "Terlambat 4 hari",
       "dateA": "24 November",
-      "dateB": "26 November",
-      "timeline": "Posisi hari ini di garis waktu: lewat tahap 12, 9, dan 6 bulan sebelum, menuju tahap 3 bulan sebelum dan hari H"
+      "dateB": "26 November"
     },
     "steps": {
       "title": "Tiga langkah menuju rencana siap",
@@ -263,11 +261,9 @@
     "title": "Dasbor",
     "countdown": {
       "label": "Hitung mundur",
-      "days": "{days, plural, =0 {Hari ini} other {# hari lagi}}",
       "past": "Acara sudah lewat",
       "unset": "Tanggal belum ditentukan",
       "estimate": "Perkiraan, dari awal rentang tanggal",
-      "date": "{date}",
       "unit": "hari lagi",
       "today": "hari ini",
       "dayH": "Hari H",
@@ -298,8 +294,7 @@
       "label": "Fokus minggu ini",
       "empty": "Tidak ada tugas yang jatuh tempo dalam 7 hari.",
       "overdue": "Terlambat",
-      "due": "Tenggat {date}",
-      "lateDays": "Terlambat {days, plural, other {# hari}}"
+      "due": "Tenggat {date}"
     },
     "archived": "Wedding ini diarsipkan dan hanya bisa dibaca.",
     "payments": {
@@ -308,11 +303,10 @@
       "due": "Jatuh tempo {date}",
       "noDue": "Tanpa jatuh tempo",
       "overdue": "Terlambat",
-      "lateDays": "Terlambat {days, plural, other {# hari}}",
       "open": "Buka semua pembayaran"
     },
     "hTag": "{days} hari sebelum hari H",
-    "week": "{from}–{to}"
+    "lateDays": "Terlambat {days, plural, other {# hari}}"
   },
   "checklist": {
     "title": "Checklist",
