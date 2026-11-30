@@ -37,7 +37,7 @@ export function InviteForm({ weddingId }: { weddingId: string }) {
         {(["collaborator", "owner"] as const).map((value) => (
           <label
             key={value}
-            className="flex min-h-11 items-start gap-3 rounded-xl border bg-card p-3"
+            className="flex min-h-11 items-start gap-3 rounded-xl border bg-card shadow-card p-3"
           >
             <input
               type="radio"

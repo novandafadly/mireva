@@ -35,7 +35,7 @@ export function RundownRow({
   const error = editState.error ?? deleteState.error;
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <li className="flex flex-col gap-3 rounded-xl border bg-card shadow-card p-4">
       <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
         <p className="shrink-0 text-sm font-medium tabular-nums sm:w-28">
           {clock ?? <span className="text-muted-foreground">{t("noTime")}</span>}

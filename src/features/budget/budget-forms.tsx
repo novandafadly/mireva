@@ -41,7 +41,7 @@ export function AddCategoryForm({ weddingId }: { weddingId: string }) {
     {},
   );
   return (
-    <form action={action} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <form action={action} className="flex flex-col gap-2 rounded-xl border bg-card shadow-card p-4">
       <Label htmlFor="new-category">{t("name")}</Label>
       <div className="flex gap-2">
         <Input id="new-category" name="name" className="h-11" required maxLength={80} />

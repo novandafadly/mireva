@@ -46,6 +46,12 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   const totals = budget ? summarizeBudget(budget).totals : null;
   const due = budget ? upcomingPayments(budget.payments, today) : [];
   const paymentLabels = new Map(budget?.payments.map((payment) => [payment.id, payment.label]));
+  // Warna ember sama dengan halaman anggaran: posisi kategori dalam daftar.
+  const bucketOf = (budgetItemId: string) => {
+    const categoryId = budget?.items.find((item) => item.id === budgetItemId)?.categoryId;
+    const index = budget?.categories.findIndex((category) => category.id === categoryId) ?? -1;
+    return index < 0 ? undefined : (index % 8) + 1;
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -80,7 +86,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
         </section>
 
         <section
-          className="flex flex-col gap-2 rounded-xl border bg-card p-4"
+          className="flex flex-col gap-2 rounded-xl border bg-card shadow-card p-4"
           aria-labelledby="progress"
         >
           <h2 id="progress" className="text-sm font-medium text-muted-foreground">
@@ -113,7 +119,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
 
       {totals ? (
         <section
-          className="flex flex-col gap-3 rounded-xl border bg-card p-4"
+          className="flex flex-col gap-3 rounded-xl border bg-card shadow-card p-4"
           aria-labelledby="budget"
         >
           <h2 id="budget" className="text-sm font-medium text-muted-foreground">
@@ -172,9 +178,13 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
               {due.map((payment) => (
                 <li
                   key={payment.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card p-3"
+                  data-bucket={bucketOf(payment.budgetItemId)}
+                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card shadow-card p-3"
                 >
-                  <span>{paymentLabels.get(payment.id)}</span>
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-bucket" />
+                    {paymentLabels.get(payment.id)}
+                  </span>
                   <span className="font-medium tabular-nums">{formatRupiah(payment.amount)}</span>
                   <span
                     className={`w-full text-sm ${
@@ -204,7 +214,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
             {focus.map((item) => (
               <li
                 key={item.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card p-3"
+                className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card shadow-card p-3"
               >
                 <span>{item.title}</span>
                 <span

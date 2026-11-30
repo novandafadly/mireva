@@ -45,7 +45,10 @@ export default async function MembersPage({
 
       <ul className="flex flex-col gap-4">
         {members.map((member) => (
-          <li key={member.id} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+          <li
+            key={member.id}
+            className="flex flex-col gap-3 rounded-xl border bg-card shadow-card p-4"
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="font-medium">
                 {member.name || t(`roles.${member.role}`)}
@@ -91,7 +94,7 @@ export default async function MembersPage({
                   return (
                     <li
                       key={invite.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card shadow-card p-4"
                     >
                       <div className="flex min-w-0 flex-col">
                         <span className="font-medium break-all">{invite.email}</span>

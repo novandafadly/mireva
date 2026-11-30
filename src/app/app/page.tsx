@@ -35,7 +35,7 @@ export default async function WeddingsPage() {
             <li key={wedding.id}>
               <Link
                 href={`/app/w/${wedding.id}/dasbor`}
-                className="flex flex-col gap-1 rounded-xl border bg-card p-4 hover:bg-muted"
+                className="flex flex-col gap-1 rounded-xl border bg-card shadow-card p-4 hover:bg-muted"
               >
                 <span className="font-medium">{wedding.displayName}</span>
                 <span className="text-sm text-muted-foreground">

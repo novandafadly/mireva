@@ -49,12 +49,14 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
       {amounts.percentUsed === null ? null : (
         <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-bucket"
+            className={`h-full rounded-full ${amounts.over ? "bg-destructive" : "bg-bucket"}`}
             style={{ width: `${Math.min(100, amounts.percentUsed)}%` }}
           />
         </div>
       )}
-      <p className="text-sm text-muted-foreground">
+      <p
+        className={`text-sm ${amounts.over ? "font-semibold text-destructive" : "text-muted-foreground"}`}
+      >
         {amounts.percentUsed === null
           ? t("usedUnknown")
           : t("used", { percent: amounts.percentUsed })}
@@ -97,7 +99,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
   ];
 
   return (
-    <div className="flex flex-col gap-8">
+    <div data-wide className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
@@ -109,7 +111,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         </Link>
       </header>
 
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+      <div className="flex flex-col gap-3 rounded-xl border bg-card shadow-card p-4">
         <dl className="flex flex-wrap gap-3">
           {stats.map((stat) => (
             <div key={stat.label} className="grow basis-36">
@@ -137,88 +139,90 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         <p className="text-muted-foreground">{t("empty")}</p>
       ) : null}
 
-      {summary.categories.map((category, index) => {
-        const headingId = `category-${category.id}`;
-        return (
-          <section
-            key={category.id}
-            data-bucket={(index % 8) + 1}
-            className="flex flex-col gap-3 rounded-xl border bg-card p-4"
-            aria-labelledby={headingId}
-          >
-            <h2
-              id={headingId}
-              className="flex items-center gap-2 rounded-lg bg-bucket-tint px-3 py-2 text-lg font-bold text-bucket-ink"
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {summary.categories.map((category, index) => {
+          const headingId = `category-${category.id}`;
+          return (
+            <section
+              key={category.id}
+              data-bucket={(index % 8) + 1}
+              className={`flex flex-col gap-3 rounded-xl border bg-card shadow-card p-4 ${category.over ? "border-destructive/60" : ""}`}
+              aria-labelledby={headingId}
             >
-              <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-bucket" />
-              {category.name}
-            </h2>
-            {figures(category)}
-            {usage(category)}
-            {category.over ? (
-              <p className="text-sm font-medium text-destructive">
-                {t("alerts.categoryOver", { amount: formatRupiah(category.overBy) })}
-              </p>
-            ) : null}
+              <h2
+                id={headingId}
+                className="flex items-center gap-2 rounded-lg bg-bucket-tint px-3 py-2 text-lg font-bold text-bucket-ink"
+              >
+                <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-bucket" />
+                {category.name}
+              </h2>
+              {figures(category)}
+              {usage(category)}
+              {category.over ? (
+                <p className="text-sm font-medium text-destructive">
+                  {t("alerts.categoryOver", { amount: formatRupiah(category.overBy) })}
+                </p>
+              ) : null}
 
-            {category.items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("emptyCategory")}</p>
-            ) : (
-              <ul className="flex flex-col divide-y border-t">
-                {category.items.map((line) => {
-                  const item = itemsById.get(line.id)!;
-                  return (
-                    <li key={item.id} className="flex flex-col gap-2 py-3">
-                      <h3 className="font-medium">{item.name}</h3>
-                      {item.pricingMode === "per_pax" ? (
-                        <p className="text-sm text-muted-foreground">
-                          {t("perPax", {
-                            price: formatRupiah(item.unitPrice ?? 0),
-                            pax:
-                              item.paxBasis === "manual"
-                                ? (item.paxManual ?? 0)
-                                : data.guestEstimate,
-                          })}
-                        </p>
-                      ) : null}
-                      {figures(line)}
-                      {line.over ? (
-                        <p className="text-sm font-medium text-destructive">
-                          {t("alerts.itemOver", { amount: formatRupiah(line.overBy) })}
-                        </p>
-                      ) : null}
-                      {item.notes ? <p className="text-sm">{item.notes}</p> : null}
-                      {editable ? (
-                        <ItemControls
-                          weddingId={weddingId}
-                          item={item}
-                          categories={categories}
-                          guestEstimate={data.guestEstimate}
-                        />
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+              {category.items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("emptyCategory")}</p>
+              ) : (
+                <ul className="flex flex-col divide-y border-t">
+                  {category.items.map((line) => {
+                    const item = itemsById.get(line.id)!;
+                    return (
+                      <li key={item.id} className="flex flex-col gap-2 py-3">
+                        <h3 className="font-medium">{item.name}</h3>
+                        {item.pricingMode === "per_pax" ? (
+                          <p className="text-sm text-muted-foreground">
+                            {t("perPax", {
+                              price: formatRupiah(item.unitPrice ?? 0),
+                              pax:
+                                item.paxBasis === "manual"
+                                  ? (item.paxManual ?? 0)
+                                  : data.guestEstimate,
+                            })}
+                          </p>
+                        ) : null}
+                        {figures(line)}
+                        {line.over ? (
+                          <p className="text-sm font-medium text-destructive">
+                            {t("alerts.itemOver", { amount: formatRupiah(line.overBy) })}
+                          </p>
+                        ) : null}
+                        {item.notes ? <p className="text-sm">{item.notes}</p> : null}
+                        {editable ? (
+                          <ItemControls
+                            weddingId={weddingId}
+                            item={item}
+                            categories={categories}
+                            guestEstimate={data.guestEstimate}
+                          />
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
 
-            {editable ? (
-              <>
-                <AddItemForm
-                  weddingId={weddingId}
-                  categoryId={category.id}
-                  categories={categories}
-                  guestEstimate={data.guestEstimate}
-                />
-                <CategoryControls
-                  weddingId={weddingId}
-                  category={{ id: category.id, name: category.name }}
-                />
-              </>
-            ) : null}
-          </section>
-        );
-      })}
+              {editable ? (
+                <>
+                  <AddItemForm
+                    weddingId={weddingId}
+                    categoryId={category.id}
+                    categories={categories}
+                    guestEstimate={data.guestEstimate}
+                  />
+                  <CategoryControls
+                    weddingId={weddingId}
+                    category={{ id: category.id, name: category.name }}
+                  />
+                </>
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

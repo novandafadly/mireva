@@ -56,7 +56,7 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
       </header>
 
       {hasDrafts ? (
-        <p className="rounded-xl border bg-card p-3 text-sm" role="note">
+        <p className="rounded-xl border bg-card shadow-card p-3 text-sm" role="note">
           {t("draftNote")}
         </p>
       ) : null}

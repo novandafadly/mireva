@@ -8,9 +8,9 @@ import { signOut } from "@/features/auth/actions";
 export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const t = await getTranslations("auth");
   return (
-    <>
+    <div className="group/app flex flex-1 flex-col">
       <header className="bg-shell text-shell-foreground">
-        <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 w-full max-w-3xl items-center group-has-[[data-wide]]/app:max-w-5xl justify-between px-4">
           <Link href="/app" className="font-heading text-xl font-bold tracking-tight">
             {brand.name}
           </Link>
@@ -24,9 +24,9 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           </form>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 group-has-[[data-wide]]/app:max-w-5xl px-4 py-8">
         <Suspense fallback={<PageLoading />}>{children}</Suspense>
       </main>
-    </>
+    </div>
   );
 }

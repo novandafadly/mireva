@@ -113,7 +113,10 @@ export default async function PaymentsPage({
             </div>
             <ul className="flex flex-col gap-3">
               {payments.map((payment) => (
-                <li key={payment.id} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+                <li
+                  key={payment.id}
+                  className="flex flex-col gap-2 rounded-xl border bg-card shadow-card p-4"
+                >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-medium">{payment.label}</h3>
                     <p className="font-semibold tabular-nums">{formatRupiah(payment.amount)}</p>
