@@ -115,7 +115,8 @@ delete from storage.objects where bucket_id = 'wedding-files';
 update storage.objects set name = name || '.x' where bucket_id = 'wedding-files';
 select tests.logout();
 select is(
-  (select count(*) from public.attachments)::int, 1, 'izin view tidak bisa menghapus metadata'
+  (select count(*) from public.attachments where wedding_id = :'wedding')::int, 1,
+  'izin view tidak bisa menghapus metadata'
 );
 select is(
   (select count(*) from storage.objects where name in (:'path', :'other_path'))::int, 2,
