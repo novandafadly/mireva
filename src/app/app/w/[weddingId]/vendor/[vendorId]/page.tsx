@@ -1,0 +1,161 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { AttachmentList } from "@/features/attachments/attachment-list";
+import { requireUser } from "@/features/auth/session";
+import { canEdit, canView } from "@/features/members/access";
+import { getVendorDetailData } from "@/features/vendors/queries";
+import { canLinkVendorToBudget } from "@/features/vendors/schema";
+import {
+  EditVendorForm,
+  LinkOfferToBudgetForm,
+  VendorOffersSection,
+} from "@/features/vendors/vendor-forms";
+import { getWeddingContext } from "@/features/weddings/queries";
+import { formatRupiah } from "@/lib/money";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("vendors");
+  return { title: t("title") };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function VendorDetailPage({
+  params,
+}: PageProps<"/app/w/[weddingId]/vendor/[vendorId]">) {
+  const { weddingId, vendorId } = await params;
+  const user = await requireUser(`/app/w/${weddingId}/vendor/${vendorId}`);
+  const context =
+    UUID.test(weddingId) && UUID.test(vendorId)
+      ? await getWeddingContext(weddingId, user.id)
+      : null;
+  if (!context) notFound();
+
+  const t = await getTranslations("vendors");
+  if (!canView(context, "vendors")) {
+    return <p className="text-muted-foreground">{t("noAccess")}</p>;
+  }
+
+  const canViewBudget = canView(context, "budget");
+  const data = await getVendorDetailData(weddingId, vendorId, canViewBudget);
+  if (!data) notFound();
+
+  const editable = canEdit(context, "vendors");
+  const canLinkBudget = canLinkVendorToBudget(context);
+  const categoryName = data.categories.find((cat) => cat.id === data.vendor.categoryId)?.name ?? "";
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href={`/app/w/${weddingId}/vendor`}
+          className="text-sm font-medium text-primary underline underline-offset-4"
+        >
+          ← {t("backToList")}
+        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-heading text-2xl font-semibold">{data.vendor.name}</h1>
+          <span className="rounded-full border border-line bg-card px-3 py-0.5 text-xs font-semibold">
+            {t(`statuses.${data.vendor.status}`)}
+          </span>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {categoryName}
+          {data.vendor.rating !== null
+            ? ` · ${t("ratingValue", { rating: data.vendor.rating })}`
+            : ""}
+        </p>
+      </div>
+
+      {editable ? (
+        <EditVendorForm weddingId={weddingId} vendor={data.vendor} categories={data.categories} />
+      ) : (
+        <section className="flex flex-col gap-2 rounded-xl border border-line bg-card p-5 text-sm">
+          <h2 className="font-heading text-lg font-semibold">{t("form.editTitle")}</h2>
+          {data.vendor.contactName ? <p>{data.vendor.contactName}</p> : null}
+          {data.vendor.phone ? <p>{data.vendor.phone}</p> : null}
+          {data.vendor.email ? <p>{data.vendor.email}</p> : null}
+          {data.vendor.instagram ? <p>{data.vendor.instagram}</p> : null}
+          {data.vendor.website ? <p>{data.vendor.website}</p> : null}
+          {data.vendor.notes ? (
+            <p className="whitespace-pre-line text-muted-foreground">{data.vendor.notes}</p>
+          ) : null}
+        </section>
+      )}
+
+      <VendorOffersSection
+        weddingId={weddingId}
+        vendorId={vendorId}
+        offers={data.offers}
+        canEdit={editable}
+      />
+
+      <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-heading text-lg font-semibold">{t("budgetLink.title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("budgetLink.lead")}</p>
+        </div>
+
+        {canLinkBudget ? (
+          <LinkOfferToBudgetForm
+            weddingId={weddingId}
+            vendor={data.vendor}
+            offers={data.offers}
+            budgetItems={data.budgetItems}
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("budgetLink.needBothPermissions")}</p>
+        )}
+
+        {canViewBudget ? (
+          <div className="border-t border-line pt-4">
+            <h3 className="text-sm font-semibold">{t("budgetLink.linkedPaymentsTitle")}</h3>
+            {data.payments.length === 0 ? (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t("budgetLink.noLinkedPayments")}
+              </p>
+            ) : (
+              <ul className="mt-2 flex flex-col gap-2">
+                {data.payments.map((payment) => (
+                  <li
+                    key={payment.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-background px-3 py-2 text-sm"
+                  >
+                    <div>
+                      <span className="font-medium">{payment.label}</span>
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        {t(`budgetLink.paymentKinds.${payment.kind}`)} ·{" "}
+                        {t(`budgetLink.paymentStatuses.${payment.status}`)}
+                        {payment.dueDate ? ` · ${payment.dueDate}` : ""}
+                      </span>
+                    </div>
+                    <span className="font-semibold tabular-nums">
+                      {formatRupiah(payment.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : null}
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-heading text-lg font-semibold">{t("attachments.title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("attachments.lead")}</p>
+        </div>
+        <AttachmentList
+          weddingId={weddingId}
+          entityType="vendor"
+          entityId={vendorId}
+          entityTitle={data.vendor.name}
+          attachments={data.attachments}
+          canEdit={editable}
+        />
+      </section>
+    </div>
+  );
+}

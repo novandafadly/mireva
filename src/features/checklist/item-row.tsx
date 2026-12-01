@@ -112,8 +112,9 @@ export function ItemRow({
 
       <AttachmentList
         weddingId={weddingId}
-        itemId={item.id}
-        itemTitle={item.title}
+        entityType="checklist_item"
+        entityId={item.id}
+        entityTitle={item.title}
         attachments={attachments}
         canEdit={canEdit}
       />

@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Settings,
+  Store,
   Users,
   Wallet,
   type LucideIcon,
@@ -15,7 +16,14 @@ import {
 import { cn } from "@/lib/utils";
 
 export type NavKey =
-  "dashboard" | "checklist" | "rundown" | "budget" | "payments" | "settings" | "members";
+  | "dashboard"
+  | "checklist"
+  | "rundown"
+  | "budget"
+  | "payments"
+  | "vendors"
+  | "settings"
+  | "members";
 
 const ICONS: Record<NavKey, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -23,6 +31,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   rundown: CalendarClock,
   budget: Wallet,
   payments: CreditCard,
+  vendors: Store,
   settings: Settings,
   members: Users,
 };

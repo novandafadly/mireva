@@ -8,6 +8,19 @@ import { z } from "zod";
 export const ATTACHMENT_BUCKET = "wedding-files";
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
+export const ATTACHMENT_ENTITY_TYPES = ["checklist_item", "vendor"] as const;
+export type AttachmentEntityType = (typeof ATTACHMENT_ENTITY_TYPES)[number];
+export const attachmentEntityTypeSchema = z.enum(ATTACHMENT_ENTITY_TYPES);
+
+const ENTITY_MODULES: Record<AttachmentEntityType, "planning" | "vendors"> = {
+  checklist_item: "planning",
+  vendor: "vendors",
+};
+
+export function attachmentModuleFor(entityType: AttachmentEntityType): "planning" | "vendors" {
+  return ENTITY_MODULES[entityType];
+}
+
 const EXTENSIONS = {
   "application/pdf": ["pdf"],
   "image/jpeg": ["jpg", "jpeg"],
@@ -47,7 +60,17 @@ export function mimeTypeFor(fileName: string, browserType: string): AttachmentMi
   );
 }
 
-export const fileNameSchema = z.string().trim().min(1).max(200);
+/** Tolak karakter kontrol dan pemisah path untuk mencegah header/path injection saat download. */
+const UNSAFE_FILENAME_CHARS = /[\u0000-\u001f\u007f/\\]/;
+
+export const fileNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .refine((value) => !UNSAFE_FILENAME_CHARS.test(value), {
+    message: "invalid_file_name",
+  });
 
 export const uploadRequestSchema = z.object({
   fileName: fileNameSchema,
@@ -60,15 +83,23 @@ export type UploadRequest = z.infer<typeof uploadRequestSchema>;
 /** Nama objek acak: nama file asli hanya disimpan sebagai metadata. */
 export function attachmentPath(
   weddingId: string,
-  itemId: string,
+  entityType: AttachmentEntityType,
+  entityId: string,
   fileId: string,
   mimeType: AttachmentMimeType,
 ): string {
-  return `${weddingId}/planning/${itemId}/${fileId}.${EXTENSIONS[mimeType][0]}`;
+  const moduleName = attachmentModuleFor(entityType);
+  return `${weddingId}/${moduleName}/${entityId}/${fileId}.${EXTENSIONS[mimeType][0]}`;
 }
 
-export function isAttachmentPath(path: string, weddingId: string, itemId: string): boolean {
-  const prefix = `${weddingId}/planning/${itemId}/`;
+export function isAttachmentPath(
+  path: string,
+  weddingId: string,
+  entityType: AttachmentEntityType,
+  entityId: string,
+): boolean {
+  const moduleName = attachmentModuleFor(entityType);
+  const prefix = `${weddingId}/${moduleName}/${entityId}/`;
   return path.startsWith(prefix) && /^[0-9a-f-]{36}\.[a-z]{3,4}$/.test(path.slice(prefix.length));
 }
 

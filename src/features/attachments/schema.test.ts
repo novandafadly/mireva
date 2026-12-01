@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   ALLOWED_MIME_TYPES,
+  attachmentModuleFor,
   attachmentPath,
+  fileNameSchema,
   isAttachmentPath,
   MAX_ATTACHMENT_BYTES,
   mimeTypeFor,
@@ -53,6 +55,23 @@ describe("mimeTypeFor", () => {
   });
 });
 
+describe("fileNameSchema", () => {
+  it("menerima nama berkas normal", () => {
+    expect(fileNameSchema.safeParse("Kontrak Katering 2026.pdf").success).toBe(true);
+  });
+
+  it.each([
+    ["kosong", "   "],
+    ["terlalu panjang", "a".repeat(201)],
+    ["slash path separator", "../etc/passwd"],
+    ["backslash path separator", "folder\\kontrak.pdf"],
+    ["newline control char", "kontrak.pdf\r\nX-Injected: 1"],
+    ["null byte control char", "kontrak\u0000.pdf"],
+  ])("menolak %s", (_label, value) => {
+    expect(fileNameSchema.safeParse(value).success).toBe(false);
+  });
+});
+
 describe("uploadRequestSchema", () => {
   const valid = { fileName: "KTP.pdf", mimeType: "application/pdf", size: 1000 };
 
@@ -66,23 +85,39 @@ describe("uploadRequestSchema", () => {
     ["tipe tidak diizinkan", { ...valid, mimeType: "text/html" }],
     ["nama kosong", { ...valid, fileName: "   " }],
     ["nama terlalu panjang", { ...valid, fileName: "a".repeat(201) }],
+    ["nama berisi path separator", { ...valid, fileName: "a/b.pdf" }],
   ])("menolak %s", (_label, input) => {
     expect(uploadRequestSchema.safeParse(input).success).toBe(false);
   });
 });
 
-describe("path objek", () => {
-  const path = attachmentPath(WEDDING, ITEM, FILE, "application/pdf");
-
-  it("diawali wedding_id dan modul, tanpa nama file asli", () => {
-    expect(path).toBe(`${WEDDING}/planning/${ITEM}/${FILE}.pdf`);
+describe("path objek generik (checklist_item & vendor)", () => {
+  it("memetakan entity_type ke modul Storage", () => {
+    expect(attachmentModuleFor("checklist_item")).toBe("planning");
+    expect(attachmentModuleFor("vendor")).toBe("vendors");
   });
 
-  it("hanya menerima path milik wedding dan tugas yang sama", () => {
-    expect(isAttachmentPath(path, WEDDING, ITEM)).toBe(true);
-    expect(isAttachmentPath(path, ITEM, ITEM)).toBe(false);
-    expect(isAttachmentPath(path, WEDDING, FILE)).toBe(false);
-    expect(isAttachmentPath(`${WEDDING}/planning/${ITEM}/../x.pdf`, WEDDING, ITEM)).toBe(false);
-    expect(isAttachmentPath(`${path}/lagi`, WEDDING, ITEM)).toBe(false);
+  it("membentuk path dengan segmen modul sesuai entity_type", () => {
+    const checklistPath = attachmentPath(WEDDING, "checklist_item", ITEM, FILE, "application/pdf");
+    const vendorPath = attachmentPath(WEDDING, "vendor", ITEM, FILE, "application/pdf");
+
+    expect(checklistPath).toBe(`${WEDDING}/planning/${ITEM}/${FILE}.pdf`);
+    expect(vendorPath).toBe(`${WEDDING}/vendors/${ITEM}/${FILE}.pdf`);
+  });
+
+  it("hanya menerima path milik wedding, modul/entity_type, dan entitas yang sama", () => {
+    const checklistPath = attachmentPath(WEDDING, "checklist_item", ITEM, FILE, "application/pdf");
+    const vendorPath = attachmentPath(WEDDING, "vendor", ITEM, FILE, "application/pdf");
+
+    expect(isAttachmentPath(checklistPath, WEDDING, "checklist_item", ITEM)).toBe(true);
+    expect(isAttachmentPath(vendorPath, WEDDING, "vendor", ITEM)).toBe(true);
+    expect(isAttachmentPath(checklistPath, WEDDING, "vendor", ITEM)).toBe(false);
+    expect(isAttachmentPath(vendorPath, WEDDING, "checklist_item", ITEM)).toBe(false);
+    expect(isAttachmentPath(vendorPath, ITEM, "vendor", ITEM)).toBe(false);
+    expect(isAttachmentPath(vendorPath, WEDDING, "vendor", FILE)).toBe(false);
+    expect(isAttachmentPath(`${WEDDING}/vendors/${ITEM}/../x.pdf`, WEDDING, "vendor", ITEM)).toBe(
+      false,
+    );
+    expect(isAttachmentPath(`${vendorPath}/lagi`, WEDDING, "vendor", ITEM)).toBe(false);
   });
 });

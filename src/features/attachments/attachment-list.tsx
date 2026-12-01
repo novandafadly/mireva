@@ -17,20 +17,23 @@ import {
   MAX_ATTACHMENT_BYTES,
   mimeTypeFor,
   type Attachment,
+  type AttachmentEntityType,
 } from "./schema";
 
 type UploadError = AttachmentError | "tooLarge" | "type" | "empty" | "upload";
 
 export function AttachmentList({
   weddingId,
-  itemId,
-  itemTitle,
+  entityType,
+  entityId,
+  entityTitle,
   attachments,
   canEdit,
 }: {
   weddingId: string;
-  itemId: string;
-  itemTitle: string;
+  entityType: AttachmentEntityType;
+  entityId: string;
+  entityTitle: string;
   attachments: Attachment[];
   canEdit: boolean;
 }) {
@@ -40,35 +43,40 @@ export function AttachmentList({
   return (
     <div className="flex flex-col gap-2">
       {attachments.length > 0 ? (
-        <ul aria-label={t("listLabel", { title: itemTitle })} className="flex flex-col gap-1">
+        <ul aria-label={t("listLabel", { title: entityTitle })} className="flex flex-col gap-1">
           {attachments.map((attachment) => (
             <AttachmentRow
               key={attachment.id}
               weddingId={weddingId}
+              entityType={entityType}
               attachment={attachment}
               canEdit={canEdit}
             />
           ))}
         </ul>
       ) : null}
-      {canEdit ? <UploadField weddingId={weddingId} itemId={itemId} /> : null}
+      {canEdit ? (
+        <UploadField weddingId={weddingId} entityType={entityType} entityId={entityId} />
+      ) : null}
     </div>
   );
 }
 
 function AttachmentRow({
   weddingId,
+  entityType,
   attachment,
   canEdit,
 }: {
   weddingId: string;
+  entityType: AttachmentEntityType;
   attachment: Attachment;
   canEdit: boolean;
 }) {
   const t = useTranslations("attachments");
   const format = useFormatter();
   const [state, deleteAction, deleting] = useActionState<AttachmentActionState>(
-    deleteAttachment.bind(null, weddingId, attachment.id),
+    deleteAttachment.bind(null, weddingId, attachment.id, entityType),
     {},
   );
   const inKilobytes = attachment.sizeBytes < 1024 * 1024;
@@ -102,7 +110,6 @@ function AttachmentRow({
             <Button
               type="submit"
               variant="ghost"
-
               disabled={deleting}
               aria-label={t("deleteLabel", { name: attachment.fileName })}
             >
@@ -120,7 +127,15 @@ function AttachmentRow({
   );
 }
 
-function UploadField({ weddingId, itemId }: { weddingId: string; itemId: string }) {
+function UploadField({
+  weddingId,
+  entityType,
+  entityId,
+}: {
+  weddingId: string;
+  entityType: AttachmentEntityType;
+  entityId: string;
+}) {
   const t = useTranslations("attachments");
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<UploadError | null>(null);
@@ -133,7 +148,7 @@ function UploadField({ weddingId, itemId }: { weddingId: string; itemId: string 
     if (!mimeType) return "type";
 
     try {
-      const prepared = await prepareUpload(weddingId, itemId, {
+      const prepared = await prepareUpload(weddingId, entityType, entityId, {
         fileName: file.name,
         mimeType,
         size: file.size,
@@ -147,14 +162,20 @@ function UploadField({ weddingId, itemId }: { weddingId: string; itemId: string 
         .uploadToSignedUrl(prepared.path, prepared.token, body);
       if (uploadError) return "upload";
 
-      const confirmed = await confirmUpload(weddingId, itemId, prepared.path, file.name);
+      const confirmed = await confirmUpload(
+        weddingId,
+        entityType,
+        entityId,
+        prepared.path,
+        file.name,
+      );
       return confirmed.error ?? null;
     } catch {
       return "upload";
     }
   }
 
-  const id = `attachment-${itemId}`;
+  const id = `attachment-${entityType}-${entityId}`;
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">

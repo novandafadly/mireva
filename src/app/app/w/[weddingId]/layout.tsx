@@ -28,6 +28,12 @@ export default async function WeddingLayout({
       label: t("payments"),
       group: t("groups.money"),
     },
+    {
+      key: "vendors",
+      href: `${base}/vendor`,
+      label: t("vendors"),
+      group: t("groups.money"),
+    },
     { key: "rundown", href: `${base}/rundown`, label: t("rundown"), group: t("groups.day") },
     {
       key: "settings",

@@ -251,6 +251,7 @@
     "checklist": "Checklist",
     "rundown": "Rundown",
     "budget": "Anggaran",
+    "vendors": "Vendor",
     "groups": {
       "plan": "Rencana",
       "money": "Uang",
@@ -636,6 +637,123 @@
           "body": "Kami berupaya menjaga keandalan {brand}, terutama menjelang dan saat Hari H, namun tidak bertanggung jawab atas gangguan jaringan pihak ketiga di luar kendali wajar kami."
         }
       }
+    }
+  },
+  "vendors": {
+    "title": "Vendor",
+    "lead": "Catat kandidat vendor, bandingkan penawaran paket, dan tautkan pilihan final ke anggaran.",
+    "noAccess": "Anda tidak punya izin melihat modul vendor pada wedding ini.",
+    "compareLink": "Bandingkan penawaran",
+    "backToList": "Kembali ke daftar vendor",
+    "empty": "Belum ada vendor tercatat. Tambahkan kandidat vendor pertama Anda.",
+    "noCategories": "Tambahkan kategori anggaran terlebih dahulu sebelum mencatat vendor.",
+    "count": "{count, plural, other {# vendor}}",
+    "offersCount": "{count, plural, other {# penawaran}}",
+    "selectedOffer": "Paket terpilih",
+    "startingFrom": "Mulai {price}",
+    "privateRatingNote": "Rating bersifat pribadi dan tidak pernah dibagikan ke tamu maupun kru.",
+    "ratingValue": "{rating}/5",
+    "unrated": "Belum dinilai",
+    "statuses": {
+      "survey": "Survei",
+      "negotiation": "Negosiasi",
+      "dp": "Sudah DP",
+      "paid": "Lunas",
+      "cancelled": "Dibatalkan"
+    },
+    "filters": {
+      "label": "Saring vendor",
+      "allCategories": "Semua kategori",
+      "allStatuses": "Semua status",
+      "apply": "Terapkan"
+    },
+    "form": {
+      "addTitle": "Tambah vendor",
+      "editTitle": "Informasi vendor",
+      "category": "Kategori",
+      "name": "Nama vendor",
+      "contactName": "Nama kontak / PIC",
+      "phone": "Telepon / WhatsApp",
+      "email": "Email",
+      "instagram": "Instagram",
+      "website": "Situs web (https://...)",
+      "status": "Status",
+      "rating": "Rating pribadi (1–5)",
+      "ratingEmpty": "Tanpa rating",
+      "notes": "Catatan",
+      "addSubmit": "Tambah vendor",
+      "saveSubmit": "Simpan perubahan",
+      "saved": "Perubahan tersimpan.",
+      "delete": "Hapus vendor",
+      "deleteConfirm": "Hapus vendor \"{name}\" beserta semua penawaran dan lampirannya? Tautan pada item anggaran dan pembayaran akan dilepas tanpa menghapus nominalnya."
+    },
+    "offers": {
+      "title": "Penawaran paket",
+      "empty": "Belum ada penawaran tercatat untuk vendor ini.",
+      "addTitle": "Tambah penawaran",
+      "packageName": "Nama paket",
+      "price": "Harga (Rp)",
+      "inclusions": "Rincian termasuk",
+      "notes": "Catatan penawaran",
+      "addSubmit": "Tambah penawaran",
+      "edit": "Ubah",
+      "save": "Simpan",
+      "delete": "Hapus",
+      "deleteConfirm": "Hapus penawaran \"{name}\"?"
+    },
+    "budgetLink": {
+      "title": "Pilih penawaran & tautkan ke anggaran",
+      "lead": "Pilih paket final vendor ini, tautkan ke item anggaran, dan jadwalkan pembayaran jika diperlukan.",
+      "needBothPermissions": "Untuk menautkan penawaran ke anggaran dan membuat jadwal pembayaran, Anda perlu izin ubah pada modul Vendor dan Anggaran.",
+      "noOffers": "Tambahkan minimal satu penawaran terlebih dahulu untuk ditautkan ke anggaran.",
+      "offer": "Penawaran yang dipilih",
+      "budgetItem": "Item anggaran tujuan",
+      "createNewItem": "+ Buat item anggaran baru di kategori ini",
+      "newItemName": "Nama item anggaran baru",
+      "updateEstimate": "Perbarui estimasi item anggaran (mode tetap) mengikuti harga penawaran",
+      "scheduleTitle": "Jadwal pembayaran (opsional)",
+      "scheduleHint": "Isi nominal yang ingin langsung dibuatkan jadwal pembayarannya.",
+      "dpAmount": "Nominal DP (Rp)",
+      "terminAmount": "Nominal Termin (Rp)",
+      "pelunasanAmount": "Nominal Pelunasan (Rp)",
+      "dueDate": "Jatuh tempo",
+      "submit": "Simpan pilihan & tautkan anggaran",
+      "saved": "Penawaran dipilih dan ditautkan ke anggaran.",
+      "linkedPaymentsTitle": "Pembayaran terkait vendor ini",
+      "noLinkedPayments": "Belum ada jadwal pembayaran yang ditautkan ke vendor ini.",
+      "paymentKinds": {
+        "dp": "DP",
+        "termin": "Termin",
+        "pelunasan": "Pelunasan",
+        "lainnya": "Lainnya"
+      },
+      "paymentStatuses": {
+        "scheduled": "Terjadwal",
+        "paid": "Lunas",
+        "cancelled": "Dibatalkan"
+      }
+    },
+    "attachments": {
+      "title": "Dokumen & kontrak vendor",
+      "lead": "Simpan brosur, penawaran PDF, atau kontrak secara privat."
+    },
+    "compare": {
+      "title": "Bandingkan penawaran vendor",
+      "lead": "Tinjau paket, harga, dan rincian beberapa vendor secara berdampingan per kategori.",
+      "empty": "Belum ada vendor pada kategori ini untuk dibandingkan.",
+      "noOffer": "Belum ada penawaran",
+      "vendorColumn": "Vendor",
+      "statusColumn": "Status",
+      "ratingColumn": "Rating pribadi",
+      "packageColumn": "Paket",
+      "priceColumn": "Harga",
+      "inclusionsColumn": "Rincian"
+    },
+    "errors": {
+      "invalidInput": "Periksa kembali isian Anda. Pastikan format email, situs web (https://), harga, dan tanggal benar.",
+      "forbidden": "Anda tidak memiliki izin untuk mengubah data ini atau wedding sedang diarsipkan.",
+      "notFound": "Vendor atau penawaran tidak ditemukan.",
+      "generic": "Terjadi kesalahan. Coba lagi."
     }
   }
 }
