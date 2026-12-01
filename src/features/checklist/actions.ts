@@ -15,6 +15,11 @@ function checklistPath(weddingId: string): string {
   return `/app/w/${weddingId}/checklist`;
 }
 
+function revalidateChecklist(weddingId: string): void {
+  revalidatePath(checklistPath(weddingId));
+  revalidatePath(`/app/w/${weddingId}/dasbor`);
+}
+
 function itemFromForm(formData: FormData) {
   const text = (key: string) => {
     const value = formData.get(key);
@@ -69,7 +74,7 @@ export async function addChecklistItem(
   });
   if (error) return { error: errorKey(error) };
 
-  revalidatePath(checklistPath(weddingId));
+  revalidateChecklist(weddingId);
   return {};
 }
 
@@ -106,7 +111,7 @@ export async function updateChecklistItem(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
-  revalidatePath(checklistPath(weddingId));
+  revalidateChecklist(weddingId);
   return {};
 }
 
@@ -146,8 +151,7 @@ export async function setChecklistStatus(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
-  revalidatePath(checklistPath(weddingId));
-  revalidatePath(`/app/w/${weddingId}/dasbor`);
+  revalidateChecklist(weddingId);
   return {};
 }
 
@@ -182,6 +186,6 @@ export async function deleteChecklistItem(
     supabase,
     (attachments ?? []).map((row) => row.path as string),
   );
-  revalidatePath(checklistPath(weddingId));
+  revalidateChecklist(weddingId);
   return {};
 }

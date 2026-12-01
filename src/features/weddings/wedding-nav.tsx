@@ -8,12 +8,14 @@ import {
   LayoutDashboard,
   ListChecks,
   Settings,
+  Users,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type NavKey = "dashboard" | "checklist" | "rundown" | "budget" | "payments" | "members";
+export type NavKey =
+  "dashboard" | "checklist" | "rundown" | "budget" | "payments" | "settings" | "members";
 
 const ICONS: Record<NavKey, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -21,14 +23,17 @@ const ICONS: Record<NavKey, LucideIcon> = {
   rundown: CalendarClock,
   budget: Wallet,
   payments: CreditCard,
-  members: Settings,
+  settings: Settings,
+  members: Users,
 };
 
 export type NavItem = { key: NavKey; href: string; label: string; group?: string };
 
-/** Anggaran aktif hanya di halamannya sendiri; Pembayaran punya jalur di bawahnya. */
+/** Anggaran & Pengaturan aktif hanya di halamannya sendiri (sub-rute punya item sendiri). */
 export function isActive(item: NavItem, pathname: string) {
-  if (item.key === "budget") return pathname.replace(/\/$/, "") === item.href;
+  if (item.key === "budget" || item.key === "settings") {
+    return pathname.replace(/\/$/, "") === item.href;
+  }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 

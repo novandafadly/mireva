@@ -44,7 +44,10 @@
         "body": "Undang pasangan, keluarga, dan panitia. Setiap orang melihat tugas dan jadwal bagiannya."
       }
     },
-    "closing": "Mulai dari tanggal pernikahan Anda"
+    "closing": "Mulai dari tanggal pernikahan Anda",
+    "legalNav": "Informasi hukum",
+    "privacy": "Kebijakan Privasi",
+    "terms": "Syarat & Ketentuan"
   },
   "auth": {
     "signIn": {
@@ -241,6 +244,7 @@
   },
   "nav": {
     "dashboard": "Dasbor",
+    "settings": "Pengaturan",
     "members": "Anggota",
     "weddings": "Semua wedding",
     "label": "Menu wedding",
@@ -396,7 +400,9 @@
       "noSession": "Tanpa sesi",
       "startsAt": "Tanggal dan jam",
       "durationMin": "Durasi (menit)",
-      "picText": "PIC",
+      "picMember": "PIC anggota",
+      "noPicMember": "Tidak dipilih",
+      "picText": "PIC (catatan/luar panitia)",
       "location": "Lokasi",
       "notes": "Catatan"
     },
@@ -483,7 +489,7 @@
       "invalidInput": "Periksa lagi isian Anda. Nominal ditulis tanpa koma, contoh 1.500.000.",
       "forbidden": "Anda tidak punya izin untuk mengubah anggaran.",
       "duplicate": "Nama kategori itu sudah ada.",
-      "hasPayments": "Tidak bisa dihapus karena sudah punya pembayaran. Hapus atau batalkan pembayarannya dulu.",
+      "hasPayments": "Tidak bisa dihapus karena masih punya catatan pembayaran. Hapus pembayarannya dulu.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
@@ -532,5 +538,104 @@
     },
     "edit": "Ubah",
     "save": "Simpan"
+  },
+  "settings": {
+    "title": "Pengaturan wedding",
+    "lead": "Ubah informasi dasar pernikahan atau arsipkan wedding.",
+    "manageMembers": "Kelola anggota",
+    "ownerOnly": "Hanya owner yang dapat mengubah pengaturan wedding ini.",
+    "fields": {
+      "displayName": "Nama tampilan wedding",
+      "dateMode": "Status tanggal acara"
+    },
+    "save": "Simpan perubahan",
+    "saved": "Pengaturan disimpan.",
+    "errors": {
+      "invalidInput": "Periksa lagi isian Anda. Nama tampilan maksimal 120 karakter.",
+      "forbidden": "Anda tidak punya izin untuk mengubah pengaturan ini.",
+      "generic": "Terjadi kesalahan. Coba lagi."
+    },
+    "archive": {
+      "title": "Arsipkan wedding",
+      "body": "Wedding yang diarsipkan menjadi mode baca-saja sehingga tidak dapat diubah lagi oleh anggota maupun panitia.",
+      "archiveButton": "Arsipkan wedding",
+      "confirmArchive": "Arsipkan wedding ini? Seluruh modul akan menjadi baca-saja sampai diaktifkan lagi.",
+      "archivedTitle": "Wedding diarsipkan",
+      "archivedBody": "Wedding ini sedang dalam mode baca-saja. Aktifkan kembali bila Anda perlu mengubah data.",
+      "unarchiveButton": "Batal arsipkan",
+      "confirmUnarchive": "Aktifkan kembali wedding ini?",
+      "error": "Status wedding belum bisa diubah. Coba lagi."
+    }
+  },
+  "errors": {
+    "boundary": {
+      "title": "Terjadi kesalahan",
+      "body": "Halaman ini gagal dimuat. Coba ulangi beberapa saat lagi.",
+      "retry": "Coba lagi"
+    },
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "body": "Halaman atau wedding yang Anda cari tidak ada, atau Anda tidak memiliki akses ke sana.",
+      "toApp": "Ke dasbor",
+      "toHome": "Ke beranda"
+    }
+  },
+  "legal": {
+    "privacy": {
+      "title": "Kebijakan Privasi",
+      "updated": "Diperbarui 1 Desember 2026",
+      "signIn": "Masuk",
+      "lead": "{brand} berkomitmen melindungi data pribadi Anda sesuai Undang-Undang Perlindungan Data Pribadi (UU PDP).",
+      "sections": {
+        "controller": {
+          "title": "1. Pengendali Data",
+          "body": "Layanan {brand} dikelola secara independen sebagai pengendali data untuk data akun, rencana pernikahan, daftar tamu, dan berkas lampiran yang Anda unggah."
+        },
+        "collected": {
+          "title": "2. Data yang Dikumpulkan dan Minimisasi",
+          "body": "Kami hanya mengumpulkan data yang diperlukan untuk perencanaan pernikahan Anda: nama, alamat email, data rencana/anggaran, serta daftar tamu yang Anda masukkan. Nomor telepon tamu bersifat opsional dan file impor CSV/Excel diproses langsung di browser tanpa mengunggah berkas mentah."
+        },
+        "subprocessors": {
+          "title": "3. Sub-prosesor dan Infrastruktur",
+          "body": "Data disimpan dan diproses menggunakan infrastruktur server OCI (database & aplikasi), Cloudflare & R2 (jaringan, proteksi WAF/Turnstile, penyimpanan media, dan cadangan terenkripsi), Resend (pengiriman email transaksional), Sentry (pelacakan galat tanpa PII), serta Midtrans saat fitur pembayaran paket diaktifkan."
+        },
+        "retention": {
+          "title": "4. Retensi dan Cadangan",
+          "body": "Data pernikahan disimpan selama akun Anda aktif, termasuk saat wedding diarsipkan dalam mode baca-saja. Cadangan terenkripsi disimpan berkala untuk pemulihan bencana dan dihapus otomatis mengikuti siklus retensi."
+        },
+        "rights": {
+          "title": "5. Hak Pemilik Data",
+          "body": "Anda berhak mengakses, memperbaiki, mengekspor, serta meminta penghapusan permanen atas data wedding Anda di {brand}. Saat penghapusan permanen dijalankan, seluruh berkas lampiran dan media terkait dihapus bersama catatan basis data."
+        }
+      }
+    },
+    "terms": {
+      "title": "Syarat & Ketentuan",
+      "updated": "Diperbarui 1 Desember 2026",
+      "signIn": "Masuk",
+      "lead": "Dengan menggunakan {brand}, Anda menyetujui syarat penggunaan berikut.",
+      "sections": {
+        "scope": {
+          "title": "1. Ruang Lingkup Layanan",
+          "body": "{brand} menyediakan perangkat perencanaan pernikahan, undangan digital, RSVP, dan pencatatan hari H. Template checklist, adat, dan administrasi bersifat panduan draf dan wajib diverifikasi ulang ke instansi terkait."
+        },
+        "account": {
+          "title": "2. Akun dan Akses Anggota",
+          "body": "Anda bertanggung jawab menjaga kerahasiaan sandi akun serta izin yang diberikan kepada pasangan, keluarga, dan panitia melalui fitur undangan anggota."
+        },
+        "content": {
+          "title": "3. Konten dan Data Tamu",
+          "body": "Anda menjamin bahwa data tamu, foto, dan berkas yang diunggah telah memiliki persetujuan yang sah dan tidak melanggar hukum maupun hak pihak ketiga."
+        },
+        "payments": {
+          "title": "4. Pembayaran dan Amplop Digital",
+          "body": "{brand} tidak pernah menyimpan atau menyalurkan dana amplop maupun kado dari tamu undangan. Fitur pembayaran gateway hanya digunakan untuk pembelian paket atau add-on layanan oleh pemilik akun."
+        },
+        "liability": {
+          "title": "5. Ketersediaan Layanan",
+          "body": "Kami berupaya menjaga keandalan {brand}, terutama menjelang dan saat Hari H, namun tidak bertanggung jawab atas gangguan jaringan pihak ketiga di luar kendali wajar kami."
+        }
+      }
+    }
   }
 }

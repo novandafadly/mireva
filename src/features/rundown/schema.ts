@@ -24,6 +24,11 @@ export const rundownItemSchema = z.object({
     .refine((value) => value === "" || (/^\d+$/.test(value) && Number(value) <= MAX_DURATION_MIN))
     .transform((value) => (value === "" ? null : Number(value))),
   picText: z.string().trim().max(120),
+  picMemberId: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || z.uuid().safeParse(value).success)
+    .transform(emptyToNull),
   location: z.string().trim().max(200),
   notes: z.string().trim().max(2000),
 });
@@ -38,6 +43,7 @@ export type RundownItem = {
   startsAt: string | null;
   durationMin: number | null;
   picText: string;
+  picMemberId: string | null;
   location: string;
   notes: string;
   sortOrder: number;

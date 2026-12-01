@@ -6,6 +6,7 @@ import { requireUser } from "@/features/auth/session";
 import { revokeInvite } from "@/features/members/actions";
 import { InviteForm } from "@/features/members/invite-form";
 import { MemberControls } from "@/features/members/member-controls";
+import { RemoveOwnerButton } from "@/features/members/owner-remove-button";
 import { listMembers, listPendingInvites } from "@/features/members/queries";
 import { PHASE_ONE_MODULE_KEYS } from "@/features/members/schema";
 import { getWeddingContext } from "@/features/weddings/queries";
@@ -34,6 +35,7 @@ export default async function MembersPage({
     getFormatter(),
     getNow(),
   ]);
+  const ownerCount = members.filter((member) => member.role === "owner").length;
 
   return (
     <div className="flex flex-col gap-10">
@@ -57,7 +59,16 @@ export default async function MembersPage({
               <span className="text-sm text-muted-foreground">{t(`roles.${member.role}`)}</span>
             </div>
             {member.role === "owner" ? (
-              <p className="text-sm text-muted-foreground">{t("ownerAccess")}</p>
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-muted-foreground">{t("ownerAccess")}</p>
+                {canManage && ownerCount > 1 && member.userId !== user.id ? (
+                  <RemoveOwnerButton
+                    weddingId={weddingId}
+                    memberId={member.id}
+                    name={member.name || t("roles.owner")}
+                  />
+                ) : null}
+              </div>
             ) : canManage ? (
               <MemberControls
                 weddingId={weddingId}

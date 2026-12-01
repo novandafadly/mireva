@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/features/auth/session";
 import { getDashboardWedding } from "@/features/dashboard/queries";
 import { canEdit, canView } from "@/features/members/access";
+import { listMembers } from "@/features/members/queries";
 import { AddRundownItemForm } from "@/features/rundown/add-item-form";
 import { RundownRow } from "@/features/rundown/item-row";
 import { listRundown, listSessions } from "@/features/rundown/queries";
@@ -24,18 +25,23 @@ export default async function RundownPage({ params }: PageProps<"/app/w/[wedding
   const context = UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
   if (!context) notFound();
 
-  const t = await getTranslations("rundown");
+  const [t, tMembers] = await Promise.all([getTranslations("rundown"), getTranslations("members")]);
   if (!canView(context, "planning")) {
     return <p className="text-muted-foreground">{t("noAccess")}</p>;
   }
 
-  const [sessions, items, wedding] = await Promise.all([
+  const [sessions, items, wedding, rawMembers] = await Promise.all([
     listSessions(weddingId),
     listRundown(weddingId),
     getDashboardWedding(weddingId),
+    listMembers(weddingId),
   ]);
   if (!wedding) notFound();
 
+  const members = rawMembers.map((member) => ({
+    id: member.id,
+    name: member.name || tMembers(`roles.${member.role}`),
+  }));
   const editable = canEdit(context, "planning");
   const groups = groupBySession(sessions, items);
 
@@ -48,7 +54,9 @@ export default async function RundownPage({ params }: PageProps<"/app/w/[wedding
         </p>
       </header>
 
-      {editable ? <AddRundownItemForm weddingId={weddingId} sessions={sessions} /> : null}
+      {editable ? (
+        <AddRundownItemForm weddingId={weddingId} sessions={sessions} members={members} />
+      ) : null}
 
       {groups.length === 0 ? <p className="text-muted-foreground">{t("empty")}</p> : null}
 
@@ -69,6 +77,7 @@ export default async function RundownPage({ params }: PageProps<"/app/w/[wedding
                     weddingId={weddingId}
                     item={item}
                     sessions={sessions}
+                    members={members}
                     clock={item.startsAt ? formatClock(item.startsAt, wedding.timezone) : null}
                     startsAtLocal={
                       item.startsAt

@@ -4,12 +4,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { RundownItem, RundownSession } from "./schema";
 
+export type RundownMemberOption = { id: string; name: string };
+
 /** Kolom formulir acara rundown, dipakai untuk tambah dan ubah. */
 export function RundownFields({
   idPrefix,
   item,
   startsAtLocal,
   sessions,
+  members = [],
   defaultSessionId,
 }: {
   idPrefix: string;
@@ -17,6 +20,7 @@ export function RundownFields({
   /** Nilai datetime-local di zona wedding. */
   startsAtLocal?: string;
   sessions: RundownSession[];
+  members?: RundownMemberOption[];
   defaultSessionId?: string;
 }) {
   const t = useTranslations("rundown");
@@ -68,10 +72,26 @@ export function RundownFields({
         />
       </div>
       <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-pic-member`}>{t("fields.picMember")}</Label>
+        <select
+          id={`${idPrefix}-pic-member`}
+          name="picMemberId"
+          className={`${fieldClass} h-12`}
+          defaultValue={item?.picMemberId ?? ""}
+        >
+          <option value="">{t("fields.noPicMember")}</option>
+          {members.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-pic`}>{t("fields.picText")}</Label>
         <Input id={`${idPrefix}-pic`} name="picText" maxLength={120} defaultValue={item?.picText} />
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor={`${idPrefix}-location`}>{t("fields.location")}</Label>
         <Input
           id={`${idPrefix}-location`}

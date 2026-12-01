@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CalendarDays, Plus } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,13 +13,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default async function WeddingsPage() {
+export default async function WeddingsPage({ searchParams }: PageProps<"/app">) {
   const user = await requireUser("/app");
-  const [weddings, t, format] = await Promise.all([
+  const [params, weddings, t, format] = await Promise.all([
+    searchParams,
     listMyWeddings(user.id),
     getTranslations("weddings.list"),
     getFormatter(),
   ]);
+
+  if (weddings.length === 1 && params.daftar !== "1") {
+    redirect(`/app/w/${weddings[0]!.id}/dasbor`);
+  }
 
   const now = new Date();
 

@@ -4,15 +4,17 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { addRundownItem, type RundownActionState } from "./actions";
-import { RundownFields } from "./item-fields";
+import { RundownFields, type RundownMemberOption } from "./item-fields";
 import type { RundownSession } from "./schema";
 
 export function AddRundownItemForm({
   weddingId,
   sessions,
+  members = [],
 }: {
   weddingId: string;
   sessions: RundownSession[];
+  members?: RundownMemberOption[];
 }) {
   const t = useTranslations("rundown");
   const [state, formAction, pending] = useActionState<RundownActionState, FormData>(
@@ -25,7 +27,7 @@ export function AddRundownItemForm({
         {t("add")}
       </summary>
       <form action={formAction} className="flex flex-col gap-4 border-t p-4">
-        <RundownFields idPrefix="new-rundown" sessions={sessions} />
+        <RundownFields idPrefix="new-rundown" sessions={sessions} members={members} />
         {state.error ? (
           <p role="alert" className="font-semibold text-soon">
             {t(`errors.${state.error}`)}

@@ -34,6 +34,7 @@ async function rowFromForm(weddingId: string, formData: FormData) {
     startsAt: text("startsAt"),
     durationMin: text("durationMin"),
     picText: text("picText"),
+    picMemberId: text("picMemberId"),
     location: text("location"),
     notes: text("notes"),
   });
@@ -53,6 +54,7 @@ async function rowFromForm(weddingId: string, formData: FormData) {
     starts_at: startsAt,
     duration_min: parsed.data.durationMin,
     pic_text: parsed.data.picText,
+    pic_member_id: parsed.data.picMemberId,
     location: parsed.data.location,
     notes: parsed.data.notes,
   };

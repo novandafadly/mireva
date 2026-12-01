@@ -30,20 +30,26 @@ export default async function WeddingLayout({
     },
     { key: "rundown", href: `${base}/rundown`, label: t("rundown"), group: t("groups.day") },
     {
+      key: "settings",
+      href: `${base}/pengaturan`,
+      label: t("settings"),
+      group: t("groups.settings"),
+    },
+    {
       key: "members",
       href: `${base}/pengaturan/anggota`,
       label: t("members"),
       group: t("groups.settings"),
     },
   ];
-  const bottomKeys = ["dashboard", "checklist", "rundown", "budget", "members"];
+  const bottomKeys = ["dashboard", "checklist", "rundown", "budget", "settings"];
   const bottomItems = bottomKeys.map((key) => sidebarItems.find((item) => item.key === key)!);
 
   return (
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
       <aside className="hidden w-62 shrink-0 flex-col gap-2 bg-green p-4 md:flex md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
         <Link
-          href="/app"
+          href="/app?daftar=1"
           className="flex h-11 items-center px-3 font-heading text-[1.375rem] leading-none font-medium text-white"
         >
           {brand.name}
@@ -53,7 +59,7 @@ export default async function WeddingLayout({
           label={t("menu")}
           footer={
             <>
-              <Link href="/app" className={FOOTER_LINK}>
+              <Link href="/app?daftar=1" className={FOOTER_LINK}>
                 <Users aria-hidden="true" className="size-5" strokeWidth={1.5} />
                 {t("weddings")}
               </Link>
@@ -69,11 +75,14 @@ export default async function WeddingLayout({
       </aside>
 
       <header className="flex h-14 shrink-0 items-center justify-between bg-green pr-2 pl-4 md:hidden">
-        <Link href="/app" className="font-heading text-xl leading-none font-medium text-white">
+        <Link
+          href="/app?daftar=1"
+          className="font-heading text-xl leading-none font-medium text-white"
+        >
           {brand.name}
         </Link>
         <Link
-          href="/app"
+          href="/app?daftar=1"
           aria-label={t("weddings")}
           className="ml-auto flex size-11 items-center justify-center text-green-text outline-none focus-visible:ring-2 focus-visible:ring-green-label"
         >

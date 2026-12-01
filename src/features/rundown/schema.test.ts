@@ -7,6 +7,7 @@ const valid = {
   startsAt: "2027-05-10T08:35",
   durationMin: "20",
   picText: "Pak Hasan",
+  picMemberId: "",
   location: "Masjid",
   notes: "",
 };
@@ -19,9 +20,18 @@ describe("rundownItemSchema", () => {
       startsAt: "2027-05-10T08:35",
       durationMin: 20,
       picText: "Pak Hasan",
+      picMemberId: null,
       location: "Masjid",
       notes: "",
     });
+  });
+
+  it("menerima picMemberId UUID dan menolak bukan UUID", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    expect(rundownItemSchema.parse({ ...valid, picMemberId: id }).picMemberId).toBe(id);
+    expect(rundownItemSchema.safeParse({ ...valid, picMemberId: "bukan-uuid" }).success).toBe(
+      false,
+    );
   });
 
   it("jam dan durasi boleh kosong", () => {
@@ -61,6 +71,7 @@ describe("groupBySession", () => {
     startsAt: null,
     durationMin: null,
     picText: "",
+    picMemberId: null,
     location: "",
     notes: "",
     sortOrder: 0,

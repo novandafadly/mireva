@@ -142,8 +142,16 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="mt-auto border-t border-line-2 px-4 py-5 text-muted-foreground md:px-10">
-        © {brand.name}
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-line-2 px-4 py-5 text-sm text-muted-foreground md:px-10">
+        <span>© {brand.name}</span>
+        <nav className="flex flex-wrap gap-5" aria-label={t("legalNav")}>
+          <Link href="/privasi" className="hover:text-foreground">
+            {t("privacy")}
+          </Link>
+          <Link href="/syarat" className="hover:text-foreground">
+            {t("terms")}
+          </Link>
+        </nav>
       </footer>
     </>
   );

@@ -31,10 +31,11 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   const context = UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
   if (!context) notFound();
 
+  const showPlanning = canView(context, "planning");
   const showBudget = canView(context, "budget");
   const [wedding, checklist, budget, t, format] = await Promise.all([
     getDashboardWedding(weddingId),
-    listChecklistRows(weddingId),
+    showPlanning ? listChecklistRows(weddingId) : Promise.resolve(null),
     showBudget ? getBudgetData(weddingId) : null,
     getTranslations("dashboard"),
     getFormatter(),
@@ -68,8 +69,8 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
     );
 
   const daysLeft = wedding.dateStart ? daysUntil(wedding.dateStart, now, wedding.timezone) : null;
-  const progress = checklistProgress(checklist);
-  const focus = focusThisWeek(checklist, today);
+  const progress = checklist ? checklistProgress(checklist) : null;
+  const focus = checklist ? focusThisWeek(checklist, today) : null;
   const totals = budget ? summarizeBudget(budget).totals : null;
   const due = budget ? upcomingPayments(budget.payments, today) : [];
   const paymentLabels = new Map(budget?.payments.map((payment) => [payment.id, payment.label]));
@@ -99,26 +100,28 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
 
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[7_1_30rem] flex-col gap-5">
-          <Card className="px-4 md:px-6">
-            <h2 className="font-heading text-lg leading-snug font-medium">{t("focus.label")}</h2>
-            {focus.length === 0 ? (
-              <p className="text-muted-foreground">{t("focus.empty")}</p>
-            ) : (
-              <ul>
-                {focus.map((item, index) => (
-                  <li
-                    key={item.id}
-                    className={`flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 ${
-                      index > 0 ? "border-t border-line-2" : ""
-                    }`}
-                  >
-                    <span className="min-w-0 flex-1 font-semibold text-pretty">{item.title}</span>
-                    {dueMeta(item.dueDate, item.overdue)}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+          {focus ? (
+            <Card className="px-4 md:px-6">
+              <h2 className="font-heading text-lg leading-snug font-medium">{t("focus.label")}</h2>
+              {focus.length === 0 ? (
+                <p className="text-muted-foreground">{t("focus.empty")}</p>
+              ) : (
+                <ul>
+                  {focus.map((item, index) => (
+                    <li
+                      key={item.id}
+                      className={`flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 ${
+                        index > 0 ? "border-t border-line-2" : ""
+                      }`}
+                    >
+                      <span className="min-w-0 flex-1 font-semibold text-pretty">{item.title}</span>
+                      {dueMeta(item.dueDate, item.overdue)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ) : null}
 
           {totals ? (
             <Card className="px-4 md:px-6">
@@ -159,32 +162,34 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
         </div>
 
         <div className="flex min-w-0 flex-[4_1_18rem] flex-col gap-5">
-          <Card className="px-4 md:px-6">
-            <CardTitleLink href={`/app/w/${weddingId}/checklist`} label={t("checklist.open")}>
-              {t("checklist.label")}
-            </CardTitleLink>
-            {progress.total === 0 ? (
-              <p>{t("checklist.empty")}</p>
-            ) : (
-              <>
-                <p className="flex items-baseline gap-2">
-                  <span className="font-heading text-[2.5rem] leading-none font-medium">
-                    {progress.done}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {t("checklist.ofTotal", { total: progress.total })}
-                  </span>
-                </p>
-                <ProgressBar
-                  percent={progress.percent}
-                  label={t("checklist.value", { done: progress.done, total: progress.total })}
-                />
-                <p className="text-muted-foreground">
-                  {t("checklist.remaining", { count: progress.total - progress.done })}
-                </p>
-              </>
-            )}
-          </Card>
+          {progress ? (
+            <Card className="px-4 md:px-6">
+              <CardTitleLink href={`/app/w/${weddingId}/checklist`} label={t("checklist.open")}>
+                {t("checklist.label")}
+              </CardTitleLink>
+              {progress.total === 0 ? (
+                <p>{t("checklist.empty")}</p>
+              ) : (
+                <>
+                  <p className="flex items-baseline gap-2">
+                    <span className="font-heading text-[2.5rem] leading-none font-medium">
+                      {progress.done}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {t("checklist.ofTotal", { total: progress.total })}
+                    </span>
+                  </p>
+                  <ProgressBar
+                    percent={progress.percent}
+                    label={t("checklist.value", { done: progress.done, total: progress.total })}
+                  />
+                  <p className="text-muted-foreground">
+                    {t("checklist.remaining", { count: progress.total - progress.done })}
+                  </p>
+                </>
+              )}
+            </Card>
+          ) : null}
 
           {totals ? (
             <Card className="px-4 md:px-6">

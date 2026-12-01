@@ -4,13 +4,14 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { deleteRundownItem, updateRundownItem, type RundownActionState } from "./actions";
-import { RundownFields } from "./item-fields";
+import { RundownFields, type RundownMemberOption } from "./item-fields";
 import type { RundownItem, RundownSession } from "./schema";
 
 export function RundownRow({
   weddingId,
   item,
   sessions,
+  members = [],
   clock,
   startsAtLocal,
   canEdit,
@@ -18,6 +19,7 @@ export function RundownRow({
   weddingId: string;
   item: RundownItem;
   sessions: RundownSession[];
+  members?: RundownMemberOption[];
   /** Jam yang sudah diformat di zona wedding, atau null. */
   clock: string | null;
   startsAtLocal: string | undefined;
@@ -33,6 +35,10 @@ export function RundownRow({
     {},
   );
   const error = editState.error ?? deleteState.error;
+  const picMemberName = item.picMemberId
+    ? (members.find((m) => m.id === item.picMemberId)?.name ?? null)
+    : null;
+  const picLabel = [picMemberName, item.picText].filter(Boolean).join(" · ");
 
   return (
     <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card">
@@ -46,7 +52,7 @@ export function RundownRow({
             {item.durationMin !== null ? (
               <span>{t("duration", { minutes: item.durationMin })}</span>
             ) : null}
-            {item.picText ? <span>{t("pic", { name: item.picText })}</span> : null}
+            {picLabel ? <span>{t("pic", { name: picLabel })}</span> : null}
             {item.location ? <span>{t("location", { place: item.location })}</span> : null}
           </p>
           {item.notes ? <p className="text-sm">{item.notes}</p> : null}
@@ -65,6 +71,7 @@ export function RundownRow({
                 item={item}
                 startsAtLocal={startsAtLocal}
                 sessions={sessions}
+                members={members}
               />
               <Button type="submit" className="sm:self-start" disabled={saving}>
                 {t("save")}

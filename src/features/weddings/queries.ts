@@ -86,3 +86,48 @@ export async function getWeddingContext(
     memberId: data.id as string,
   };
 }
+
+export type WeddingDetails = {
+  id: string;
+  displayName: string;
+  partnerA: string;
+  partnerB: string;
+  dateStart: string | null;
+  dateEnd: string | null;
+  dateIsFinal: boolean;
+  city: string;
+  timezone: WeddingTimezone;
+  guestEstimate: number;
+  totalBudget: number;
+  status: "active" | "archived";
+};
+
+export async function getWeddingDetails(weddingId: string): Promise<WeddingDetails | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("weddings")
+    .select(
+      "id, display_name, partner_a_name, partner_b_name, date_start, date_end, date_is_final, city, timezone, guest_estimate, total_budget, status",
+    )
+    .eq("id", weddingId)
+    .maybeSingle();
+  if (error) throw new Error(`Gagal memuat pengaturan wedding: ${error.message}`);
+  if (!data) return null;
+
+  return {
+    id: data.id as string,
+    displayName: data.display_name as string,
+    partnerA: data.partner_a_name as string,
+    partnerB: data.partner_b_name as string,
+    dateStart: (data.date_start as string | null) ?? null,
+    dateEnd: (data.date_end as string | null) ?? null,
+    dateIsFinal: data.date_is_final as boolean,
+    city: data.city as string,
+    timezone: isWeddingTimezone(data.timezone as string)
+      ? (data.timezone as WeddingTimezone)
+      : DEFAULT_TIMEZONE,
+    guestEstimate: Number(data.guest_estimate),
+    totalBudget: Number(data.total_budget),
+    status: data.status as "active" | "archived",
+  };
+}
