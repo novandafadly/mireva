@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mockRpc = vi.fn();
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/service", () => ({
+  createServiceClient: () => ({ rpc: (...args: unknown[]) => mockRpc(...args) }),
+}));
+
+import { checkRateLimit, checkRateLimits, clientIpFromHeaders } from "./rate-limit";
+
+describe("clientIpFromHeaders", () => {
+  it("memprioritaskan cf-connecting-ip, lalu x-forwarded-for, lalu x-real-ip", () => {
+    const h1 = new Headers({
+      "cf-connecting-ip": "203.0.113.5",
+      "x-forwarded-for": "198.51.100.1, 10.0.0.1",
+    });
+    expect(clientIpFromHeaders(h1)).toBe("203.0.113.5");
+
+    const h2 = new Headers({ "x-forwarded-for": "198.51.100.1, 10.0.0.1" });
+    expect(clientIpFromHeaders(h2)).toBe("198.51.100.1");
+
+    const h3 = new Headers({ "x-real-ip": "192.0.2.9" });
+    expect(clientIpFromHeaders(h3)).toBe("192.0.2.9");
+
+    expect(clientIpFromHeaders(new Headers())).toBe("unknown");
+  });
+});
+
+describe("checkRateLimit & checkRateLimits", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("memanggil wrapper public.rpc_hit_rate_limit dan mengembalikan status allowed", async () => {
+    const resetAt = new Date(Date.now() + 30_000).toISOString();
+    mockRpc.mockResolvedValueOnce({
+      data: [{ allowed: true, current_count: 1, reset_at: resetAt }],
+      error: null,
+    });
+
+    const result = await checkRateLimit({ key: "rsvp:ip:1.2.3.4", limit: 10, windowSeconds: 60 });
+    expect(mockRpc).toHaveBeenCalledWith("rpc_hit_rate_limit", {
+      p_key: "rsvp:ip:1.2.3.4",
+      p_limit: 10,
+      p_window_seconds: 60,
+    });
+    expect(result.allowed).toBe(true);
+    expect(result.currentCount).toBe(1);
+    expect(result.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+  });
+
+  it("berhenti pada aturan pertama yang ditolak di checkRateLimits", async () => {
+    const resetAt = new Date(Date.now() + 45_000).toISOString();
+    mockRpc.mockResolvedValueOnce({
+      data: [{ allowed: false, current_count: 11, reset_at: resetAt }],
+      error: null,
+    });
+
+    const result = await checkRateLimits([
+      { key: "rsvp:ip:1.2.3.4", limit: 10, windowSeconds: 60 },
+      { key: "rsvp:token:abc", limit: 5, windowSeconds: 60 },
+    ]);
+
+    expect(result.allowed).toBe(false);
+    expect(mockRpc).toHaveBeenCalledTimes(1);
+  });
+});

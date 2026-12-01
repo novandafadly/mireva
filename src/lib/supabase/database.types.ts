@@ -161,6 +161,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"guest_messages": {
+                  Row: {
+                    "created_at": string,"display_name": string,"guest_id": string,"id": string,"is_hidden": boolean,"message": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name": string,"guest_id": string,"id"?: string,"is_hidden"?: boolean,"message": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string,"guest_id"?: string,"id"?: string,"is_hidden"?: boolean,"message"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guest_messages_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guest_status"
+      referencedColumns: ["guest_id","wedding_id"]
+    },{
+      foreignKeyName: "guest_messages_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guests"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "guest_messages_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"guest_sessions": {
                   Row: {
                     "created_at": string,"event_session_id": string,"guest_id": string,"wedding_id": string
@@ -221,6 +253,26 @@ isOneToOne: false
       foreignKeyName: "guests_wedding_id_fkey"
       columns: ["wedding_id"]
 isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invitations": {
+                  Row: {
+                    "created_at": string,"id": string,"published_at": string | null,"rsvp_deadline": string | null,"sections": NonNullable<Json>,"slug": string,"status": string,"template_key": string,"theme": NonNullable<Json>,"updated_at": string,"wa_message_template": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"published_at"?: string | null,"rsvp_deadline"?: string | null,"sections"?: NonNullable<Json>,"slug": string,"status"?: string,"template_key"?: string,"theme"?: NonNullable<Json>,"updated_at"?: string,"wa_message_template"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"published_at"?: string | null,"rsvp_deadline"?: string | null,"sections"?: NonNullable<Json>,"slug"?: string,"status"?: string,"template_key"?: string,"theme"?: NonNullable<Json>,"updated_at"?: string,"wa_message_template"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitations_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: true
       referencedRelation: "weddings"
       referencedColumns: ["id"]
     }
@@ -298,6 +350,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"rsvps": {
+                  Row: {
+                    "created_at": string,"event_session_id": string,"guest_id": string,"id": string,"pax_count": number,"responded_at": string,"status": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event_session_id": string,"guest_id": string,"id"?: string,"pax_count": number,"responded_at"?: string,"status": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"event_session_id"?: string,"guest_id"?: string,"id"?: string,"pax_count"?: number,"responded_at"?: string,"status"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rsvps_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guest_status"
+      referencedColumns: ["guest_id","wedding_id"]
+    },{
+      foreignKeyName: "rsvps_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guests"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "rsvps_session_fkey"
+      columns: ["event_session_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "event_sessions"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "rsvps_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"rundown_items": {
                   Row: {
@@ -474,6 +564,20 @@ isOneToOne: false
                            },
 "create_wedding":
 { Args: { "p_ceremony_type"?: string,"p_city"?: string,"p_customs"?: (string)[],"p_date_end"?: string,"p_date_is_final"?: boolean,"p_date_start"?: string,"p_display_name": string,"p_guest_estimate"?: number,"p_partner_a_name": string,"p_partner_b_name": string,"p_plan"?: Json,"p_timezone"?: string,"p_total_budget"?: number }; Returns: string
+                           },
+"rpc_hit_rate_limit":
+{ Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: {
+              "allowed": boolean,"current_count": number,"reset_at": string
+            }[]
+                           },
+"rpc_mark_invitation_opened":
+{ Args: { "p_invite_token": string }; Returns: boolean
+                           },
+"rpc_prune_rate_limits":
+{ Args: { "p_older_than_seconds"?: number }; Returns: number
+                           },
+"rpc_submit_rsvp":
+{ Args: { "p_display_name"?: string,"p_invite_token": string,"p_message"?: string,"p_responses": Json }; Returns: Json
                            }
           }
           Enums: {
