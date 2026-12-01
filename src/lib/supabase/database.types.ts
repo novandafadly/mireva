@@ -141,6 +141,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"guest_groups": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guest_groups_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"guest_sessions": {
+                  Row: {
+                    "created_at": string,"event_session_id": string,"guest_id": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event_session_id": string,"guest_id": string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"event_session_id"?: string,"guest_id"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guest_sessions_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guest_status"
+      referencedColumns: ["guest_id","wedding_id"]
+    },{
+      foreignKeyName: "guest_sessions_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guests"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "guest_sessions_session_fkey"
+      columns: ["event_session_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "event_sessions"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "guest_sessions_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"guests": {
+                  Row: {
+                    "category": string,"created_at": string,"group_id": string | null,"id": string,"invite_token": string,"name": string,"name_normalized": string,"notes": string,"opened_at": string | null,"pax_quota": number,"phone": string | null,"phone_normalized": string | null,"qr_token": string,"sent_at": string | null,"side": string,"source": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string,"created_at"?: string,"group_id"?: string | null,"id"?: string,"invite_token"?: string,"name": string,"name_normalized"?: string,"notes"?: string,"opened_at"?: string | null,"pax_quota"?: number,"phone"?: string | null,"phone_normalized"?: string | null,"qr_token"?: string,"sent_at"?: string | null,"side"?: string,"source"?: string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"group_id"?: string | null,"id"?: string,"invite_token"?: string,"name"?: string,"name_normalized"?: string,"notes"?: string,"opened_at"?: string | null,"pax_quota"?: number,"phone"?: string | null,"phone_normalized"?: string | null,"qr_token"?: string,"sent_at"?: string | null,"side"?: string,"source"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guests_group_fkey"
+      columns: ["group_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guest_groups"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "guests_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"budget_item_id": string,"created_at": string,"due_date": string | null,"id": string,"kind": string,"label": string,"method": string,"notes": string,"paid_at": string | null,"status": string,"updated_at": string,"vendor_id": string | null,"wedding_id": string
@@ -362,7 +446,27 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "guest_status": {
+                  Row: {
+                    "guest_id": string,"status": string | null,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "guest_id"?: string | null,"status"?: never,"wedding_id"?: string | null
+                         }
+                        Update: {
+                           "guest_id"?: string | null,"status"?: never,"wedding_id"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "guests_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "accept_wedding_invite":
