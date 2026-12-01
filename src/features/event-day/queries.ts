@@ -1,0 +1,145 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+
+export type CheckinFeedItem = {
+  id: string;
+  guestId: string;
+  guestName: string;
+  paxQuota: number;
+  eventSessionId: string;
+  sessionName: string;
+  paxActual: number;
+  method: "qr" | "manual" | "walk_in";
+  checkedInAt: string;
+  voidedAt: string | null;
+};
+
+export type EventDayDashboardData = {
+  totalInvitedGuests: number;
+  rsvpAttendingPax: number;
+  sessions: { id: string; name: string }[];
+  checkins: CheckinFeedItem[];
+};
+
+export type CrewAccessItem = {
+  id: string;
+  label: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  failedAttempts: number;
+  lockedUntil: string | null;
+  devices: {
+    id: string;
+    deviceName: string;
+    lastSeenAt: string;
+    revokedAt: string | null;
+  }[];
+};
+
+export async function getEventDayDashboardData(weddingId: string): Promise<EventDayDashboardData> {
+  const supabase = await createClient();
+  const [sessionsRes, guestsRes, rsvpsRes, checkinsRes] = await Promise.all([
+    supabase
+      .from("event_sessions")
+      .select("id, name")
+      .eq("wedding_id", weddingId)
+      .order("sort_order", { ascending: true }),
+    supabase.from("guests").select("id, name, pax_quota").eq("wedding_id", weddingId),
+    supabase
+      .from("rsvps")
+      .select("pax_count, status")
+      .eq("wedding_id", weddingId)
+      .eq("status", "attending"),
+    supabase
+      .from("checkins")
+      .select("id, guest_id, event_session_id, pax_actual, method, checked_in_at, voided_at")
+      .eq("wedding_id", weddingId)
+      .order("received_at", { ascending: false })
+      .limit(200),
+  ]);
+
+  const failed = sessionsRes.error ?? guestsRes.error ?? rsvpsRes.error ?? checkinsRes.error;
+  if (failed) throw new Error(`Gagal memuat data Hari-H: ${failed.message}`);
+
+  const guestMap = new Map(
+    (guestsRes.data ?? []).map((g) => [
+      g.id as string,
+      { name: g.name as string, paxQuota: Number(g.pax_quota) },
+    ]),
+  );
+  const sessionMap = new Map(
+    (sessionsRes.data ?? []).map((s) => [s.id as string, s.name as string]),
+  );
+
+  const rsvpAttendingPax = (rsvpsRes.data ?? []).reduce(
+    (sum, row) => sum + Number(row.pax_count),
+    0,
+  );
+
+  return {
+    totalInvitedGuests: (guestsRes.data ?? []).length,
+    rsvpAttendingPax,
+    sessions: (sessionsRes.data ?? []).map((s) => ({
+      id: s.id as string,
+      name: s.name as string,
+    })),
+    checkins: (checkinsRes.data ?? []).map((row) => {
+      const guest = guestMap.get(row.guest_id as string);
+      return {
+        id: row.id as string,
+        guestId: row.guest_id as string,
+        guestName: guest?.name ?? "Tamu",
+        paxQuota: guest?.paxQuota ?? 1,
+        eventSessionId: row.event_session_id as string,
+        sessionName: sessionMap.get(row.event_session_id as string) ?? "",
+        paxActual: Number(row.pax_actual),
+        method: row.method as CheckinFeedItem["method"],
+        checkedInAt: row.checked_in_at as string,
+        voidedAt: (row.voided_at as string | null) ?? null,
+      };
+    }),
+  };
+}
+
+export async function listCrewAccess(weddingId: string): Promise<CrewAccessItem[]> {
+  const supabase = await createClient();
+  const [accessRes, devicesRes] = await Promise.all([
+    supabase
+      .from("crew_access")
+      .select("id, label, expires_at, revoked_at, failed_attempts, locked_until")
+      .eq("wedding_id", weddingId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("crew_devices")
+      .select("id, crew_access_id, device_name, last_seen_at, revoked_at")
+      .eq("wedding_id", weddingId)
+      .order("last_seen_at", { ascending: false }),
+  ]);
+
+  const failed = accessRes.error ?? devicesRes.error;
+  if (failed) throw new Error(`Gagal memuat akses crew: ${failed.message}`);
+
+  const devicesByAccess = new Map<string, CrewAccessItem["devices"]>();
+  for (const row of devicesRes.data ?? []) {
+    const accessId = row.crew_access_id as string;
+    const item = {
+      id: row.id as string,
+      deviceName: row.device_name as string,
+      lastSeenAt: row.last_seen_at as string,
+      revokedAt: (row.revoked_at as string | null) ?? null,
+    };
+    const list = devicesByAccess.get(accessId);
+    if (list) list.push(item);
+    else devicesByAccess.set(accessId, [item]);
+  }
+
+  return (accessRes.data ?? []).map((row) => ({
+    id: row.id as string,
+    label: row.label as string,
+    expiresAt: row.expires_at as string,
+    revokedAt: (row.revoked_at as string | null) ?? null,
+    failedAttempts: Number(row.failed_attempts),
+    lockedUntil: (row.locked_until as string | null) ?? null,
+    devices: devicesByAccess.get(row.id as string) ?? [],
+  }));
+}

@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { buttonVariants } from "@/components/ui/button";
+import { requireUser } from "@/features/auth/session";
+import { getEventDayDashboardData } from "@/features/event-day/queries";
+import { EventDayRealtimeDashboard } from "@/features/event-day/realtime-dashboard";
+import { canView } from "@/features/members/access";
+import { getWeddingContext } from "@/features/weddings/queries";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("eventDay");
+  return { title: t("title") };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function EventDayPage({ params }: PageProps<"/app/w/[weddingId]/hari-h">) {
+  const { weddingId } = await params;
+  const user = await requireUser(`/app/w/${weddingId}/hari-h`);
+  const context = UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
+  if (!context) notFound();
+
+  const t = await getTranslations("eventDay");
+  if (!canView(context, "event_day")) {
+    return <p className="text-muted-foreground">{t("noAccess")}</p>;
+  }
+
+  const data = await getEventDayDashboardData(weddingId);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-heading text-2xl font-semibold">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("lead")}</p>
+        </div>
+        <Link
+          href={`/app/w/${weddingId}/hari-h/crew`}
+          className={buttonVariants({ variant: "default" })}
+        >
+          {t("crewLink")}
+        </Link>
+      </header>
+
+      <EventDayRealtimeDashboard
+        weddingId={weddingId}
+        initial={data}
+        isOwner={context.role === "owner" && context.status === "active"}
+      />
+    </div>
+  );
+}

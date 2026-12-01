@@ -255,6 +255,7 @@
     "guests": "Tamu",
     "sessions": "Sesi acara",
     "invitation": "Undangan",
+    "eventDay": "Hari H",
     "groups": {
       "plan": "Rencana",
       "money": "Uang",
@@ -1032,6 +1033,116 @@
       "deadline": "Maaf, batas waktu konfirmasi kehadiran sudah lewat.",
       "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
       "generic": "Konfirmasi belum dapat disimpan. Coba lagi."
+    }
+  },
+  "eventDay": {
+    "title": "Check-in Hari H",
+    "lead": "Pantau kehadiran tamu secara langsung (realtime) dan kelola akses perangkat kru penerima tamu.",
+    "noAccess": "Anda tidak punya izin melihat modul Hari H pada wedding ini.",
+    "crewLink": "Kelola link & PIN crew",
+    "backToDashboard": "Kembali ke dasbor Hari H",
+    "realtimeConnected": "Realtime tersambung",
+    "realtimeConnecting": "Menyambungkan pembaruan langsung…",
+    "stats": {
+      "checkedInGuests": "Tamu sudah check-in",
+      "checkedInPax": "Total orang hadir",
+      "rsvpPax": "Perkiraan pax RSVP",
+      "overQuota": "Melebihi kuota"
+    },
+    "feedTitle": "Riwayat check-in terbaru",
+    "feedEmpty": "Belum ada tamu yang melakukan check-in.",
+    "overQuotaBadge": "Kuota {quota} pax",
+    "voidAction": "Batalkan",
+    "voidConfirm": "Batalkan (void) catatan check-in ini? Tamu dapat melakukan check-in kembali setelah dibatalkan.",
+    "methods": {
+      "qr": "Scan QR",
+      "manual": "Cari nama",
+      "walk_in": "Walk-in"
+    },
+    "crew": {
+      "title": "Akses & perangkat crew",
+      "lead": "Buat link dan PIN 6 digit untuk panitia meja penerima tamu. Link otomatis kedaluwarsa 1 hari setelah acara terakhir.",
+      "createTitle": "Buat link akses crew baru",
+      "labelField": "Label pos / meja",
+      "labelPlaceholder": "Contoh: Meja Depan",
+      "createSubmit": "Buat link & PIN",
+      "createdOnceNotice": "Simpan link dan PIN berikut sekarang. PIN hanya ditampilkan satu kali.",
+      "linkLabel": "Tautan crew",
+      "pinLabel": "PIN 6 digit",
+      "empty": "Belum ada link akses crew.",
+      "expiresAt": "Berlaku sampai {date}",
+      "revoked": "Dicabut",
+      "activeDevice": "Aktif",
+      "revokeLink": "Cabut link",
+      "revokeDevice": "Cabut perangkat"
+    },
+    "errors": {
+      "invalidInput": "Periksa kembali isian Anda.",
+      "forbidden": "Anda tidak memiliki izin untuk aksi ini atau wedding sedang diarsipkan.",
+      "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
+  "crew": {
+    "loading": "Memuat mode crew…",
+    "queueCount": "Antrean offline: {count}",
+    "syncNow": "Sinkronkan",
+    "syncing": "Menyinkronkan…",
+    "activeSession": "Sesi aktif",
+    "cachedGuests": "Tamu tersimpan lokal",
+    "checkedInSession": "Sudah check-in sesi ini",
+    "paxActual": "Jumlah orang hadir",
+    "envelopeReceived": "Amplop / kado diterima",
+    "envelopeLabelPlaceholder": "Nomor / tanda amplop (opsional)",
+    "queuedNotice": "Check-in dicatat lokal dan disinkronkan ke server.",
+    "alreadyCheckedInLocal": "{name} sudah tercatat check-in untuk sesi ini.",
+    "duplicateAlert": "Perhatian: tamu sudah check-in sebelumnya oleh {device} ({pax} pax).",
+    "overQuotaConfirm": "Jumlah hadir ({actual} pax) melebihi kuota undangan ({quota} pax). Tetap lanjutkan check-in?",
+    "cameraDenied": "Izin kamera tidak tersedia. Gunakan input kode QR manual di bawah.",
+    "nav": {
+      "home": "Ringkas",
+      "scan": "Scan QR",
+      "search": "Cari",
+      "walk_in": "Walk-in",
+      "gladi": "Gladi"
+    },
+    "login": {
+      "title": "Masuk Mode Crew",
+      "lead": "Masukkan nama perangkat dan PIN 6 digit dari pemilik acara.",
+      "deviceName": "Nama perangkat",
+      "devicePlaceholder": "Contoh: HP Meja 1",
+      "pin": "PIN 6 digit",
+      "submit": "Mulai check-in",
+      "submitting": "Memverifikasi…"
+    },
+    "scan": {
+      "title": "Scan QR Tamu",
+      "startCamera": "Nyalakan kamera",
+      "stopCamera": "Matikan kamera",
+      "manualQrPlaceholder": "Atau tempel kode QR di sini…",
+      "manualSubmit": "Check-in"
+    },
+    "search": {
+      "placeholder": "Cari nama tamu (bekerja offline)…",
+      "checkInNow": "Check-in",
+      "alreadyCheckedIn": "Sudah masuk"
+    },
+    "walkIn": {
+      "title": "Tamu dadakan (Walk-in)",
+      "name": "Nama tamu",
+      "submit": "Catat & check-in"
+    },
+    "gladi": {
+      "title": "Mode Gladi (Latihan)",
+      "banner": "MODE GLADI — 100% lokal di perangkat ini. Tidak ada data yang dikirim ke server.",
+      "simulateCheckin": "Simulasi check-in",
+      "resetGuest": "Reset latihan"
+    },
+    "errors": {
+      "invalidPin": "PIN salah atau tautan tidak valid.",
+      "locked": "Terlalu banyak percobaan PIN salah. Tautan dikunci selama 15 menit.",
+      "expired": "Tautan crew ini sudah kedaluwarsa.",
+      "revoked": "Tautan crew ini telah dicabut oleh pemilik acara.",
+      "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
     }
   }
 }
