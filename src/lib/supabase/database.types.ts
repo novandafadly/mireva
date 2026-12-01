@@ -1,0 +1,435 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "attachments": {
+                  Row: {
+                    "bucket": string,"created_at": string,"entity_id": string,"entity_type": string,"file_name": string,"id": string,"mime_type": string,"path": string,"size_bytes": number,"uploaded_by": string | null,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket"?: string,"created_at"?: string,"entity_id": string,"entity_type": string,"file_name": string,"id"?: string,"mime_type"?: string,"path": string,"size_bytes"?: number,"uploaded_by"?: string | null,"wedding_id": string
+                  }
+                  Update: {
+                    "bucket"?: string,"created_at"?: string,"entity_id"?: string,"entity_type"?: string,"file_name"?: string,"id"?: string,"mime_type"?: string,"path"?: string,"size_bytes"?: number,"uploaded_by"?: string | null,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attachments_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"budget_categories": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"sort_order": number,"template_key": string | null,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"sort_order"?: number,"template_key"?: string | null,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"sort_order"?: number,"template_key"?: string | null,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budget_categories_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"budget_items": {
+                  Row: {
+                    "category_id": string,"created_at": string,"estimated_amount": number,"id": string,"name": string,"notes": string,"pax_basis": string | null,"pax_manual": number | null,"pricing_mode": string,"sort_order": number,"template_key": string | null,"unit_price": number | null,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id": string,"created_at"?: string,"estimated_amount"?: number,"id"?: string,"name": string,"notes"?: string,"pax_basis"?: string | null,"pax_manual"?: number | null,"pricing_mode"?: string,"sort_order"?: number,"template_key"?: string | null,"unit_price"?: number | null,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "category_id"?: string,"created_at"?: string,"estimated_amount"?: number,"id"?: string,"name"?: string,"notes"?: string,"pax_basis"?: string | null,"pax_manual"?: number | null,"pricing_mode"?: string,"sort_order"?: number,"template_key"?: string | null,"unit_price"?: number | null,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budget_items_category_fkey"
+      columns: ["category_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "budget_categories"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "budget_items_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"checklist_items": {
+                  Row: {
+                    "assignee_member_id": string | null,"created_at": string,"description": string,"due_date": string | null,"id": string,"kind": string,"needs_review": boolean,"notes": string,"sort_order": number,"source": string,"stage": string,"status": string,"template_key": string | null,"title": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignee_member_id"?: string | null,"created_at"?: string,"description"?: string,"due_date"?: string | null,"id"?: string,"kind"?: string,"needs_review"?: boolean,"notes"?: string,"sort_order"?: number,"source"?: string,"stage": string,"status"?: string,"template_key"?: string | null,"title": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "assignee_member_id"?: string | null,"created_at"?: string,"description"?: string,"due_date"?: string | null,"id"?: string,"kind"?: string,"needs_review"?: boolean,"notes"?: string,"sort_order"?: number,"source"?: string,"stage"?: string,"status"?: string,"template_key"?: string | null,"title"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checklist_items_assignee_fkey"
+      columns: ["assignee_member_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "wedding_members"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "checklist_items_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_sessions": {
+                  Row: {
+                    "created_at": string,"ends_at": string | null,"id": string,"kind": string,"maps_url": string,"name": string,"sort_order": number,"starts_at": string | null,"updated_at": string,"venue_address": string,"venue_name": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ends_at"?: string | null,"id"?: string,"kind": string,"maps_url"?: string,"name": string,"sort_order"?: number,"starts_at"?: string | null,"updated_at"?: string,"venue_address"?: string,"venue_name"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ends_at"?: string | null,"id"?: string,"kind"?: string,"maps_url"?: string,"name"?: string,"sort_order"?: number,"starts_at"?: string | null,"updated_at"?: string,"venue_address"?: string,"venue_name"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_sessions_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount": number,"budget_item_id": string,"created_at": string,"due_date": string | null,"id": string,"kind": string,"label": string,"method": string,"notes": string,"paid_at": string | null,"status": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"budget_item_id": string,"created_at"?: string,"due_date"?: string | null,"id"?: string,"kind"?: string,"label": string,"method"?: string,"notes"?: string,"paid_at"?: string | null,"status"?: string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"budget_item_id"?: string,"created_at"?: string,"due_date"?: string | null,"id"?: string,"kind"?: string,"label"?: string,"method"?: string,"notes"?: string,"paid_at"?: string | null,"status"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_budget_item_fkey"
+      columns: ["budget_item_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "budget_items"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "payments_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"plans": {
+                  Row: {
+                    "created_at": string,"is_active": boolean,"key": string,"limits": NonNullable<Json>,"name": string,"price_idr": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"is_active"?: boolean,"key": string,"limits": NonNullable<Json>,"name": string,"price_idr"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"is_active"?: boolean,"key"?: string,"limits"?: NonNullable<Json>,"name"?: string,"price_idr"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"platform_admins": {
+                  Row: {
+                    "created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_url": string | null,"created_at": string,"full_name": string,"id": string,"locale": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_url"?: string | null,"created_at"?: string,"full_name"?: string,"id": string,"locale"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "avatar_url"?: string | null,"created_at"?: string,"full_name"?: string,"id"?: string,"locale"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rundown_items": {
+                  Row: {
+                    "created_at": string,"duration_min": number | null,"event_session_id": string | null,"id": string,"location": string,"notes": string,"pic_member_id": string | null,"pic_text": string,"sort_order": number,"starts_at": string | null,"template_key": string | null,"title": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"duration_min"?: number | null,"event_session_id"?: string | null,"id"?: string,"location"?: string,"notes"?: string,"pic_member_id"?: string | null,"pic_text"?: string,"sort_order"?: number,"starts_at"?: string | null,"template_key"?: string | null,"title": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"duration_min"?: number | null,"event_session_id"?: string | null,"id"?: string,"location"?: string,"notes"?: string,"pic_member_id"?: string | null,"pic_text"?: string,"sort_order"?: number,"starts_at"?: string | null,"template_key"?: string | null,"title"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rundown_items_pic_fkey"
+      columns: ["pic_member_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "wedding_members"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "rundown_items_session_fkey"
+      columns: ["event_session_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "event_sessions"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "rundown_items_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"wedding_invites": {
+                  Row: {
+                    "accepted_at": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"permissions": NonNullable<Json>,"revoked_at": string | null,"role": string,"token_hash": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"permissions"?: NonNullable<Json>,"revoked_at"?: string | null,"role": string,"token_hash": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"permissions"?: NonNullable<Json>,"revoked_at"?: string | null,"role"?: string,"token_hash"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wedding_invites_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"wedding_members": {
+                  Row: {
+                    "created_at": string,"display_name": string,"id": string,"permissions": NonNullable<Json>,"role": string,"updated_at": string,"user_id": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name"?: string,"id"?: string,"permissions"?: NonNullable<Json>,"role": string,"updated_at"?: string,"user_id": string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string,"id"?: string,"permissions"?: NonNullable<Json>,"role"?: string,"updated_at"?: string,"user_id"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wedding_members_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"weddings": {
+                  Row: {
+                    "archived_at": string | null,"ceremony_type": string | null,"city": string,"created_at": string,"created_by": string | null,"customs": (string)[],"date_end": string | null,"date_is_final": boolean,"date_start": string | null,"display_name": string,"guest_estimate": number,"guest_quota_bride": number | null,"guest_quota_groom": number | null,"id": string,"limits": NonNullable<Json>,"partner_a_name": string,"partner_b_name": string,"plan": string,"status": string,"timezone": string,"total_budget": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"ceremony_type"?: string | null,"city"?: string,"created_at"?: string,"created_by"?: string | null,"customs"?: (string)[],"date_end"?: string | null,"date_is_final"?: boolean,"date_start"?: string | null,"display_name": string,"guest_estimate"?: number,"guest_quota_bride"?: number | null,"guest_quota_groom"?: number | null,"id"?: string,"limits": NonNullable<Json>,"partner_a_name": string,"partner_b_name": string,"plan": string,"status"?: string,"timezone"?: string,"total_budget"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"ceremony_type"?: string | null,"city"?: string,"created_at"?: string,"created_by"?: string | null,"customs"?: (string)[],"date_end"?: string | null,"date_is_final"?: boolean,"date_start"?: string | null,"display_name"?: string,"guest_estimate"?: number,"guest_quota_bride"?: number | null,"guest_quota_groom"?: number | null,"id"?: string,"limits"?: NonNullable<Json>,"partner_a_name"?: string,"partner_b_name"?: string,"plan"?: string,"status"?: string,"timezone"?: string,"total_budget"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weddings_plan_fkey"
+      columns: ["plan"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["key"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "accept_wedding_invite":
+{ Args: { "p_token_hash": string }; Returns: string
+                           },
+"create_wedding":
+{ Args: { "p_ceremony_type"?: string,"p_city"?: string,"p_customs"?: (string)[],"p_date_end"?: string,"p_date_is_final"?: boolean,"p_date_start"?: string,"p_display_name": string,"p_guest_estimate"?: number,"p_partner_a_name": string,"p_partner_b_name": string,"p_plan"?: Json,"p_timezone"?: string,"p_total_budget"?: number }; Returns: string
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            
+          }
+        }
+} as const

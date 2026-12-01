@@ -6,6 +6,9 @@ on:
     branches: [main, "claude/**"]
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   # Di main jangan membatalkan deploy yang sedang jalan.
@@ -44,6 +47,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec supabase db start
+      - run: pnpm exec supabase db advisors
+      - name: Cek drift database.types.ts
+        run: |
+          pnpm db:types
+          git diff --exit-code src/lib/supabase/database.types.ts
       - run: pnpm test:db
 
   # Deploy ke server sendiri hanya setelah check dan database lulus, dan hanya
