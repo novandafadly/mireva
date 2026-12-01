@@ -1,0 +1,346 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { importGuestsBatch, type GuestActionState } from "./actions";
+import {
+  guessColumnMapping,
+  mapParsedRows,
+  parseCsvText,
+  parseExcelArrayBuffer,
+  type ColumnField,
+  type ColumnMapping,
+  type ParsedSheet,
+} from "./import-parser";
+import type { EventSessionDetail } from "./queries";
+import { detectImportDuplicates } from "./schema";
+
+const MAPPING_FIELDS: ColumnField[] = [
+  "name",
+  "phone",
+  "groupName",
+  "category",
+  "side",
+  "paxQuota",
+  "notes",
+];
+
+export function GuestImportClient({
+  weddingId,
+  existing,
+  sessions,
+}: {
+  weddingId: string;
+  existing: { nameNormalized: string; phoneNormalized: string | null }[];
+  sessions: EventSessionDetail[];
+}) {
+  const t = useTranslations("guests");
+  const [sheet, setSheet] = useState<ParsedSheet | null>(null);
+  const [mapping, setMapping] = useState<ColumnMapping | null>(null);
+  const [excludedIndexes, setExcludedIndexes] = useState<Set<number>>(new Set());
+  const [selectedSessions, setSelectedSessions] = useState<Set<string>>(
+    () => new Set(sessions.map((s) => s.id)),
+  );
+  const [parseError, setParseError] = useState(false);
+  const [parsing, setParsing] = useState(false);
+  const [result, setResult] = useState<GuestActionState | null>(null);
+  const [importing, startImport] = useTransition();
+
+  const mapped = useMemo(() => {
+    if (!sheet || !mapping) return [];
+    const rows = mapParsedRows(sheet.rows, mapping);
+    const dupFlags = detectImportDuplicates(
+      rows.map((r) => r.data),
+      existing,
+    );
+    return rows.map((row, idx) => ({
+      ...row,
+      duplicate: dupFlags[idx] ?? null,
+    }));
+  }, [sheet, mapping, existing]);
+
+  const counts = useMemo(() => {
+    let duplicates = 0;
+    let invalid = 0;
+    let ready = 0;
+    mapped.forEach((row, index) => {
+      if (row.error) {
+        invalid += 1;
+        return;
+      }
+      if (row.duplicate) duplicates += 1;
+      if (!excludedIndexes.has(index)) ready += 1;
+    });
+    return { total: mapped.length, duplicates, invalid, ready };
+  }, [mapped, excludedIndexes]);
+
+  async function handleFileChange(file: File | undefined) {
+    if (!file) return;
+    setParseError(false);
+    setResult(null);
+    setParsing(true);
+    try {
+      const lower = file.name.toLowerCase();
+      let parsed: ParsedSheet;
+      if (lower.endsWith(".xlsx")) {
+        const buffer = await file.arrayBuffer();
+        parsed = await parseExcelArrayBuffer(buffer);
+      } else {
+        const text = await file.text();
+        parsed = parseCsvText(text);
+      }
+      if (parsed.headers.length === 0) {
+        setParseError(true);
+        setSheet(null);
+        setMapping(null);
+      } else {
+        const guessed = guessColumnMapping(parsed.headers);
+        setSheet(parsed);
+        setMapping(guessed);
+        // Secara bawaan, lewati baris duplikat (user tetap bisa menyertakannya).
+        const initialMapped = mapParsedRows(parsed.rows, guessed);
+        const dupFlags = detectImportDuplicates(
+          initialMapped.map((r) => r.data),
+          existing,
+        );
+        const initialExcluded = new Set<number>();
+        dupFlags.forEach((flag, idx) => {
+          if (flag !== null) initialExcluded.add(idx);
+        });
+        setExcludedIndexes(initialExcluded);
+      }
+    } catch {
+      setParseError(true);
+      setSheet(null);
+      setMapping(null);
+    } finally {
+      setParsing(false);
+    }
+  }
+
+  function skipAllDuplicates() {
+    const next = new Set(excludedIndexes);
+    mapped.forEach((row, idx) => {
+      if (row.duplicate) next.add(idx);
+    });
+    setExcludedIndexes(next);
+  }
+
+  function keepAllDuplicates() {
+    const next = new Set(excludedIndexes);
+    mapped.forEach((row, idx) => {
+      if (row.duplicate) next.delete(idx);
+    });
+    setExcludedIndexes(next);
+  }
+
+  function submitImport() {
+    const rowsToSubmit = mapped
+      .filter((row, idx) => !row.error && !excludedIndexes.has(idx))
+      .map((row) => row.data);
+    if (rowsToSubmit.length === 0) return;
+
+    setResult(null);
+    startImport(async () => {
+      const res = await importGuestsBatch(weddingId, {
+        rows: rowsToSubmit,
+        sessionIds: [...selectedSessions],
+      });
+      setResult(res);
+      if (res.saved) {
+        setSheet(null);
+        setMapping(null);
+      }
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2 rounded-xl border border-line bg-card p-5">
+        <label htmlFor="guest-import-file" className="text-sm font-semibold">
+          {t("import.selectFile")}
+        </label>
+        <input
+          id="guest-import-file"
+          type="file"
+          accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          disabled={parsing || importing}
+          className="min-h-11 text-sm file:mr-3 file:h-11 file:cursor-pointer file:rounded-lg file:border file:border-input file:bg-background file:px-3 file:text-sm file:font-medium"
+          onChange={(event) => {
+            void handleFileChange(event.target.files?.[0]);
+          }}
+        />
+        {parsing ? <p className="text-sm text-muted-foreground">{t("import.parsing")}</p> : null}
+        {parseError ? (
+          <p role="alert" className="text-sm font-semibold text-soon">
+            {t("import.parseError")}
+          </p>
+        ) : null}
+        {result?.error ? (
+          <p role="alert" className="text-sm font-semibold text-soon">
+            {t(`errors.${result.error}`)}
+          </p>
+        ) : null}
+        {result?.saved ? (
+          <p role="status" className="text-sm font-semibold text-primary">
+            {t("import.success", { count: result.importedCount ?? 0 })}
+          </p>
+        ) : null}
+      </div>
+
+      {sheet && mapping ? (
+        <>
+          <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
+            <h2 className="font-heading text-lg font-semibold">{t("import.mappingTitle")}</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {MAPPING_FIELDS.map((field) => (
+                <div key={field} className="flex flex-col gap-1">
+                  <label htmlFor={`map-${field}`} className="text-sm font-medium">
+                    {t(`import.fields.${field}`)}
+                  </label>
+                  <select
+                    id={`map-${field}`}
+                    value={mapping[field] === null ? "" : String(mapping[field])}
+                    onChange={(event) => {
+                      const val = event.target.value;
+                      setMapping({
+                        ...mapping,
+                        [field]: val === "" ? null : Number(val),
+                      });
+                    }}
+                    className="h-11 rounded-lg border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">{t("import.ignoreColumn")}</option>
+                    {sheet.headers.map((header, idx) => (
+                      <option key={`${header}-${idx}`} value={String(idx)}>
+                        {header}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {sessions.length > 0 ? (
+            <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
+              <h2 className="font-heading text-lg font-semibold">{t("import.sessionsTitle")}</h2>
+              <div className="flex flex-wrap gap-4">
+                {sessions.map((session) => (
+                  <label key={session.id} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={selectedSessions.has(session.id)}
+                      onChange={(event) => {
+                        const next = new Set(selectedSessions);
+                        if (event.target.checked) next.add(session.id);
+                        else next.delete(session.id);
+                        setSelectedSessions(next);
+                      }}
+                      className="size-4"
+                    />
+                    <span>{session.name}</span>
+                  </label>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-heading text-lg font-semibold">{t("import.previewTitle")}</h2>
+                <p className="text-sm text-muted-foreground">{t("import.summary", counts)}</p>
+              </div>
+              {counts.duplicates > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" onClick={skipAllDuplicates}>
+                    {t("import.skipAllDuplicates")}
+                  </Button>
+                  <Button type="button" variant="ghost" onClick={keepAllDuplicates}>
+                    {t("import.keepAllDuplicates")}
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="max-h-96 overflow-auto rounded-lg border border-line">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="sticky top-0 bg-background">
+                  <tr className="border-b border-line text-xs uppercase text-muted-foreground">
+                    <th className="px-3 py-2">{t("import.includeRow")}</th>
+                    <th className="px-3 py-2">#</th>
+                    <th className="px-3 py-2">{t("form.name")}</th>
+                    <th className="px-3 py-2">{t("form.phone")}</th>
+                    <th className="px-3 py-2">{t("form.side")}</th>
+                    <th className="px-3 py-2">{t("form.paxQuota")}</th>
+                    <th className="px-3 py-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mapped.slice(0, 200).map((row, index) => {
+                    const checked = !row.error && !excludedIndexes.has(index);
+                    return (
+                      <tr key={row.rowIndex} className="border-b border-line last:border-b-0">
+                        <td className="px-3 py-2">
+                          <input
+                            type="checkbox"
+                            disabled={Boolean(row.error)}
+                            checked={checked}
+                            aria-label={`${t("import.includeRow")} #${row.rowIndex}`}
+                            onChange={(event) => {
+                              const next = new Set(excludedIndexes);
+                              if (event.target.checked) next.delete(index);
+                              else next.add(index);
+                              setExcludedIndexes(next);
+                            }}
+                            className="size-4"
+                          />
+                        </td>
+                        <td className="px-3 py-2 tabular-nums text-muted-foreground">
+                          {row.rowIndex}
+                        </td>
+                        <td className="px-3 py-2 font-medium">{row.data.name || "—"}</td>
+                        <td className="px-3 py-2 text-muted-foreground">{row.data.phone ?? "—"}</td>
+                        <td className="px-3 py-2">{t(`sides.${row.data.side}`)}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.data.paxQuota}</td>
+                        <td className="px-3 py-2 text-xs">
+                          {row.error ? (
+                            <span className="font-semibold text-late">
+                              {t("import.invalidMissingName")}
+                            </span>
+                          ) : row.duplicate === "in_db" ? (
+                            <span className="font-semibold text-soon">
+                              {t("import.duplicateDb")}
+                            </span>
+                          ) : row.duplicate === "in_file" ? (
+                            <span className="font-semibold text-soon">
+                              {t("import.duplicateFile")}
+                            </span>
+                          ) : (
+                            <span className="text-primary">{t("import.statusUnique")}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <Button
+                type="button"
+                disabled={importing || counts.ready === 0}
+                onClick={submitImport}
+              >
+                {importing ? t("import.importing") : t("import.submit", { count: counts.ready })}
+              </Button>
+            </div>
+          </section>
+        </>
+      ) : null}
+    </div>
+  );
+}

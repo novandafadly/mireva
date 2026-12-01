@@ -252,6 +252,8 @@
     "rundown": "Rundown",
     "budget": "Anggaran",
     "vendors": "Vendor",
+    "guests": "Tamu",
+    "sessions": "Sesi acara",
     "groups": {
       "plan": "Rencana",
       "money": "Uang",
@@ -753,6 +755,157 @@
       "invalidInput": "Periksa kembali isian Anda. Pastikan format email, situs web (https://), harga, dan tanggal benar.",
       "forbidden": "Anda tidak memiliki izin untuk mengubah data ini atau wedding sedang diarsipkan.",
       "notFound": "Vendor atau penawaran tidak ditemukan.",
+      "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
+  "guests": {
+    "title": "Daftar tamu",
+    "lead": "Kelola tamu undangan, kuota per pihak, sesi yang diundang, dan impor dari CSV atau Excel.",
+    "noAccess": "Anda tidak punya izin melihat modul tamu pada wedding ini.",
+    "groupsLink": "Kelola grup",
+    "importLink": "Impor CSV / Excel",
+    "sessionsLink": "Sesi acara",
+    "backToList": "Kembali ke daftar tamu",
+    "empty": "Belum ada tamu tercatat. Tambahkan tamu pertama atau impor dari CSV/Excel.",
+    "count": "{count, plural, other {# tamu}}",
+    "paxCount": "{pax} pax",
+    "quota": {
+      "title": "Ringkasan kuota tamu",
+      "groom": "Pihak pria",
+      "bride": "Pihak wanita",
+      "both": "Bersama / keduanya",
+      "total": "Total",
+      "usedOf": "{pax} dari {quota} pax",
+      "noQuota": "{pax} pax (kuota belum diatur)",
+      "overWarning": "Melebihi kuota pihak sebesar {diff} pax"
+    },
+    "filters": {
+      "label": "Cari & saring tamu",
+      "searchPlaceholder": "Cari nama tamu…",
+      "allSides": "Semua pihak",
+      "allCategories": "Semua kategori",
+      "allGroups": "Semua grup",
+      "apply": "Cari"
+    },
+    "sides": {
+      "groom": "Pihak pria",
+      "bride": "Pihak wanita",
+      "both": "Bersama"
+    },
+    "categories": {
+      "vip": "VIP",
+      "family": "Keluarga",
+      "regular": "Reguler"
+    },
+    "statuses": {
+      "not_sent": "Belum dikirim",
+      "sent": "Dikirim",
+      "opened": "Dibuka",
+      "rsvp_attending": "RSVP hadir",
+      "rsvp_declined": "RSVP berhalangan",
+      "checked_in": "Sudah check-in"
+    },
+    "form": {
+      "addTitle": "Tambah tamu",
+      "edit": "Ubah",
+      "name": "Nama tamu",
+      "phone": "Nomor WhatsApp / telepon (opsional)",
+      "group": "Grup",
+      "noGroup": "Tanpa grup",
+      "category": "Kategori",
+      "side": "Pihak",
+      "paxQuota": "Kuota orang (pax)",
+      "notes": "Catatan (mis. VIP / meja khusus, tampil di mode crew)",
+      "sessions": "Sesi acara yang diundang",
+      "noSessions": "Belum ada sesi acara.",
+      "addSubmit": "Tambah tamu",
+      "saveSubmit": "Simpan",
+      "saved": "Tersimpan.",
+      "delete": "Hapus",
+      "deleteConfirm": "Hapus tamu \"{name}\"?",
+      "rotateToken": "Ganti token",
+      "rotateConfirm": "Buat token undangan dan QR baru untuk \"{name}\"? Tautan dan QR lama akan langsung tidak berlaku."
+    },
+    "groups": {
+      "title": "Grup tamu",
+      "lead": "Kelompokkan tamu berdasarkan keluarga, kantor, komunitas, atau rekan.",
+      "empty": "Belum ada grup tamu.",
+      "addTitle": "Tambah grup baru",
+      "name": "Nama grup",
+      "addSubmit": "Tambah grup",
+      "rename": "Simpan nama",
+      "delete": "Hapus",
+      "deleteConfirm": "Hapus grup \"{name}\"? Tamu di dalamnya tidak akan terhapus."
+    },
+    "import": {
+      "title": "Impor tamu (CSV / Excel)",
+      "lead": "File CSV (.csv) atau Excel (.xlsx) dibaca langsung di browser Anda. File mentah tidak pernah diunggah ke server.",
+      "selectFile": "Pilih file CSV atau Excel (.csv, .xlsx)",
+      "parsing": "Membaca berkas di browser…",
+      "parseError": "Berkas tidak dapat dibaca. Pastikan format .csv atau .xlsx valid.",
+      "mappingTitle": "1. Petakan kolom",
+      "ignoreColumn": "— Abaikan —",
+      "fields": {
+        "name": "Nama (wajib)",
+        "phone": "Telepon / WhatsApp",
+        "groupName": "Grup",
+        "category": "Kategori (vip / keluarga / reguler)",
+        "side": "Pihak (pria / wanita / bersama)",
+        "paxQuota": "Kuota pax",
+        "notes": "Catatan"
+      },
+      "sessionsTitle": "2. Sesi acara untuk semua tamu impor",
+      "previewTitle": "3. Pratinjau & deteksi duplikat",
+      "summary": "{total} baris dibaca · {ready} siap diimpor · {duplicates} duplikat terdeteksi · {invalid} tidak valid",
+      "skipAllDuplicates": "Lewati semua duplikat",
+      "keepAllDuplicates": "Sertakan semua duplikat",
+      "duplicateDb": "Sudah ada di daftar tamu",
+      "duplicateFile": "Duplikat di dalam file",
+      "invalidMissingName": "Nama kosong",
+      "statusUnique": "Siap",
+      "includeRow": "Impor baris ini",
+      "submit": "Impor {count} tamu sekarang",
+      "importing": "Menyimpan secara atomik…",
+      "success": "{count} tamu berhasil diimpor."
+    },
+    "errors": {
+      "invalidInput": "Periksa kembali isian Anda.",
+      "forbidden": "Anda tidak memiliki izin mengubah data tamu atau wedding sedang diarsipkan.",
+      "duplicate": "Nama tersebut sudah ada.",
+      "limitExceeded": "Jumlah tamu akan melampaui batas paket Anda. Seluruh batch dibatalkan secara utuh.",
+      "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
+  "sessions": {
+    "title": "Sesi acara",
+    "lead": "Atur rangkaian acara seperti akad, pemberkatan, adat, atau resepsi beserta lokasi dan jadwalnya ({zone}).",
+    "empty": "Belum ada sesi acara.",
+    "addTitle": "Tambah sesi acara",
+    "edit": "Ubah",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "deleteConfirm": "Hapus sesi \"{name}\"?",
+    "kinds": {
+      "akad": "Akad nikah",
+      "pemberkatan": "Pemberkatan",
+      "resepsi": "Resepsi",
+      "adat": "Acara adat",
+      "lainnya": "Lainnya"
+    },
+    "fields": {
+      "kind": "Jenis sesi",
+      "name": "Nama sesi",
+      "startsAt": "Mulai",
+      "endsAt": "Selesai",
+      "venueName": "Nama tempat / venue",
+      "venueAddress": "Alamat lengkap",
+      "mapsUrl": "Tautan Google Maps (https://...)"
+    },
+    "errors": {
+      "invalidInput": "Periksa isian sesi. Pastikan waktu selesai tidak lebih awal dari mulai dan tautan Maps valid.",
+      "forbidden": "Anda tidak memiliki izin mengubah sesi acara atau wedding sedang diarsipkan.",
+      "limitExceeded": "Jumlah sesi acara sudah mencapai batas paket Anda.",
+      "duplicate": "Sesi sudah ada.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   }

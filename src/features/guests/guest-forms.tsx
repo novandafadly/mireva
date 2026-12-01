@@ -1,0 +1,415 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  createGuest,
+  createGuestGroup,
+  deleteGuest,
+  deleteGuestGroup,
+  renameGuestGroup,
+  rotateGuestTokens,
+  updateGuest,
+  type GuestActionState,
+} from "./actions";
+import type { EventSessionDetail, GuestGroup, GuestRow } from "./queries";
+import { GUEST_CATEGORIES, GUEST_SIDES } from "./schema";
+
+const selectClass =
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+
+function GuestFields({
+  groups,
+  sessions,
+  guest,
+  idPrefix,
+}: {
+  groups: GuestGroup[];
+  sessions: EventSessionDetail[];
+  guest?: GuestRow;
+  idPrefix: string;
+}) {
+  const t = useTranslations("guests");
+  const selectedSessions = new Set(
+    guest ? guest.sessionIds : sessions.map((session) => session.id),
+  );
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-name`}>{t("form.name")}</Label>
+        <Input
+          id={`${idPrefix}-name`}
+          name="name"
+          required
+          maxLength={120}
+          defaultValue={guest?.name ?? ""}
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-phone`}>{t("form.phone")}</Label>
+        <Input
+          id={`${idPrefix}-phone`}
+          name="phone"
+          type="tel"
+          maxLength={40}
+          defaultValue={guest?.phone ?? ""}
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-side`}>{t("form.side")}</Label>
+        <select
+          id={`${idPrefix}-side`}
+          name="side"
+          defaultValue={guest?.side ?? "both"}
+          className={selectClass}
+        >
+          {GUEST_SIDES.map((side) => (
+            <option key={side} value={side}>
+              {t(`sides.${side}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-category`}>{t("form.category")}</Label>
+        <select
+          id={`${idPrefix}-category`}
+          name="category"
+          defaultValue={guest?.category ?? "regular"}
+          className={selectClass}
+        >
+          {GUEST_CATEGORIES.map((category) => (
+            <option key={category} value={category}>
+              {t(`categories.${category}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-group`}>{t("form.group")}</Label>
+        <select
+          id={`${idPrefix}-group`}
+          name="groupId"
+          defaultValue={guest?.groupId ?? ""}
+          className={selectClass}
+        >
+          <option value="">{t("form.noGroup")}</option>
+          {groups.map((group) => (
+            <option key={group.id} value={group.id}>
+              {group.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-pax`}>{t("form.paxQuota")}</Label>
+        <Input
+          id={`${idPrefix}-pax`}
+          name="paxQuota"
+          type="number"
+          min={1}
+          max={50}
+          required
+          defaultValue={String(guest?.paxQuota ?? 1)}
+        />
+      </div>
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <Label htmlFor={`${idPrefix}-notes`}>{t("form.notes")}</Label>
+        <Input
+          id={`${idPrefix}-notes`}
+          name="notes"
+          maxLength={500}
+          defaultValue={guest?.notes ?? ""}
+        />
+      </div>
+      <fieldset className="flex flex-col gap-2 sm:col-span-2">
+        <legend className="text-sm font-medium">{t("form.sessions")}</legend>
+        {sessions.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{t("form.noSessions")}</p>
+        ) : (
+          <div className="flex flex-wrap gap-4">
+            {sessions.map((session) => (
+              <label key={session.id} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="sessionIds"
+                  value={session.id}
+                  defaultChecked={selectedSessions.has(session.id)}
+                  className="size-4"
+                />
+                <span>{session.name}</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </fieldset>
+    </div>
+  );
+}
+
+export function AddGuestForm({
+  weddingId,
+  groups,
+  sessions,
+}: {
+  weddingId: string;
+  groups: GuestGroup[];
+  sessions: EventSessionDetail[];
+}) {
+  const t = useTranslations("guests");
+  const [state, action, pending] = useActionState<GuestActionState, FormData>(
+    createGuest.bind(null, weddingId),
+    {},
+  );
+
+  return (
+    <details className="rounded-xl border border-line bg-card p-4">
+      <summary className="cursor-pointer font-semibold">{t("form.addTitle")}</summary>
+      <form action={action} className="mt-4 flex flex-col gap-4">
+        <GuestFields groups={groups} sessions={sessions} idPrefix="new-guest" />
+        {state.error ? (
+          <p role="alert" className="text-sm font-semibold text-soon">
+            {t(`errors.${state.error}`)}
+          </p>
+        ) : null}
+        {state.saved ? (
+          <p role="status" className="text-sm font-medium text-primary">
+            {t("form.saved")}
+          </p>
+        ) : null}
+        <div>
+          <Button type="submit" disabled={pending}>
+            {t("form.addSubmit")}
+          </Button>
+        </div>
+      </form>
+    </details>
+  );
+}
+
+export function GuestRowCard({
+  weddingId,
+  guest,
+  groupName,
+  groups,
+  sessions,
+  canEdit,
+}: {
+  weddingId: string;
+  guest: GuestRow;
+  groupName: string | null;
+  groups: GuestGroup[];
+  sessions: EventSessionDetail[];
+  canEdit: boolean;
+}) {
+  const t = useTranslations("guests");
+  const [editing, setEditing] = useState(false);
+  const [updateState, updateAction, updating] = useActionState<GuestActionState, FormData>(
+    updateGuest.bind(null, weddingId, guest.id),
+    {},
+  );
+  const [deleteState, deleteAction, deleting] = useActionState<GuestActionState>(
+    deleteGuest.bind(null, weddingId, guest.id),
+    {},
+  );
+  const [rotateState, rotateAction, rotating] = useActionState<GuestActionState>(
+    rotateGuestTokens.bind(null, weddingId, guest.id),
+    {},
+  );
+
+  const sessionMap = new Map(sessions.map((s) => [s.id, s.name]));
+  const sessionNames = guest.sessionIds
+    .map((id) => sessionMap.get(id))
+    .filter((name): name is string => Boolean(name));
+
+  return (
+    <li className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-semibold">{guest.name}</h3>
+            <span className="rounded-full border border-line bg-background px-2 py-0.5 text-xs">
+              {t(`categories.${guest.category}`)}
+            </span>
+            <span className="rounded-full border border-line bg-background px-2 py-0.5 text-xs">
+              {t(`sides.${guest.side}`)}
+            </span>
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+              {t(`statuses.${guest.status}` as `statuses.${"not_sent"}`)}
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {t("paxCount", { pax: guest.paxQuota })}
+            {guest.phoneNormalized ? ` · ${guest.phoneNormalized}` : ""}
+            {groupName ? ` · ${groupName}` : ""}
+            {sessionNames.length > 0 ? ` · ${sessionNames.join(", ")}` : ""}
+          </p>
+          {guest.notes ? <p className="text-xs text-muted-foreground">{guest.notes}</p> : null}
+        </div>
+
+        {canEdit ? (
+          <div className="flex flex-wrap items-center gap-1">
+            <Button type="button" variant="ghost" onClick={() => setEditing((v) => !v)}>
+              {t("form.edit")}
+            </Button>
+            <form
+              action={rotateAction}
+              onSubmit={(event) => {
+                if (!window.confirm(t("form.rotateConfirm", { name: guest.name }))) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <Button type="submit" variant="ghost" disabled={rotating}>
+                {t("form.rotateToken")}
+              </Button>
+            </form>
+            <form
+              action={deleteAction}
+              onSubmit={(event) => {
+                if (!window.confirm(t("form.deleteConfirm", { name: guest.name }))) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <Button type="submit" variant="ghost" disabled={deleting}>
+                {t("form.delete")}
+              </Button>
+            </form>
+          </div>
+        ) : null}
+      </div>
+
+      {(deleteState.error ?? rotateState.error) ? (
+        <p role="alert" className="text-sm font-semibold text-soon">
+          {t(`errors.${(deleteState.error ?? rotateState.error)!}`)}
+        </p>
+      ) : null}
+      {rotateState.saved ? (
+        <p role="status" className="text-xs font-medium text-primary">
+          {t("form.saved")}
+        </p>
+      ) : null}
+
+      {editing && canEdit ? (
+        <form action={updateAction} className="mt-2 flex flex-col gap-3 border-t border-line pt-3">
+          <GuestFields
+            groups={groups}
+            sessions={sessions}
+            guest={guest}
+            idPrefix={`edit-guest-${guest.id}`}
+          />
+          {updateState.error ? (
+            <p role="alert" className="text-sm font-semibold text-soon">
+              {t(`errors.${updateState.error}`)}
+            </p>
+          ) : null}
+          {updateState.saved ? (
+            <p role="status" className="text-sm font-medium text-primary">
+              {t("form.saved")}
+            </p>
+          ) : null}
+          <div>
+            <Button type="submit" disabled={updating}>
+              {t("form.saveSubmit")}
+            </Button>
+          </div>
+        </form>
+      ) : null}
+    </li>
+  );
+}
+
+export function AddGuestGroupForm({ weddingId }: { weddingId: string }) {
+  const t = useTranslations("guests");
+  const [state, action, pending] = useActionState<GuestActionState, FormData>(
+    createGuestGroup.bind(null, weddingId),
+    {},
+  );
+  return (
+    <form
+      action={action}
+      className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 sm:flex-row sm:items-end"
+    >
+      <div className="flex flex-1 flex-col gap-1.5">
+        <Label htmlFor="new-group-name">{t("groups.name")}</Label>
+        <Input id="new-group-name" name="name" required maxLength={80} />
+      </div>
+      <Button type="submit" disabled={pending}>
+        {t("groups.addSubmit")}
+      </Button>
+      {state.error ? (
+        <p role="alert" className="text-sm font-semibold text-soon">
+          {t(`errors.${state.error}`)}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
+export function GuestGroupRow({
+  weddingId,
+  group,
+  canEdit,
+}: {
+  weddingId: string;
+  group: GuestGroup;
+  canEdit: boolean;
+}) {
+  const t = useTranslations("guests");
+  const [renameState, renameAction, renaming] = useActionState<GuestActionState, FormData>(
+    renameGuestGroup.bind(null, weddingId, group.id),
+    {},
+  );
+  const [deleteState, deleteAction, deleting] = useActionState<GuestActionState>(
+    deleteGuestGroup.bind(null, weddingId, group.id),
+    {},
+  );
+
+  if (!canEdit) {
+    return (
+      <li className="rounded-xl border border-line bg-card px-4 py-3 font-medium">{group.name}</li>
+    );
+  }
+
+  return (
+    <li className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <form action={renameAction} className="flex flex-1 flex-wrap items-center gap-2">
+          <Input
+            name="name"
+            defaultValue={group.name}
+            required
+            maxLength={80}
+            aria-label={t("groups.name")}
+            className="min-w-44 flex-1"
+          />
+          <Button type="submit" variant="secondary" disabled={renaming}>
+            {t("groups.rename")}
+          </Button>
+        </form>
+        <form
+          action={deleteAction}
+          onSubmit={(event) => {
+            if (!window.confirm(t("groups.deleteConfirm", { name: group.name }))) {
+              event.preventDefault();
+            }
+          }}
+        >
+          <Button type="submit" variant="ghost" disabled={deleting}>
+            {t("groups.delete")}
+          </Button>
+        </form>
+      </div>
+      {(renameState.error ?? deleteState.error) ? (
+        <p role="alert" className="text-sm font-semibold text-soon">
+          {t(`errors.${(renameState.error ?? deleteState.error)!}`)}
+        </p>
+      ) : null}
+    </li>
+  );
+}

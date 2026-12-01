@@ -4,11 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarClock,
+  CalendarDays,
   CreditCard,
   LayoutDashboard,
   ListChecks,
   Settings,
   Store,
+  UserCheck,
   Users,
   Wallet,
   type LucideIcon,
@@ -22,6 +24,8 @@ export type NavKey =
   | "budget"
   | "payments"
   | "vendors"
+  | "guests"
+  | "sessions"
   | "settings"
   | "members";
 
@@ -32,6 +36,8 @@ const ICONS: Record<NavKey, LucideIcon> = {
   budget: Wallet,
   payments: CreditCard,
   vendors: Store,
+  guests: UserCheck,
+  sessions: CalendarDays,
   settings: Settings,
   members: Users,
 };

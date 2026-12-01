@@ -34,6 +34,18 @@ export default async function WeddingLayout({
       label: t("vendors"),
       group: t("groups.money"),
     },
+    {
+      key: "guests",
+      href: `${base}/tamu`,
+      label: t("guests"),
+      group: t("groups.day"),
+    },
+    {
+      key: "sessions",
+      href: `${base}/acara`,
+      label: t("sessions"),
+      group: t("groups.day"),
+    },
     { key: "rundown", href: `${base}/rundown`, label: t("rundown"), group: t("groups.day") },
     {
       key: "settings",
