@@ -1,0 +1,13 @@
+# Pasang ke /etc/systemd/system/mireva-maintenance.service dan pastikan
+# /etc/mireva/maintenance.env (chmod 600) berisi CRON_SECRET dan APP_LOCAL_URL
+# (mis. APP_LOCAL_URL=http://127.0.0.1:3000).
+[Unit]
+Description=Mireva Scheduled Maintenance (Prune Rate Limits & Orphan Storage GC)
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/mireva/maintenance.env
+ExecStart=/bin/sh -c 'curl -fsS --max-time 30 -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${APP_LOCAL_URL:-http://127.0.0.1:3000}/api/cron/maintenance" >/dev/null'
+UMask=0077
+NoNewPrivileges=true

@@ -5,7 +5,12 @@ import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import { getWeddingContext, getWeddingDetails } from "@/features/weddings/queries";
-import { WeddingArchiveControl, WeddingMetadataForm } from "@/features/weddings/settings-forms";
+import {
+  WeddingArchiveControl,
+  WeddingDataExportControl,
+  WeddingMetadataForm,
+  WeddingPermanentDeleteControl,
+} from "@/features/weddings/settings-forms";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -49,7 +54,9 @@ export default async function WeddingSettingsPage({
       {isOwner ? (
         <>
           <WeddingMetadataForm wedding={wedding} />
+          <WeddingDataExportControl weddingId={wedding.id} />
           <WeddingArchiveControl weddingId={wedding.id} status={wedding.status} />
+          <WeddingPermanentDeleteControl weddingId={wedding.id} displayName={wedding.displayName} />
         </>
       ) : (
         <p className="text-sm text-muted-foreground">{t("ownerOnly")}</p>

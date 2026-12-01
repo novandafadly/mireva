@@ -579,6 +579,21 @@
       "unarchiveButton": "Batal arsipkan",
       "confirmUnarchive": "Aktifkan kembali wedding ini?",
       "error": "Status wedding belum bisa diubah. Coba lagi."
+    },
+    "export": {
+      "title": "Ekspor data wedding (UU PDP)",
+      "body": "Unduh seluruh data rencana, anggaran, vendor, tamu, RSVP, dan kehadiran Anda dalam format JSON atau CSV tanpa token internal.",
+      "downloadJson": "Unduh JSON",
+      "downloadCsv": "Unduh CSV"
+    },
+    "deletePermanent": {
+      "title": "Hapus wedding permanen",
+      "body": "Tindakan ini tidak dapat dibatalkan. Seluruh berkas lampiran, media undangan, daftar tamu, anggaran, dan catatan wedding akan dihapus permanen.",
+      "confirmLabel": "Ketik \"{name}\" untuk konfirmasi penghapusan permanen",
+      "confirmDialog": "Hapus wedding ini secara permanen beserta seluruh berkas lampirannya? Tindakan ini tidak bisa dibatalkan.",
+      "mismatch": "Nama wedding yang diketik tidak cocok.",
+      "error": "Gagal menghapus wedding. Coba lagi.",
+      "button": "Hapus wedding permanen"
     }
   },
   "errors": {

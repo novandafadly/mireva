@@ -1,0 +1,12 @@
+# Pasang ke /etc/systemd/system/mireva-maintenance.timer lalu jalankan:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mireva-maintenance.timer
+[Unit]
+Description=Hourly Mireva Maintenance Timer (Rate Limits Prune & Orphan Storage GC)
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=3m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

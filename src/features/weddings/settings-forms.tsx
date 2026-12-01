@@ -9,8 +9,10 @@ import { Label } from "@/components/ui/label";
 import { WEDDING_TIMEZONES, timezoneLabel } from "@/lib/dates";
 import type { WeddingDetails } from "./queries";
 import {
+  deleteWeddingPermanently,
   setWeddingStatus,
   updateWeddingSettings,
+  type PermanentDeleteActionState,
   type SettingsActionState,
 } from "./settings-actions";
 
@@ -222,6 +224,92 @@ export function WeddingArchiveControl({
           {t("error")}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+export function WeddingDataExportControl({ weddingId }: { weddingId: string }) {
+  const t = useTranslations("settings.export");
+
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
+      <h2 className="font-heading text-lg leading-snug font-medium">{t("title")}</h2>
+      <p className="text-sm text-muted-foreground">{t("body")}</p>
+      <div className="flex flex-wrap gap-3">
+        <a
+          href={`/app/w/${weddingId}/pengaturan/ekspor?format=json`}
+          download
+          className="inline-flex h-11 items-center justify-center rounded-xl border bg-background px-4 text-sm font-semibold hover:bg-muted"
+        >
+          {t("downloadJson")}
+        </a>
+        <a
+          href={`/app/w/${weddingId}/pengaturan/ekspor?format=csv`}
+          download
+          className="inline-flex h-11 items-center justify-center rounded-xl border bg-background px-4 text-sm font-semibold hover:bg-muted"
+        >
+          {t("downloadCsv")}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+export function WeddingPermanentDeleteControl({
+  weddingId,
+  displayName,
+}: {
+  weddingId: string;
+  displayName: string;
+}) {
+  const t = useTranslations("settings.deletePermanent");
+  const [confirmText, setConfirmText] = useState("");
+  const [state, action, pending] = useActionState<PermanentDeleteActionState, FormData>(
+    deleteWeddingPermanently.bind(null, weddingId),
+    {},
+  );
+  const matches = confirmText.trim() === displayName.trim();
+
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-late/40 bg-card p-5 shadow-card">
+      <h2 className="font-heading text-lg leading-snug font-medium text-late">{t("title")}</h2>
+      <p className="text-sm text-muted-foreground">{t("body")}</p>
+      <form
+        action={action}
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          if (!window.confirm(t("confirmDialog"))) event.preventDefault();
+        }}
+      >
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="settings-delete-confirm">
+            {t("confirmLabel", { name: displayName })}
+          </Label>
+          <Input
+            id="settings-delete-confirm"
+            name="confirmName"
+            required
+            autoComplete="off"
+            placeholder={displayName}
+            value={confirmText}
+            onChange={(event) => setConfirmText(event.target.value)}
+            disabled={pending}
+          />
+        </div>
+        {state.error ? (
+          <p role="alert" className="font-semibold text-late">
+            {state.error === "confirmMismatch" ? t("mismatch") : t("error")}
+          </p>
+        ) : null}
+        <Button
+          type="submit"
+          variant="outline"
+          className="border-late text-late hover:bg-late/10 sm:self-start"
+          disabled={pending || !matches}
+        >
+          {t("button")}
+        </Button>
+      </form>
     </div>
   );
 }

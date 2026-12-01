@@ -1,14 +1,23 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
+import { writeAuditLog } from "@/lib/audit";
+import { deleteAllWeddingStorageObjects } from "@/lib/storage-buckets";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
+import { executePermanentWeddingDelete } from "./permanent-delete";
 import { weddingSettingsSchema } from "./settings-schema";
 
 export type SettingsActionState = {
   error?: "invalidInput" | "forbidden" | "generic";
   saved?: boolean;
+};
+
+export type PermanentDeleteActionState = {
+  error?: "invalidInput" | "forbidden" | "confirmMismatch" | "generic";
 };
 
 const idSchema = z.uuid();
@@ -101,4 +110,54 @@ export async function setWeddingStatus(
 
   revalidateWedding(weddingId);
   return { saved: true };
+}
+
+export async function deleteWeddingPermanently(
+  weddingId: string,
+  _state: PermanentDeleteActionState,
+  formData: FormData,
+): Promise<PermanentDeleteActionState> {
+  const user = await requireUser(settingsPath(weddingId));
+  if (!idSchema.safeParse(weddingId).success) return { error: "invalidInput" };
+
+  const rawConfirm = formData.get("confirmName");
+  const confirmName = typeof rawConfirm === "string" ? rawConfirm.trim() : "";
+
+  const supabase = await createClient();
+  const [{ data: membership }, { data: wedding }] = await Promise.all([
+    supabase
+      .from("wedding_members")
+      .select("role")
+      .eq("wedding_id", weddingId)
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    supabase.from("weddings").select("id, display_name").eq("id", weddingId).maybeSingle(),
+  ]);
+
+  if (!membership || membership.role !== "owner" || !wedding) {
+    return { error: "forbidden" };
+  }
+
+  if (confirmName !== wedding.display_name.trim()) {
+    return { error: "confirmMismatch" };
+  }
+
+  const service = createServiceClient();
+  try {
+    await executePermanentWeddingDelete({
+      weddingId,
+      userId: user.id,
+      deleteStorageObjects: (id) => deleteAllWeddingStorageObjects(service, id),
+      deleteWeddingRow: async (id) => {
+        const { error } = await supabase.from("weddings").delete().eq("id", id);
+        if (error) throw new Error(error.code ?? error.message);
+      },
+      writeAudit: (entry) => writeAuditLog(entry),
+    });
+  } catch {
+    return { error: "generic" };
+  }
+
+  revalidatePath("/app");
+  redirect("/app?daftar=1");
 }
