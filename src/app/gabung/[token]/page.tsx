@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { PageLoading } from "@/components/page-loading";
-import { Button } from "@/components/ui/button";
 import { signOut } from "@/features/auth/actions";
-import { AuthShell } from "@/features/auth/auth-shell";
+import { AuthShell, authLinkClass } from "@/features/auth/auth-shell";
 import { requireUser } from "@/features/auth/session";
 import { JoinForm } from "@/features/members/join-form";
 
@@ -26,20 +25,26 @@ async function Join({ params }: PageProps<"/gabung/[token]">) {
   const t = await getTranslations();
 
   return (
-    <AuthShell title={t("join.title")}>
-      <p>{t("join.lead")}</p>
-      {user.email ? (
-        <p className="text-sm text-muted-foreground">
-          {t("join.signedInAs", { email: user.email })}
-        </p>
-      ) : null}
+    <AuthShell
+      title={t("join.title")}
+      footer={
+        user.email ? (
+          <>
+            <span className="min-w-0 text-muted-foreground">
+              {t("join.signedInAs", { email: user.email })}
+            </span>
+            <form action={signOut}>
+              <button type="submit" className={authLinkClass}>
+                {t("auth.signOut")}
+              </button>
+            </form>
+          </>
+        ) : undefined
+      }
+    >
+      <p className="text-pretty">{t("join.lead")}</p>
       <JoinForm token={token} />
-      <form action={signOut} className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">{t("join.switchAccount")}</p>
-        <Button type="submit" variant="outline" className="h-11 w-full">
-          {t("auth.signOut")}
-        </Button>
-      </form>
+      <p className="text-center text-pretty text-muted-foreground">{t("join.switchAccount")}</p>
     </AuthShell>
   );
 }

@@ -22,20 +22,16 @@ export function InviteForm({ weddingId }: { weddingId: string }) {
     <form action={formAction} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="invite-email">{t("invite.email")}</Label>
-        <Input
-          id="invite-email"
-          name="email"
-          type="email"
-          autoComplete="off"
-          className="h-11"
-          required
-        />
+        <Input id="invite-email" name="email" type="email" autoComplete="off" required />
       </div>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">{t("invite.role")}</legend>
         {(["collaborator", "owner"] as const).map((value) => (
-          <label key={value} className="flex min-h-11 items-start gap-3 rounded-lg border p-3">
+          <label
+            key={value}
+            className="flex min-h-11 items-start gap-3 rounded-lg border bg-card p-3"
+          >
             <input
               type="radio"
               name="role"
@@ -84,7 +80,7 @@ export function InviteForm({ weddingId }: { weddingId: string }) {
         </Alert>
       ) : null}
 
-      <Button type="submit" className="h-11 w-full sm:w-auto sm:self-start" disabled={pending}>
+      <Button type="submit" className="w-full sm:w-auto sm:self-start" disabled={pending}>
         {t("invite.submit")}
       </Button>
     </form>

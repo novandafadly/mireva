@@ -20,18 +20,18 @@ export function AddRundownItemForm({
     {},
   );
   return (
-    <details className="rounded-lg border">
+    <details className="rounded-2xl border bg-card shadow-card">
       <summary className="flex min-h-11 cursor-pointer items-center px-4 font-medium">
         {t("add")}
       </summary>
       <form action={formAction} className="flex flex-col gap-4 border-t p-4">
         <RundownFields idPrefix="new-rundown" sessions={sessions} />
         {state.error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="font-semibold text-soon">
             {t(`errors.${state.error}`)}
           </p>
         ) : null}
-        <Button type="submit" className="h-11 sm:self-start" disabled={pending}>
+        <Button type="submit" className="sm:self-start" disabled={pending}>
           {t("addSubmit")}
         </Button>
       </form>

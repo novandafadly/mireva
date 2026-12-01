@@ -35,7 +35,7 @@ export function RundownRow({
   const error = editState.error ?? deleteState.error;
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border p-4">
+    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card">
       <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
         <p className="shrink-0 text-sm font-medium tabular-nums sm:w-28">
           {clock ?? <span className="text-muted-foreground">{t("noTime")}</span>}
@@ -66,7 +66,7 @@ export function RundownRow({
                 startsAtLocal={startsAtLocal}
                 sessions={sessions}
               />
-              <Button type="submit" className="h-11 sm:self-start" disabled={saving}>
+              <Button type="submit" className="sm:self-start" disabled={saving}>
                 {t("save")}
               </Button>
             </form>
@@ -78,7 +78,7 @@ export function RundownRow({
                 }
               }}
             >
-              <Button type="submit" variant="destructive" className="h-11" disabled={deleting}>
+              <Button type="submit" variant="destructive" disabled={deleting}>
                 {t("delete")}
               </Button>
             </form>
@@ -87,7 +87,7 @@ export function RundownRow({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="font-semibold text-soon">
           {t(`errors.${error}`)}
         </p>
       ) : null}

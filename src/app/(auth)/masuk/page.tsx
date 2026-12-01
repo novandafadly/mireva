@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { signIn } from "@/features/auth/actions";
 import { AuthForm } from "@/features/auth/auth-form";
-import { AuthShell } from "@/features/auth/auth-shell";
+import { ChevronRight } from "lucide-react";
+import { AuthShell, authLinkClass } from "@/features/auth/auth-shell";
 import { GoogleButton } from "@/features/auth/google-button";
 import { safeNextPath } from "@/lib/redirects";
 
@@ -21,7 +22,19 @@ export default async function SignInPage({ searchParams }: PageProps<"/masuk">) 
   const next = `?lanjut=${encodeURIComponent(nextPath)}`;
 
   return (
-    <AuthShell title={t("signIn.title")}>
+    <AuthShell
+      title={t("signIn.title")}
+      subtitle={t("subtitle.signIn")}
+      footer={
+        <>
+          <span className="text-muted-foreground">{t("signIn.noAccount")}</span>
+          <Link href={`/daftar${next}`} className={authLinkClass}>
+            {t("signIn.toSignUp")}
+            <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
+          </Link>
+        </>
+      }
+    >
       {params.galat ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>
@@ -34,20 +47,14 @@ export default async function SignInPage({ searchParams }: PageProps<"/masuk">) 
         fields={["email", "password"]}
         submitLabel={t("signIn.submit")}
         nextPath={nextPath}
-      />
-      <p className="text-center text-sm text-muted-foreground">{t("or")}</p>
-      <GoogleButton nextPath={nextPath} />
-      <div className="flex flex-col gap-2 text-sm">
-        <Link href="/lupa-sandi" className="underline underline-offset-4">
-          {t("signIn.forgot")}
-        </Link>
-        <p>
-          {t("signIn.noAccount")}{" "}
-          <Link href={`/daftar${next}`} className="underline underline-offset-4">
-            {t("signIn.toSignUp")}
+        aside={
+          <Link href="/lupa-sandi" className={`${authLinkClass} -mt-2 -mb-1 self-end`}>
+            {t("signIn.forgot")}
           </Link>
-        </p>
-      </div>
+        }
+      />
+      <p className="text-center text-muted-foreground">{t("or")}</p>
+      <GoogleButton nextPath={nextPath} />
     </AuthShell>
   );
 }

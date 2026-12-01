@@ -13,12 +13,13 @@ export function assertRupiah(amount: number): void {
 
 export function formatRupiah(amount: number): string {
   assertRupiah(amount);
-  return `Rp${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+  // Spasi tak terputus: "Rp" dan angkanya tidak pernah terpisah antar baris.
+  return `Rp\u00a0${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 }
 
 /** Isian awal kolom nominal: "1.500.000". Nol menjadi kosong. */
 export function amountInput(amount: number): string {
-  return amount === 0 ? "" : formatRupiah(amount).slice(2);
+  return amount === 0 ? "" : formatRupiah(amount).slice(3);
 }
 
 /** Membaca masukan pengguna. Mengembalikan null bila bukan nominal Rupiah utuh. */

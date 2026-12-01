@@ -11,7 +11,7 @@ import { timezoneLabel, WEDDING_TIMEZONES } from "@/lib/dates";
 import { createWedding } from "./actions";
 
 const selectClass =
-  "h-11 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-12 rounded-lg border border-input bg-card px-3 text-base outline-none md:text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 const choiceClass =
   "flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-muted";
 
@@ -30,19 +30,23 @@ export function CreateWeddingForm() {
   return (
     <form action={formAction} className="flex flex-col gap-8">
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-lg font-semibold">{t("sections.couple")}</legend>
+        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+          {t("sections.couple")}
+        </legend>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="partnerA">{t("partnerA")}</Label>
-          <Input id="partnerA" name="partnerA" className="h-11" required maxLength={80} />
+          <Input id="partnerA" name="partnerA" required maxLength={80} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="partnerB">{t("partnerB")}</Label>
-          <Input id="partnerB" name="partnerB" className="h-11" required maxLength={80} />
+          <Input id="partnerB" name="partnerB" required maxLength={80} />
         </div>
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-lg font-semibold">{t("sections.date")}</legend>
+        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+          {t("sections.date")}
+        </legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {DATE_MODES.map((mode) => (
             <label key={mode} className={choiceClass}>
@@ -60,7 +64,7 @@ export function CreateWeddingForm() {
         {dateMode === "exact" ? (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="dateStart">{t("dateStart")}</Label>
-            <Input id="dateStart" name="dateStart" type="date" className="h-11" required />
+            <Input id="dateStart" name="dateStart" type="date" required />
           </div>
         ) : null}
         {dateMode === "range" ? (
@@ -68,11 +72,11 @@ export function CreateWeddingForm() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="dateStart">{t("dateRangeStart")}</Label>
-                <Input id="dateStart" name="dateStart" type="date" className="h-11" required />
+                <Input id="dateStart" name="dateStart" type="date" required />
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="dateEnd">{t("dateRangeEnd")}</Label>
-                <Input id="dateEnd" name="dateEnd" type="date" className="h-11" required />
+                <Input id="dateEnd" name="dateEnd" type="date" required />
               </div>
             </div>
             <p className="text-sm text-muted-foreground">{t("dateRangeHint")}</p>
@@ -84,11 +88,13 @@ export function CreateWeddingForm() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-lg font-semibold">{t("sections.place")}</legend>
+        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+          {t("sections.place")}
+        </legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="city">{t("city")}</Label>
-            <Input id="city" name="city" className="h-11" maxLength={80} />
+            <Input id="city" name="city" maxLength={80} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="timezone">{t("timezone")}</Label>
@@ -109,7 +115,9 @@ export function CreateWeddingForm() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-lg font-semibold">{t("sections.ceremony")}</legend>
+        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+          {t("sections.ceremony")}
+        </legend>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ceremony">{t("ceremony")}</Label>
           <select
@@ -157,17 +165,13 @@ export function CreateWeddingForm() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-lg font-semibold">{t("sections.scale")}</legend>
+        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+          {t("sections.scale")}
+        </legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="guestEstimate">{t("guestEstimate")}</Label>
-            <Input
-              id="guestEstimate"
-              name="guestEstimate"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              className="h-11"
-            />
+            <Input id="guestEstimate" name="guestEstimate" inputMode="numeric" pattern="[0-9]*" />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="totalBudget">{t("totalBudget")}</Label>
@@ -175,7 +179,6 @@ export function CreateWeddingForm() {
               id="totalBudget"
               name="totalBudget"
               inputMode="numeric"
-              className="h-11"
               aria-describedby="budget-hint"
             />
             <p id="budget-hint" className="text-sm text-muted-foreground">
@@ -190,7 +193,7 @@ export function CreateWeddingForm() {
           <AlertDescription>{t(`errors.${state.error}`)}</AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" className="h-11 w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {t("submit")}
       </Button>
     </form>

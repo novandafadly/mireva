@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -23,15 +24,19 @@ export function AuthForm({
   submitLabel,
   nextPath,
   hint,
+  aside,
 }: {
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
   fields: Field[];
   submitLabel: string;
   nextPath?: string;
   hint?: string;
+  /** Tautan kecil di bawah kolom terakhir, mis. "Lupa sandi?". */
+  aside?: ReactNode;
 }) {
   const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(action, {});
+  const [shown, setShown] = useState(false);
 
   if (state.notice) {
     return (
@@ -48,31 +53,51 @@ export function AuthForm({
         const props = FIELD_PROPS[field];
         const id = `auth-${field}`;
         const isNewPassword = field === "newPassword";
+        const isPassword = field === "password" || isNewPassword;
         return (
-          <div key={field} className="flex flex-col gap-1.5">
+          <div key={field} className="flex flex-col gap-1">
             <Label htmlFor={id}>{t(`fields.${field}`)}</Label>
-            <Input
-              id={id}
-              className="h-11"
-              required
-              minLength={isNewPassword ? 8 : undefined}
-              aria-describedby={isNewPassword && hint ? `${id}-hint` : undefined}
-              {...props}
-            />
+            <div className="relative">
+              <Input
+                id={id}
+                required
+                minLength={isNewPassword ? 8 : undefined}
+                aria-describedby={isNewPassword && hint ? `${id}-hint` : undefined}
+                {...props}
+                type={isPassword && shown ? "text" : props.type}
+                className={isPassword ? "pr-12" : undefined}
+              />
+              {isPassword ? (
+                <button
+                  type="button"
+                  onClick={() => setShown((value) => !value)}
+                  aria-label={t(shown ? "hidePassword" : "showPassword")}
+                  aria-pressed={shown}
+                  className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-lg text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {shown ? (
+                    <EyeOff aria-hidden="true" className="size-5" strokeWidth={1.5} />
+                  ) : (
+                    <Eye aria-hidden="true" className="size-5" strokeWidth={1.5} />
+                  )}
+                </button>
+              ) : null}
+            </div>
             {isNewPassword && hint ? (
-              <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+              <p id={`${id}-hint`} className="text-muted-foreground">
                 {hint}
               </p>
             ) : null}
           </div>
         );
       })}
+      {aside}
       {state.error ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{t(`errors.${state.error}`)}</AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" className="h-11 w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {submitLabel}
       </Button>
     </form>

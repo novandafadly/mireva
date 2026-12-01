@@ -64,6 +64,11 @@ export function addDays(date: string, days: number): string {
   return formatCalendarDate(parseCalendarDate(date) + days * MS_PER_DAY);
 }
 
+/** Selisih hari kalender dari `from` ke `to` (positif bila `to` lebih akhir). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((parseCalendarDate(to) - parseCalendarDate(from)) / MS_PER_DAY);
+}
+
 /** Selisih hari kalender dari hari ini (di zona wedding) ke tanggal tujuan. */
 export function daysUntil(date: string, now: Date, timezone: WeddingTimezone): number {
   const today = parseCalendarDate(dateInZone(now, timezone));

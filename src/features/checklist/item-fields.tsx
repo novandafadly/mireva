@@ -27,7 +27,6 @@ export function ItemFields({
         <Input
           id={`${idPrefix}-title`}
           name="title"
-          className="h-11"
           required
           maxLength={200}
           defaultValue={item?.title}
@@ -38,7 +37,7 @@ export function ItemFields({
         <select
           id={`${idPrefix}-stage`}
           name="stage"
-          className={`${fieldClass} h-11`}
+          className={`${fieldClass} h-12`}
           defaultValue={item?.stage ?? "m1"}
         >
           {STAGE_ORDER.map((stage) => (
@@ -54,7 +53,6 @@ export function ItemFields({
           id={`${idPrefix}-due`}
           name="dueDate"
           type="date"
-          className="h-11"
           defaultValue={item?.dueDate ?? ""}
         />
       </div>
@@ -63,7 +61,7 @@ export function ItemFields({
         <select
           id={`${idPrefix}-assignee`}
           name="assigneeMemberId"
-          className={`${fieldClass} h-11`}
+          className={`${fieldClass} h-12`}
           defaultValue={item?.assigneeMemberId ?? ""}
         >
           <option value="">{t("fields.unassigned")}</option>

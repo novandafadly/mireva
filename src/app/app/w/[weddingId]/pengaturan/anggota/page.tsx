@@ -39,13 +39,16 @@ export default async function MembersPage({
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{wedding.displayName}</p>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
 
       <ul className="flex flex-col gap-4">
         {members.map((member) => (
-          <li key={member.id} className="flex flex-col gap-3 rounded-lg border p-4">
+          <li
+            key={member.id}
+            className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card"
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="font-medium">
                 {member.name || t(`roles.${member.role}`)}
@@ -79,7 +82,7 @@ export default async function MembersPage({
       {canManage ? (
         <>
           <section className="flex flex-col gap-4" aria-labelledby="pending-title">
-            <h2 id="pending-title" className="text-lg font-semibold">
+            <h2 id="pending-title" className="font-heading text-lg leading-snug font-medium">
               {t("pending.title")}
             </h2>
             {invites.length === 0 ? (
@@ -91,13 +94,14 @@ export default async function MembersPage({
                   return (
                     <li
                       key={invite.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-card"
                     >
                       <div className="flex min-w-0 flex-col">
                         <span className="font-medium break-all">{invite.email}</span>
                         <span className="text-sm text-muted-foreground">
                           {t(`roles.${invite.role}`)}
-                          {" · "}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
                           {expiresAt <= now
                             ? t("pending.expired")
                             : t("pending.expires", {
@@ -106,7 +110,7 @@ export default async function MembersPage({
                         </span>
                       </div>
                       <form action={revokeInvite.bind(null, weddingId, invite.id)}>
-                        <Button type="submit" variant="outline" className="h-11">
+                        <Button type="submit" variant="outline">
                           {t("pending.revoke")}
                         </Button>
                       </form>
@@ -118,7 +122,7 @@ export default async function MembersPage({
           </section>
 
           <section className="flex flex-col gap-4" aria-labelledby="invite-title">
-            <h2 id="invite-title" className="text-lg font-semibold">
+            <h2 id="invite-title" className="font-heading text-lg leading-snug font-medium">
               {t("invite.title")}
             </h2>
             <InviteForm weddingId={weddingId} />

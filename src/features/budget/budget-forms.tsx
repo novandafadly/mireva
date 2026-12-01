@@ -22,7 +22,7 @@ function ActionError({ state }: { state: BudgetActionState }) {
   const t = useTranslations("budget.errors");
   if (!state.error) return null;
   return (
-    <p role="alert" className="text-sm text-destructive">
+    <p role="alert" className="font-semibold text-soon">
       {t(state.error)}
     </p>
   );
@@ -41,11 +41,14 @@ export function AddCategoryForm({ weddingId }: { weddingId: string }) {
     {},
   );
   return (
-    <form action={action} className="flex flex-col gap-2 rounded-lg border p-4">
+    <form
+      action={action}
+      className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-card"
+    >
       <Label htmlFor="new-category">{t("name")}</Label>
       <div className="flex gap-2">
-        <Input id="new-category" name="name" className="h-11" required maxLength={80} />
-        <Button type="submit" variant="outline" className="h-11" disabled={pending}>
+        <Input id="new-category" name="name" required maxLength={80} />
+        <Button type="submit" variant="outline" disabled={pending}>
           {t("addSubmit")}
         </Button>
       </div>
@@ -78,15 +81,8 @@ export function CategoryControls({
         <form action={renameAction} className="flex flex-col gap-2">
           <Label htmlFor={id}>{t("name")}</Label>
           <div className="flex gap-2">
-            <Input
-              id={id}
-              name="name"
-              className="h-11"
-              required
-              maxLength={80}
-              defaultValue={category.name}
-            />
-            <Button type="submit" className="h-11" disabled={renaming}>
+            <Input id={id} name="name" required maxLength={80} defaultValue={category.name} />
+            <Button type="submit" disabled={renaming}>
               {t("save")}
             </Button>
           </div>
@@ -95,7 +91,7 @@ export function CategoryControls({
           action={deleteAction}
           onSubmit={confirmSubmit(t("deleteConfirm", { name: category.name }))}
         >
-          <Button type="submit" variant="destructive" className="h-11" disabled={deleting}>
+          <Button type="submit" variant="destructive" disabled={deleting}>
             {t("delete")}
           </Button>
         </form>
@@ -129,21 +125,14 @@ function ItemFields({
     <div className="group/item grid gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor={id("name")}>{t("name")}</Label>
-        <Input
-          id={id("name")}
-          name="name"
-          className="h-11"
-          required
-          maxLength={120}
-          defaultValue={item?.name}
-        />
+        <Input id={id("name")} name="name" required maxLength={120} defaultValue={item?.name} />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={id("category")}>{t("category")}</Label>
         <select
           id={id("category")}
           name="categoryId"
-          className={`${fieldClass} h-11`}
+          className={`${fieldClass} h-12`}
           defaultValue={categoryId}
         >
           {categories.map((category) => (
@@ -158,7 +147,7 @@ function ItemFields({
         <select
           id={id("mode")}
           name="pricingMode"
-          className={`${fieldClass} h-11`}
+          className={`${fieldClass} h-12`}
           defaultValue={item?.pricingMode ?? "fixed"}
         >
           <option value="fixed">{t("fixed")}</option>
@@ -171,7 +160,6 @@ function ItemFields({
         <Input
           id={id("estimate")}
           name="estimatedAmount"
-          className="h-11"
           inputMode="numeric"
           defaultValue={item ? amountInput(item.estimatedAmount) : ""}
         />
@@ -182,7 +170,6 @@ function ItemFields({
         <Input
           id={id("price")}
           name="unitPrice"
-          className="h-11"
           inputMode="numeric"
           defaultValue={item?.unitPrice ? amountInput(item.unitPrice) : ""}
         />
@@ -192,7 +179,7 @@ function ItemFields({
         <select
           id={id("basis")}
           name="paxBasis"
-          className={`${fieldClass} h-11`}
+          className={`${fieldClass} h-12`}
           defaultValue={item?.paxBasis === "manual" ? "manual" : "guest_estimate"}
         >
           <option value="guest_estimate">{t("guest_estimate", { count: guestEstimate })}</option>
@@ -204,7 +191,6 @@ function ItemFields({
         <Input
           id={id("pax")}
           name="paxManual"
-          className="h-11"
           inputMode="numeric"
           defaultValue={item?.paxManual ?? ""}
         />
@@ -252,7 +238,7 @@ export function AddItemForm({
           guestEstimate={guestEstimate}
         />
         <ActionError state={state} />
-        <Button type="submit" className="h-11 sm:self-start" disabled={pending}>
+        <Button type="submit" className="sm:self-start" disabled={pending}>
           {t("addSubmit")}
         </Button>
       </form>
@@ -292,7 +278,7 @@ export function ItemControls({
             categoryId={item.categoryId}
             guestEstimate={guestEstimate}
           />
-          <Button type="submit" className="h-11 sm:self-start" disabled={saving}>
+          <Button type="submit" className="sm:self-start" disabled={saving}>
             {t("save")}
           </Button>
         </form>
@@ -300,7 +286,7 @@ export function ItemControls({
           action={deleteAction}
           onSubmit={confirmSubmit(t("deleteConfirm", { name: item.name }))}
         >
-          <Button type="submit" variant="destructive" className="h-11" disabled={deleting}>
+          <Button type="submit" variant="destructive" disabled={deleting}>
             {t("delete")}
           </Button>
         </form>

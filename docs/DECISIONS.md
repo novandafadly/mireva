@@ -189,3 +189,10 @@ Format: konteks, keputusan, konsekuensi.
 **Konteks.** Jatah dua proyek aktif paket Free Supabase sudah terpakai. Paket Pro menambah biaya bulanan. Sudah ada server sendiri dengan kapasitas cukup. Diputuskan pemilik produk pada 29 November 2026, menggantikan usulan proyek hosted di SPEC pertanyaan 6.
 **Keputusan.** Menjalankan inti Supabase (Postgres 17, Auth, PostgREST, Storage, gateway) dengan konfigurasi resmi yang dipatok, lihat `infra/supabase/`. Postgres hanya di loopback, gateway hanya di jaringan privat, dan reverse proxy publik hanya meneruskan Auth, REST, dan Storage. Aplikasi tetap di Vercel region `sin1`. Instance uji terpisah dipakai untuk pgTAP dan pengembangan.
 **Konsekuensi.** Tanpa biaya langganan. Backup, uji pulih, pembaruan keamanan, SMTP, dan pemantauan menjadi tanggung jawab sendiri, dan satu server berarti tanpa cadangan bila mati. `get_advisors` diganti `supabase db advisors`, yang tidak memeriksa setelan Auth seperti di dashboard hosted. Tinjau ulang sebelum ada pelanggan berbayar. Kode aplikasi tidak berubah bila pindah ke hosted: cukup ganti URL dan kunci serta pindahkan data.
+
+## D-032 Aplikasi di-deploy ke server sendiri (OCI), bukan Vercel
+
+**Konteks.** Supabase sudah berjalan di server sendiri (D-031). Pemilik produk memutuskan aplikasi juga berjalan di server OCI sendiri. Ini menggantikan bagian "aplikasi tetap di Vercel region `sin1`" pada D-031 dan "di-deploy ke Vercel" di SPEC.
+**Keputusan.** `next build` memakai `output: "standalone"`, `Dockerfile` membuat image kecil, dan job `deploy` di `ci.yml` mengirim image lewat SSH ke server setelah `check` dan `database` lulus di `main`. Nginx di server menjadi satu-satunya yang terbuka ke internet. Lihat `infra/app/`.
+**Konsekuensi.** Tanpa registry dan tanpa biaya Vercel. Backup, pembaruan OS, TLS, dan pemantauan menjadi tanggung jawab sendiri, dan satu server berarti downtime beberapa detik tiap deploy serta tanpa cadangan bila server mati. Vercel Cron (D-019) tidak tersedia: pengingat harian harus dipanggil dari timer systemd. Migrasi database tetap manual. `vercel.json` tidak dipakai lagi.
+

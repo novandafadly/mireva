@@ -102,7 +102,7 @@ function AttachmentRow({
             <Button
               type="submit"
               variant="ghost"
-              className="h-11"
+
               disabled={deleting}
               aria-label={t("deleteLabel", { name: attachment.fileName })}
             >
@@ -112,7 +112,7 @@ function AttachmentRow({
         ) : null}
       </div>
       {state.error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="font-semibold text-soon">
           {t(`errors.${state.error}`)}
         </p>
       ) : null}
@@ -184,7 +184,7 @@ function UploadField({ weddingId, itemId }: { weddingId: string; itemId: string 
         {uploading ? t("uploading") : t("hint")}
       </p>
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="font-semibold text-soon">
           {t(`errors.${error}`)}
         </p>
       ) : null}

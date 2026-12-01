@@ -25,7 +25,7 @@ function PaymentError({ states }: { states: BudgetActionState[] }) {
   const error = states.find((state) => state.error)?.error;
   if (!error) return null;
   return (
-    <p role="alert" className="text-sm text-destructive">
+    <p role="alert" className="font-semibold text-soon">
       {t(error === "invalidInput" || error === "forbidden" ? error : "generic")}
     </p>
   );
@@ -49,7 +49,7 @@ function PaymentFields({
         <select
           id={id("item")}
           name="budgetItemId"
-          className={`${fieldClass} h-11`}
+          className={`${fieldClass} h-12`}
           defaultValue={payment?.budgetItemId ?? items[0]?.id}
         >
           {items.map((item) => (
@@ -64,7 +64,6 @@ function PaymentFields({
         <Input
           id={id("label")}
           name="label"
-          className="h-11"
           required
           maxLength={120}
           defaultValue={payment?.label}
@@ -75,7 +74,7 @@ function PaymentFields({
         <select
           id={id("kind")}
           name="kind"
-          className={`${fieldClass} h-11`}
+          className={`${fieldClass} h-12`}
           defaultValue={payment?.kind ?? "dp"}
         >
           {PAYMENT_KINDS.map((kind) => (
@@ -90,7 +89,6 @@ function PaymentFields({
         <Input
           id={id("amount")}
           name="amount"
-          className="h-11"
           required
           inputMode="numeric"
           defaultValue={payment ? amountInput(payment.amount) : ""}
@@ -98,23 +96,11 @@ function PaymentFields({
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={id("due")}>{t("fields.dueDate")}</Label>
-        <Input
-          id={id("due")}
-          name="dueDate"
-          type="date"
-          className="h-11"
-          defaultValue={payment?.dueDate ?? ""}
-        />
+        <Input id={id("due")} name="dueDate" type="date" defaultValue={payment?.dueDate ?? ""} />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={id("method")}>{t("fields.method")}</Label>
-        <Input
-          id={id("method")}
-          name="method"
-          className="h-11"
-          maxLength={80}
-          defaultValue={payment?.method}
-        />
+        <Input id={id("method")} name="method" maxLength={80} defaultValue={payment?.method} />
       </div>
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor={id("notes")}>{t("fields.notes")}</Label>
@@ -138,14 +124,14 @@ export function AddPaymentForm({ weddingId, items }: { weddingId: string; items:
     {},
   );
   return (
-    <details className="rounded-lg border">
+    <details className="rounded-2xl border bg-card shadow-card">
       <summary className="flex min-h-11 cursor-pointer items-center px-4 font-medium">
         {t("add")}
       </summary>
       <form action={action} className="flex flex-col gap-4 border-t p-4">
         <PaymentFields idPrefix="new-payment" items={items} />
         <PaymentError states={[state]} />
-        <Button type="submit" className="h-11 sm:self-start" disabled={pending}>
+        <Button type="submit" className="sm:self-start" disabled={pending}>
           {t("addSubmit")}
         </Button>
       </form>
@@ -196,26 +182,18 @@ export function PaymentControls({
           <form action={paidAction} className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-end">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={id("paid-at")}>{t("fields.paidAt")}</Label>
-              <Input
-                id={id("paid-at")}
-                name="paidAt"
-                type="date"
-                className="h-11"
-                required
-                defaultValue={today}
-              />
+              <Input id={id("paid-at")} name="paidAt" type="date" required defaultValue={today} />
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <Label htmlFor={id("paid-method")}>{t("fields.method")}</Label>
               <Input
                 id={id("paid-method")}
                 name="method"
-                className="h-11"
                 maxLength={80}
                 defaultValue={payment.method}
               />
             </div>
-            <Button type="submit" className="h-11" disabled={paying}>
+            <Button type="submit" disabled={paying}>
               {t("markPaid")}
             </Button>
           </form>
@@ -227,20 +205,20 @@ export function PaymentControls({
         <div className="flex flex-col gap-4 pt-2">
           <form action={editAction} className="flex flex-col gap-4">
             <PaymentFields idPrefix={id("edit")} items={items} payment={payment} />
-            <Button type="submit" className="h-11 sm:self-start" disabled={saving}>
+            <Button type="submit" className="sm:self-start" disabled={saving}>
               {t("save")}
             </Button>
           </form>
           <div className="flex flex-wrap gap-2">
             {payment.status === "scheduled" ? (
               <form action={cancelAction}>
-                <Button type="submit" variant="outline" className="h-11" disabled={cancelling}>
+                <Button type="submit" variant="outline" disabled={cancelling}>
                   {t("cancel")}
                 </Button>
               </form>
             ) : (
               <form action={scheduleAction}>
-                <Button type="submit" variant="outline" className="h-11" disabled={scheduling}>
+                <Button type="submit" variant="outline" disabled={scheduling}>
                   {t("reschedule")}
                 </Button>
               </form>
@@ -253,7 +231,7 @@ export function PaymentControls({
                 }
               }}
             >
-              <Button type="submit" variant="destructive" className="h-11" disabled={deleting}>
+              <Button type="submit" variant="destructive" disabled={deleting}>
                 {t("delete")}
               </Button>
             </form>

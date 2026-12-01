@@ -7,7 +7,7 @@ export async function GoogleButton({ nextPath }: { nextPath: string }) {
   return (
     <form action={signInWithGoogle}>
       <input type="hidden" name="lanjut" value={nextPath} />
-      <Button type="submit" variant="outline" className="h-11 w-full">
+      <Button type="submit" variant="outline" className="w-full">
         {t("google")}
       </Button>
     </form>

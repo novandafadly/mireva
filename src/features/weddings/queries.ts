@@ -1,4 +1,5 @@
 import "server-only";
+import { DEFAULT_TIMEZONE, isWeddingTimezone, type WeddingTimezone } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { permissionsSchema, type MemberRole, type Permissions } from "@/features/members/schema";
 
@@ -8,6 +9,7 @@ export type WeddingSummary = {
   dateStart: string | null;
   status: "active" | "archived";
   role: MemberRole;
+  timezone: WeddingTimezone;
 };
 
 /** Wedding milik pengguna yang sedang login. RLS membatasi hasilnya. */
@@ -15,7 +17,7 @@ export async function listMyWeddings(userId: string): Promise<WeddingSummary[]> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("wedding_members")
-    .select("role, weddings (id, display_name, date_start, status)")
+    .select("role, weddings (id, display_name, date_start, status, timezone)")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Gagal memuat wedding: ${error.message}`);
@@ -30,6 +32,9 @@ export async function listMyWeddings(userId: string): Promise<WeddingSummary[]> 
         dateStart: (wedding.date_start as string | null) ?? null,
         status: wedding.status as "active" | "archived",
         role: row.role as MemberRole,
+        timezone: isWeddingTimezone(wedding.timezone as string)
+          ? (wedding.timezone as WeddingTimezone)
+          : DEFAULT_TIMEZONE,
       },
     ];
   });
