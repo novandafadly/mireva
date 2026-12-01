@@ -196,3 +196,22 @@ Format: konteks, keputusan, konsekuensi.
 **Keputusan.** `next build` memakai `output: "standalone"`, `Dockerfile` membuat image kecil, dan job `deploy` di `ci.yml` mengirim image lewat SSH ke server setelah `check` dan `database` lulus di `main`. Nginx di server menjadi satu-satunya yang terbuka ke internet. Lihat `infra/app/`.
 **Konsekuensi.** Tanpa registry dan tanpa biaya Vercel. Backup, pembaruan OS, TLS, dan pemantauan menjadi tanggung jawab sendiri, dan satu server berarti downtime beberapa detik tiap deploy serta tanpa cadangan bila server mati. Vercel Cron (D-019) tidak tersedia: pengingat harian harus dipanggil dari timer systemd. Migrasi database tetap manual. `vercel.json` tidak dipakai lagi.
 
+## D-033 Cloudflare Free + R2 untuk edge, media, dan backup off-site
+
+**Konteks.** Server tunggal OCI tanpa cadangan off-site rentan kehilangan data, dan penyimpanan media lokal (`STORAGE_BACKEND: file`) tidak skalabel untuk album foto tamu di Fase 3. Diputuskan pada 1 Desember 2026 (DG-04).
+**Keputusan.** Menggunakan Cloudflare Free untuk DNS, WAF, CDN, dan Turnstile, serta Cloudflare R2 (kompatibel S3, tanpa biaya egress) untuk penyimpanan media/album dan salinan backup terenkripsi off-site (strategi 3-2-1 bersama OCI Object Storage).
+**Konsekuensi.** Biaya infrastruktur tambahan mendekati nol di skala MVP–Fase 2. Cloudflare menjadi sub-prosesor baru yang wajib dicantumkan di `/privasi` (UU PDP). Daftar bucket pusat (`WEDDING_STORAGE_BUCKETS`) wajib mencakup R2 agar ikut penghapusan wedding dan GC objek yatim.
+
+## D-034 Jaringan privat VPS↔OCI dan rate limit auth tanpa shared-IP lockout
+
+**Konteks.** Saat Server Action memanggil GoTrue dari satu IP egress server, batas bawaan GoTrue (30 req/5 menit per IP) terpakai bersama seluruh pengguna sehingga satu pelaku bisa mengunci semua orang. Selain itu `proxy_pass` HTTP polos antar-VM tidak terenkripsi. Diputuskan pada 1 Desember 2026 (DG-05).
+**Keputusan.** Komunikasi antar-VM memakai tunnel WireGuard `/30` (atau loopback bila aplikasi dan Supabase berada di satu VM OCI). Alur auth publik (daftar, masuk, lupa sandi) dijalankan dari browser dengan proteksi Cloudflare Turnstile agar rate limit GoTrue bekerja per IP klien asli.
+**Konsekuensi.** Menghilangkan risiko penguncian massal pada auth tanpa membuka akses database ke internet. Membutuhkan konfigurasi kunci situs/rahasia Turnstile dan validasi origin CORS yang ketat pada gateway Envoy.
+
+## D-035 Midtrans untuk payment gateway usaha pribadi dan Resend terpadu untuk email
+
+**Konteks.** Mireva dijalankan sebagai usaha pribadi/perorangan tanpa badan hukum PT/CV pada tahap awal. Per kebijakan resmi 2026, Xendit mewajibkan badan hukum PT/CV, sementara Midtrans menerima registrasi Individu dengan KTP + NPWP pribadi. Di sisi email, GoTrue SMTP dan email aplikasi perlu satu penyedia dengan reputasi kirim baik sebelum pendaftaran publik dibuka. Diputuskan pada 1 Desember 2026 (DG-06, DG-07).
+**Keputusan.** Memilih Midtrans sebagai implementasi pertama di balik abstraksi `src/lib/payments/` (D-020) dengan metode utama QRIS, GoPay, dan Virtual Account; wedding `beta` di-*grandfather* gratis seumur hidup wedding tersebut. Memilih Resend terpadu untuk email transaksional aplikasi (HTTP API) dan SMTP GoTrue (port 587) dengan SPF/DKIM/DMARC aktif sebelum `DISABLE_SIGNUP=false`.
+**Konsekuensi.** Dapat langsung menerima pembayaran legal atas nama pribadi tanpa menunggu pendirian PT/CV; kartu kredit/disbursement tambahan dapat dibuka kemudian lewat adapter baru (mis. Xendit) jika kelak berbadan hukum. Pendaftaran KYC Midtrans harus dimulai sejak awal Fase 2/3 karena lead time verifikasi.
+
+
