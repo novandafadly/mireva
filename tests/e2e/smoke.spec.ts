@@ -1,0 +1,116 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+async function expectNoSeriousA11yIssues(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  const blocking = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  );
+  expect(blocking, blocking.map((v) => `${v.id} (${v.impact}): ${v.help}`).join("\n")).toEqual([]);
+}
+
+test.describe("Alur 1: Landing, Legal UU PDP, Onboarding & Header Keamanan", () => {
+  test("beranda, /privasi, /syarat, /daftar, dan redirect /app lulus header keamanan & axe-core", async ({
+    page,
+    request,
+  }) => {
+    const homeRes = await page.goto("/");
+    expect(homeRes?.status()).toBe(200);
+
+    const headers = homeRes?.headers() ?? {};
+    expect(headers["strict-transport-security"]).toContain("max-age=31536000");
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["content-security-policy-report-only"]).toContain("default-src 'self'");
+    expect(headers["permissions-policy"]).toContain("camera=()");
+
+    await expect(page.locator("h1")).toBeVisible();
+    await expectNoSeriousA11yIssues(page);
+
+    await page.goto("/privasi");
+    await expect(page.locator("h1")).toContainText(/Privasi/i);
+    await expectNoSeriousA11yIssues(page);
+
+    await page.goto("/syarat");
+    await expect(page.locator("h1")).toContainText(/Syarat/i);
+    await expectNoSeriousA11yIssues(page);
+
+    await page.goto("/daftar");
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator('input[name="email"]')).toBeVisible();
+    await expect(page.locator('input[name="password"]')).toBeVisible();
+    await expectNoSeriousA11yIssues(page);
+
+    // /app tanpa sesi harus redirect ke /masuk dan menandai noindex, nofollow
+    const appRes = await request.get("/app", { maxRedirects: 0 });
+    expect([302, 303, 307]).toContain(appRes.status());
+    expect(appRes.headers()["location"]).toContain("/masuk");
+    expect(appRes.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+  });
+});
+
+test.describe("Alur 2: Undangan Publik & RSVP Tamu (/u/[slug])", () => {
+  test("undangan publik tanpa ?to= tidak menampilkan form RSVP dan menjaga privasi header", async ({
+    page,
+  }) => {
+    const res = await page.goto("/u/rina-dimas-demo");
+    expect(res?.status()).toBe(200);
+    expect(res?.headers()["referrer-policy"]).toBe("no-referrer");
+    expect(res?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+
+    await expect(page.locator("h1")).toContainText("Rina & Dimas");
+    await expect(page.locator('button[type="submit"]')).toHaveCount(0);
+    await expectNoSeriousA11yIssues(page);
+  });
+
+  test("tamu dengan ?to= mengirim RSVP dan menerima QR check-in", async ({ page, request }) => {
+    await page.goto("/u/rina-dimas-demo?to=demo_guest_invite_token_2026");
+    await expect(page.getByText("Tamu Demo")).toBeVisible();
+
+    const submitButton = page.locator('form button[type="submit"]');
+    await expect(submitButton).toBeVisible();
+    await submitButton.click();
+
+    await expect(page.locator('img[src^="data:image/png"]')).toBeVisible();
+    await expectNoSeriousA11yIssues(page);
+
+    // Payload tidak valid ditolak 400 + Cache-Control: no-store
+    const badRsvp = await request.post("/api/public/rsvp", {
+      data: { token: "short", responses: [] },
+    });
+    expect(badRsvp.status()).toBe(400);
+    expect(badRsvp.headers()["cache-control"]).toContain("no-store");
+  });
+});
+
+test.describe("Alur 3: Check-in Crew PWA & Mode Gladi", () => {
+  test("mode gladi 100% lokal tanpa panggilan server dan mengizinkan kamera hanya di /crew/*", async ({
+    page,
+  }) => {
+    const crewApiCalls: string[] = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/api/crew/")) {
+        crewApiCalls.push(req.url());
+      }
+    });
+
+    const gladiRes = await page.goto("/crew/demo-crew-token-123456789012/gladi");
+    expect(gladiRes?.status()).toBe(200);
+    expect(gladiRes?.headers()["permissions-policy"]).toContain("camera=(self)");
+    expect(gladiRes?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+
+    await expect(page.getByText("Budi Pratama (Latihan)")).toBeVisible();
+    const firstBtn = page.locator("ul li button").first();
+    const initialLabel = (await firstBtn.textContent())?.trim();
+    await firstBtn.click();
+    await expect(firstBtn).not.toHaveText(initialLabel ?? "");
+    expect(crewApiCalls).toEqual([]);
+    await expectNoSeriousA11yIssues(page);
+
+    // Halaman utama crew menampilkan gerbang PIN & nama perangkat
+    await page.goto("/crew/demo-crew-token-123456789012");
+    await expect(page.locator("#crew-device-name")).toBeVisible();
+    await expect(page.locator("#crew-pin")).toBeVisible();
+    await expectNoSeriousA11yIssues(page);
+  });
+});

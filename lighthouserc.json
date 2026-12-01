@@ -1,0 +1,8 @@
+{
+  "thresholds": {
+    "performance": 0.85,
+    "accessibility": 0.85,
+    "best-practices": 0.85
+  },
+  "urls": ["/u/rina-dimas-demo", "/"]
+}

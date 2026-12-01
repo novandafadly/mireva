@@ -48,12 +48,14 @@ export async function InvitationView({
   const trackKey =
     musicSection && musicSection.type === "music" ? musicSection.data.trackKey : "none";
 
+  const Container = isPreview ? "div" : "main";
+
   return (
     <div
       style={{ backgroundColor: template.pageBg, color: template.textPrimary }}
       className="min-h-dvh px-4 py-10 sm:px-6"
     >
-      <div className="mx-auto flex max-w-2xl flex-col gap-8">
+      <Container className="mx-auto flex max-w-2xl flex-col gap-8">
         {isPreview ? (
           <p
             style={{ backgroundColor: template.accentSoft, color: template.accent }}
@@ -373,14 +375,16 @@ export async function InvitationView({
             {t("watermark", { brand: brand.name })}
           </footer>
         ) : null}
-      </div>
+      </Container>
 
-      <InvitationMusicToggle
-        trackKey={trackKey}
-        accent={template.accent}
-        playLabel={t("musicPlay")}
-        muteLabel={t("musicMute")}
-      />
+      {trackKey !== "none" ? (
+        <InvitationMusicToggle
+          trackKey={trackKey}
+          accent={template.accent}
+          playLabel={t("musicPlay")}
+          muteLabel={t("musicMute")}
+        />
+      ) : null}
     </div>
   );
 }
