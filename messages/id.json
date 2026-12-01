@@ -254,6 +254,7 @@
     "vendors": "Vendor",
     "guests": "Tamu",
     "sessions": "Sesi acara",
+    "invitation": "Undangan",
     "groups": {
       "plan": "Rencana",
       "money": "Uang",
@@ -313,7 +314,16 @@
       "open": "Buka semua pembayaran"
     },
     "hTag": "{days} hari sebelum hari H",
-    "lateDays": "Terlambat {days, plural, other {# hari}}"
+    "lateDays": "Terlambat {days, plural, other {# hari}}",
+    "rsvp": {
+      "label": "Ringkasan RSVP",
+      "open": "Buka daftar tamu",
+      "empty": "Belum ada tamu yang ditambahkan.",
+      "attending": "Konfirmasi hadir",
+      "attendingValue": "{guests} tamu ({pax} pax)",
+      "declined": "Berhalangan",
+      "pending": "Belum merespons"
+    }
   },
   "checklist": {
     "title": "Checklist",
@@ -907,6 +917,121 @@
       "limitExceeded": "Jumlah sesi acara sudah mencapai batas paket Anda.",
       "duplicate": "Sesi sudah ada.",
       "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
+  "invitation": {
+    "title": "Undangan digital",
+    "lead": "Pilih template orisinal, atur blok konten, terbitkan tautan publik, dan bagikan ke tamu lewat WhatsApp.",
+    "noAccess": "Anda tidak punya izin melihat modul undangan pada wedding ini.",
+    "previewLink": "Pratinjau undangan",
+    "sendLink": "Kirim via WhatsApp",
+    "backToEditor": "Kembali ke pengaturan undangan",
+    "publishedNotice": "Undangan Anda sudah tayang di:",
+    "statuses": {
+      "draft": "Draf (belum publik)",
+      "published": "Terbit (publik)"
+    },
+    "sections": {
+      "hero": "Sampul & judul utama",
+      "couple": "Mempelai & kutipan",
+      "story": "Kisah kami",
+      "schedule": "Rangkaian acara (dari Sesi Acara)",
+      "gallery": "Galeri foto",
+      "envelope": "Amplop digital (tampilan rekening / QRIS)",
+      "music": "Musik latar (opt-in, tanpa autoplay)",
+      "messages": "Ucapan & doa tamu"
+    },
+    "tracks": {
+      "none": "Tanpa musik",
+      "melodi-senja": "Melodi Senja (bawaan)",
+      "harmoni-pagi": "Harmoni Pagi (bawaan)",
+      "gamelan-lembut": "Gamelan Lembut (bawaan)"
+    },
+    "editor": {
+      "basicTitle": "Tautan & status terbit",
+      "slug": "Slug URL (/u/...)",
+      "slugHint": "3–40 karakter huruf kecil, angka, dan tanda hubung (contoh: rina-budi-2027).",
+      "status": "Status",
+      "rsvpDeadline": "Batas waktu RSVP (opsional)",
+      "waTemplate": "Template pesan WhatsApp",
+      "waTemplateHint": "Gunakan {nama} untuk nama tamu dan {link} untuk tautan personal.",
+      "templateTitle": "Pilih template orisinal",
+      "sectionsTitle": "Bagian undangan",
+      "visible": "Tampilkan",
+      "headline": "Judul utama (mis. Rina & Budi)",
+      "subheadline": "Kalimat pembuka",
+      "coverImageUrl": "URL foto sampul (https://...)",
+      "partnerA": "Nama lengkap mempelai pertama",
+      "partnerAParents": "Nama orang tua mempelai pertama",
+      "partnerB": "Nama lengkap mempelai kedua",
+      "partnerBParents": "Nama orang tua mempelai kedua",
+      "quote": "Kutipan / doa pembuka",
+      "storyBody": "Cerita singkat perjalanan Anda berdua",
+      "galleryUrlsHint": "Masukkan 1 URL gambar (https://...) per baris, maksimal 12 foto.",
+      "envelopeNote": "Hanya menampilkan nomor rekening atau gambar QRIS untuk disalin tamu. Platform tidak menyimpan atau menyalurkan dana.",
+      "bankName": "Nama bank / e-wallet",
+      "accountNumber": "Nomor rekening",
+      "accountHolder": "Atas nama",
+      "qrisImageUrl": "URL gambar QRIS (opsional, https://...)",
+      "musicHint": "Musik hanya menyala jika tamu menekan tombol putar (tanpa autoplay).",
+      "saveSubmit": "Simpan pengaturan undangan",
+      "saved": "Pengaturan undangan tersimpan dan halaman publik diperbarui."
+    },
+    "moderation": {
+      "title": "Moderasi ucapan tamu",
+      "empty": "Belum ada ucapan yang masuk dari tamu.",
+      "hidden": "Disembunyikan",
+      "hide": "Sembunyikan",
+      "show": "Tampilkan lagi"
+    },
+    "send": {
+      "title": "Kirim undangan via WhatsApp",
+      "lead": "Setiap tamu mendapatkan tautan personal (?to=...) agar dapat mengisi RSVP dan menerima QR check-in.",
+      "noAccess": "Anda memerlukan izin melihat modul Undangan dan Tamu untuk halaman ini.",
+      "sentDisclaimer": "Catatan: status \"Dikirim\" berarti tombol WhatsApp telah diklik. Sistem tidak dapat memastikan pesan benar-benar terkirim di aplikasi WhatsApp.",
+      "notPublished": "Terbitkan undangan terlebih dahulu di halaman pengaturan undangan sebelum membagikan tautan.",
+      "emptyGuests": "Belum ada tamu di daftar tamu Anda.",
+      "noPhone": "Tanpa nomor HP",
+      "copyLink": "Salin tautan",
+      "copied": "Tersalin",
+      "openWa": "Kirim via WA"
+    },
+    "errors": {
+      "invalidInput": "Periksa kembali slug (3–40 karakter, bukan kata terlarang), URL, atau isian bagian.",
+      "forbidden": "Anda tidak memiliki izin mengubah undangan atau wedding sedang diarsipkan.",
+      "slugTaken": "Slug URL ini sudah digunakan wedding lain. Pilih slug berbeda.",
+      "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
+  "publicInvitation": {
+    "previewBanner": "Mode pratinjau draf — form RSVP personal hanya tampil saat tamu membuka tautan (?to=...).",
+    "weddingOf": "Undangan Pernikahan",
+    "openMaps": "Buka di Google Maps",
+    "noMessages": "Belum ada ucapan yang ditampilkan.",
+    "watermark": "Dibuat dengan {brand}",
+    "musicPlay": "Putar musik",
+    "musicMute": "Matikan musik",
+    "greetingPrefix": "Kepada Yth.",
+    "quotaInfo": "Undangan berlaku untuk maksimal {pax} orang.",
+    "rsvpTitle": "Konfirmasi kehadiran (RSVP)",
+    "noInvitedSessions": "Belum ada sesi acara yang ditautkan pada undangan Anda.",
+    "deadlinePassed": "Batas waktu konfirmasi kehadiran telah berakhir.",
+    "attending": "Hadir",
+    "declined": "Berhalangan",
+    "paxLabel": "Jumlah hadir",
+    "displayNameLabel": "Nama pada ucapan",
+    "messageLabel": "Ucapan & doa (opsional)",
+    "messagePlaceholder": "Tulis ucapan atau doa terbaik Anda…",
+    "submit": "Kirim konfirmasi",
+    "submitting": "Mengirim…",
+    "saved": "Terima kasih! Konfirmasi kehadiran Anda telah tersimpan.",
+    "qrTitle": "QR Check-in Hari H",
+    "qrHint": "Tunjukkan kode QR ini kepada panitia di meja penerima tamu.",
+    "qrAlt": "Kode QR check-in untuk {name}",
+    "errors": {
+      "deadline": "Maaf, batas waktu konfirmasi kehadiran sudah lewat.",
+      "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "generic": "Konfirmasi belum dapat disimpan. Coba lagi."
     }
   }
 }

@@ -1,0 +1,312 @@
+import { z } from "zod";
+import { TEMPLATE_KEYS } from "@/invitation/templates";
+
+/** Daftar slug terlarang (sejajar dengan constraint SQL di migrasi M-11, DG-09). */
+export const RESERVED_SLUGS = new Set([
+  "admin",
+  "api",
+  "app",
+  "auth",
+  "crew",
+  "daftar",
+  "demo",
+  "gabung",
+  "harga",
+  "health",
+  "help",
+  "layar",
+  "login",
+  "lupa-sandi",
+  "masuk",
+  "pengaturan",
+  "privasi",
+  "privacy",
+  "public",
+  "rsvp",
+  "signup",
+  "status",
+  "support",
+  "syarat",
+  "terms",
+  "u",
+  "undangan",
+  "www",
+]);
+
+export const invitationSlugSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])$/, "invalid_slug_format")
+  .refine((slug) => !RESERVED_SLUGS.has(slug), "reserved_slug");
+
+export const MUSIC_TRACK_KEYS = ["none", "melodi-senja", "harmoni-pagi", "gamelan-lembut"] as const;
+export type MusicTrackKey = (typeof MUSIC_TRACK_KEYS)[number];
+
+const optionalHttpUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((value) => {
+    if (value === "") return true;
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }, "invalid_url");
+
+export const heroDataSchema = z.object({
+  headline: z.string().trim().max(120).default(""),
+  subheadline: z.string().trim().max(240).default(""),
+  coverImageUrl: optionalHttpUrl.default(""),
+});
+
+export const coupleDataSchema = z.object({
+  partnerAFullName: z.string().trim().max(120).default(""),
+  partnerAParents: z.string().trim().max(200).default(""),
+  partnerBFullName: z.string().trim().max(120).default(""),
+  partnerBParents: z.string().trim().max(200).default(""),
+  quote: z.string().trim().max(500).default(""),
+});
+
+export const storyDataSchema = z.object({
+  title: z.string().trim().max(120).default("Kisah Kami"),
+  body: z.string().trim().max(3000).default(""),
+});
+
+export const scheduleDataSchema = z.object({
+  title: z.string().trim().max(120).default("Rangkaian Acara"),
+  intro: z.string().trim().max(400).default(""),
+});
+
+export const galleryDataSchema = z.object({
+  title: z.string().trim().max(120).default("Galeri"),
+  imageUrls: z
+    .array(optionalHttpUrl.refine((v) => v !== "", "empty_url"))
+    .max(12)
+    .default([]),
+});
+
+export const bankAccountSchema = z.object({
+  bankName: z.string().trim().min(1).max(60),
+  accountNumber: z.string().trim().min(1).max(40),
+  accountHolder: z.string().trim().min(1).max(120),
+});
+
+/** Amplop digital bersifat tampilan informasi rekening/QRIS saja (D-022). */
+export const envelopeDataSchema = z.object({
+  title: z.string().trim().max(120).default("Tanda Kasih"),
+  note: z.string().trim().max(400).default(""),
+  bankAccounts: z.array(bankAccountSchema).max(5).default([]),
+  qrisImageUrl: optionalHttpUrl.default(""),
+});
+
+/** Musik latar bawaan royalty-free, selalu opt-in tanpa autoplay (D-014, DG-10). */
+export const musicDataSchema = z.object({
+  trackKey: z.enum(MUSIC_TRACK_KEYS).default("none"),
+});
+
+export const messagesDataSchema = z.object({
+  title: z.string().trim().max(120).default("Ucapan & Doa"),
+});
+
+export const invitationSectionSchema = z.discriminatedUnion("type", [
+  z.object({
+    id: z.string().min(1),
+    type: z.literal("hero"),
+    visible: z.boolean(),
+    data: heroDataSchema,
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal("couple"),
+    visible: z.boolean(),
+    data: coupleDataSchema,
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal("story"),
+    visible: z.boolean(),
+    data: storyDataSchema,
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal("schedule"),
+    visible: z.boolean(),
+    data: scheduleDataSchema,
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal("gallery"),
+    visible: z.boolean(),
+    data: galleryDataSchema,
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal("envelope"),
+    visible: z.boolean(),
+    data: envelopeDataSchema,
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal("music"),
+    visible: z.boolean(),
+    data: musicDataSchema,
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal("messages"),
+    visible: z.boolean(),
+    data: messagesDataSchema,
+  }),
+]);
+
+export type InvitationSection = z.infer<typeof invitationSectionSchema>;
+
+export const invitationConfigSchema = z.object({
+  slug: invitationSlugSchema,
+  templateKey: z.enum(TEMPLATE_KEYS),
+  status: z.enum(["draft", "published"]),
+  rsvpDeadline: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value), {
+      message: "invalid_deadline",
+    })
+    .default(""),
+  waMessageTemplate: z.string().trim().max(1000).default(""),
+  sections: z.array(invitationSectionSchema).min(1),
+});
+
+export type InvitationConfigInput = z.infer<typeof invitationConfigSchema>;
+
+export const publicRsvpPayloadSchema = z.object({
+  token: z.string().trim().min(22).max(64),
+  responses: z
+    .array(
+      z.object({
+        eventSessionId: z.uuid(),
+        status: z.enum(["attending", "declined"]),
+        paxCount: z.number().int().min(0).max(50),
+      }),
+    )
+    .min(1)
+    .max(20),
+  displayName: z.string().trim().max(120).optional(),
+  message: z.string().trim().max(500).optional(),
+});
+
+export const publicOpenedPayloadSchema = z.object({
+  token: z.string().trim().min(22).max(64),
+});
+
+export function defaultInvitationSections(
+  partnerAName: string,
+  partnerBName: string,
+): InvitationSection[] {
+  return [
+    {
+      id: "hero",
+      type: "hero",
+      visible: true,
+      data: {
+        headline: `${partnerAName} & ${partnerBName}`,
+        subheadline:
+          "Dengan memohon rahmat dan ridho Tuhan, kami mengundang Anda hadir di hari bahagia kami.",
+        coverImageUrl: "",
+      },
+    },
+    {
+      id: "couple",
+      type: "couple",
+      visible: true,
+      data: {
+        partnerAFullName: partnerAName,
+        partnerAParents: "",
+        partnerBFullName: partnerBName,
+        partnerBParents: "",
+        quote: "",
+      },
+    },
+    {
+      id: "story",
+      type: "story",
+      visible: false,
+      data: { title: "Kisah Kami", body: "" },
+    },
+    {
+      id: "schedule",
+      type: "schedule",
+      visible: true,
+      data: { title: "Rangkaian Acara", intro: "" },
+    },
+    {
+      id: "gallery",
+      type: "gallery",
+      visible: false,
+      data: { title: "Galeri", imageUrls: [] },
+    },
+    {
+      id: "envelope",
+      type: "envelope",
+      visible: false,
+      data: { title: "Tanda Kasih", note: "", bankAccounts: [], qrisImageUrl: "" },
+    },
+    {
+      id: "music",
+      type: "music",
+      visible: false,
+      data: { trackKey: "none" },
+    },
+    {
+      id: "messages",
+      type: "messages",
+      visible: true,
+      data: { title: "Ucapan & Doa" },
+    },
+  ];
+}
+
+export const DEFAULT_WA_TEMPLATE =
+  "Halo {nama}, dengan penuh kebahagiaan kami mengundang Anda ke pernikahan kami. Informasi lengkap & konfirmasi kehadiran dapat dibuka di: {link}";
+
+export function formatWaMessage(template: string, guestName: string, inviteUrl: string): string {
+  const source = template.trim() || DEFAULT_WA_TEMPLATE;
+  return source.replaceAll("{nama}", guestName).replaceAll("{link}", inviteUrl);
+}
+
+/** Membentuk URL `https://wa.me/...` untuk kirim personal ke tamu. */
+export function buildWaShareUrl(
+  phoneNormalized: string | null,
+  template: string,
+  guestName: string,
+  inviteUrl: string,
+): string {
+  const text = encodeURIComponent(formatWaMessage(template, guestName, inviteUrl));
+  const digits = phoneNormalized ? phoneNormalized.replace(/[^0-9]/g, "") : "";
+  return digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
+}
+
+export function slugifyWeddingName(displayName: string): string {
+  const base = displayName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32);
+  if (base.length < 3 || RESERVED_SLUGS.has(base)) {
+    return `acara-${base || "kami"}`.slice(0, 40);
+  }
+  return base;
+}
+
+export function parseSections(
+  raw: unknown,
+  partnerA: string,
+  partnerB: string,
+): InvitationSection[] {
+  const parsed = z.array(invitationSectionSchema).safeParse(raw);
+  if (parsed.success && parsed.data.length > 0) return parsed.data;
+  return defaultInvitationSections(partnerA, partnerB);
+}

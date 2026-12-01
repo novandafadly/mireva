@@ -8,6 +8,7 @@ import {
   CreditCard,
   LayoutDashboard,
   ListChecks,
+  Mail,
   Settings,
   Store,
   UserCheck,
@@ -26,6 +27,7 @@ export type NavKey =
   | "vendors"
   | "guests"
   | "sessions"
+  | "invitation"
   | "settings"
   | "members";
 
@@ -38,6 +40,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   vendors: Store,
   guests: UserCheck,
   sessions: CalendarDays,
+  invitation: Mail,
   settings: Settings,
   members: Users,
 };

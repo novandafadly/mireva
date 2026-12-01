@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Mono, Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { PwaProvider } from "@/components/pwa-provider";
 import { brand } from "@/config/brand";
 import "./globals.css";
 
@@ -26,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#2E5A44",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,7 +38,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`h-full font-sans antialiased ${jakarta.variable} ${fraunces.variable} ${dmMono.variable}`}
     >
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <PwaProvider>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </PwaProvider>
       </body>
     </html>
   );

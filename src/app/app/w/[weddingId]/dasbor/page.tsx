@@ -9,7 +9,11 @@ import { Card } from "@/components/ui/card";
 import { requireUser } from "@/features/auth/session";
 import { summarizeBudget, upcomingPayments } from "@/features/budget/calc";
 import { getBudgetData } from "@/features/budget/queries";
-import { getDashboardWedding, listChecklistRows } from "@/features/dashboard/queries";
+import {
+  getDashboardWedding,
+  getRsvpSummary,
+  listChecklistRows,
+} from "@/features/dashboard/queries";
 import { checklistProgress, focusThisWeek } from "@/features/dashboard/summary";
 import { CountdownCard } from "@/features/dashboard/countdown-card";
 import { countdownTimeline } from "@/features/dashboard/timeline";
@@ -33,10 +37,12 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
 
   const showPlanning = canView(context, "planning");
   const showBudget = canView(context, "budget");
-  const [wedding, checklist, budget, t, format] = await Promise.all([
+  const showGuests = canView(context, "guests");
+  const [wedding, checklist, budget, rsvpSummary, t, format] = await Promise.all([
     getDashboardWedding(weddingId),
     showPlanning ? listChecklistRows(weddingId) : Promise.resolve(null),
     showBudget ? getBudgetData(weddingId) : null,
+    showGuests ? getRsvpSummary(weddingId) : Promise.resolve(null),
     getTranslations("dashboard"),
     getFormatter(),
   ]);
@@ -235,6 +241,37 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                   </LateLabel>
                 </p>
               ) : null}
+            </Card>
+          ) : null}
+
+          {rsvpSummary ? (
+            <Card className="px-4 md:px-6">
+              <CardTitleLink href={`/app/w/${weddingId}/tamu`} label={t("rsvp.open")}>
+                {t("rsvp.label")}
+              </CardTitleLink>
+              {rsvpSummary.totalGuests === 0 ? (
+                <p className="text-muted-foreground">{t("rsvp.empty")}</p>
+              ) : (
+                <dl className="flex flex-col gap-3">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-muted-foreground">{t("rsvp.attending")}</dt>
+                    <dd className="font-semibold tabular-nums">
+                      {t("rsvp.attendingValue", {
+                        guests: rsvpSummary.attendingGuests,
+                        pax: rsvpSummary.attendingPax,
+                      })}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-muted-foreground">{t("rsvp.declined")}</dt>
+                    <dd className="font-semibold tabular-nums">{rsvpSummary.declinedGuests}</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-muted-foreground">{t("rsvp.pending")}</dt>
+                    <dd className="font-semibold tabular-nums">{rsvpSummary.pendingGuests}</dd>
+                  </div>
+                </dl>
+              )}
             </Card>
           ) : null}
         </div>

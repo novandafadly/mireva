@@ -61,9 +61,7 @@ export async function checkRateLimit(check: RateLimitCheck): Promise<RateLimitRe
 }
 
 /** Evaluasi beberapa aturan rate limit berurutan; berhenti pada pelanggaran pertama. */
-export async function checkRateLimits(
-  checks: readonly RateLimitCheck[],
-): Promise<RateLimitResult> {
+export async function checkRateLimits(checks: readonly RateLimitCheck[]): Promise<RateLimitResult> {
   let last: RateLimitResult = {
     allowed: true,
     currentCount: 0,

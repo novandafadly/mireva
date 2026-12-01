@@ -1,0 +1,341 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { DEFAULT_TIMEZONE, isWeddingTimezone, type WeddingTimezone } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
+import type { TemplateKey } from "@/invitation/templates";
+import {
+  DEFAULT_WA_TEMPLATE,
+  parseSections,
+  slugifyWeddingName,
+  type InvitationSection,
+} from "./schema";
+
+export type PublicEventSession = {
+  id: string;
+  kind: string;
+  name: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  venueName: string;
+  venueAddress: string;
+  mapsUrl: string;
+};
+
+export type PublicGuestMessage = {
+  id: string;
+  displayName: string;
+  message: string;
+  createdAt: string;
+};
+
+export type PublicInvitationData = {
+  weddingId: string;
+  slug: string;
+  displayName: string;
+  partnerAName: string;
+  partnerBName: string;
+  dateStart: string | null;
+  timezone: WeddingTimezone;
+  templateKey: TemplateKey;
+  status: "draft" | "published";
+  rsvpDeadline: string | null;
+  sections: InvitationSection[];
+  sessions: PublicEventSession[];
+  messages: PublicGuestMessage[];
+  /** Hanya diteruskan ke `hasWatermark()` di `src/lib/entitlements.ts`. */
+  entitlements: { limits: unknown };
+};
+
+export type PublicGuestPersonalData = {
+  guestId: string;
+  name: string;
+  paxQuota: number;
+  inviteToken: string;
+  qrToken: string | null;
+  invitedSessionIds: string[];
+  rsvps: { eventSessionId: string; status: "attending" | "declined"; paxCount: number }[];
+};
+
+export type OwnerInvitationData = {
+  exists: boolean;
+  weddingId: string;
+  displayName: string;
+  partnerAName: string;
+  partnerBName: string;
+  dateStart: string | null;
+  timezone: WeddingTimezone;
+  slug: string;
+  templateKey: TemplateKey;
+  status: "draft" | "published";
+  rsvpDeadline: string | null;
+  waMessageTemplate: string;
+  sections: InvitationSection[];
+  sessions: PublicEventSession[];
+  messages: (PublicGuestMessage & { isHidden: boolean })[];
+  entitlements: { limits: unknown };
+};
+
+export type InvitationSendGuest = {
+  id: string;
+  name: string;
+  phoneNormalized: string | null;
+  inviteToken: string;
+  sentAt: string | null;
+  openedAt: string | null;
+  status: string;
+};
+
+/**
+ * Konten publik undangan yang di-cache bersama (`'use cache: remote'`)
+ * dengan tag `invitation:<slug>`. Tidak memuat data personal tamu.
+ */
+export async function getCachedPublicInvitation(
+  slug: string,
+): Promise<PublicInvitationData | null> {
+  "use cache: remote";
+  const normalizedSlug = slug.trim().toLowerCase();
+  cacheTag(`invitation:${normalizedSlug}`);
+  cacheLife("minutes");
+
+  const supabase = createServiceClient();
+  const { data: inv, error: invErr } = await supabase
+    .from("invitations")
+    .select(
+      "wedding_id, slug, template_key, status, sections, rsvp_deadline, weddings (id, display_name, partner_a_name, partner_b_name, date_start, timezone, status, limits)",
+    )
+    .eq("slug", normalizedSlug)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (invErr || !inv) return null;
+  const wedding = Array.isArray(inv.weddings) ? inv.weddings[0] : inv.weddings;
+  if (!wedding || wedding.status !== "active") return null;
+
+  const weddingId = inv.wedding_id as string;
+  const [sessionsRes, messagesRes] = await Promise.all([
+    supabase
+      .from("event_sessions")
+      .select("id, kind, name, starts_at, ends_at, venue_name, venue_address, maps_url")
+      .eq("wedding_id", weddingId)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("guest_messages")
+      .select("id, display_name, message, created_at")
+      .eq("wedding_id", weddingId)
+      .eq("is_hidden", false)
+      .order("created_at", { ascending: false })
+      .limit(50),
+  ]);
+
+  const rawTz = (wedding.timezone as string) ?? DEFAULT_TIMEZONE;
+  const { limits } = wedding as { limits: unknown };
+
+  return {
+    weddingId,
+    slug: String(inv.slug).toLowerCase(),
+    displayName: wedding.display_name as string,
+    partnerAName: wedding.partner_a_name as string,
+    partnerBName: wedding.partner_b_name as string,
+    dateStart: (wedding.date_start as string | null) ?? null,
+    timezone: isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE,
+    templateKey: inv.template_key as TemplateKey,
+    status: "published",
+    rsvpDeadline: (inv.rsvp_deadline as string | null) ?? null,
+    sections: parseSections(
+      inv.sections,
+      wedding.partner_a_name as string,
+      wedding.partner_b_name as string,
+    ),
+    sessions: (sessionsRes.data ?? []).map((row) => ({
+      id: row.id as string,
+      kind: row.kind as string,
+      name: row.name as string,
+      startsAt: (row.starts_at as string | null) ?? null,
+      endsAt: (row.ends_at as string | null) ?? null,
+      venueName: row.venue_name as string,
+      venueAddress: row.venue_address as string,
+      mapsUrl: row.maps_url as string,
+    })),
+    messages: (messagesRes.data ?? []).map((row) => ({
+      id: row.id as string,
+      displayName: row.display_name as string,
+      message: row.message as string,
+      createdAt: row.created_at as string,
+    })),
+    entitlements: { limits },
+  };
+}
+
+/**
+ * Slot personal tamu: selalu dinamis (dipanggil di dalam `<Suspense>`),
+ * tidak pernah masuk cache bersama.
+ */
+export async function getPublicGuestByToken(
+  weddingId: string,
+  inviteToken: string,
+  rsvpDeadline?: string | null,
+): Promise<(PublicGuestPersonalData & { deadlinePassed: boolean }) | null> {
+  const token = inviteToken.trim();
+  if (token.length < 22 || token.length > 64) return null;
+
+  const supabase = createServiceClient();
+  const { data: guest } = await supabase
+    .from("guests")
+    .select("id, name, pax_quota, invite_token, qr_token")
+    .eq("wedding_id", weddingId)
+    .eq("invite_token", token)
+    .maybeSingle();
+  if (!guest) return null;
+
+  const guestId = guest.id as string;
+  const [sessionsRes, rsvpsRes] = await Promise.all([
+    supabase
+      .from("guest_sessions")
+      .select("event_session_id")
+      .eq("wedding_id", weddingId)
+      .eq("guest_id", guestId),
+    supabase
+      .from("rsvps")
+      .select("event_session_id, status, pax_count")
+      .eq("wedding_id", weddingId)
+      .eq("guest_id", guestId),
+  ]);
+
+  const rsvps = (rsvpsRes.data ?? []).map((row) => ({
+    eventSessionId: row.event_session_id as string,
+    status: row.status as "attending" | "declined",
+    paxCount: Number(row.pax_count),
+  }));
+  const attendingAny = rsvps.some((r) => r.status === "attending");
+  const deadlinePassed = rsvpDeadline ? new Date(rsvpDeadline).getTime() < Date.now() : false;
+
+  return {
+    guestId,
+    name: guest.name as string,
+    paxQuota: Number(guest.pax_quota),
+    inviteToken: guest.invite_token as string,
+    // QR hanya dikirim bila tamu sudah konfirmasi hadir >= 1 sesi.
+    qrToken: attendingAny ? (guest.qr_token as string) : null,
+    invitedSessionIds: (sessionsRes.data ?? []).map((row) => row.event_session_id as string),
+    rsvps,
+    deadlinePassed,
+  };
+}
+
+/** Data editor & pratinjau undangan untuk owner/kolaborator modul invitation (RLS). */
+export async function getOwnerInvitationData(
+  weddingId: string,
+): Promise<OwnerInvitationData | null> {
+  const supabase = await createClient();
+  const [weddingRes, invRes, sessionsRes, messagesRes] = await Promise.all([
+    supabase
+      .from("weddings")
+      .select("id, display_name, partner_a_name, partner_b_name, date_start, timezone, limits")
+      .eq("id", weddingId)
+      .maybeSingle(),
+    supabase
+      .from("invitations")
+      .select("slug, template_key, status, sections, rsvp_deadline, wa_message_template")
+      .eq("wedding_id", weddingId)
+      .maybeSingle(),
+    supabase
+      .from("event_sessions")
+      .select("id, kind, name, starts_at, ends_at, venue_name, venue_address, maps_url")
+      .eq("wedding_id", weddingId)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("guest_messages")
+      .select("id, display_name, message, is_hidden, created_at")
+      .eq("wedding_id", weddingId)
+      .order("created_at", { ascending: false })
+      .limit(100),
+  ]);
+
+  const failed = weddingRes.error ?? invRes.error ?? sessionsRes.error ?? messagesRes.error;
+  if (failed) throw new Error(`Gagal memuat data undangan: ${failed.message}`);
+  if (!weddingRes.data) return null;
+
+  const w = weddingRes.data;
+  const inv = invRes.data;
+  const rawTz = (w.timezone as string) ?? DEFAULT_TIMEZONE;
+  const { limits } = w as { limits: unknown };
+
+  return {
+    exists: Boolean(inv),
+    weddingId,
+    displayName: w.display_name as string,
+    partnerAName: w.partner_a_name as string,
+    partnerBName: w.partner_b_name as string,
+    dateStart: (w.date_start as string | null) ?? null,
+    timezone: isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE,
+    slug: inv ? String(inv.slug).toLowerCase() : slugifyWeddingName(w.display_name as string),
+    templateKey: (inv?.template_key as TemplateKey | undefined) ?? "kertas-klasik",
+    status: (inv?.status as "draft" | "published" | undefined) ?? "draft",
+    rsvpDeadline: (inv?.rsvp_deadline as string | null | undefined) ?? null,
+    waMessageTemplate: (inv?.wa_message_template as string | undefined) || DEFAULT_WA_TEMPLATE,
+    sections: parseSections(inv?.sections, w.partner_a_name as string, w.partner_b_name as string),
+    sessions: (sessionsRes.data ?? []).map((row) => ({
+      id: row.id as string,
+      kind: row.kind as string,
+      name: row.name as string,
+      startsAt: (row.starts_at as string | null) ?? null,
+      endsAt: (row.ends_at as string | null) ?? null,
+      venueName: row.venue_name as string,
+      venueAddress: row.venue_address as string,
+      mapsUrl: row.maps_url as string,
+    })),
+    messages: (messagesRes.data ?? []).map((row) => ({
+      id: row.id as string,
+      displayName: row.display_name as string,
+      message: row.message as string,
+      isHidden: Boolean(row.is_hidden),
+      createdAt: row.created_at as string,
+    })),
+    entitlements: { limits },
+  };
+}
+
+export async function getInvitationSendData(weddingId: string): Promise<{
+  slug: string | null;
+  status: "draft" | "published";
+  waMessageTemplate: string;
+  guests: InvitationSendGuest[];
+}> {
+  const supabase = await createClient();
+  const [invRes, guestsRes, statusRes] = await Promise.all([
+    supabase
+      .from("invitations")
+      .select("slug, status, wa_message_template")
+      .eq("wedding_id", weddingId)
+      .maybeSingle(),
+    supabase
+      .from("guests")
+      .select("id, name, phone_normalized, invite_token, sent_at, opened_at")
+      .eq("wedding_id", weddingId)
+      .order("name_normalized", { ascending: true }),
+    supabase.from("guest_status").select("guest_id, status").eq("wedding_id", weddingId),
+  ]);
+  const failed = invRes.error ?? guestsRes.error ?? statusRes.error;
+  if (failed) throw new Error(`Gagal memuat daftar kirim: ${failed.message}`);
+
+  const statusMap = new Map(
+    (statusRes.data ?? []).map((row) => [row.guest_id as string, row.status as string]),
+  );
+
+  return {
+    slug: invRes.data?.slug ? String(invRes.data.slug).toLowerCase() : null,
+    status: (invRes.data?.status as "draft" | "published" | undefined) ?? "draft",
+    waMessageTemplate:
+      (invRes.data?.wa_message_template as string | undefined) || DEFAULT_WA_TEMPLATE,
+    guests: (guestsRes.data ?? []).map((row) => ({
+      id: row.id as string,
+      name: row.name as string,
+      phoneNormalized: (row.phone_normalized as string | null) ?? null,
+      inviteToken: row.invite_token as string,
+      sentAt: (row.sent_at as string | null) ?? null,
+      openedAt: (row.opened_at as string | null) ?? null,
+      status: statusMap.get(row.id as string) ?? "not_sent",
+    })),
+  };
+}

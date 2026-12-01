@@ -1,0 +1,299 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import QRCode from "qrcode";
+import type { PublicEventSession, PublicGuestPersonalData } from "@/features/invitation/queries";
+import type { InvitationTemplate } from "./templates";
+
+type SessionDraft = {
+  eventSessionId: string;
+  status: "attending" | "declined";
+  paxCount: number;
+};
+
+export function PublicGuestRsvpSlot({
+  guest,
+  sessions,
+  deadlinePassed,
+  template,
+}: {
+  guest: PublicGuestPersonalData;
+  sessions: PublicEventSession[];
+  deadlinePassed: boolean;
+  template: InvitationTemplate;
+}) {
+  const t = useTranslations("publicInvitation");
+  const invitedSet = new Set(guest.invitedSessionIds);
+  const invitedSessions = sessions.filter((s) => invitedSet.has(s.id));
+
+  const [drafts, setDrafts] = useState<SessionDraft[]>(() =>
+    invitedSessions.map((session) => {
+      const existing = guest.rsvps.find((r) => r.eventSessionId === session.id);
+      return {
+        eventSessionId: session.id,
+        status: existing?.status ?? "attending",
+        paxCount: existing ? (existing.status === "declined" ? 0 : existing.paxCount) : 1,
+      };
+    }),
+  );
+  const [displayName, setDisplayName] = useState(guest.name);
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [qrToken, setQrToken] = useState<string | null>(guest.qrToken);
+  const [qrState, setQrState] = useState<{ token: string; url: string } | null>(null);
+
+  // Tandai undangan dibuka sekali saat tamu membuka tautan personal (?to=).
+  useEffect(() => {
+    void fetch("/api/public/opened", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: guest.inviteToken }),
+    }).catch(() => {});
+  }, [guest.inviteToken]);
+
+  // Render QR dari `qr_token` (terpisah dari `invite_token`) hanya bila hadir >= 1 sesi.
+  useEffect(() => {
+    if (!qrToken) return;
+    let active = true;
+    void QRCode.toDataURL(qrToken, { width: 220, margin: 1 })
+      .then((url) => {
+        if (active) setQrState({ token: qrToken, url });
+      })
+      .catch(() => {
+        if (active) setQrState(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [qrToken]);
+
+  const qrDataUrl = qrToken && qrState?.token === qrToken ? qrState.url : null;
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (drafts.length === 0) return;
+    setSubmitting(true);
+    setErrorKey(null);
+    setSaved(false);
+    try {
+      const response = await fetch("/api/public/rsvp", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          token: guest.inviteToken,
+          responses: drafts.map((d) => ({
+            eventSessionId: d.eventSessionId,
+            status: d.status,
+            paxCount: d.status === "declined" ? 0 : d.paxCount,
+          })),
+          displayName: displayName.trim() || undefined,
+          message: message.trim() || undefined,
+        }),
+      });
+      const json = (await response.json()) as {
+        ok?: boolean;
+        qrToken?: string | null;
+        error?: string;
+      };
+      if (!response.ok || !json.ok) {
+        setErrorKey(json.error ?? "server_error");
+      } else {
+        setSaved(true);
+        setQrToken(json.qrToken ?? null);
+        setMessage("");
+      }
+    } catch {
+      setErrorKey("server_error");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <section
+      aria-label={t("rsvpTitle")}
+      style={{ backgroundColor: template.cardBg, borderColor: template.border }}
+      className="flex flex-col gap-5 rounded-2xl border p-6 shadow-xs"
+    >
+      <div className="flex flex-col gap-1 text-center">
+        <p style={{ color: template.textMuted }} className="text-xs uppercase tracking-widest">
+          {t("greetingPrefix")}
+        </p>
+        <h2 className={`${template.fontClass} text-2xl font-semibold`}>{guest.name}</h2>
+        <p style={{ color: template.textMuted }} className="text-sm">
+          {t("quotaInfo", { pax: guest.paxQuota })}
+        </p>
+      </div>
+
+      {invitedSessions.length === 0 ? (
+        <p style={{ color: template.textMuted }} className="text-center text-sm">
+          {t("noInvitedSessions")}
+        </p>
+      ) : deadlinePassed ? (
+        <p style={{ color: template.textMuted }} className="text-center text-sm">
+          {t("deadlinePassed")}
+        </p>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
+            {invitedSessions.map((session, idx) => {
+              const draft = drafts[idx]!;
+              return (
+                <div
+                  key={session.id}
+                  style={{ borderColor: template.border }}
+                  className="flex flex-col gap-2 rounded-xl border p-4"
+                >
+                  <p className="font-semibold">{session.name}</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="radio"
+                        name={`rsvp-${session.id}`}
+                        checked={draft.status === "attending"}
+                        onChange={() => {
+                          setDrafts((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? {
+                                    ...item,
+                                    status: "attending",
+                                    paxCount: Math.max(1, item.paxCount || 1),
+                                  }
+                                : item,
+                            ),
+                          );
+                        }}
+                      />
+                      <span>{t("attending")}</span>
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="radio"
+                        name={`rsvp-${session.id}`}
+                        checked={draft.status === "declined"}
+                        onChange={() => {
+                          setDrafts((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, status: "declined", paxCount: 0 } : item,
+                            ),
+                          );
+                        }}
+                      />
+                      <span>{t("declined")}</span>
+                    </label>
+
+                    {draft.status === "attending" ? (
+                      <label className="ml-auto flex items-center gap-2 text-sm">
+                        <span>{t("paxLabel")}</span>
+                        <select
+                          value={String(draft.paxCount)}
+                          onChange={(event) => {
+                            const count = Number(event.target.value);
+                            setDrafts((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, paxCount: count } : item,
+                              ),
+                            );
+                          }}
+                          style={{ borderColor: template.border }}
+                          className="h-10 rounded-lg border bg-white px-2 text-sm"
+                        >
+                          {Array.from({ length: guest.paxQuota }, (_, n) => n + 1).map((n) => (
+                            <option key={n} value={String(n)}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="rsvp-display-name" className="text-sm font-medium">
+              {t("displayNameLabel")}
+            </label>
+            <input
+              id="rsvp-display-name"
+              type="text"
+              maxLength={120}
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              style={{ borderColor: template.border }}
+              className="h-11 rounded-lg border bg-white px-3 text-sm"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="rsvp-message" className="text-sm font-medium">
+              {t("messageLabel")}
+            </label>
+            <textarea
+              id="rsvp-message"
+              maxLength={500}
+              rows={3}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder={t("messagePlaceholder")}
+              style={{ borderColor: template.border }}
+              className="rounded-lg border bg-white p-3 text-sm"
+            />
+          </div>
+
+          {errorKey ? (
+            <p role="alert" className="text-sm font-semibold text-red-700">
+              {t(
+                (errorKey === "rsvp_deadline_passed"
+                  ? "errors.deadline"
+                  : errorKey === "rate_limited"
+                    ? "errors.rateLimited"
+                    : "errors.generic") as "errors.generic",
+              )}
+            </p>
+          ) : null}
+          {saved ? (
+            <p role="status" style={{ color: template.accent }} className="text-sm font-semibold">
+              {t("saved")}
+            </p>
+          ) : null}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            style={{ backgroundColor: template.accent }}
+            className="min-h-11 rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {submitting ? t("submitting") : t("submit")}
+          </button>
+        </form>
+      )}
+
+      {qrDataUrl ? (
+        <div
+          style={{ borderColor: template.border, backgroundColor: template.accentSoft }}
+          className="flex flex-col items-center gap-2 rounded-xl border p-5 text-center"
+        >
+          <p className="text-sm font-semibold">{t("qrTitle")}</p>
+          <p style={{ color: template.textMuted }} className="text-xs">
+            {t("qrHint")}
+          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={qrDataUrl}
+            alt={t("qrAlt", { name: guest.name })}
+            width={220}
+            height={220}
+            className="mt-1 rounded-lg bg-white p-2"
+          />
+        </div>
+      ) : null}
+    </section>
+  );
+}
