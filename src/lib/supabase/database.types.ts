@@ -43,6 +43,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"audit_logs": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"actor_type": string,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"meta": NonNullable<Json>,"wedding_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"actor_type": string,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"meta"?: NonNullable<Json>,"wedding_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"actor_type"?: string,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"meta"?: NonNullable<Json>,"wedding_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_logs_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"budget_categories": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"sort_order": number,"template_key": string | null,"updated_at": string,"wedding_id": string
@@ -707,6 +727,11 @@ isOneToOne: false
               "allowed": boolean,"current_count": number,"reset_at": string
             }[]
                            },
+"rpc_list_orphan_wedding_files":
+{ Args: { "p_limit"?: number,"p_older_than_minutes"?: number }; Returns: {
+              "bucket_id": string,"path": string
+            }[]
+                           },
 "rpc_mark_invitation_opened":
 { Args: { "p_invite_token": string }; Returns: boolean
                            },
@@ -715,6 +740,9 @@ isOneToOne: false
                            },
 "rpc_submit_rsvp":
 { Args: { "p_display_name"?: string,"p_invite_token": string,"p_message"?: string,"p_responses": Json }; Returns: Json
+                           },
+"rpc_write_audit_log":
+{ Args: { "p_action": string,"p_actor_id": string,"p_actor_type": string,"p_entity_id"?: string,"p_entity_type"?: string,"p_meta"?: Json,"p_wedding_id": string }; Returns: string
                            }
           }
           Enums: {
