@@ -7,15 +7,25 @@
  * Aturan lint melarang membaca `wedding.plan` atau `wedding.limits` di luar file ini.
  */
 
-export type LimitKey = "guests.max" | "sessions.max" | "members.max" | "ai.monthly_tokens";
+export const LIMIT_KEYS = [
+  "guests.max",
+  "sessions.max",
+  "members.max",
+  "ai.monthly_tokens",
+] as const;
 
-export type FeatureKey =
-  | "invitation.watermark"
-  | "invitation.premium_templates"
-  | "checkin.enabled"
-  | "finance.advanced"
-  | "album.enabled";
+export const FEATURE_KEYS = [
+  "invitation.watermark",
+  "invitation.premium_templates",
+  "checkin.enabled",
+  "finance.advanced",
+  "album.enabled",
+] as const;
 
+export const ENTITLEMENT_KEYS = [...LIMIT_KEYS, ...FEATURE_KEYS] as const;
+
+export type LimitKey = (typeof LIMIT_KEYS)[number];
+export type FeatureKey = (typeof FEATURE_KEYS)[number];
 export type EntitlementKey = LimitKey | FeatureKey;
 
 /** Bentuk minimal wedding yang dibutuhkan pengecekan. `limits` berasal dari jsonb. */
@@ -45,6 +55,14 @@ export function limit(wedding: EntitledWedding, key: LimitKey): number {
 
 export function can(wedding: EntitledWedding, key: FeatureKey): boolean {
   return read(wedding, key) === true;
+}
+
+/**
+ * Watermark undangan bersifat terbalik (true = tampilkan watermark).
+ * Gagal-tertutup: bila kunci hilang atau rusak, watermark tetap ditampilkan.
+ */
+export function hasWatermark(wedding: EntitledWedding): boolean {
+  return read(wedding, "invitation.watermark") !== false;
 }
 
 export function assertCan(wedding: EntitledWedding, key: FeatureKey): void {

@@ -70,21 +70,26 @@ export const wizardSchema = z
   })
   .transform((input, context) => {
     const { dateMode, dateStart, dateEnd, ...rest } = input;
+    const displayName = `${input.partnerA} & ${input.partnerB}`;
+    if (displayName.length > 120) {
+      context.addIssue({ code: "custom", message: "display_name_too_long", path: ["partnerB"] });
+      return z.NEVER;
+    }
     if (dateMode === "unknown") {
-      return { ...rest, dateStart: null, dateEnd: null, dateIsFinal: false };
+      return { ...rest, displayName, dateStart: null, dateEnd: null, dateIsFinal: false };
     }
     if (dateStart === "") {
       context.addIssue({ code: "custom", message: "date_required", path: ["dateStart"] });
       return z.NEVER;
     }
     if (dateMode === "exact") {
-      return { ...rest, dateStart, dateEnd: null, dateIsFinal: true };
+      return { ...rest, displayName, dateStart, dateEnd: null, dateIsFinal: true };
     }
     if (dateEnd === "" || dateEnd < dateStart) {
       context.addIssue({ code: "custom", message: "date_range_invalid", path: ["dateEnd"] });
       return z.NEVER;
     }
-    return { ...rest, dateStart, dateEnd, dateIsFinal: false };
+    return { ...rest, displayName, dateStart, dateEnd, dateIsFinal: false };
   });
 
 export type WizardInput = z.infer<typeof wizardSchema>;

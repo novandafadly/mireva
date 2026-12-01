@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { resolveAppEnv } from "@/lib/env";
 import { sentryOptions } from "@/lib/sentry-options";
 
 export function register() {
@@ -7,7 +8,7 @@ export function register() {
 
   Sentry.init({
     ...sentryOptions,
-    environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
+    environment: resolveAppEnv(),
   });
 }
 

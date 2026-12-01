@@ -193,5 +193,5 @@ export async function acceptInvite(token: string, _state: JoinState): Promise<Jo
   });
   if (error || typeof data !== "string") return { error: joinErrorKey(error) };
 
-  redirect(membersPath(data));
+  redirect(`/app/w/${data}/dasbor`);
 }

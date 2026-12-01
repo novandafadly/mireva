@@ -19,9 +19,17 @@ export type BudgetActionState = {
 const idSchema = z.uuid();
 const validIds = (...ids: string[]) => ids.every((id) => idSchema.safeParse(id).success);
 
+function budgetPath(weddingId: string): string {
+  return `/app/w/${weddingId}/anggaran`;
+}
+
+function paymentsPath(weddingId: string): string {
+  return `/app/w/${weddingId}/anggaran/pembayaran`;
+}
+
 function revalidate(weddingId: string) {
-  revalidatePath(`/app/w/${weddingId}/anggaran`);
-  revalidatePath(`/app/w/${weddingId}/anggaran/pembayaran`);
+  revalidatePath(budgetPath(weddingId));
+  revalidatePath(paymentsPath(weddingId));
   revalidatePath(`/app/w/${weddingId}/dasbor`);
 }
 
@@ -69,7 +77,7 @@ export async function addCategory(
   _state: BudgetActionState,
   formData: FormData,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(budgetPath(weddingId));
   const parsed = categorySchema.safeParse({ name: text(formData, "name") });
   if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
 
@@ -100,7 +108,7 @@ export async function renameCategory(
   _state: BudgetActionState,
   formData: FormData,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(budgetPath(weddingId));
   const parsed = categorySchema.safeParse({ name: text(formData, "name") });
   if (!validIds(weddingId, categoryId) || !parsed.success) return { error: "invalidInput" };
 
@@ -121,7 +129,7 @@ export async function deleteCategory(
   categoryId: string,
   _state: BudgetActionState,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(budgetPath(weddingId));
   if (!validIds(weddingId, categoryId)) return { error: "invalidInput" };
 
   const supabase = await createClient();
@@ -167,7 +175,7 @@ export async function addBudgetItem(
   _state: BudgetActionState,
   formData: FormData,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(budgetPath(weddingId));
   const row = itemFromForm(formData);
   if (!validIds(weddingId) || !row) return { error: "invalidInput" };
 
@@ -198,7 +206,7 @@ export async function updateBudgetItem(
   _state: BudgetActionState,
   formData: FormData,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(budgetPath(weddingId));
   const row = itemFromForm(formData);
   if (!validIds(weddingId, itemId) || !row) return { error: "invalidInput" };
 
@@ -219,7 +227,7 @@ export async function deleteBudgetItem(
   itemId: string,
   _state: BudgetActionState,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(budgetPath(weddingId));
   if (!validIds(weddingId, itemId)) return { error: "invalidInput" };
 
   const supabase = await createClient();
@@ -265,7 +273,7 @@ export async function addPayment(
   _state: BudgetActionState,
   formData: FormData,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(paymentsPath(weddingId));
   const parsed = paymentFromForm(formData);
   if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
 
@@ -286,7 +294,7 @@ export async function updatePayment(
   _state: BudgetActionState,
   formData: FormData,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(paymentsPath(weddingId));
   const parsed = paymentFromForm(formData);
   if (!validIds(weddingId, paymentId) || !parsed.success) return { error: "invalidInput" };
 
@@ -308,7 +316,7 @@ export async function markPaymentPaid(
   _state: BudgetActionState,
   formData: FormData,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(paymentsPath(weddingId));
   const parsed = paidSchema.safeParse({
     paidAt: text(formData, "paidAt"),
     method: text(formData, "method"),
@@ -334,7 +342,7 @@ export async function setPaymentStatus(
   status: "scheduled" | "cancelled",
   _state: BudgetActionState,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(paymentsPath(weddingId));
   if (!validIds(weddingId, paymentId) || !["scheduled", "cancelled"].includes(status)) {
     return { error: "invalidInput" };
   }
@@ -356,7 +364,7 @@ export async function deletePayment(
   paymentId: string,
   _state: BudgetActionState,
 ): Promise<BudgetActionState> {
-  await requireUser();
+  await requireUser(paymentsPath(weddingId));
   if (!validIds(weddingId, paymentId)) return { error: "invalidInput" };
 
   const supabase = await createClient();

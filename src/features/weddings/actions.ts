@@ -50,7 +50,7 @@ export async function createWedding(
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_wedding", {
-    p_display_name: `${input.partnerA} & ${input.partnerB}`,
+    p_display_name: input.displayName,
     p_partner_a_name: input.partnerA,
     p_partner_b_name: input.partnerB,
     p_date_start: input.dateStart,

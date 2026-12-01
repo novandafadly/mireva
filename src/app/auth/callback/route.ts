@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/redirects";
+import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 const OTP_TYPES: EmailOtpType[] = [
@@ -34,5 +35,5 @@ export async function GET(request: NextRequest) {
   }
 
   const target = ok ? safeNextPath(searchParams.get("lanjut")) : "/masuk?galat=tautan";
-  return NextResponse.redirect(new URL(target, request.nextUrl.origin));
+  return NextResponse.redirect(new URL(target, await siteUrl()));
 }

@@ -1,8 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
+import { safeNextPath } from "@/lib/redirects";
 
 const SIGNED_OUT_ONLY = ["/masuk", "/daftar"];
+
+/** Menentukan tujuan redirect aman saat pengguna yang sudah login membuka /masuk atau /daftar. */
+export function signedInRedirectTarget(searchParams: URLSearchParams): string {
+  return safeNextPath(searchParams.get("lanjut"));
+}
 
 /**
  * Menyegarkan sesi Supabase dan menulis cookie baru ke respons.
@@ -38,13 +44,20 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   // di sinilah token disegarkan.
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
-  const { pathname, search } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
 
   if (!signedIn && pathname.startsWith("/app")) {
     return redirectWithCookies(request, response, "/masuk", { lanjut: `${pathname}${search}` });
   }
   if (signedIn && SIGNED_OUT_ONLY.includes(pathname)) {
-    return redirectWithCookies(request, response, "/app");
+    const target = signedInRedirectTarget(searchParams);
+    const parsed = new URL(target, request.nextUrl.origin);
+    return redirectWithCookies(
+      request,
+      response,
+      parsed.pathname,
+      Object.fromEntries(parsed.searchParams.entries()),
+    );
   }
   return response;
 }

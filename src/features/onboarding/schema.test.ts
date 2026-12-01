@@ -125,4 +125,24 @@ describe("batas total anggaran", () => {
       false,
     );
   });
+
+  it("menolak pasangan nama yang menghasilkan display_name > 120 karakter", () => {
+    expect(
+      wizardSchema.safeParse({
+        ...base,
+        partnerA: "A".repeat(70),
+        partnerB: "B".repeat(70),
+      }).success,
+    ).toBe(false);
+
+    const ok = wizardSchema.safeParse({
+      ...base,
+      partnerA: "A".repeat(58),
+      partnerB: "B".repeat(59),
+    });
+    expect(ok.success).toBe(true);
+    if (ok.success) {
+      expect(ok.data.displayName.length).toBeLessThanOrEqual(120);
+    }
+  });
 });

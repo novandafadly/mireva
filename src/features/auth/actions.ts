@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { safeNextPath } from "@/lib/redirects";
 import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "./session";
 import {
   authErrorKey,
   emailOnlySchema,
@@ -98,6 +99,7 @@ export async function updatePassword(
   _state: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  await requireUser("/atur-sandi");
   const parsed = newPasswordSchema.safeParse({ password: formData.get("password") });
   if (!parsed.success) return { error: "weakPassword" };
 

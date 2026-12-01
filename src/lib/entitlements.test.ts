@@ -1,5 +1,15 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { assertCan, assertWithinLimit, can, EntitlementError, limit } from "./entitlements";
+import {
+  assertCan,
+  assertWithinLimit,
+  can,
+  ENTITLEMENT_KEYS,
+  EntitlementError,
+  hasWatermark,
+  limit,
+} from "./entitlements";
 
 const wedding = {
   limits: {
@@ -49,6 +59,15 @@ describe("can", () => {
   });
 });
 
+describe("hasWatermark", () => {
+  it("gagal-tertutup (menampilkan watermark) bila kunci hilang atau rusak", () => {
+    expect(hasWatermark({ limits: {} })).toBe(true);
+    expect(hasWatermark({ limits: null })).toBe(true);
+    expect(hasWatermark({ limits: { "invitation.watermark": true } })).toBe(true);
+    expect(hasWatermark({ limits: { "invitation.watermark": false } })).toBe(false);
+  });
+});
+
 describe("assertCan", () => {
   it("diam bila boleh", () => {
     expect(() => assertCan(wedding, "invitation.watermark")).not.toThrow();
@@ -76,5 +95,24 @@ describe("assertWithinLimit", () => {
   it("menghitung penambahan lebih dari satu", () => {
     expect(() => assertWithinLimit(wedding, "guests.max", 90, 10)).not.toThrow();
     expect(() => assertWithinLimit(wedding, "guests.max", 90, 11)).toThrow(EntitlementError);
+  });
+});
+
+describe("paritas entitlement TS↔SQL", () => {
+  it("seluruh kunci pada seed public.plans cocok persis dengan ENTITLEMENT_KEYS", () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), "supabase/migrations/20261116000100_accounts_and_weddings.sql"),
+      "utf8",
+    );
+    const seedBlock = sql.match(/insert into public\.plans[\s\S]*?;/)?.[0] ?? "";
+    const jsonBlocks = [...seedBlock.matchAll(/'(\{[\s\S]*?\})'/g)].map(
+      (m) => JSON.parse(m[1]) as Record<string, unknown>,
+    );
+    expect(jsonBlocks.length).toBeGreaterThanOrEqual(3);
+
+    const expectedKeys = [...ENTITLEMENT_KEYS].sort();
+    for (const block of jsonBlocks) {
+      expect(Object.keys(block).sort()).toEqual(expectedKeys);
+    }
   });
 });

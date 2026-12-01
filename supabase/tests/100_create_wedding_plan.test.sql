@@ -1,5 +1,5 @@
 begin;
-select plan(17);
+select plan(19);
 
 select tests.create_user('rina@example.com') as rina \gset
 
@@ -120,6 +120,28 @@ select throws_ok(
   $$select public.create_wedding(
       p_display_name => 'X', p_partner_a_name => 'A', p_partner_b_name => 'B', p_ceremony_type => 'pesta')$$,
   '23514', null, 'jenis upacara yang tidak dikenal ditolak'
+);
+
+-- M-07: batas maksimal 10 wedding per pengguna (mencegah abuse).
+select tests.logout();
+select tests.create_user('limit-user@example.com') as limiter \gset
+select tests.login(:'limiter');
+select lives_ok(
+  $$do $do$ begin
+      for i in 1..10 loop
+        perform public.create_wedding(
+          p_display_name => 'Wedding ' || i,
+          p_partner_a_name => 'A',
+          p_partner_b_name => 'B'
+        );
+      end loop;
+    end $do$;$$,
+  'pengguna dapat membuat hingga 10 wedding'
+);
+select throws_ok(
+  $$select public.create_wedding(
+      p_display_name => 'Wedding 11', p_partner_a_name => 'A', p_partner_b_name => 'B')$$,
+  'P0001', 'wedding_limit_exceeded', 'wedding ke-11 ditolak oleh guard batas per pengguna'
 );
 
 select tests.logout();
