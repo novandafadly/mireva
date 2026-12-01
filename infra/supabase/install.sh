@@ -18,6 +18,7 @@ here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 
 umask 077
 mkdir -p "$target"
+chmod 700 "$target"
 
 if [ ! -d "$target/docker" ]; then
   source_dir="$target/upstream"
@@ -28,9 +29,19 @@ if [ ! -d "$target/docker" ]; then
   git -C "$source_dir" checkout -q FETCH_HEAD
   cp -R "$source_dir/docker" "$target/docker"
   rm -rf "$source_dir"
-  # umask 077 membuat salinan tidak terbaca user di dalam container.
-  chmod -R a+rX "$target/docker/volumes"
+
+  # SEC-05: batasi izin direktori instance ke owner-only, dan hanya buka izin baca
+  # berkas konfigurasi statis yang dibaca proses non-root di dalam container.
+  chmod 700 "$target/docker"
+  chmod 755 "$target/docker/volumes"
+  find "$target/docker/volumes" -type d -exec chmod 755 {} +
+  find "$target/docker/volumes" -type f -exec chmod 644 {} +
+  find "$target/docker/volumes" -type f -name "*.sh" -exec chmod 755 {} +
 fi
+
+# SEC-04: hapus query string dari log Envoy & batasi CORS ke SITE_URL.
+sh "$here/patch-envoy-lds.sh" "$target/docker/volumes/api/envoy/lds.template.yaml"
+chmod 644 "$target/docker/volumes/api/envoy/lds.template.yaml"
 
 cp "$here/compose.mireva.yml" "$target/docker/compose.mireva.yml"
 chmod 644 "$target/docker/compose.mireva.yml"
@@ -49,9 +60,11 @@ sh utils/generate-keys.sh --update-env >/dev/null
 sh utils/add-new-auth-keys.sh --update-env >/dev/null
 rm -f .env.old docker-compose.yml.old
 
+# SEC-08: validasi seluruh kunci rahasia wajib tidak kosong atau bernilai bawaan.
 for name in POSTGRES_PASSWORD JWT_SECRET JWT_KEYS JWT_JWKS SUPABASE_PUBLISHABLE_KEY \
-  SUPABASE_SECRET_KEY DASHBOARD_PASSWORD; do
-  value=$(grep "^$name=" .env | cut -d= -f2-)
+  SUPABASE_SECRET_KEY DASHBOARD_PASSWORD SECRET_KEY_BASE REALTIME_DB_ENC_KEY \
+  VAULT_ENC_KEY PG_META_CRYPTO_KEY; do
+  value=$(grep "^$name=" .env | cut -d= -f2- || true)
   example=$(grep "^$name=" .env.example | cut -d= -f2- || true)
   if [ -z "$value" ] || [ "$value" = "$example" ]; then
     echo "Gagal: $name masih kosong atau bawaan." >&2
@@ -60,7 +73,8 @@ for name in POSTGRES_PASSWORD JWT_SECRET JWT_KEYS JWT_JWKS SUPABASE_PUBLISHABLE_
 done
 
 sh "$here/set-env.sh" .env COMPOSE_FILE docker-compose.yml:compose.mireva.yml
-# Bawaan aman: tidak ada pendaftaran tanpa verifikasi email.
+# SEC-08: bawaan aman — tutup pendaftaran baru hingga SMTP & SPF/DKIM/DMARC siap.
+sh "$here/set-env.sh" .env DISABLE_SIGNUP true
 sh "$here/set-env.sh" .env ENABLE_EMAIL_AUTOCONFIRM false
 sh "$here/set-env.sh" .env ENABLE_ANONYMOUS_USERS false
 sh "$here/set-env.sh" .env ENABLE_PHONE_SIGNUP false

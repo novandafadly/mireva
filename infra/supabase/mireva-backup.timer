@@ -1,0 +1,12 @@
+# Pasang ke /etc/systemd/system/mireva-backup.timer lalu jalankan:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mireva-backup.timer
+[Unit]
+Description=Daily Mireva Supabase Backup Timer (02:15 WIB / 19:15 UTC)
+
+[Timer]
+OnCalendar=*-*-* 19:15:00 UTC
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

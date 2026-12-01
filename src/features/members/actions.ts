@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { getEmailSender } from "@/lib/email";
+import { reportEmailSendFailure } from "@/lib/email/reporting";
 import { memberInviteEmail } from "@/lib/email/templates";
 import { assertWithinLimit, EntitlementError } from "@/lib/entitlements";
 import { siteUrl } from "@/lib/site-url";
@@ -98,8 +99,10 @@ export async function createInvite(
         }),
       );
       emailed = true;
-    } catch {
-      // Undangan tetap sah: owner bisa menyalin link yang ditampilkan.
+    } catch (error) {
+      // Undangan tetap sah: owner bisa menyalin link yang ditampilkan, namun
+      // kegagalan Resend tetap dicatat tanpa PII (OPS-08).
+      reportEmailSendFailure(error, { context: "member_invite" });
     }
   }
 

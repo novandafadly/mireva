@@ -1,0 +1,14 @@
+# Pasang ke /etc/systemd/system/mireva-backup.service dan isi konfigurasi
+# privat di /etc/mireva/backup.env (chmod 600, berisi BACKUP_AGE_RECIPIENT,
+# BACKUP_R2_REMOTE, BACKUP_OCI_REMOTE, BACKUP_HEALTHCHECK_URL).
+[Unit]
+Description=Mireva Supabase Encrypted 3-2-1 Backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/mireva/backup.env
+ExecStart=/bin/sh /opt/mireva/repo/infra/supabase/backup.sh /opt/mireva/prod /opt/mireva/backups 7
+UMask=0077
+NoNewPrivileges=true

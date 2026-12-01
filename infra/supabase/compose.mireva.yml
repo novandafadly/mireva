@@ -1,29 +1,49 @@
 # Override di atas docker-compose.yml resmi Supabase (versi dipatok di install.sh).
 # Yang berjalan: db, auth, rest, storage, api-gw. Sisanya dipindah ke profil
-# supaya tidak ikut start. Realtime dinyalakan saat modul 1.8.
+# supaya tidak ikut start. Realtime dinyalakan saat modul 1.8 (`--profile realtime`).
 #
 # Nilai khusus server (alamat bind, port, subnet) dibaca dari .env di server,
 # tidak disimpan di repo.
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
+  # OPS-03: seluruh service profil tetap diberi batas memori & rotasi log bila diaktifkan.
   studio:
     container_name: !reset null
     profiles: [studio]
+    mem_limit: 512m
+    logging: *logging
   meta:
     container_name: !reset null
     profiles: [studio]
+    mem_limit: 256m
+    logging: *logging
+  # OPS-02: siap dinyalakan pada modul 1.8 dengan batas memori & log.
   realtime:
     container_name: !reset null
     profiles: [realtime]
+    mem_limit: 512m
+    logging: *logging
   imgproxy:
     container_name: !reset null
     profiles: [images]
+    mem_limit: 256m
+    logging: *logging
   functions:
     container_name: !reset null
     profiles: [functions]
+    mem_limit: 512m
+    logging: *logging
   supavisor:
     container_name: !reset null
     profiles: [pooler]
+    mem_limit: 256m
+    logging: *logging
 
   db:
     # container_name dilepas supaya dua instance (uji dan produksi) tidak bentrok.
@@ -32,11 +52,23 @@ services:
     ports:
       - "127.0.0.1:${MIREVA_DB_PORT:?isi di .env}:5432"
     mem_limit: 1g
-    logging: &logging
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # OPS-05: tuning Postgres untuk container 1 GiB (hindari default shm 64 MB).
+    shm_size: 256m
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-256MB}
+      - -c
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-768MB}
+      - -c
+      - work_mem=${PG_WORK_MEM:-8MB}
+      - -c
+      - max_connections=${PG_MAX_CONNECTIONS:-100}
+    logging: *logging
 
   auth:
     container_name: !reset null
@@ -56,6 +88,9 @@ services:
     container_name: !reset null
     mem_limit: 256m
     logging: *logging
+    environment:
+      # OPS-06: sesuaikan pool PostgREST dengan max_connections Postgres.
+      PGRST_DB_POOL: ${PGRST_DB_POOL:-20}
 
   storage:
     container_name: !reset null

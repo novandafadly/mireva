@@ -53,42 +53,42 @@ Baca dulu daftar migrasi yang akan diterapkan. Bila database sudah berisi data, 
 
 **Jangan menjalankan `pnpm test:db` pada instance produksi.** `000_setup.test.sql` membuat skema `tests` permanen yang bisa membuat pengguna dan berpindah peran. Jalankan pgTAP pada instance uji terpisah, atau biarkan CI.
 
-## Akses publik
+## Akses publik & jaringan privat
 
-`nginx-site.conf` meneruskan hanya `/auth/v1`, `/rest/v1`, dan `/storage/v1` (tanpa protokol S3). Ganti `__DOMAIN__` dan `__UPSTREAM__`, pasang setelah DNS mengarah ke server proxy, lalu `certbot --nginx -d <domain>`.
-
-Auth membatasi laju per IP. Permintaan Auth dari Server Action datang dari IP server aplikasi, jadi banyak pengguna berbagi jatah yang sama. Pantau bila pengguna sudah banyak.
+- `nginx-site.conf` meneruskan hanya `/auth/v1`, `/rest/v1`, `/storage/v1` (tanpa protokol S3), dan `/realtime/v1` (WebSocket, aktif mulai modul 1.8) dengan TLS 1.2/1.3, HSTS, `server_tokens off`, dan `limit_req`. Ganti `__DOMAIN__` dan `__UPSTREAM__`, pasang setelah DNS mengarah ke server proxy, lalu terbitkan sertifikat dengan `certbot`.
+- `install.sh` otomatis menjalankan `patch-envoy-lds.sh` (SEC-04) agar log Envoy tidak mencatat query string dan CORS dibatasi ke `${SITE_URL}`, serta menyetel `DISABLE_SIGNUP=true` sebagai bawaan aman hingga SMTP siap.
+- Komunikasi lintas VM wajib lewat tunnel terenkripsi WireGuard `/30` (atau loopback bila aplikasi dan Supabase di satu VM OCI, D-034). `firewall.sh` membatasi port gateway baik di `iptables` maupun `ip6tables` (`DOCKER-USER`).
+- Auth membatasi laju per IP. Lihat D-034 untuk strategi auth klien + Cloudflare Turnstile agar tidak terjadi shared-IP lockout.
 
 ## Email (SMTP) dan Google OAuth
 
 Isi langsung di `docker/.env` di server dengan editor. Jangan dikirim lewat chat atau disimpan di repo.
 
-- Email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_ADMIN_EMAIL`, `SMTP_SENDER_NAME`. Setelah terkirim dengan benar, set `DISABLE_SIGNUP=false`. Biarkan `ENABLE_EMAIL_AUTOCONFIRM=false`: undangan anggota mengandalkan email yang terverifikasi.
+- Email (Resend terpadu, D-035): `SMTP_HOST`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASS`, `SMTP_ADMIN_EMAIL`, `SMTP_SENDER_NAME`. Pastikan SPF/DKIM/DMARC aktif dan uji kirim berhasil, baru set `DISABLE_SIGNUP=false`. Biarkan `ENABLE_EMAIL_AUTOCONFIRM=false`: undangan anggota mengandalkan email yang terverifikasi.
 - Google: `GOOGLE_ENABLED=true`, `GOOGLE_CLIENT_ID`, `GOOGLE_SECRET`. Di Google Cloud Console, redirect URI-nya `<API_EXTERNAL_URL>/callback`.
 
 Terapkan dengan `docker compose up -d --wait auth`.
 
-## Variabel aplikasi (Vercel)
+## Variabel aplikasi (OCI self-hosted, D-032)
 
-| Variabel                               | Sumber                                                                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`             | sama dengan `SUPABASE_PUBLIC_URL`                                                                                        |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `SUPABASE_PUBLISHABLE_KEY` di `.env` server                                                                              |
-| `SUPABASE_SECRET_KEY`                  | `SUPABASE_SECRET_KEY` di `.env` server. Hanya server, tandai sensitif. Belum dipakai kode sampai route tamu dan crew ada |
-| `NEXT_PUBLIC_SITE_URL`                 | URL produksi aplikasi                                                                                                    |
+| Variabel                               | Sumber                                                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | sama dengan `SUPABASE_PUBLIC_URL`                                                                                 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `SUPABASE_PUBLISHABLE_KEY` di `.env` server                                                                       |
+| `SUPABASE_SECRET_KEY`                  | `SUPABASE_SECRET_KEY` di `.env` server. Hanya server, tandai sensitif. Dipakai route tamu/crew, cron, dan webhook |
+| `NEXT_PUBLIC_SITE_URL`                 | URL produksi aplikasi                                                                                             |
 
-## Backup
+## Backup terenkripsi 3-2-1 & Restore Drill
+
+Pasang `age` dan `rclone` di server, buat pasangan kunci `age-keygen` (simpan kunci privat **di luar** server), lalu buat `/etc/mireva/backup.env` (`chmod 600`) berisi `BACKUP_AGE_RECIPIENT`, `BACKUP_R2_REMOTE`, `BACKUP_OCI_REMOTE`, dan `BACKUP_HEALTHCHECK_URL`.
 
 ```bash
-sh backup.sh /opt/mireva/prod /opt/mireva/backups 7
+sudo cp mireva-backup.service mireva-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now mireva-backup.timer
 ```
 
-Jadwalkan dengan timer systemd. Hasilnya berisi database, file Storage, dan `.env` (berisi kunci, jaga izinnya). Dua hal yang belum ada dan wajib beres sebelum menyimpan data pengguna nyata:
-
-1. Salinan di luar VM (mis. object storage), terenkripsi.
-2. Uji pulih. Backup ini baru diperiksa bisa dibaca, belum pernah dipulihkan.
-
-Kunci enkripsi database (volume `db-config`) tidak ikut. Aplikasi ini belum memakai Vault atau pgsodium. Bila mulai dipakai, volume itu harus ikut di-backup.
+`backup.sh` menyimpan `postgres.dump`, `globals.sql`, arsip `db-config` (bila ada), `storage.tar.gz`, dan `env.age` (terenkripsi), membersihkan `.partial` otomatis via `trap`, menyinkronkan ke R2/OCI Object Storage (D-033), dan mengirim ping dead-man's switch saat sukses. Lakukan uji pulih (restore drill) ke instance staging minimal per kuartal dan sebelum beta publik.
 
 ## Memperbarui versi
 
