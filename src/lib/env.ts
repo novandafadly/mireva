@@ -36,6 +36,7 @@ const serverSchema = publicSchema.extend({
   RESEND_API_KEY: optionalString,
   EMAIL_FROM: optionalString,
   CRON_SECRET: optionalString,
+  ANTHROPIC_API_KEY: optionalString,
 });
 
 export type PublicEnv = z.infer<typeof publicSchema>;

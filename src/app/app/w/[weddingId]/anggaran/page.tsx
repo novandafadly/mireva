@@ -141,6 +141,12 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
             Amplop &amp; Kado
           </Link>
           <Link
+            href={`/app/w/${weddingId}/anggaran/pindai-struk`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Pindai Struk AI
+          </Link>
+          <Link
             href={`/app/w/${weddingId}/anggaran/pembayaran`}
             className={buttonVariants({ variant: "outline" })}
           >

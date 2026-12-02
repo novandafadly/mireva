@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "attachments": {
+            "ai_usage": {
+                  Row: {
+                    "created_at": string,"feature": string,"id": string,"month_wib": string,"tokens_used": number,"user_id": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"feature": string,"id"?: string,"month_wib": string,"tokens_used": number,"user_id"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"feature"?: string,"id"?: string,"month_wib"?: string,"tokens_used"?: number,"user_id"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_usage_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attachments": {
                   Row: {
                     "bucket": string,"created_at": string,"entity_id": string,"entity_type": string,"file_name": string,"id": string,"mime_type": string,"path": string,"size_bytes": number,"uploaded_by": string | null,"wedding_id": string
                   }
@@ -642,6 +662,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"receipt_scans": {
+                  Row: {
+                    "confirmed_payment_id": string | null,"created_at": string,"extracted_json": NonNullable<Json>,"id": string,"input_tokens": number,"output_tokens": number,"provider": string,"status": string,"updated_at": string,"uploaded_by": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "confirmed_payment_id"?: string | null,"created_at"?: string,"extracted_json"?: NonNullable<Json>,"id"?: string,"input_tokens"?: number,"output_tokens"?: number,"provider"?: string,"status"?: string,"updated_at"?: string,"uploaded_by"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "confirmed_payment_id"?: string | null,"created_at"?: string,"extracted_json"?: NonNullable<Json>,"id"?: string,"input_tokens"?: number,"output_tokens"?: number,"provider"?: string,"status"?: string,"updated_at"?: string,"uploaded_by"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receipt_scans_confirmed_payment_id_fkey"
+      columns: ["confirmed_payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receipt_scans_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"registry_claims": {
                   Row: {

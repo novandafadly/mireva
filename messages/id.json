@@ -626,7 +626,7 @@
         },
         "subprocessors": {
           "title": "3. Sub-prosesor dan Infrastruktur",
-          "body": "Data disimpan dan diproses menggunakan infrastruktur server OCI (database & aplikasi), Cloudflare & R2 (jaringan, proteksi WAF/Turnstile, penyimpanan media, dan cadangan terenkripsi), Resend (pengiriman email transaksional), Sentry (pelacakan galat tanpa PII), serta Midtrans saat fitur pembayaran paket diaktifkan."
+          "body": "Data disimpan dan diproses menggunakan infrastruktur server OCI (database & aplikasi), Cloudflare & R2 (jaringan, proteksi WAF/Turnstile, penyimpanan media, dan cadangan terenkripsi), Resend (pengiriman email transaksional), Sentry (pelacakan galat tanpa PII dan tanpa data AI), Anthropic Claude (khusus saat Anda secara eksplisit memakai fitur AI Pemindai Struk — isi struk dapat memuat data pribadi dan disensor sebelum diproses), serta Midtrans saat fitur pembayaran paket diaktifkan."
         },
         "retention": {
           "title": "4. Retensi dan Cadangan",
