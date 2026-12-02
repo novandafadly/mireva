@@ -191,6 +191,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"content_templates": {
+                  Row: {
+                    "created_at": string,"custom_key": string,"disclaimer": string,"id": string,"items": NonNullable<Json>,"needs_review": boolean,"review_status": string,"reviewed_at": string | null,"reviewed_by": string | null,"summary": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"custom_key": string,"disclaimer"?: string,"id"?: string,"items"?: NonNullable<Json>,"needs_review"?: boolean,"review_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"summary"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"custom_key"?: string,"disclaimer"?: string,"id"?: string,"items"?: NonNullable<Json>,"needs_review"?: boolean,"review_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"summary"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"crew_access": {
                   Row: {
                     "created_at": string,"expires_at": string,"failed_attempts": number,"id": string,"label": string,"locked_until": string | null,"pin_hash": string,"revoked_at": string | null,"token_hash": string,"updated_at": string,"wedding_id": string
@@ -825,6 +839,9 @@ isOneToOne: false
               "allowed": boolean,"current_count": number,"reset_at": string
             }[]
                            },
+"rpc_import_custom_template":
+{ Args: { "p_custom_key": string,"p_wedding_id": string }; Returns: number
+                           },
 "rpc_list_orphan_wedding_files":
 { Args: { "p_limit"?: number,"p_older_than_minutes"?: number }; Returns: {
               "bucket_id": string,"path": string
@@ -835,6 +852,9 @@ isOneToOne: false
                            },
 "rpc_mark_notification_delivery":
 { Args: { "p_error_message"?: string,"p_id": string,"p_status": string }; Returns: undefined
+                           },
+"rpc_mark_template_reviewed":
+{ Args: { "p_custom_key": string,"p_reviewer_name": string }; Returns: undefined
                            },
 "rpc_prune_rate_limits":
 { Args: { "p_older_than_seconds"?: number }; Returns: number

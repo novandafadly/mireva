@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
   CalendarClock,
   CalendarDays,
   CreditCard,
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 export type NavKey =
   | "dashboard"
   | "checklist"
+  | "customs"
   | "rundown"
   | "budget"
   | "payments"
@@ -38,6 +40,7 @@ export type NavKey =
 const ICONS: Record<NavKey, LucideIcon> = {
   dashboard: LayoutDashboard,
   checklist: ListChecks,
+  customs: BookOpen,
   rundown: CalendarClock,
   budget: Wallet,
   payments: CreditCard,

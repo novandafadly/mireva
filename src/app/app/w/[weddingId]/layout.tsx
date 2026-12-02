@@ -21,6 +21,7 @@ export default async function WeddingLayout({
   const sidebarItems: NavItem[] = [
     { key: "dashboard", href: `${base}/dasbor`, label: t("dashboard") },
     { key: "checklist", href: `${base}/checklist`, label: t("checklist"), group: t("groups.plan") },
+    { key: "customs", href: `${base}/adat`, label: "Panduan Adat", group: t("groups.plan") },
     { key: "budget", href: `${base}/anggaran`, label: t("budget"), group: t("groups.money") },
     {
       key: "payments",
