@@ -36,12 +36,20 @@ export default async function EventDayPage({ params }: PageProps<"/app/w/[weddin
           <h1 className="font-heading text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("lead")}</p>
         </div>
-        <Link
-          href={`/app/w/${weddingId}/hari-h/crew`}
-          className={buttonVariants({ variant: "default" })}
-        >
-          {t("crewLink")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/app/w/${weddingId}/hari-h/kesiapan`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Kesiapan H-1 &amp; PDF
+          </Link>
+          <Link
+            href={`/app/w/${weddingId}/hari-h/crew`}
+            className={buttonVariants({ variant: "default" })}
+          >
+            {t("crewLink")}
+          </Link>
+        </div>
       </header>
 
       <EventDayRealtimeDashboard

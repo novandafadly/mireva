@@ -431,6 +431,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "body": string,"channel": string,"created_at": string,"dedupe_key": string,"error_message": string | null,"id": string,"kind": string,"read_at": string | null,"sent_at": string | null,"status": string,"title": string,"updated_at": string,"user_id": string | null,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"channel": string,"created_at"?: string,"dedupe_key": string,"error_message"?: string | null,"id"?: string,"kind": string,"read_at"?: string | null,"sent_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"user_id"?: string | null,"wedding_id": string
+                  }
+                  Update: {
+                    "body"?: string,"channel"?: string,"created_at"?: string,"dedupe_key"?: string,"error_message"?: string | null,"id"?: string,"kind"?: string,"read_at"?: string | null,"sent_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string | null,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"budget_item_id": string,"created_at": string,"due_date": string | null,"id": string,"kind": string,"label": string,"method": string,"notes": string,"paid_at": string | null,"status": string,"updated_at": string,"vendor_id": string | null,"wedding_id": string
@@ -722,6 +742,11 @@ isOneToOne: false
 "rpc_crew_check_in":
 { Args: { "p_checked_in_at"?: string,"p_client_op_id": string,"p_crew_device_id": string,"p_event_session_id": string,"p_gift_description"?: string,"p_gift_kind"?: string,"p_gift_label"?: string,"p_guest_id"?: string,"p_method"?: string,"p_pax_actual"?: number,"p_qr_token"?: string,"p_walk_in_name"?: string,"p_wedding_id": string }; Returns: Json
                            },
+"rpc_enqueue_notification":
+{ Args: { "p_body"?: string,"p_channel": string,"p_dedupe_key": string,"p_kind": string,"p_title": string,"p_user_id": string,"p_wedding_id": string }; Returns: {
+              "id": string,"inserted": boolean
+            }[]
+                           },
 "rpc_hit_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: {
               "allowed": boolean,"current_count": number,"reset_at": string
@@ -734,6 +759,9 @@ isOneToOne: false
                            },
 "rpc_mark_invitation_opened":
 { Args: { "p_invite_token": string }; Returns: boolean
+                           },
+"rpc_mark_notification_delivery":
+{ Args: { "p_error_message"?: string,"p_id": string,"p_status": string }; Returns: undefined
                            },
 "rpc_prune_rate_limits":
 { Args: { "p_older_than_seconds"?: number }; Returns: number

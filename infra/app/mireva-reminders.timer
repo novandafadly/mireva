@@ -1,0 +1,12 @@
+# Pasang ke /etc/systemd/system/mireva-reminders.timer lalu jalankan:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mireva-reminders.timer
+[Unit]
+Description=Daily Mireva Reminders Timer (07:00 WIB / 00:00 UTC)
+
+[Timer]
+OnCalendar=*-*-* 00:00:00 UTC
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

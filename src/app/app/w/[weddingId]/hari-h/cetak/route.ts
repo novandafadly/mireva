@@ -1,0 +1,131 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { canView } from "@/features/members/access";
+import { buildGuestListPdf, buildRundownPdf } from "@/features/event-day/pdf";
+import { getWeddingContext } from "@/features/weddings/queries";
+import { DEFAULT_TIMEZONE, formatClock, isWeddingTimezone } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
+
+const idSchema = z.uuid();
+const NO_STORE = { "Cache-Control": "private, no-store" };
+
+export async function GET(request: Request, context: { params: Promise<{ weddingId: string }> }) {
+  const { weddingId } = await context.params;
+  if (!idSchema.safeParse(weddingId).success) {
+    return NextResponse.json({ error: "invalid_wedding_id" }, { status: 400, headers: NO_STORE });
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: NO_STORE });
+  }
+
+  const access = await getWeddingContext(weddingId, user.id);
+  if (!access || !canView(access, "event_day")) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403, headers: NO_STORE });
+  }
+
+  const { data: wedding } = await supabase
+    .from("weddings")
+    .select("display_name, date_start, timezone")
+    .eq("id", weddingId)
+    .maybeSingle();
+  if (!wedding) {
+    return NextResponse.json({ error: "not_found" }, { status: 404, headers: NO_STORE });
+  }
+
+  const url = new URL(request.url);
+  const docType = url.searchParams.get("doc") === "tamu" ? "tamu" : "rundown";
+  const timezone = isWeddingTimezone(wedding.timezone) ? wedding.timezone : DEFAULT_TIMEZONE;
+  const dateLabel = wedding.date_start ?? "Tanggal belum ditetapkan";
+
+  if (docType === "rundown") {
+    const [sessionsRes, itemsRes] = await Promise.all([
+      supabase
+        .from("event_sessions")
+        .select("id, name, sort_order")
+        .eq("wedding_id", weddingId)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("rundown_items")
+        .select("event_session_id, title, starts_at, duration_min, pic_text, location, sort_order")
+        .eq("wedding_id", weddingId)
+        .order("sort_order", { ascending: true }),
+    ]);
+
+    const sessionMap = new Map<string, string>();
+    for (const s of sessionsRes.data ?? []) sessionMap.set(s.id, s.name);
+
+    const bytes = await buildRundownPdf({
+      weddingName: wedding.display_name,
+      dateLabel,
+      items: (itemsRes.data ?? []).map((item) => ({
+        sessionName:
+          (item.event_session_id ? sessionMap.get(item.event_session_id) : null) ?? "Umum",
+        timeLabel: item.starts_at ? formatClock(item.starts_at, timezone) : "--:--",
+        title: item.title,
+        durationMin: item.duration_min,
+        pic: item.pic_text ?? "",
+        location: item.location ?? "",
+      })),
+    });
+
+    return new NextResponse(Buffer.from(bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="rundown-hari-h.pdf"`,
+        ...NO_STORE,
+      },
+    });
+  }
+
+  const [guestsRes, rsvpsRes] = await Promise.all([
+    supabase
+      .from("guests")
+      .select("id, name, category, side, pax_quota, notes")
+      .eq("wedding_id", weddingId),
+    supabase.from("rsvps").select("guest_id, status, pax_count").eq("wedding_id", weddingId),
+  ]);
+
+  const rsvpByGuest = new Map<string, { attending: number; pax: number; declined: number }>();
+  for (const r of rsvpsRes.data ?? []) {
+    const cur = rsvpByGuest.get(r.guest_id) ?? { attending: 0, pax: 0, declined: 0 };
+    if (r.status === "attending") {
+      cur.attending += 1;
+      cur.pax = Math.max(cur.pax, r.pax_count);
+    } else {
+      cur.declined += 1;
+    }
+    rsvpByGuest.set(r.guest_id, cur);
+  }
+
+  const bytes = await buildGuestListPdf({
+    weddingName: wedding.display_name,
+    dateLabel,
+    guests: (guestsRes.data ?? []).map((g) => {
+      const r = rsvpByGuest.get(g.id);
+      const rsvpSummary = !r ? "Belum RSVP" : r.attending > 0 ? `Hadir (${r.pax})` : "Tidak hadir";
+      return {
+        name: g.name,
+        category: g.category,
+        side: g.side,
+        paxQuota: g.pax_quota,
+        rsvpSummary,
+        notes: g.notes,
+      };
+    }),
+  });
+
+  return new NextResponse(Buffer.from(bytes), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="daftar-tamu-alfabetis.pdf"`,
+      ...NO_STORE,
+    },
+  });
+}

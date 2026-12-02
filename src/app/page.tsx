@@ -151,6 +151,9 @@ export default async function HomePage() {
           <Link href="/syarat" className="hover:text-foreground">
             {t("terms")}
           </Link>
+          <Link href="/status" className="hover:text-foreground">
+            Status
+          </Link>
         </nav>
       </footer>
     </>
