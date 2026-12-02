@@ -21,17 +21,29 @@ sudo install -d -o deploy -g deploy /opt/mireva/app
 Buat `/opt/mireva/app/app.env` dengan izin 600, isi lewat editor di server (jangan lewat chat atau repo):
 
 ```
+NEXT_PUBLIC_APP_ENV=production
 NEXT_PUBLIC_SUPABASE_URL=https://<domain-api>
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>
 SUPABASE_SECRET_KEY=<secret key>
 NEXT_PUBLIC_SITE_URL=https://<domain-aplikasi>
+NEXT_PUBLIC_SENTRY_DSN=
 RESEND_API_KEY=
 EMAIL_FROM=
+CRON_SECRET=<acak 32 byte, mis. openssl rand -hex 32>
 ```
 
-Pasang `nginx-site.conf` (ganti `__DOMAIN__`), arahkan DNS, lalu `certbot --nginx -d <domain-aplikasi>`. Di server Supabase, isi `SITE_URL` dengan `https://<domain-aplikasi>` dan `ADDITIONAL_REDIRECT_URLS` dengan `https://<domain-aplikasi>/**`.
+Pasang `nginx-site.conf` (ganti `__DOMAIN__` dan `__UPSTREAM__`: `127.0.0.1:3000` bila nginx dan aplikasi satu VM). Karena sertifikat belum ada, pasang dulu hanya blok port 80, terbitkan sertifikat dengan `certbot certonly --webroot -w /var/www/html -d <domain-aplikasi>`, baru pasang seluruh berkas dan reload nginx. Di server Supabase, isi `SITE_URL` dengan `https://<domain-aplikasi>` dan `ADDITIONAL_REDIRECT_URLS` dengan `https://<domain-aplikasi>/**`.
 
 Jaringan OCI: buka ingress TCP 80 dan 443 di security list VCN **dan** di iptables instance (image Ubuntu OCI menolak semuanya selain 22 secara bawaan).
+
+## Aplikasi di VM lain dari nginx (jaringan privat)
+
+Bila nginx berada di VM A dan aplikasi di VM B (mis. VM B hanya punya IP privat):
+
+1. Di VM B, isi `/opt/mireva/app/.env` (izin 600, dibaca `docker compose`, bukan container) dengan `APP_BIND_ADDR=<IP privat VM B>` dan `APP_PORT=<port bebas>`. Di nginx, `__UPSTREAM__` = `<IP privat VM B>:<APP_PORT>`.
+2. Batasi port itu di `DOCKER-USER` agar hanya VM A yang boleh mengaksesnya. Contoh dengan `infra/supabase/firewall.sh` (IPv4 dan IPv6): `sh firewall.sh up <IP-privat-VM-B> <APP_PORT> <IP-privat-VM-A>`, dipasang sebagai unit systemd `oneshot` seperti port gateway Supabase.
+3. CI tidak bisa menjangkau VM B langsung. Pakai VM A sebagai host perantara: buat user tanpa shell di VM A (`adduser --disabled-password --shell /usr/sbin/nologin`) dengan baris `authorized_keys` `restrict,port-forwarding,permitopen="<IP-privat-VM-B>:22" <kunci-publik>`, dan di VM B batasi kunci yang sama ke `from="<IP-privat-VM-A>",restrict`. Isi variable `DEPLOY_JUMP_HOST` (`<user-jump>@<host-VM-A>`) dan `DEPLOY_HOST` (`deploy@<IP-privat-VM-B>`). `DEPLOY_KNOWN_HOSTS` harus memuat kunci host kedua server. Workflow memakai berkas konfigurasi SSH karena `ssh -J` tidak meneruskan `-i` dan `UserKnownHostsFile` ke host perantara.
+4. Timer pengingat (`mireva-maintenance.timer`): isi `APP_LOCAL_URL` di `/etc/mireva/maintenance.env` dengan `http://<APP_BIND_ADDR>:<APP_PORT>`, dan aktifkan timer setelah aplikasi sehat.
 
 ## Penyiapan GitHub (sekali)
 
@@ -46,6 +58,7 @@ Jaringan OCI: buka ingress TCP 80 dan 443 di security list VCN **dan** di iptabl
    - `DEPLOY_KNOWN_HOSTS`: keluaran `ssh-keyscan -t ed25519 <host>`. Cocokkan sidik jarinya dengan `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` di server.
 4. Environment variables:
    - `DEPLOY_HOST`: `deploy@<host>`.
+   - `DEPLOY_JUMP_HOST` (opsional): `<user>@<host-perantara>`, lihat bagian jaringan privat di atas.
    - `DEPLOY_PLATFORM`: `linux/arm64` bila server ARM. Kosong berarti `linux/amd64`.
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, dan opsional `NEXT_PUBLIC_SENTRY_DSN`. Nilai ini tertanam di bundel browser, jadi bukan rahasia.
 5. Ruleset `main` seperti di README utama (wajib PR dan status check `check` serta `database`).

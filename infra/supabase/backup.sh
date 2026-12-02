@@ -2,7 +2,9 @@
 # Backup terenkripsi satu instance Supabase (SEC-05, OPS-01, D-033):
 # - Database (`pg_dump -Fc`) + role/globals (`pg_dumpall --globals-only`)
 # - Objek Storage (`/var/lib/storage`) + volume `db-config` bila ada
-# - `.env` dienkripsi dengan `age` (tidak pernah disalin polos)
+# - Semua artefak dienkripsi dengan `age` (`*.age`); tidak ada berkas mentah yang
+#   tersisa di snapshot maupun yang diunggah. Pulihkan dengan:
+#     age -d -i <kunci-privat> postgres.dump.age | pg_restore ...
 # - Opsional: sinkronisasi off-site 3-2-1 via `rclone` (OCI Object Storage + R2)
 # - Opsional: ping dead-man's switch (`BACKUP_HEALTHCHECK_URL`) saat sukses
 #
@@ -74,6 +76,16 @@ docker compose exec -T db pg_restore --list <"$partial/postgres.dump" >/dev/null
 test -s "$partial/globals.sql"
 tar -tzf "$partial/storage.tar.gz" >/dev/null
 test -s "$partial/env.age"
+
+# 5b. Enkripsi artefak lain sebelum disimpan atau diunggah: dump berisi data tamu dan
+# globals.sql berisi hash kata sandi role. Berkas mentah dihapus setelah hasilnya
+# terbukti tidak kosong.
+for f in postgres.dump globals.sql db-config.tar.gz storage.tar.gz; do
+  [ -f "$partial/$f" ] || continue
+  age -r "$age_recipient" -o "$partial/$f.age" "$partial/$f"
+  test -s "$partial/$f.age"
+  rm -f "$partial/$f"
+done
 
 mv "$partial" "$target"
 trap - EXIT INT TERM

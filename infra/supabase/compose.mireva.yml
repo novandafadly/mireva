@@ -111,6 +111,10 @@ services:
     logging: *logging
     ports: !override
       - "${MIREVA_GW_BIND:?isi di .env}:${MIREVA_GW_PORT:?isi di .env}:8000/tcp"
+    environment:
+      # Diisikan ke lds.template.yaml oleh docker-entrypoint.sh sebagai origin CORS
+      # (SEC-04, lihat patch-envoy-lds.sh). Tanpa ini CORS cocok dengan teks harfiah.
+      SITE_URL: ${SITE_URL:?isi di .env}
 
 networks:
   default:

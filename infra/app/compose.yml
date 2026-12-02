@@ -5,9 +5,11 @@ services:
     image: mireva-app:${IMAGE_TAG:?isi IMAGE_TAG}
     restart: unless-stopped
     env_file: ./app.env
-    # Hanya loopback: yang terbuka ke internet cuma nginx.
+    # Bawaan hanya loopback: yang terbuka ke internet cuma nginx. Bila nginx ada di VM
+    # lain, isi APP_BIND_ADDR (IP privat VM ini) dan APP_PORT di /opt/mireva/app/.env,
+    # lalu batasi port itu di DOCKER-USER agar hanya VM nginx yang boleh mengaksesnya.
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${APP_BIND_ADDR:-127.0.0.1}:${APP_PORT:-3000}:3000"
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true

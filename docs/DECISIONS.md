@@ -194,13 +194,13 @@ Format: konteks, keputusan, konsekuensi.
 
 **Konteks.** Supabase sudah berjalan di server sendiri (D-031). Pemilik produk memutuskan aplikasi juga berjalan di server OCI sendiri. Ini menggantikan bagian "aplikasi tetap di Vercel region `sin1`" pada D-031 dan "di-deploy ke Vercel" di SPEC.
 **Keputusan.** `next build` memakai `output: "standalone"`, `Dockerfile` membuat image kecil, dan job `deploy` di `ci.yml` mengirim image lewat SSH ke server setelah `check` dan `database` lulus di `main`. Nginx di server menjadi satu-satunya yang terbuka ke internet. Lihat `infra/app/`.
-**Konsekuensi.** Tanpa registry dan tanpa biaya Vercel. Backup, pembaruan OS, TLS, dan pemantauan menjadi tanggung jawab sendiri, dan satu server berarti downtime beberapa detik tiap deploy serta tanpa cadangan bila server mati. Vercel Cron (D-019) tidak tersedia: pengingat harian harus dipanggil dari timer systemd. Migrasi database tetap manual. `vercel.json` tidak dipakai lagi.
+**Konsekuensi.** Tanpa registry dan tanpa biaya Vercel. Backup, pembaruan OS, TLS, dan pemantauan menjadi tanggung jawab sendiri, dan satu server berarti downtime beberapa detik tiap deploy serta tanpa cadangan bila server mati. Vercel Cron (D-019) tidak tersedia: pengingat harian harus dipanggil dari timer systemd. Migrasi database tetap manual. `vercel.json` tidak dipakai lagi. Bila server aplikasi hanya punya IP privat, job `deploy` masuk lewat host perantara (`DEPLOY_JUMP_HOST`, user tanpa shell yang hanya boleh meneruskan ke port SSH server aplikasi); detailnya di `infra/app/README.md`.
 
 ## D-033 Cloudflare Free + R2 untuk edge, media, dan backup off-site
 
 **Konteks.** Server tunggal OCI tanpa cadangan off-site rentan kehilangan data, dan penyimpanan media lokal (`STORAGE_BACKEND: file`) tidak skalabel untuk album foto tamu di Fase 3. Diputuskan pada 1 Desember 2026 (DG-04).
 **Keputusan.** Menggunakan Cloudflare Free untuk DNS, WAF, CDN, dan Turnstile, serta Cloudflare R2 (kompatibel S3, tanpa biaya egress) untuk penyimpanan media/album dan salinan backup terenkripsi off-site (strategi 3-2-1 bersama OCI Object Storage).
-**Konsekuensi.** Biaya infrastruktur tambahan mendekati nol di skala MVP–Fase 2. Cloudflare menjadi sub-prosesor baru yang wajib dicantumkan di `/privasi` (UU PDP). Daftar bucket pusat (`WEDDING_STORAGE_BUCKETS`) wajib mencakup R2 agar ikut penghapusan wedding dan GC objek yatim.
+**Konsekuensi.** Biaya infrastruktur tambahan mendekati nol di skala MVP–Fase 2. Cloudflare menjadi sub-prosesor baru yang wajib dicantumkan di `/privasi` (UU PDP). Daftar bucket pusat (`WEDDING_STORAGE_BUCKETS`) wajib mencakup R2 agar ikut penghapusan wedding dan GC objek yatim. Semua artefak backup (dump database, `globals.sql`, arsip Storage, `db-config`, `.env`) dienkripsi dengan `age` sebelum disimpan atau diunggah, bukan hanya `.env`; kunci privat disimpan di luar server. Penghapusan data (UU PDP) tetap perlu menunggu siklus retensi backup.
 
 ## D-034 Jaringan privat VPS↔OCI dan rate limit auth tanpa shared-IP lockout
 
