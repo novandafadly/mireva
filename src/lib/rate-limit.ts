@@ -26,6 +26,9 @@ export const RATE_LIMIT_POLICIES = {
   crewSessionIp: { limit: 10, windowSeconds: 60 },
   crewGuestsDevice: { limit: 120, windowSeconds: 60 },
   crewCheckinsDevice: { limit: 60, windowSeconds: 60 },
+  publicRegistryClaimIp: { limit: 10, windowSeconds: 60 },
+  publicRegistryClaimAnonIp: { limit: 4, windowSeconds: 60 },
+  publicRegistryClaimSlug: { limit: 20, windowSeconds: 60 },
 } as const;
 
 /** Ekstrak IP klien dari header reverse proxy (Cloudflare / Nginx). */

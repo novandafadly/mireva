@@ -81,6 +81,8 @@ export async function POST(request: Request) {
   }
 
   const prunedRateLimits = typeof prunedCount === "number" ? prunedCount : 0;
+  const { data: expiredClaimsRaw } = await service.rpc("rpc_expire_registry_claims");
+  const expiredRegistryClaims = typeof expiredClaimsRaw === "number" ? expiredClaimsRaw : 0;
 
   await service.rpc("rpc_write_audit_log", {
     p_wedding_id: null,
@@ -93,6 +95,7 @@ export async function POST(request: Request) {
       prunedRateLimits,
       orphanFilesFound: orphanPaths.length,
       orphanFilesDeleted,
+      expiredRegistryClaims,
     },
   });
 
@@ -102,6 +105,7 @@ export async function POST(request: Request) {
       prunedRateLimits,
       orphanFilesFound: orphanPaths.length,
       orphanFilesDeleted,
+      expiredRegistryClaims,
     },
     { status: 200, headers: NO_STORE },
   );

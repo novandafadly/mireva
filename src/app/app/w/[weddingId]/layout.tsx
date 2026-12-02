@@ -53,6 +53,12 @@ export default async function WeddingLayout({
       group: t("groups.day"),
     },
     {
+      key: "registry",
+      href: `${base}/kado`,
+      label: "Wishlist Kado",
+      group: t("groups.day"),
+    },
+    {
       key: "eventDay",
       href: `${base}/hari-h`,
       label: t("eventDay"),

@@ -525,6 +525,70 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"registry_claims": {
+                  Row: {
+                    "amount": number | null,"claimer_contact": string,"claimer_name": string,"confirmed_at": string | null,"created_at": string,"expires_at": string,"gift_id": string | null,"guest_id": string | null,"id": string,"is_anonymous": boolean,"item_id": string,"note": string,"status": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: number | null,"claimer_contact"?: string,"claimer_name": string,"confirmed_at"?: string | null,"created_at"?: string,"expires_at"?: string,"gift_id"?: string | null,"guest_id"?: string | null,"id"?: string,"is_anonymous"?: boolean,"item_id": string,"note"?: string,"status"?: string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "amount"?: number | null,"claimer_contact"?: string,"claimer_name"?: string,"confirmed_at"?: string | null,"created_at"?: string,"expires_at"?: string,"gift_id"?: string | null,"guest_id"?: string | null,"id"?: string,"is_anonymous"?: boolean,"item_id"?: string,"note"?: string,"status"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "registry_claims_gift_id_fkey"
+      columns: ["gift_id"]
+isOneToOne: false
+      referencedRelation: "gifts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "registry_claims_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guest_status"
+      referencedColumns: ["guest_id","wedding_id"]
+    },{
+      foreignKeyName: "registry_claims_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guests"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "registry_claims_item_fkey"
+      columns: ["item_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "registry_items"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "registry_claims_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"registry_items": {
+                  Row: {
+                    "created_at": string,"description": string,"external_url": string,"id": string,"is_active": boolean,"mode": string,"photo_path": string | null,"sort_order": number,"target_amount": number | null,"title": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"external_url"?: string,"id"?: string,"is_active"?: boolean,"mode": string,"photo_path"?: string | null,"sort_order"?: number,"target_amount"?: number | null,"title": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"external_url"?: string,"id"?: string,"is_active"?: boolean,"mode"?: string,"photo_path"?: string | null,"sort_order"?: number,"target_amount"?: number | null,"title"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "registry_items_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"rsvps": {
                   Row: {
                     "created_at": string,"event_session_id": string,"guest_id": string,"id": string,"pax_count": number,"responded_at": string,"status": string,"updated_at": string,"wedding_id": string
@@ -739,6 +803,12 @@ isOneToOne: false
 "create_wedding":
 { Args: { "p_ceremony_type"?: string,"p_city"?: string,"p_customs"?: (string)[],"p_date_end"?: string,"p_date_is_final"?: boolean,"p_date_start"?: string,"p_display_name": string,"p_guest_estimate"?: number,"p_partner_a_name": string,"p_partner_b_name": string,"p_plan"?: Json,"p_timezone"?: string,"p_total_budget"?: number }; Returns: string
                            },
+"rpc_claim_registry_item":
+{ Args: { "p_amount"?: number,"p_claimer_contact"?: string,"p_claimer_name": string,"p_invite_token"?: string,"p_is_anonymous"?: boolean,"p_item_id": string,"p_note"?: string,"p_slug": string,"p_ttl_hours"?: number }; Returns: Json
+                           },
+"rpc_confirm_registry_claim":
+{ Args: { "p_claim_id": string,"p_wedding_id": string }; Returns: string
+                           },
 "rpc_crew_check_in":
 { Args: { "p_checked_in_at"?: string,"p_client_op_id": string,"p_crew_device_id": string,"p_event_session_id": string,"p_gift_description"?: string,"p_gift_kind"?: string,"p_gift_label"?: string,"p_guest_id"?: string,"p_method"?: string,"p_pax_actual"?: number,"p_qr_token"?: string,"p_walk_in_name"?: string,"p_wedding_id": string }; Returns: Json
                            },
@@ -746,6 +816,9 @@ isOneToOne: false
 { Args: { "p_body"?: string,"p_channel": string,"p_dedupe_key": string,"p_kind": string,"p_title": string,"p_user_id": string,"p_wedding_id": string }; Returns: {
               "id": string,"inserted": boolean
             }[]
+                           },
+"rpc_expire_registry_claims":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "rpc_hit_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: {

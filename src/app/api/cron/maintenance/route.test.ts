@@ -70,6 +70,7 @@ describe("POST /api/cron/maintenance", () => {
         ],
         error: null,
       })
+      .mockResolvedValueOnce({ data: 3, error: null })
       .mockResolvedValueOnce({ data: "audit-1", error: null });
     removeMock.mockResolvedValueOnce({
       data: [{ name: "w-1/orphan-a.pdf" }, { name: "w-2/orphan-b.jpg" }],
@@ -91,6 +92,7 @@ describe("POST /api/cron/maintenance", () => {
       prunedRateLimits: 12,
       orphanFilesFound: 2,
       orphanFilesDeleted: 2,
+      expiredRegistryClaims: 3,
     });
     expect(removeMock).toHaveBeenCalledWith(["w-1/orphan-a.pdf", "w-2/orphan-b.jpg"]);
     expect(rpcMock).toHaveBeenCalledWith("rpc_write_audit_log", expect.any(Object));
