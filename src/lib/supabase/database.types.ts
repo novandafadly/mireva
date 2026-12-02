@@ -83,6 +83,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"budget_item_shares": {
+                  Row: {
+                    "budget_item_id": string,"created_at": string,"id": string,"party_id": string,"share_bps": number,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "budget_item_id": string,"created_at"?: string,"id"?: string,"party_id": string,"share_bps": number,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "budget_item_id"?: string,"created_at"?: string,"id"?: string,"party_id"?: string,"share_bps"?: number,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budget_item_shares_item_fkey"
+      columns: ["budget_item_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "budget_items"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "budget_item_shares_party_fkey"
+      columns: ["party_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "budget_item_shares_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"budget_items": {
                   Row: {
                     "category_id": string,"created_at": string,"estimated_amount": number,"id": string,"name": string,"notes": string,"pax_basis": string | null,"pax_manual": number | null,"pricing_mode": string,"sort_order": number,"template_key": string | null,"unit_price": number | null,"updated_at": string,"vendor_id": string | null,"wedding_id": string
@@ -204,6 +236,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"contributions": {
+                  Row: {
+                    "amount": number,"contributed_at": string,"created_at": string,"id": string,"notes": string,"party_id": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"contributed_at"?: string,"created_at"?: string,"id"?: string,"notes"?: string,"party_id": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"contributed_at"?: string,"created_at"?: string,"id"?: string,"notes"?: string,"party_id"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contributions_party_fkey"
+      columns: ["party_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "contributions_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"crew_access": {
                   Row: {
@@ -399,6 +457,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"guest_simulations": {
+                  Row: {
+                    "created_at": string,"id": string,"label": string,"notes": string,"simulated_pax": number,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"label": string,"notes"?: string,"simulated_pax": number,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"label"?: string,"notes"?: string,"simulated_pax"?: number,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guest_simulations_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"guests": {
                   Row: {
                     "category": string,"created_at": string,"group_id": string | null,"id": string,"invite_token": string,"name": string,"name_normalized": string,"notes": string,"opened_at": string | null,"pax_quota": number,"phone": string | null,"phone_normalized": string | null,"qr_token": string,"sent_at": string | null,"side": string,"source": string,"updated_at": string,"wedding_id": string
@@ -465,16 +543,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"payments": {
+                },"parties": {
                   Row: {
-                    "amount": number,"budget_item_id": string,"created_at": string,"due_date": string | null,"id": string,"kind": string,"label": string,"method": string,"notes": string,"paid_at": string | null,"status": string,"updated_at": string,"vendor_id": string | null,"wedding_id": string
+                    "created_at": string,"id": string,"name": string,"notes": string,"role": string,"updated_at": string,"wedding_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"budget_item_id": string,"created_at"?: string,"due_date"?: string | null,"id"?: string,"kind"?: string,"label": string,"method"?: string,"notes"?: string,"paid_at"?: string | null,"status"?: string,"updated_at"?: string,"vendor_id"?: string | null,"wedding_id": string
+                    "created_at"?: string,"id"?: string,"name": string,"notes"?: string,"role"?: string,"updated_at"?: string,"wedding_id": string
                   }
                   Update: {
-                    "amount"?: number,"budget_item_id"?: string,"created_at"?: string,"due_date"?: string | null,"id"?: string,"kind"?: string,"label"?: string,"method"?: string,"notes"?: string,"paid_at"?: string | null,"status"?: string,"updated_at"?: string,"vendor_id"?: string | null,"wedding_id"?: string
+                    "created_at"?: string,"id"?: string,"name"?: string,"notes"?: string,"role"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "parties_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount": number,"budget_item_id": string,"created_at": string,"due_date": string | null,"id": string,"kind": string,"label": string,"method": string,"notes": string,"paid_at": string | null,"paid_by_party_id": string | null,"status": string,"updated_at": string,"vendor_id": string | null,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"budget_item_id": string,"created_at"?: string,"due_date"?: string | null,"id"?: string,"kind"?: string,"label": string,"method"?: string,"notes"?: string,"paid_at"?: string | null,"paid_by_party_id"?: string | null,"status"?: string,"updated_at"?: string,"vendor_id"?: string | null,"wedding_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"budget_item_id"?: string,"created_at"?: string,"due_date"?: string | null,"id"?: string,"kind"?: string,"label"?: string,"method"?: string,"notes"?: string,"paid_at"?: string | null,"paid_by_party_id"?: string | null,"status"?: string,"updated_at"?: string,"vendor_id"?: string | null,"wedding_id"?: string
                   }
                   Relationships: [
                     {
@@ -482,6 +580,12 @@ isOneToOne: false
       columns: ["budget_item_id","wedding_id"]
 isOneToOne: false
       referencedRelation: "budget_items"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "payments_party_fkey"
+      columns: ["paid_by_party_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "parties"
       referencedColumns: ["id","wedding_id"]
     },{
       foreignKeyName: "payments_vendor_fkey"
@@ -673,6 +777,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"savings_deposits": {
+                  Row: {
+                    "amount": number,"created_at": string,"deposited_at": string,"goal_id": string,"id": string,"notes": string,"party_id": string | null,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"deposited_at"?: string,"goal_id": string,"id"?: string,"notes"?: string,"party_id"?: string | null,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"deposited_at"?: string,"goal_id"?: string,"id"?: string,"notes"?: string,"party_id"?: string | null,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "savings_deposits_goal_fkey"
+      columns: ["goal_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "savings_goals"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "savings_deposits_party_fkey"
+      columns: ["party_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "savings_deposits_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"savings_goals": {
+                  Row: {
+                    "created_at": string,"id": string,"target_amount": number,"target_date": string | null,"title": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"target_amount": number,"target_date"?: string | null,"title": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"target_amount"?: number,"target_date"?: string | null,"title"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "savings_goals_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"vendor_offers": {
                   Row: {
                     "created_at": string,"id": string,"inclusions": string,"is_selected": boolean,"notes": string,"package_name": string,"price": number,"updated_at": string,"vendor_id": string,"wedding_id": string
@@ -858,6 +1014,9 @@ isOneToOne: false
                            },
 "rpc_prune_rate_limits":
 { Args: { "p_older_than_seconds"?: number }; Returns: number
+                           },
+"rpc_set_budget_item_shares":
+{ Args: { "p_budget_item_id": string,"p_shares": Json,"p_wedding_id": string }; Returns: undefined
                            },
 "rpc_submit_rsvp":
 { Args: { "p_display_name"?: string,"p_invite_token": string,"p_message"?: string,"p_responses": Json }; Returns: Json

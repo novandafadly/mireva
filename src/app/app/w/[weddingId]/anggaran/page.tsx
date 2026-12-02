@@ -127,12 +127,26 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
           <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
           <p className="mt-1 text-muted-foreground">{t("lead")}</p>
         </div>
-        <Link
-          href={`/app/w/${weddingId}/anggaran/pembayaran`}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {t("toPayments")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/app/w/${weddingId}/anggaran/lanjutan`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Keuangan Lanjutan
+          </Link>
+          <Link
+            href={`/app/w/${weddingId}/anggaran/amplop-kado`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Amplop &amp; Kado
+          </Link>
+          <Link
+            href={`/app/w/${weddingId}/anggaran/pembayaran`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("toPayments")}
+          </Link>
+        </div>
       </header>
 
       <section
