@@ -56,7 +56,7 @@ Baca dulu daftar migrasi yang akan diterapkan. Bila database sudah berisi data, 
 ## Akses publik & jaringan privat
 
 - `nginx-site.conf` meneruskan hanya `/auth/v1`, `/rest/v1`, `/storage/v1` (tanpa protokol S3), dan `/realtime/v1` (WebSocket, aktif mulai modul 1.8) dengan TLS 1.2/1.3, HSTS, `server_tokens off`, dan `limit_req`. Ganti `__DOMAIN__` dan `__UPSTREAM__`, pasang setelah DNS mengarah ke server proxy, lalu terbitkan sertifikat dengan `certbot`.
-- `install.sh` otomatis menjalankan `patch-envoy-lds.sh` (SEC-04) agar log Envoy tidak mencatat query string dan CORS dibatasi ke `${SITE_URL}`, serta menyetel `DISABLE_SIGNUP=true` sebagai bawaan aman hingga SMTP siap.
+- `install.sh` otomatis menjalankan `patch-envoy-lds.sh` (SEC-04) agar log Envoy tidak mencatat query string dan CORS dibatasi ke `${SITE_URL}`. Skrip ini juga menambahkan `${SITE_URL}` ke `sed` di `docker-entrypoint.sh` Envoy, dan `compose.mireva.yml` meneruskan `SITE_URL` ke service `api-gw`; setelah mengubah salah satunya, buat ulang container: `docker compose up -d --force-recreate api-gw`, serta menyetel `DISABLE_SIGNUP=true` sebagai bawaan aman hingga SMTP siap.
 - Komunikasi lintas VM wajib lewat tunnel terenkripsi WireGuard `/30` (atau loopback bila aplikasi dan Supabase di satu VM OCI, D-034). `firewall.sh` membatasi port gateway baik di `iptables` maupun `ip6tables` (`DOCKER-USER`).
 - Auth membatasi laju per IP. Lihat D-034 untuk strategi auth klien + Cloudflare Turnstile agar tidak terjadi shared-IP lockout.
 
@@ -88,7 +88,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now mireva-backup.timer
 ```
 
-`backup.sh` menyimpan `postgres.dump`, `globals.sql`, arsip `db-config` (bila ada), `storage.tar.gz`, dan `env.age` (terenkripsi), membersihkan `.partial` otomatis via `trap`, menyinkronkan ke R2/OCI Object Storage (D-033), dan mengirim ping dead-man's switch saat sukses. Lakukan uji pulih (restore drill) ke instance staging minimal per kuartal dan sebelum beta publik.
+`backup.sh` menyimpan `postgres.dump.age`, `globals.sql.age`, `db-config.tar.gz.age` (bila ada), `storage.tar.gz.age`, dan `env.age`. **Semua artefak terenkripsi**; berkas mentah dihapus sebelum snapshot dipromosikan atau diunggah (dump berisi data tamu, `globals.sql` berisi hash kata sandi role). Skrip membersihkan `.partial` otomatis via `trap`, menyinkronkan ke R2/OCI Object Storage (D-033), dan mengirim ping dead-man's switch saat sukses. Pulihkan dengan kunci privat di mesin yang aman, tanpa menulis berkas mentah ke disk, mis. `age -d -i <kunci-privat> postgres.dump.age | docker compose exec -T db pg_restore -U supabase_admin -d <database-uji> --no-owner --no-privileges`. Lakukan uji pulih (restore drill) ke instance uji, bukan produksi, minimal per kuartal dan sebelum beta publik.
 
 ## Memperbarui versi
 

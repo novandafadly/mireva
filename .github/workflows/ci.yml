@@ -108,6 +108,8 @@ jobs:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           HOST: ${{ vars.DEPLOY_HOST }}
+          # Opsional: bila server deploy hanya terjangkau lewat host lain (mis. VM tanpa IP publik).
+          JUMP: ${{ vars.DEPLOY_JUMP_HOST }}
           TAG: ${{ github.sha }}
         run: |
           set -eu
@@ -115,7 +117,20 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh_run() { ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$HOST" "$@"; }
+          # Pakai berkas konfigurasi, bukan opsi baris perintah: `ssh -J` tidak meneruskan -i dan
+          # UserKnownHostsFile ke host perantara, sehingga hop pertama gagal verifikasi kunci.
+          {
+            if [ -n "$JUMP" ]; then
+              printf 'Host jump\n  HostName %s\n  User %s\n\n' "${JUMP#*@}" "${JUMP%@*}"
+            fi
+            printf 'Host target\n  HostName %s\n  User %s\n' "${HOST#*@}" "${HOST%@*}"
+            if [ -n "$JUMP" ]; then
+              printf '  ProxyJump jump\n'
+            fi
+            printf '\nHost *\n  IdentityFile %s/.ssh/deploy_key\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  UserKnownHostsFile %s/.ssh/known_hosts\n  BatchMode yes\n' "$HOME" "$HOME"
+          } > ~/.ssh/deploy_config
+          chmod 600 ~/.ssh/deploy_config
+          ssh_run() { ssh -F ~/.ssh/deploy_config target "$@"; }
           gzip -c /tmp/app.tar | ssh_run 'gunzip | docker load'
           ssh_run 'cat > /opt/mireva/app/compose.yml' < infra/app/compose.yml
           ssh_run "cd /opt/mireva/app && IMAGE_TAG=$TAG docker compose up -d --wait --wait-timeout 120" || {
