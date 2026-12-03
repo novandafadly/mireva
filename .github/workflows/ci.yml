@@ -78,7 +78,9 @@ jobs:
   deploy:
     needs: [check, database, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # Server produksi ARM (aarch64): bangun di runner ARM asli. Emulasi QEMU di runner amd64
+    # membuat `pnpm install` crash ("Illegal instruction") dan jauh lebih lambat.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     # Environment dibatasi ke branch main; kunci SSH hanya ada di sini.
     environment: production
@@ -87,13 +89,12 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
           context: .
-          # Samakan dengan arsitektur server (`uname -m`: x86_64 = amd64, aarch64 = arm64).
-          platforms: ${{ vars.DEPLOY_PLATFORM || 'linux/amd64' }}
+          # Harus sama dengan runner (ubuntu-24.04-arm) dan server (`uname -m` = aarch64).
+          platforms: linux/arm64
           tags: mireva-app:${{ github.sha }}
           outputs: type=docker,dest=/tmp/app.tar
           cache-from: type=gha

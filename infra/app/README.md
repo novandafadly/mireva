@@ -59,7 +59,7 @@ Bila nginx berada di VM A dan aplikasi di VM B (mis. VM B hanya punya IP privat)
 4. Environment variables:
    - `DEPLOY_HOST`: `deploy@<host>`.
    - `DEPLOY_JUMP_HOST` (opsional): `<user>@<host-perantara>`, lihat bagian jaringan privat di atas.
-   - `DEPLOY_PLATFORM`: `linux/arm64` bila server ARM. Kosong berarti `linux/amd64`.
+   - Job `deploy` berjalan di runner ARM asli (`ubuntu-24.04-arm`, gratis untuk repo publik) dan membangun `linux/arm64`, sesuai server aarch64. Variable `DEPLOY_PLATFORM` tidak dipakai lagi. Bila server pindah ke x86_64, ganti `runs-on` dan `platforms` di `ci.yml`.
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, dan opsional `NEXT_PUBLIC_SENTRY_DSN`. Nilai ini tertanam di bundel browser, jadi bukan rahasia.
 5. Ruleset `main` seperti di README utama (wajib PR dan status check `check` serta `database`).
 
