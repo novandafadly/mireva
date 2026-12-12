@@ -55,15 +55,7 @@ function Head({ numeral, title, intro }: { numeral: string; title?: string; intr
   );
 }
 
-function Portrait({
-  initial,
-  photoUrl,
-  alt,
-}: {
-  initial: string;
-  photoUrl: string;
-  alt: string;
-}) {
+function Portrait({ initial, photoUrl, alt }: { initial: string; photoUrl: string; alt: string }) {
   return (
     <div className="kk-oval">
       {photoUrl ? (
@@ -136,10 +128,7 @@ async function KertasKlasikView({
             <Monogram a={initialA} b={initialB} className="kk-seal" />
             <h1 className="kk-names kk-display">
               <span>{nameA}</span>
-              <span className="kk-amp" aria-hidden="true">
-                &amp;
-              </span>
-              <span className="kk-sr-amp">dan</span>
+              <span className="kk-amp">&amp;</span>
               <span>{nameB}</span>
             </h1>
             {dateLabel ? <p className="kk-date kk-display">{dateLabel}</p> : null}
@@ -426,9 +415,7 @@ async function KertasKlasikView({
             <Monogram a={initialA} b={initialB} className="kk-seal kk-seal--cover" />
             <p className="kk-names kk-display">
               <span>{nameA}</span>
-              <span className="kk-amp" aria-hidden="true">
-                &amp;
-              </span>
+              <span className="kk-amp">&amp;</span>
               <span>{nameB}</span>
             </p>
             {dateLabel ? <p className="kk-date kk-display">{dateLabel}</p> : null}
