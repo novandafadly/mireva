@@ -81,3 +81,13 @@ describe("checkRateLimit & checkRateLimits", () => {
     expect(mockRpc).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("album venue policy", () => {
+  it("lets 100 guests behind one venue IP upload within a minute", async () => {
+    const { RATE_LIMIT_POLICIES } = await import("./rate-limit");
+    expect(RATE_LIMIT_POLICIES.publicAlbumIp.limit).toBeGreaterThanOrEqual(100);
+    expect(RATE_LIMIT_POLICIES.publicAlbumSlug.limit).toBeGreaterThan(
+      RATE_LIMIT_POLICIES.publicAlbumIp.limit,
+    );
+  });
+});
