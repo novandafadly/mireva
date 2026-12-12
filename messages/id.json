@@ -292,7 +292,7 @@
       "label": "Progres checklist",
       "value": "{done} dari {total} tugas selesai",
       "empty": "Belum ada tugas.",
-      "open": "Buka checklist",
+      "open": "Progres checklist: buka checklist",
       "remaining": "{count, plural, other {# tugas tersisa}}",
       "ofTotal": "dari {total} tugas selesai"
     },
@@ -306,7 +306,7 @@
       "committed": "Terikat",
       "realized": "Sudah dibayar",
       "planOver": "Jumlah estimasi melebihi total anggaran sebesar {amount}.",
-      "open": "Buka anggaran"
+      "open": "Anggaran: buka anggaran"
     },
     "focus": {
       "label": "Fokus minggu ini",
@@ -321,13 +321,13 @@
       "due": "Jatuh tempo {date}",
       "noDue": "Tanpa jatuh tempo",
       "overdue": "Terlambat",
-      "open": "Buka semua pembayaran"
+      "open": "Pembayaran terdekat: buka semua pembayaran"
     },
     "hTag": "{days} hari sebelum hari H",
     "lateDays": "Terlambat {days, plural, other {# hari}}",
     "rsvp": {
       "label": "Ringkasan RSVP",
-      "open": "Buka daftar tamu",
+      "open": "Ringkasan RSVP: buka daftar tamu",
       "empty": "Belum ada tamu yang ditambahkan.",
       "attending": "Konfirmasi hadir",
       "attendingValue": "{guests} tamu ({pax} pax)",
