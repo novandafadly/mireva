@@ -1,0 +1,43 @@
+# Runbook Go-Live Gate G3 (Komersial)
+
+Dokumen ini merangkum syarat G3 di `docs/plan/07-quality-cicd-and-golive.md` §6 dan status Phase 3 per 2026-12-12. Gate adalah syarat, bukan saran: jangan mengaktifkan paywall sebelum seluruh butir bertanda "Wajib" selesai.
+
+## 1. Status kode (selesai dan ter-merge)
+
+| Area | Status | Bukti |
+|---|---|---|
+| Billing, webhook idempoten, paywall default mati | Selesai | PR #35, `docs/runbooks/billing.md`, pgTAP 260 |
+| Moodboard, seserahan, seragam | Selesai | PR #36, #37 |
+| Album bersama dan terima kasih | Selesai | PR #38, `docs/runbooks/album.md`, pgTAP 290 |
+| Editor blok, template premium, tema dan font kustom | Selesai | PR #39, #44 |
+| Asisten AI (halaman dan panel geser) | Selesai | PR #40, #46, `docs/runbooks/ai-assistant.md` |
+| Laporan akhir PDF | Selesai | PR #42 |
+| Beban album: 100 unggahan dari satu IP venue tidak diblokir | Selesai | pgTAP 320, tes kebijakan di `src/lib/rate-limit.test.ts` |
+
+## 2. Butir yang menunggu keputusan atau akun pemilik (Wajib)
+
+1. **Midtrans**: daftar akun, isi kunci server dan klien, dan arahkan webhook ke `/api/webhooks/payment`. Lulus uji sandbox sebelum kunci produksi dipakai.
+2. **Harga**: konfirmasi harga paket berbayar dan add-on (baseline rencana Rp149.000 sampai Rp199.000 per wedding).
+3. **Kebijakan refund dan pajak**: tentukan, lalu tulis di `/syarat`. Perlu peninjauan hukum.
+4. **Legal**: perbarui `/privasi` untuk foto album (persetujuan UU PDP) dan data asisten AI.
+5. **Domain dan email**: domain produksi, dan Resend untuk email transaksional.
+6. **`ANTHROPIC_API_KEY`**: tanpa kunci ini asisten memakai penyedia palsu.
+7. **Penyimpanan album**: saat ini Supabase Storage. Putuskan tetap atau pindah ke R2 (D-031, DG-18). Rencana G3 menyebut R2.
+8. **Pembagian template premium**: kode mengasumsikan 3 premium (`daun-botani`, `senja-terakota`, `adat-anggun`) dan 2 gratis. Konfirmasi.
+
+## 3. Butir opsional yang disarankan
+
+- **Turnstile** (CAPTCHA gratis Cloudflare) untuk unggah album tamu: isi `TURNSTILE_SECRET_KEY` dan `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Tanpa keduanya, hanya rate limit yang melindungi.
+- Sentry: pastikan prompt dan respons AI tidak ikut terkirim (opt-out sudah diuji, verifikasi ulang di lingkungan produksi).
+
+## 4. Urutan mengaktifkan paywall
+
+1. Pastikan semua butir §2 selesai dan CI di `main` hijau (check, database, e2e).
+2. Backup database sebelum migrasi apa pun. Jangan menjalankan `pnpm test:db` ke produksi.
+3. Uji alur bayar penuh di sandbox Midtrans: bayar sukses, kedaluwarsa, webhook ganda, dan urutan terbalik.
+4. Ubah `private.platform_settings.paywall_enabled` menjadi `true` lewat SQL oleh pemilik. Wedding yang dibuat saat beta tetap mendapat fitur beta (grandfathering).
+5. Pantau pesanan dan `payment_events` selama 24 jam pertama. Rollback: set `paywall_enabled` kembali ke `false`; pesanan yang sudah dibayar tidak terpengaruh.
+
+## 5. Beta bertahap
+
+Satu wedding nyata dengan pengawasan, lalu 5, lalu 20, dengan evaluasi error, latensi, insiden, dan umpan balik di tiap tahap.
