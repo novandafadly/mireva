@@ -43,7 +43,7 @@ select tests.logout();
 insert into storage.objects (bucket_id, name, created_at)
 values (
   'wedding-files',
-  :'wedding' || '/orphan-gc-test.pdf',
+  :'wedding' || '/planning/00000000-0000-4000-8000-000000000001/orphan-gc-test.pdf',
   now() - interval '2 hours'
 );
 
@@ -60,7 +60,7 @@ select lives_ok(
 );
 select is(
   (select count(*) from public.rpc_list_orphan_wedding_files(60, 50)
-   where path = :'wedding' || '/orphan-gc-test.pdf')::int,
+   where path = :'wedding' || '/planning/00000000-0000-4000-8000-000000000001/orphan-gc-test.pdf')::int,
   1,
   'service_role menemukan objek yatim wedding-files lewat rpc_list_orphan_wedding_files'
 );

@@ -53,6 +53,22 @@ describe("audit keamanan peluncuran (Modul 1.9)", () => {
     expect(verifyPinPos).toBeGreaterThan(rateLimitPos);
   });
 
+  it("next.config.ts memberlakukan CSP minimal (object-src, base-uri, frame-ancestors, form-action)", () => {
+    const config = readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
+    const enforced = config.match(/key: "Content-Security-Policy", value: ([A-Z_]+)/);
+    expect(enforced, "header CSP yang diberlakukan wajib ada").not.toBeNull();
+    const constName = enforced![1];
+    const body = config.slice(config.indexOf(`const ${constName}`));
+    for (const directive of [
+      "object-src 'none'",
+      "base-uri 'self'",
+      "frame-ancestors 'none'",
+      "form-action 'self'",
+    ]) {
+      expect(body.slice(0, 400)).toContain(directive);
+    }
+  });
+
   it("next.config.ts mengatur seluruh header keamanan global, CSP Report-Only, Permissions-Policy, dan X-Robots-Tag", () => {
     const config = readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
     expect(config).toContain("Strict-Transport-Security");

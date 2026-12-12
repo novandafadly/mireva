@@ -594,7 +594,8 @@
       "mismatch": "Nama wedding yang diketik tidak cocok.",
       "error": "Gagal menghapus wedding. Coba lagi.",
       "button": "Hapus wedding permanen"
-    }
+    },
+    "billing": "Paket & tagihan"
   },
   "errors": {
     "boundary": {
@@ -1159,5 +1160,68 @@
       "revoked": "Tautan crew ini telah dicabut oleh pemilik acara.",
       "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
     }
+  },
+  "billing": {
+    "title": "Paket & tagihan",
+    "back": "← Pengaturan wedding",
+    "lead": "Kelola paket wedding dan pembelian add-on. Pembayaran diproses oleh payment gateway; Kami tidak menyimpan data kartu atau rekening Anda.",
+    "current": "Paket saat ini",
+    "planFree": "Gratis",
+    "planPaid": "Berbayar / Beta (fitur lengkap)",
+    "upgradeBody": "Buka check-in Hari-H, keuangan lanjutan, template premium, undangan tanpa watermark, dan album bersama. Sekali bayar {price} per wedding.",
+    "upgradeButton": "Upgrade {price}",
+    "notAvailable": "Pembelian paket belum dibuka. Silakan kembali lagi nanti.",
+    "addons": "Add-on",
+    "buy": "Beli {price}",
+    "history": "Riwayat tagihan",
+    "noOrders": "Belum ada tagihan.",
+    "planOrder": "Paket Berbayar",
+    "addonOrder": "Add-on",
+    "payNow": "Lanjutkan pembayaran",
+    "status": {
+      "pending": "Menunggu pembayaran",
+      "paid": "Lunas",
+      "failed": "Gagal",
+      "expired": "Kedaluwarsa",
+      "cancelled": "Dibatalkan",
+      "refunded": "Dikembalikan"
+    },
+    "errors": {
+      "invalidInput": "Pilihan tidak valid.",
+      "forbidden": "Hanya owner yang dapat membeli.",
+      "notAvailable": "Item ini tidak tersedia untuk wedding Anda.",
+      "tooManyPending": "Terlalu banyak tagihan menunggu pembayaran. Selesaikan atau tunggu satu jam.",
+      "gateway": "Layanan pembayaran sedang bermasalah. Coba lagi sebentar lagi.",
+      "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
+  "pricing": {
+    "title": "Harga",
+    "lead": "Mulai gratis. Bayar sekali per wedding saat butuh fitur lengkap.",
+    "signIn": "Masuk",
+    "soon": "Segera hadir",
+    "free": {
+      "name": "Gratis",
+      "price": "Rp0",
+      "features": [
+        "Hingga 100 tamu dan 2 sesi acara",
+        "Perencanaan, anggaran, dan vendor",
+        "Undangan digital dengan watermark platform"
+      ]
+    },
+    "paid": {
+      "name": "Berbayar",
+      "once": "Sekali bayar per wedding, tanpa langganan.",
+      "features": [
+        "Hingga 500 tamu dan 4 sesi acara",
+        "Check-in Hari-H dengan kru dan QR",
+        "Keuangan lanjutan, template premium, tanpa watermark",
+        "Album bersama pasca-acara (500 foto / 2 GB)",
+        "Pemindai struk AI"
+      ]
+    },
+    "note": "Pembayaran lewat QRIS, GoPay, dan Virtual Account. Add-on storage dan AI tersedia setelah upgrade. Platform tidak memegang dana kado tamu.",
+    "terms": "Syarat & ketentuan",
+    "privacy": "Kebijakan privasi"
   }
 }

@@ -37,6 +37,17 @@ const serverSchema = publicSchema.extend({
   EMAIL_FROM: optionalString,
   CRON_SECRET: optionalString,
   ANTHROPIC_API_KEY: optionalString,
+  // Pembayaran (D-035). `none` = penjualan dimatikan; `fake` hanya untuk lokal/staging.
+  PAYMENT_PROVIDER: z
+    .union([z.literal(""), z.enum(["none", "midtrans", "fake"])])
+    .optional()
+    .transform((value) => (value ? value : "none")),
+  MIDTRANS_SERVER_KEY: optionalString,
+  MIDTRANS_IS_PRODUCTION: z
+    .union([z.literal(""), z.enum(["true", "false"])])
+    .optional()
+    .transform((value) => value === "true"),
+  FAKE_PAYMENT_SECRET: optionalString,
 });
 
 export type PublicEnv = z.infer<typeof publicSchema>;

@@ -43,12 +43,22 @@ export default async function WeddingSettingsPage({
           <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("lead")}</p>
         </div>
-        <Link
-          href={`/app/w/${weddingId}/pengaturan/anggota`}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {t("manageMembers")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {isOwner ? (
+            <Link
+              href={`/app/w/${weddingId}/pengaturan/paket`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {t("billing")}
+            </Link>
+          ) : null}
+          <Link
+            href={`/app/w/${weddingId}/pengaturan/anggota`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("manageMembers")}
+          </Link>
+        </div>
       </header>
 
       {isOwner ? (

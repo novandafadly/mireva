@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockRpc = vi.fn();
 
@@ -10,19 +10,34 @@ vi.mock("@/lib/supabase/service", () => ({
 import { checkRateLimit, checkRateLimits, clientIpFromHeaders } from "./rate-limit";
 
 describe("clientIpFromHeaders", () => {
-  it("memprioritaskan cf-connecting-ip, lalu x-forwarded-for, lalu x-real-ip", () => {
-    const h1 = new Headers({
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("mengabaikan cf-connecting-ip bila TRUST_CF_CONNECTING_IP tidak aktif (anti-spoof)", () => {
+    const spoofed = new Headers({
       "cf-connecting-ip": "203.0.113.5",
+      "x-real-ip": "192.0.2.9",
       "x-forwarded-for": "198.51.100.1, 10.0.0.1",
     });
-    expect(clientIpFromHeaders(h1)).toBe("203.0.113.5");
+    expect(clientIpFromHeaders(spoofed)).toBe("192.0.2.9");
+    expect(clientIpFromHeaders(new Headers({ "cf-connecting-ip": "203.0.113.5" }))).toBe("unknown");
+  });
 
+  it("memakai cf-connecting-ip hanya saat origin dikunci ke Cloudflare", () => {
+    vi.stubEnv("TRUST_CF_CONNECTING_IP", "true");
+    const h = new Headers({ "cf-connecting-ip": "203.0.113.5", "x-real-ip": "192.0.2.9" });
+    expect(clientIpFromHeaders(h)).toBe("203.0.113.5");
+  });
+
+  it("jatuh ke x-real-ip, lalu x-forwarded-for, lalu unknown", () => {
+    const h1 = new Headers({
+      "x-real-ip": "192.0.2.9",
+      "x-forwarded-for": "198.51.100.1, 10.0.0.1",
+    });
+    expect(clientIpFromHeaders(h1)).toBe("192.0.2.9");
     const h2 = new Headers({ "x-forwarded-for": "198.51.100.1, 10.0.0.1" });
     expect(clientIpFromHeaders(h2)).toBe("198.51.100.1");
-
-    const h3 = new Headers({ "x-real-ip": "192.0.2.9" });
-    expect(clientIpFromHeaders(h3)).toBe("192.0.2.9");
-
     expect(clientIpFromHeaders(new Headers())).toBe("unknown");
   });
 });

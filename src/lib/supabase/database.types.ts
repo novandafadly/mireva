@@ -23,7 +23,53 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "ai_usage": {
+            "addon_catalog": {
+                  Row: {
+                    "increment": number,"is_active": boolean,"key": string,"limit_key": string,"name": string,"price_idr": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "increment": number,"is_active"?: boolean,"key": string,"limit_key": string,"name": string,"price_idr": number
+                  }
+                  Update: {
+                    "increment"?: number,"is_active"?: boolean,"key"?: string,"limit_key"?: string,"name"?: string,"price_idr"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"addons": {
+                  Row: {
+                    "addon_key": string,"created_at": string,"id": string,"order_id": string,"quantity": number,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "addon_key": string,"created_at"?: string,"id"?: string,"order_id": string,"quantity": number,"wedding_id": string
+                  }
+                  Update: {
+                    "addon_key"?: string,"created_at"?: string,"id"?: string,"order_id"?: string,"quantity"?: number,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "addons_addon_key_fkey"
+      columns: ["addon_key"]
+isOneToOne: false
+      referencedRelation: "addon_catalog"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "addons_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "addons_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_usage": {
                   Row: {
                     "created_at": string,"feature": string,"id": string,"month_wib": string,"tokens_used": number,"user_id": string,"wedding_id": string
                   }
@@ -563,6 +609,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"orders": {
+                  Row: {
+                    "addon_key": string | null,"amount_idr": number,"created_at": string,"id": string,"kind": string,"paid_at": string | null,"payment_url": string | null,"plan_key": string | null,"provider": string,"provider_order_id": string,"quantity": number,"refunded_at": string | null,"status": string,"updated_at": string,"user_id": string | null,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "addon_key"?: string | null,"amount_idr": number,"created_at"?: string,"id"?: string,"kind": string,"paid_at"?: string | null,"payment_url"?: string | null,"plan_key"?: string | null,"provider": string,"provider_order_id": string,"quantity"?: number,"refunded_at"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string | null,"wedding_id": string
+                  }
+                  Update: {
+                    "addon_key"?: string | null,"amount_idr"?: number,"created_at"?: string,"id"?: string,"kind"?: string,"paid_at"?: string | null,"payment_url"?: string | null,"plan_key"?: string | null,"provider"?: string,"provider_order_id"?: string,"quantity"?: number,"refunded_at"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string | null,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_addon_key_fkey"
+      columns: ["addon_key"]
+isOneToOne: false
+      referencedRelation: "addon_catalog"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "orders_plan_key_fkey"
+      columns: ["plan_key"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "orders_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"parties": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"notes": string,"role": string,"updated_at": string,"wedding_id": string
@@ -580,6 +658,26 @@ isOneToOne: false
       columns: ["wedding_id"]
 isOneToOne: false
       referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payment_events": {
+                  Row: {
+                    "event_key": string,"id": string,"order_id": string | null,"outcome": string,"payload": NonNullable<Json>,"provider": string,"provider_order_id": string | null,"received_at": string,"target_status": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event_key": string,"id"?: string,"order_id"?: string | null,"outcome": string,"payload"?: NonNullable<Json>,"provider": string,"provider_order_id"?: string | null,"received_at"?: string,"target_status"?: string | null
+                  }
+                  Update: {
+                    "event_key"?: string,"id"?: string,"order_id"?: string | null,"outcome"?: string,"payload"?: NonNullable<Json>,"provider"?: string,"provider_order_id"?: string | null,"received_at"?: string,"target_status"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_events_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
       referencedColumns: ["id"]
     }
                   ]
@@ -1019,11 +1117,17 @@ isOneToOne: false
 "create_wedding":
 { Args: { "p_ceremony_type"?: string,"p_city"?: string,"p_customs"?: (string)[],"p_date_end"?: string,"p_date_is_final"?: boolean,"p_date_start"?: string,"p_display_name": string,"p_guest_estimate"?: number,"p_partner_a_name": string,"p_partner_b_name": string,"p_plan"?: Json,"p_timezone"?: string,"p_total_budget"?: number }; Returns: string
                            },
+"rpc_apply_payment_event":
+{ Args: { "p_event_key": string,"p_gross_amount": number,"p_payload"?: Json,"p_provider": string,"p_provider_order_id": string,"p_target_status": string }; Returns: string
+                           },
 "rpc_claim_registry_item":
 { Args: { "p_amount"?: number,"p_claimer_contact"?: string,"p_claimer_name": string,"p_invite_token"?: string,"p_is_anonymous"?: boolean,"p_item_id": string,"p_note"?: string,"p_slug": string,"p_ttl_hours"?: number }; Returns: Json
                            },
 "rpc_confirm_registry_claim":
 { Args: { "p_claim_id": string,"p_wedding_id": string }; Returns: string
+                           },
+"rpc_create_order":
+{ Args: { "p_key": string,"p_kind": string,"p_provider"?: string,"p_quantity"?: number,"p_wedding_id": string }; Returns: Json
                            },
 "rpc_crew_check_in":
 { Args: { "p_checked_in_at"?: string,"p_client_op_id": string,"p_crew_device_id": string,"p_event_session_id": string,"p_gift_description"?: string,"p_gift_kind"?: string,"p_gift_label"?: string,"p_guest_id"?: string,"p_method"?: string,"p_pax_actual"?: number,"p_qr_token"?: string,"p_walk_in_name"?: string,"p_wedding_id": string }; Returns: Json
@@ -1063,6 +1167,9 @@ isOneToOne: false
                            },
 "rpc_set_budget_item_shares":
 { Args: { "p_budget_item_id": string,"p_shares": Json,"p_wedding_id": string }; Returns: undefined
+                           },
+"rpc_set_order_payment_url":
+{ Args: { "p_order_id": string,"p_payment_url": string }; Returns: undefined
                            },
 "rpc_submit_rsvp":
 { Args: { "p_display_name"?: string,"p_invite_token": string,"p_message"?: string,"p_responses": Json }; Returns: Json
