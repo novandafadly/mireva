@@ -89,6 +89,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"album_photos": {
+                  Row: {
+                    "consent_at": string,"consent_given": boolean,"created_at": string,"id": string,"mime_type": string,"path": string,"size_bytes": number,"status": string,"uploader_name": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_at": string,"consent_given": boolean,"created_at"?: string,"id"?: string,"mime_type": string,"path": string,"size_bytes": number,"status"?: string,"uploader_name"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "consent_at"?: string,"consent_given"?: boolean,"created_at"?: string,"id"?: string,"mime_type"?: string,"path"?: string,"size_bytes"?: number,"status"?: string,"uploader_name"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "album_photos_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"attachments": {
                   Row: {
                     "bucket": string,"created_at": string,"entity_id": string,"entity_type": string,"file_name": string,"id": string,"mime_type": string,"path": string,"size_bytes": number,"uploaded_by": string | null,"wedding_id": string
@@ -1045,6 +1065,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"thank_you_messages": {
+                  Row: {
+                    "created_at": string,"guest_id": string | null,"id": string,"message": string,"recipient_name": string,"sent_at": string | null,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"guest_id"?: string | null,"id"?: string,"message": string,"recipient_name": string,"sent_at"?: string | null,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"guest_id"?: string | null,"id"?: string,"message"?: string,"recipient_name"?: string,"sent_at"?: string | null,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "thank_you_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guest_status"
+      referencedColumns: ["guest_id","wedding_id"]
+    },{
+      foreignKeyName: "thank_you_guest_fkey"
+      columns: ["guest_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "guests"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "thank_you_messages_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"uniform_people": {
                   Row: {
                     "color": string,"created_at": string,"id": string,"name": string,"notes": string,"role": string,"size": string,"sort_order": number,"status": string,"updated_at": string,"wedding_id": string
@@ -1259,6 +1311,14 @@ isOneToOne: false
                            },
 "rpc_prune_rate_limits":
 { Args: { "p_older_than_seconds"?: number }; Returns: number
+                           },
+"rpc_public_album":
+{ Args: { "p_slug": string }; Returns: {
+              "display_name": string,"path": string,"uploader_name": string
+            }[]
+                           },
+"rpc_reserve_album_photo":
+{ Args: { "p_consent": boolean,"p_mime_type": string,"p_size_bytes": number,"p_slug": string,"p_uploader_name": string }; Returns: Json
                            },
 "rpc_set_budget_item_shares":
 { Args: { "p_budget_item_id": string,"p_shares": Json,"p_wedding_id": string }; Returns: undefined

@@ -29,6 +29,9 @@ export const RATE_LIMIT_POLICIES = {
   publicRegistryClaimIp: { limit: 10, windowSeconds: 60 },
   publicRegistryClaimAnonIp: { limit: 4, windowSeconds: 60 },
   publicRegistryClaimSlug: { limit: 20, windowSeconds: 60 },
+  // Jaringan venue memakai satu IP bersama: batas IP longgar, batas per slug lebih besar lagi.
+  publicAlbumIp: { limit: 120, windowSeconds: 60 },
+  publicAlbumSlug: { limit: 600, windowSeconds: 60 },
 } as const;
 
 /**

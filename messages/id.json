@@ -186,7 +186,8 @@
       "invitation": "Undangan",
       "event_day": "Hari H",
       "moodboard": "Moodboard",
-      "seserahan": "Seserahan dan seragam"
+      "seserahan": "Seserahan dan seragam",
+      "album": "Album dan terima kasih"
     },
     "levels": {
       "none": "Tanpa akses",
@@ -269,7 +270,9 @@
     "menu": "Navigasi utama",
     "moodboard": "Moodboard",
     "seserahan": "Seserahan",
-    "uniforms": "Seragam"
+    "uniforms": "Seragam",
+    "album": "Album tamu",
+    "thankYou": "Terima kasih"
   },
   "dashboard": {
     "title": "Dasbor",
@@ -1323,6 +1326,59 @@
       "upload": "Unggahan gagal. Coba lagi.",
       "type": "Hanya JPG, PNG, atau WebP.",
       "tooLarge": "Foto terlalu besar (maksimal 5 MB)."
+    }
+  },
+  "album": {
+    "title": "Album tamu",
+    "lead": "Tamu mengunggah foto lewat tautan album. Foto baru tampil publik hanya setelah Anda setujui.",
+    "notEnabled": "Paket wedding ini belum mencakup album tamu.",
+    "shareLink": "Tautan album untuk tamu",
+    "needsPublished": "Terbitkan undangan agar tamu dapat membuka album.",
+    "filter": "Saring foto",
+    "all": "Semua",
+    "empty": "Tidak ada foto.",
+    "anonymous": "Tamu",
+    "photoBy": "Foto oleh {name}",
+    "notUploaded": "Belum terunggah",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "delete": "Hapus",
+    "confirmDelete": "Hapus foto ini permanen?",
+    "noAccess": "Anda tidak memiliki izin melihat album.",
+    "statuses": {
+      "pending": "Menunggu",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "errors": {
+      "invalidInput": "Periksa lagi isian Anda.",
+      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
+  "thankYou": {
+    "title": "Terima kasih",
+    "lead": "Susun ucapan terima kasih dan kirim lewat WhatsApp.",
+    "guest": "Tamu",
+    "noGuest": "Tanpa tamu terdaftar",
+    "recipient": "Penerima",
+    "message": "Pesan",
+    "template": "Terima kasih sudah hadir dan mendoakan kami. Kehadiran Anda sangat berarti.",
+    "add": "Simpan ucapan",
+    "empty": "Belum ada ucapan.",
+    "sent": "Terkirim",
+    "notSent": "Belum terkirim",
+    "openWhatsapp": "Buka WhatsApp",
+    "noPhone": "Tidak ada nomor telepon",
+    "markSent": "Tandai terkirim",
+    "delete": "Hapus",
+    "confirmDelete": "Hapus ucapan ini?",
+    "viewOnly": "Anda hanya dapat melihat ucapan.",
+    "noAccess": "Anda tidak memiliki izin melihat modul ini.",
+    "errors": {
+      "invalidInput": "Periksa lagi isian Anda.",
+      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "generic": "Terjadi kesalahan. Coba lagi."
     }
   }
 }

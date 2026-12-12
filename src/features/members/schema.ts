@@ -24,6 +24,7 @@ export const PHASE_ONE_MODULE_KEYS = [
   "event_day",
   "moodboard",
   "seserahan",
+  "album",
 ] as const satisfies readonly ModuleKey[];
 
 export const ACCESS_LEVELS = ["none", "view", "edit"] as const;

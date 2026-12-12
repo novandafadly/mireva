@@ -1,0 +1,177 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Script from "next/script";
+import { createClient } from "@/lib/supabase/client";
+import { ALBUM_BUCKET, ALBUM_MIME_TYPES, type AlbumMime } from "./schema";
+
+const MAX_SIDE = 1920;
+
+const TEXT = {
+  name: "Nama Anda (opsional)",
+  file: "Pilih foto",
+  consent:
+    "Saya setuju foto ini, termasuk wajah orang di dalamnya, disimpan dan ditampilkan di album pernikahan ini setelah disetujui pengantin, sesuai UU Pelindungan Data Pribadi.",
+  submit: "Unggah foto",
+  working: "Mengunggah…",
+  done: "Terima kasih! Foto Anda akan tampil setelah disetujui pengantin.",
+  hint: "JPG, PNG, atau WebP. Foto diperkecil otomatis sebelum diunggah.",
+  errors: {
+    consent_required: "Centang persetujuan terlebih dahulu.",
+    invalid_file: "File tidak didukung atau terlalu besar.",
+    album_unavailable: "Album tidak ditemukan.",
+    album_not_enabled: "Album belum diaktifkan oleh pengantin.",
+    album_quota_exceeded: "Kuota album penuh.",
+    rate_limited: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+    turnstile_failed: "Verifikasi gagal. Muat ulang halaman lalu coba lagi.",
+    generic: "Unggahan gagal. Coba lagi.",
+  } as Record<string, string>,
+};
+
+/** Memperkecil gambar di klien dan selalu menghasilkan JPEG (membuang metadata lokasi/EXIF). */
+async function compress(file: File): Promise<Blob | null> {
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) return null;
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+}
+
+export function PublicAlbumUpload({
+  slug,
+  turnstileSiteKey,
+}: {
+  slug: string;
+  turnstileSiteKey?: string;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const file = data.get("photo");
+    if (!(file instanceof File) || file.size === 0) return;
+    if (!ALBUM_MIME_TYPES.includes(file.type as AlbumMime)) {
+      setMessage({ kind: "error", text: TEXT.errors.invalid_file });
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    try {
+      const blob = await compress(file);
+      if (!blob) {
+        setMessage({ kind: "error", text: TEXT.errors.invalid_file });
+        return;
+      }
+      const response = await fetch("/api/public/album", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          slug,
+          uploaderName: String(data.get("name") ?? ""),
+          mimeType: "image/jpeg",
+          size: blob.size,
+          consent,
+          turnstileToken: String(data.get("cf-turnstile-response") ?? "") || undefined,
+        }),
+      });
+      const body = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        path?: string;
+        token?: string;
+      };
+      if (!response.ok || !body.ok || !body.path || !body.token) {
+        setMessage({
+          kind: "error",
+          text: TEXT.errors[body.error ?? "generic"] ?? TEXT.errors.generic,
+        });
+        return;
+      }
+      const upload = await createClient()
+        .storage.from(ALBUM_BUCKET)
+        .uploadToSignedUrl(
+          body.path,
+          body.token,
+          new File([blob], "photo.jpg", { type: "image/jpeg" }),
+        );
+      if (upload.error) {
+        setMessage({ kind: "error", text: TEXT.errors.generic });
+        return;
+      }
+      form.current?.reset();
+      setConsent(false);
+      setMessage({ kind: "ok", text: TEXT.done });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form ref={form} onSubmit={submit} className="flex flex-col gap-4 rounded-xl border p-4">
+      {turnstileSiteKey ? (
+        <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+      ) : null}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="album-name" className="text-sm font-medium">
+          {TEXT.name}
+        </label>
+        <input
+          id="album-name"
+          name="name"
+          maxLength={60}
+          disabled={busy}
+          className="h-11 rounded-lg border bg-background px-3"
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="album-photo" className="text-sm font-medium">
+          {TEXT.file}
+        </label>
+        <input
+          id="album-photo"
+          name="photo"
+          type="file"
+          accept={ALBUM_MIME_TYPES.join(",")}
+          required
+          disabled={busy}
+        />
+        <p className="text-xs text-muted-foreground">{TEXT.hint}</p>
+      </div>
+      <label className="flex items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(event) => setConsent(event.target.checked)}
+          disabled={busy}
+          className="mt-1 size-5"
+        />
+        <span>{TEXT.consent}</span>
+      </label>
+      {turnstileSiteKey ? <div className="cf-turnstile" data-sitekey={turnstileSiteKey} /> : null}
+      <button
+        type="submit"
+        disabled={busy || !consent}
+        className="h-11 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50"
+      >
+        {busy ? TEXT.working : TEXT.submit}
+      </button>
+      {message ? (
+        <p
+          role={message.kind === "error" ? "alert" : "status"}
+          className={`text-sm font-semibold ${message.kind === "error" ? "text-late" : "text-primary"}`}
+        >
+          {message.text}
+        </p>
+      ) : null}
+    </form>
+  );
+}
