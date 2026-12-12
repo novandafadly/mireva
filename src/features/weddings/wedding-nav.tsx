@@ -6,8 +6,10 @@ import {
   BookOpen,
   CalendarClock,
   CalendarDays,
+  Camera,
   CreditCard,
   Gift,
+  HeartHandshake,
   Images,
   LayoutDashboard,
   ListChecks,
@@ -39,6 +41,8 @@ export type NavKey =
   | "moodboard"
   | "seserahan"
   | "uniforms"
+  | "album"
+  | "thankYou"
   | "eventDay"
   | "settings"
   | "members";
@@ -58,6 +62,8 @@ const ICONS: Record<NavKey, LucideIcon> = {
   moodboard: Images,
   seserahan: Package,
   uniforms: Shirt,
+  album: Camera,
+  thankYou: HeartHandshake,
   eventDay: QrCode,
   settings: Settings,
   members: Users,
