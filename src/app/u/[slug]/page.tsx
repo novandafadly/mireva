@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import {
   getCachedPublicInvitation,
   getPublicGuestByToken,
@@ -25,26 +24,15 @@ export async function generateMetadata({ params }: PageProps<"/u/[slug]">): Prom
  * Slot personal tamu: hanya dirender saat `?to=<invite_token>` valid.
  * Tanpa `?to=`, halaman tidak menampilkan form RSVP maupun QR.
  */
-async function GuestPersonalSlot({
-  weddingId,
-  searchParams,
+function GuestPersonalSlot({
+  guest,
   sessions,
-  rsvpDeadline,
   templateKey,
 }: {
-  weddingId: string;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  guest: NonNullable<Awaited<ReturnType<typeof getPublicGuestByToken>>>;
   sessions: PublicEventSession[];
-  rsvpDeadline: string | null;
   templateKey: string;
 }) {
-  const query = await searchParams;
-  const rawTo = typeof query.to === "string" ? query.to : "";
-  if (!rawTo) return null;
-
-  const guest = await getPublicGuestByToken(weddingId, rawTo, rsvpDeadline);
-  if (!guest) return null;
-
   return (
     <PublicGuestRsvpSlot
       guest={guest}
@@ -62,23 +50,28 @@ async function PublicInvitationContent({
   params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ slug }, t] = await Promise.all([params, getTranslations("common")]);
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const invitation = await getCachedPublicInvitation(slug);
   if (!invitation) notFound();
+
+  // Tamu dicari sekali di sini: namanya dipakai cover pembuka, datanya dipakai form RSVP.
+  const rawTo = typeof query.to === "string" ? query.to : "";
+  const guest = rawTo
+    ? await getPublicGuestByToken(invitation.weddingId, rawTo, invitation.rsvpDeadline)
+    : null;
 
   return (
     <InvitationView
       invitation={invitation}
+      guestName={guest?.name ?? null}
       guestSlot={
-        <Suspense fallback={<p className="py-4 text-center text-sm opacity-70">{t("loading")}</p>}>
+        guest ? (
           <GuestPersonalSlot
-            weddingId={invitation.weddingId}
-            searchParams={searchParams}
+            guest={guest}
             sessions={invitation.sessions}
-            rsvpDeadline={invitation.rsvpDeadline}
             templateKey={invitation.templateKey}
           />
-        </Suspense>
+        ) : null
       }
     />
   );
