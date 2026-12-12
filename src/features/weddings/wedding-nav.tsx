@@ -8,6 +8,7 @@ import {
   CalendarDays,
   CreditCard,
   Gift,
+  Images,
   LayoutDashboard,
   ListChecks,
   Mail,
@@ -33,6 +34,7 @@ export type NavKey =
   | "sessions"
   | "invitation"
   | "registry"
+  | "moodboard"
   | "eventDay"
   | "settings"
   | "members";
@@ -49,6 +51,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   sessions: CalendarDays,
   invitation: Mail,
   registry: Gift,
+  moodboard: Images,
   eventDay: QrCode,
   settings: Settings,
   members: Users,

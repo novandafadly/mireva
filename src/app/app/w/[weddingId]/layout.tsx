@@ -60,6 +60,12 @@ export default async function WeddingLayout({
       group: t("groups.day"),
     },
     {
+      key: "moodboard",
+      href: `${base}/moodboard`,
+      label: t("moodboard"),
+      group: t("groups.plan"),
+    },
+    {
       key: "eventDay",
       href: `${base}/hari-h`,
       label: t("eventDay"),

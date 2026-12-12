@@ -184,7 +184,8 @@
       "vendors": "Vendor",
       "guests": "Tamu",
       "invitation": "Undangan",
-      "event_day": "Hari H"
+      "event_day": "Hari H",
+      "moodboard": "Moodboard"
     },
     "levels": {
       "none": "Tanpa akses",
@@ -264,7 +265,8 @@
     },
     "payments": "Pembayaran",
     "account": "Akun",
-    "menu": "Navigasi utama"
+    "menu": "Navigasi utama",
+    "moodboard": "Moodboard"
   },
   "dashboard": {
     "title": "Dasbor",
@@ -1223,5 +1225,35 @@
     "note": "Pembayaran lewat QRIS, GoPay, dan Virtual Account. Add-on storage dan AI tersedia setelah upgrade. Platform tidak memegang dana kado tamu.",
     "terms": "Syarat & ketentuan",
     "privacy": "Kebijakan privasi"
+  },
+  "moodboard": {
+    "title": "Moodboard",
+    "lead": "Kumpulkan inspirasi, lalu terapkan warna dominannya ke tema undangan.",
+    "newTitle": "Nama papan",
+    "create": "Buat papan",
+    "empty": "Belum ada papan. Buat satu untuk mulai mengumpulkan gambar.",
+    "noImages": "Belum ada gambar.",
+    "addImage": "Tambah gambar",
+    "uploading": "Mengunggah…",
+    "hint": "JPG, PNG, atau WebP. Gambar diperkecil otomatis sebelum diunggah.",
+    "delete": "Hapus",
+    "deleteBoard": "Hapus papan",
+    "confirmDeleteBoard": "Hapus papan beserta semua gambarnya?",
+    "palette": "Palet warna",
+    "apply": "Terapkan ke undangan",
+    "applied": "Tema undangan diperbarui.",
+    "pickHint": "Klik warna untuk memilih; kosong berarti semua warna papan.",
+    "viewOnly": "Anda hanya dapat melihat moodboard.",
+    "noAccess": "Anda tidak memiliki izin melihat moodboard.",
+    "errors": {
+      "invalidInput": "Periksa lagi isian atau file Anda (batas 60 gambar per wedding).",
+      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "needsInvitationEdit": "Menerapkan tema juga butuh izin edit Undangan.",
+      "noInvitation": "Buat undangan lebih dulu sebelum menerapkan tema.",
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "upload": "Unggahan gagal. Coba lagi.",
+      "type": "Hanya JPG, PNG, atau WebP.",
+      "tooLarge": "Gambar terlalu besar."
+    }
   }
 }

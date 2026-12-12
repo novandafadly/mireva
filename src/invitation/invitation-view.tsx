@@ -6,6 +6,7 @@ import { formatClock, instantToLocalInput } from "@/lib/dates";
 import { hasWatermark } from "@/lib/entitlements";
 import { InvitationMusicToggle } from "./music-player";
 import { getInvitationTemplate, type InvitationTemplate } from "./templates";
+import { applyThemeOverride } from "./templates/theme";
 
 function Ornament({ template }: { template: InvitationTemplate }) {
   return (
@@ -39,7 +40,10 @@ export async function InvitationView({
   isPreview?: boolean;
 }) {
   const t = await getTranslations("publicInvitation");
-  const template = getInvitationTemplate(invitation.templateKey);
+  const template = applyThemeOverride(
+    getInvitationTemplate(invitation.templateKey),
+    invitation.theme,
+  );
   const showWatermark = hasWatermark(invitation.entitlements);
 
   const musicSection = invitation.sections.find(
