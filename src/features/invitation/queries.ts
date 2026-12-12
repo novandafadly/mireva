@@ -43,6 +43,8 @@ export type PublicInvitationData = {
   sections: InvitationSection[];
   sessions: PublicEventSession[];
   messages: PublicGuestMessage[];
+  /** Tema dari moodboard; divalidasi oleh `applyThemeOverride`. */
+  theme: unknown;
   /** Hanya diteruskan ke `hasWatermark()` di `src/lib/entitlements.ts`. */
   entitlements: { limits: unknown };
 };
@@ -59,6 +61,7 @@ export type PublicGuestPersonalData = {
 
 export type OwnerInvitationData = {
   exists: boolean;
+  theme: unknown;
   weddingId: string;
   displayName: string;
   partnerAName: string;
@@ -102,7 +105,7 @@ export async function getCachedPublicInvitation(
   const { data: inv, error: invErr } = await supabase
     .from("invitations")
     .select(
-      "wedding_id, slug, template_key, status, sections, rsvp_deadline, weddings (id, display_name, partner_a_name, partner_b_name, date_start, timezone, status, limits)",
+      "wedding_id, slug, template_key, status, theme, sections, rsvp_deadline, weddings (id, display_name, partner_a_name, partner_b_name, date_start, timezone, status, limits)",
     )
     .eq("slug", normalizedSlug)
     .eq("status", "published")
@@ -141,6 +144,7 @@ export async function getCachedPublicInvitation(
     timezone: isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE,
     templateKey: inv.template_key as TemplateKey,
     status: "published",
+    theme: inv.theme,
     rsvpDeadline: (inv.rsvp_deadline as string | null) ?? null,
     sections: parseSections(
       inv.sections,
@@ -236,7 +240,7 @@ export async function getOwnerInvitationData(
       .maybeSingle(),
     supabase
       .from("invitations")
-      .select("slug, template_key, status, sections, rsvp_deadline, wa_message_template")
+      .select("slug, template_key, status, theme, sections, rsvp_deadline, wa_message_template")
       .eq("wedding_id", weddingId)
       .maybeSingle(),
     supabase
@@ -263,6 +267,7 @@ export async function getOwnerInvitationData(
 
   return {
     exists: Boolean(inv),
+    theme: inv?.theme ?? {},
     weddingId,
     displayName: w.display_name as string,
     partnerAName: w.partner_a_name as string,

@@ -589,6 +589,52 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"moodboard_images": {
+                  Row: {
+                    "caption": string,"created_at": string,"id": string,"moodboard_id": string,"palette": NonNullable<Json>,"path": string,"sort_order": number,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "caption"?: string,"created_at"?: string,"id"?: string,"moodboard_id": string,"palette"?: NonNullable<Json>,"path": string,"sort_order"?: number,"wedding_id": string
+                  }
+                  Update: {
+                    "caption"?: string,"created_at"?: string,"id"?: string,"moodboard_id"?: string,"palette"?: NonNullable<Json>,"path"?: string,"sort_order"?: number,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moodboard_images_board_fkey"
+      columns: ["moodboard_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "moodboards"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "moodboard_images_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"moodboards": {
+                  Row: {
+                    "created_at": string,"id": string,"sort_order": number,"title": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"sort_order"?: number,"title": string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"sort_order"?: number,"title"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moodboards_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notifications": {
                   Row: {
                     "body": string,"channel": string,"created_at": string,"dedupe_key": string,"error_message": string | null,"id": string,"kind": string,"read_at": string | null,"sent_at": string | null,"status": string,"title": string,"updated_at": string,"user_id": string | null,"wedding_id": string
@@ -1116,6 +1162,9 @@ isOneToOne: false
                            },
 "create_wedding":
 { Args: { "p_ceremony_type"?: string,"p_city"?: string,"p_customs"?: (string)[],"p_date_end"?: string,"p_date_is_final"?: boolean,"p_date_start"?: string,"p_display_name": string,"p_guest_estimate"?: number,"p_partner_a_name": string,"p_partner_b_name": string,"p_plan"?: Json,"p_timezone"?: string,"p_total_budget"?: number }; Returns: string
+                           },
+"rpc_apply_moodboard_theme":
+{ Args: { "p_theme": Json,"p_wedding_id": string }; Returns: undefined
                            },
 "rpc_apply_payment_event":
 { Args: { "p_event_key": string,"p_gross_amount": number,"p_payload"?: Json,"p_provider": string,"p_provider_order_id": string,"p_target_status": string }; Returns: string

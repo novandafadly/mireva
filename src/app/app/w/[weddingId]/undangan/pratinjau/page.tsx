@@ -52,6 +52,7 @@ export default async function InvitationPreviewPage({
             timezone: data.timezone,
             templateKey: data.templateKey,
             status: data.status,
+            theme: data.theme,
             rsvpDeadline: data.rsvpDeadline,
             sections: data.sections,
             sessions: data.sessions,
