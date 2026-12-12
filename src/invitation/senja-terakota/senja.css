@@ -1,0 +1,820 @@
+/*
+ * Template Senja Terakota. Warna datang dari token template (variabel --st-*),
+ * sehingga override tema pemilik tetap berlaku. Semua aturan dibatasi di bawah .st-root.
+ */
+
+.st-root {
+  --st-display: var(--font-st-display), Georgia, serif;
+  --st-sans: var(--font-st-body), system-ui, sans-serif;
+  background: var(--st-soft);
+  color: var(--st-ink);
+  font-family: var(--st-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  min-height: 100dvh;
+}
+
+.st-col {
+  background: var(--st-bg);
+  margin-inline: auto;
+  max-width: 30rem;
+  min-height: 100dvh;
+  overflow-x: clip;
+  position: relative;
+}
+
+@media (min-width: 40rem) {
+  .st-col {
+    border-inline: 1px solid var(--st-line);
+  }
+}
+
+.st-root .st-display {
+  font-family: var(--st-display);
+}
+
+.st-root[data-heading="sans"] .st-display {
+  font-family: var(--st-sans);
+  font-style: normal;
+}
+
+.st-root :where(:focus-visible) {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 3px;
+}
+
+.st-root .iv-muted {
+  color: var(--st-muted);
+}
+
+.st-root .iv-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---------- Cincin matahari ---------- */
+
+.st-ring {
+  stroke: color-mix(in srgb, var(--st-accent) 35%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.st-ring-1 {
+  fill: color-mix(in srgb, var(--st-accent) 7%, var(--st-bg));
+}
+
+.st-ring-2 {
+  fill: color-mix(in srgb, var(--st-accent) 14%, var(--st-bg));
+}
+
+.st-ring-3 {
+  fill: color-mix(in srgb, var(--st-accent) 24%, var(--st-bg));
+}
+
+.st-ring-4 {
+  fill: color-mix(in srgb, var(--st-accent) 38%, var(--st-bg));
+}
+
+/* ---------- Tombol ---------- */
+
+.st-root .iv-btn {
+  align-items: center;
+  background: transparent;
+  border: 1.5px solid var(--st-accent);
+  border-radius: 999px;
+  color: var(--st-accent);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--st-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.st-root .iv-btn:hover {
+  background: var(--st-accent);
+  color: #fff;
+}
+
+.st-root .iv-btn:active {
+  transform: translateY(1px);
+}
+
+.st-root .iv-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.st-root .iv-btn--solid {
+  background: var(--st-accent);
+  color: #fff;
+}
+
+.st-root .iv-btn--solid:hover {
+  background: var(--st-ink);
+  border-color: var(--st-ink);
+}
+
+.st-root .iv-textbtn {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.st-root .iv-textbtn:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Cover ---------- */
+
+.st-cover {
+  align-items: flex-start;
+  background: var(--st-soft);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2rem 1.75rem 9rem;
+  position: fixed;
+  transition:
+    opacity 0.8s ease,
+    visibility 0s linear 0.8s;
+  z-index: 50;
+}
+
+.st-cover[data-open="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.st-cover-sun {
+  bottom: 0;
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  width: min(135%, 40rem);
+}
+
+.st-cover-names {
+  font-size: clamp(2.75rem, 14vw, 4rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  margin-block: 0.75rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.st-cover-guest {
+  border-left: 3px solid var(--st-accent);
+  margin-block: 1.25rem 1.5rem;
+  padding-left: 0.9rem;
+}
+
+.st-cover-guest strong {
+  display: block;
+  font-family: var(--st-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.st-cover > * {
+  position: relative;
+}
+
+.st-cover > .st-cover-sun {
+  position: absolute;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-cover {
+    transition: none;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.st-hero {
+  background: linear-gradient(
+    to bottom,
+    var(--st-bg) 0%,
+    var(--st-soft) 62%,
+    color-mix(in srgb, var(--st-soft) 70%, var(--st-bg)) 100%
+  );
+  min-height: 100svh;
+  overflow: hidden;
+  padding: 3.5rem 1.75rem 0;
+  position: relative;
+}
+
+.st-names {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(3.5rem, 20vw, 5.5rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.92;
+  margin-top: 1.25rem;
+  overflow-wrap: anywhere;
+  position: relative;
+  z-index: 1;
+}
+
+.st-names > :nth-child(1) {
+  align-self: flex-start;
+}
+
+.st-names .st-amp {
+  align-self: flex-start;
+  color: var(--st-accent);
+  font-size: 0.5em;
+  line-height: 1.3;
+  padding-left: 0.35em;
+}
+
+.st-names > :nth-child(3) {
+  align-self: flex-start;
+  padding-left: 18%;
+}
+
+.st-stage {
+  aspect-ratio: 2 / 1;
+  margin: -1.5rem -12% 0;
+  position: relative;
+}
+
+.st-stage > svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.st-sunphoto {
+  aspect-ratio: 2 / 1;
+  border-radius: 999px 999px 0 0;
+  bottom: 0;
+  left: 50%;
+  overflow: hidden;
+  position: absolute;
+  transform: translateX(-50%);
+  width: 44%;
+}
+
+.st-sunphoto img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.st-horizon {
+  border-top: 2px solid var(--st-accent);
+  margin-inline: -1.75rem;
+  padding: 1.5rem 1.75rem 3rem;
+  position: relative;
+}
+
+.st-horizon::before {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--st-accent) 16%, var(--st-bg)) 0 25%,
+    color-mix(in srgb, var(--st-accent) 9%, var(--st-bg)) 25% 55%,
+    color-mix(in srgb, var(--st-accent) 4%, var(--st-bg)) 55% 100%
+  );
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: 0;
+}
+
+.st-horizon > * {
+  position: relative;
+}
+
+.st-date {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+/* ---------- Bagian umum ---------- */
+
+.st-section {
+  padding: 4.5rem 1.75rem;
+}
+
+.st-h2 {
+  font-size: 2.25rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.st-h2::after {
+  background: var(--st-accent);
+  content: "";
+  display: block;
+  height: 3px;
+  margin-top: 0.9rem;
+  width: 2.5rem;
+}
+
+.st-center .st-h2::after {
+  margin-inline: auto;
+}
+
+.st-quote {
+  border-left: 3px solid var(--st-accent);
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.4;
+  padding-left: 1.1rem;
+  text-wrap: pretty;
+}
+
+/* ---------- Hitung mundur ---------- */
+
+.st-count {
+  padding: 2.75rem 1.75rem;
+}
+
+.st-root .iv-count {
+  border-block: 1px solid var(--st-line);
+  padding-block: 1.25rem;
+}
+
+.st-root .iv-count > div + div {
+  border-left: 1px solid var(--st-line);
+}
+
+.st-root .iv-count-num {
+  color: var(--st-accent);
+  font-family: var(--st-display);
+  font-size: 2.6rem;
+  font-weight: 600;
+  min-height: 2.6rem;
+}
+
+.st-root .iv-count-label {
+  color: var(--st-muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.st-root .iv-count-done {
+  font-family: var(--st-display);
+  font-size: 1.8rem;
+  font-style: italic;
+}
+
+/* ---------- Mempelai ---------- */
+
+.st-pair {
+  display: grid;
+  gap: 0 0.75rem;
+  grid-template-columns: repeat(12, 1fr);
+  margin-top: 2.5rem;
+}
+
+.st-p {
+  margin: 0;
+}
+
+.st-p-a {
+  grid-column: 1 / 9;
+  grid-row: 1;
+}
+
+.st-p-b {
+  grid-column: 5 / 13;
+  grid-row: 2;
+  margin-top: -3rem;
+  position: relative;
+}
+
+.st-cap {
+  align-self: start;
+  padding-top: 0.5rem;
+}
+
+.st-cap-a {
+  grid-column: 9 / 13;
+  grid-row: 1;
+}
+
+.st-cap-b {
+  grid-column: 1 / 5;
+  grid-row: 2;
+  text-align: right;
+}
+
+.st-cap-name {
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.st-arch {
+  aspect-ratio: 4 / 5;
+  background: var(--st-soft);
+  border: 5px solid var(--st-bg);
+  border-radius: 999px 999px 1.25rem 1.25rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.st-arch img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.st-arch-sun {
+  bottom: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.st-arch-initial {
+  color: var(--st-accent);
+  font-family: var(--st-display);
+  font-size: 5rem;
+  font-style: italic;
+  left: 0;
+  line-height: 1;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: 22%;
+}
+
+/* ---------- Kisah ---------- */
+
+.st-story {
+  background: var(--st-card);
+  border-block: 1px solid var(--st-line);
+}
+
+.st-story p {
+  margin-top: 1.5rem;
+}
+
+/* ---------- Jadwal: lintasan matahari ---------- */
+
+.st-path {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+}
+
+.st-stop {
+  display: grid;
+  gap: 0 0.75rem;
+  grid-template-columns: 2rem 1fr;
+  position: relative;
+}
+
+.st-stop-line {
+  color: var(--st-accent);
+  grid-column: 1;
+  grid-row: 1;
+  height: 100%;
+  opacity: 0.55;
+  width: 2rem;
+}
+
+.st-stop:last-child .st-stop-line {
+  display: none;
+}
+
+.st-stop-dot {
+  background: var(--st-accent);
+  border: 4px solid var(--st-bg);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--st-accent);
+  box-sizing: border-box;
+  grid-column: 1;
+  grid-row: 1;
+  height: 1.1rem;
+  justify-self: center;
+  margin-top: 0.45rem;
+  width: 1.1rem;
+}
+
+.st-stop-body {
+  grid-column: 2;
+  grid-row: 1;
+  padding-bottom: 2.75rem;
+}
+
+.st-stop:last-child .st-stop-body {
+  padding-bottom: 0;
+}
+
+.st-stop-when {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+}
+
+.st-stop-day {
+  color: var(--st-accent);
+  font-family: var(--st-display);
+  font-size: 2.6rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.st-stop-title {
+  font-size: 1.75rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.15;
+  margin-top: 0.4rem;
+}
+
+.st-stop-time {
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+/* ---------- Galeri: strip geser ---------- */
+
+.st-gallery {
+  padding-inline: 0;
+}
+
+.st-gallery > .st-head {
+  padding-inline: 1.75rem;
+}
+
+.st-strip {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0.5rem 1.75rem 1rem;
+  scroll-padding-inline: 1.75rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--st-accent) transparent;
+  scrollbar-width: thin;
+}
+
+.st-root .st-card {
+  background: var(--st-soft);
+  border-radius: 999px 999px 1rem 1rem;
+  flex: 0 0 74%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  width: 74%;
+}
+
+.st-root .st-card:nth-child(even) {
+  border-radius: 1rem;
+}
+
+.st-card img {
+  aspect-ratio: 4 / 5;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.st-card:hover img {
+  opacity: 0.9;
+}
+
+/* ---------- Tanda kasih ---------- */
+
+.st-gift {
+  background: var(--st-soft);
+}
+
+.st-root .iv-gift {
+  align-items: stretch;
+}
+
+.st-root .iv-account {
+  background: var(--st-card);
+  border: 1px solid var(--st-line);
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+.st-root .iv-account-bank {
+  color: var(--st-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.st-root .iv-account-number {
+  font-family: var(--st-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+.st-root .iv-account-holder,
+.st-root .iv-wish-text,
+.st-root .iv-empty,
+.st-root .iv-pager-status {
+  color: var(--st-muted);
+}
+
+.st-root .iv-account-holder {
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.st-root .iv-qris {
+  border: 1px solid var(--st-line);
+  border-radius: 1rem;
+}
+
+/* ---------- Buku tamu dan RSVP ---------- */
+
+.st-root .iv-wish {
+  border-top: 1px solid var(--st-line);
+}
+
+.st-root .iv-wish:first-child {
+  border-top: 0;
+}
+
+.st-root .iv-wish-name {
+  font-family: var(--st-display);
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.st-root .iv-pager .iv-btn {
+  padding-inline: 0.5rem;
+}
+
+.st-rsvp {
+  background: var(--st-card);
+  border-block: 1px solid var(--st-line);
+}
+
+.st-rsvp h2 {
+  font-family: var(--st-display);
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.st-stats {
+  background: var(--st-card);
+  border: 1px solid var(--st-line);
+  border-radius: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 1.5rem;
+  padding-block: 1rem;
+  text-align: center;
+}
+
+.st-stats > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.st-stats > div + div {
+  border-left: 1px solid var(--st-line);
+}
+
+.st-stats dt {
+  color: var(--st-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  order: 2;
+  text-transform: uppercase;
+}
+
+.st-stats dd {
+  color: var(--st-accent);
+  font-family: var(--st-display);
+  font-size: 2.2rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* ---------- Penutup ---------- */
+
+.st-closing {
+  background: linear-gradient(
+    to bottom,
+    var(--st-bg) 0%,
+    var(--st-soft) 100%
+  );
+  overflow: hidden;
+  padding: 4.5rem 1.75rem 0;
+  position: relative;
+  text-align: center;
+}
+
+.st-closing-names {
+  font-size: 2.5rem;
+  font-style: italic;
+  margin-top: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.st-closing .st-stage {
+  margin-top: 2rem;
+}
+
+.st-mark {
+  color: var(--st-accent);
+  display: block;
+  margin-inline: auto;
+  width: 7.5rem;
+}
+
+.st-foot {
+  background: var(--st-accent);
+  color: #fff;
+  font-size: 0.8rem;
+  margin-inline: -1.75rem;
+  padding: 1rem 1.75rem;
+}
+
+.st-preview {
+  background: var(--st-soft);
+  color: var(--st-accent);
+  padding: 0.65rem 1rem;
+  text-align: center;
+}
+
+/* ---------- Gerak: hanya saat didukung dan tidak dikurangi ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes st-rise {
+      from {
+        opacity: 0;
+        transform: translateY(1.25rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes st-sink {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(1.5rem);
+      }
+    }
+
+    .st-rise {
+      animation: st-rise linear both;
+      animation-range: entry 5% entry 50%;
+      animation-timeline: view();
+    }
+
+    .st-hero .st-stage > svg {
+      animation: st-sink linear both;
+      animation-range: 0 100svh;
+      animation-timeline: scroll(root);
+    }
+  }
+}

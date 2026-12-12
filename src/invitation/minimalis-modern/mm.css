@@ -1,0 +1,797 @@
+/*
+ * Template Minimalis Modern. Warna hanya dari token template (variabel --mm-*), jadi override
+ * tema pemilik tetap berlaku. Radius sengaja 0 di mana pun; satu-satunya aksen adalah garis
+ * rambut dan angka, dibuat dari token yang sama.
+ */
+
+.mm-root {
+  --mm-sans: var(--font-mm-body), "Inter Tight", system-ui, sans-serif;
+  --mm-grotesk: var(--font-mm-display), "Bricolage Grotesque", system-ui, sans-serif;
+  --mm-serif: ui-serif, Georgia, "Times New Roman", serif;
+  --mm-heading: var(--mm-grotesk);
+  --mm-track: -0.055em;
+  --mm-pad: 1.5rem;
+  --iv-muted: var(--mm-muted);
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-family: var(--mm-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  min-height: 100dvh;
+}
+
+.mm-root[data-heading="serif"] {
+  --mm-heading: var(--mm-serif);
+  --mm-track: -0.025em;
+}
+
+.mm-col {
+  background: var(--mm-bg);
+  margin-inline: auto;
+  max-width: 34rem;
+  min-height: 100dvh;
+  overflow-x: clip;
+  position: relative;
+}
+
+@media (min-width: 40rem) {
+  .mm-col {
+    border-inline: 1px solid var(--mm-line);
+  }
+}
+
+.mm-display {
+  font-family: var(--mm-heading);
+  font-weight: 500;
+}
+
+.mm-muted {
+  color: var(--mm-muted);
+}
+
+.mm-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mm-no {
+  color: var(--mm-accent);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.mm-root :focus-visible {
+  outline: 2px solid var(--mm-ink);
+  outline-offset: 3px;
+}
+
+/* Garis rambut: tergambar dari kiri saat masuk layar bila browser mendukung. */
+.mm-rule {
+  background: var(--mm-ink);
+  display: block;
+  height: 1px;
+  transform-origin: left center;
+  width: 100%;
+}
+
+/* ---------- Tombol: persegi tanpa sudut ---------- */
+
+.iv-btn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--mm-ink);
+  border-radius: 0;
+  color: var(--mm-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--mm-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  justify-content: center;
+  letter-spacing: 0.12em;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.iv-btn:hover {
+  background: var(--mm-ink);
+  color: var(--mm-bg);
+}
+
+.iv-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.iv-btn--solid {
+  background: var(--mm-ink);
+  color: var(--mm-bg);
+}
+
+.iv-btn--solid:hover {
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+}
+
+.iv-textbtn {
+  background: none;
+  border: 0;
+  color: var(--mm-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.iv-textbtn:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Cover ---------- */
+
+.mm-cover {
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  overflow-y: auto;
+  padding: 1.5rem var(--mm-pad) 2rem;
+  position: fixed;
+  transition:
+    opacity 0.5s,
+    visibility 0s linear 0.5s;
+  z-index: 50;
+}
+
+.mm-cover[data-open="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (min-width: 40rem) {
+  .mm-cover {
+    margin-inline: auto;
+    max-width: 34rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-cover {
+    transition: none;
+  }
+}
+
+.mm-hero-meta {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.mm-hero-meta .mm-label {
+  margin-right: auto;
+}
+
+.mm-cover-names {
+  font-size: clamp(3.25rem, 17vw, 5.5rem);
+  letter-spacing: var(--mm-track);
+  line-height: 0.92;
+  margin-block: auto 1.5rem;
+  overflow-wrap: anywhere;
+  padding-top: 3rem;
+}
+
+.mm-cover-guest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+}
+
+.mm-cover-guest strong {
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.mm-cover-actions {
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 2rem;
+}
+
+.mm-cover-actions .iv-btn {
+  min-height: 3.25rem;
+}
+
+.mm-note {
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.mm-rule--static {
+  transform: none;
+}
+
+/* ---------- Tanggal DD / MM / YYYY ---------- */
+
+.mm-date {
+  align-items: baseline;
+  display: flex;
+  font-family: var(--mm-heading);
+  font-size: clamp(2.75rem, 15vw, 4.5rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+  gap: 0.18em;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  margin-top: 1.25rem;
+}
+
+.mm-date i {
+  color: var(--mm-accent);
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.55;
+}
+
+.mm-date--cover {
+  font-size: clamp(2rem, 11vw, 3.25rem);
+}
+
+.mm-date--small {
+  font-size: 1.5rem;
+  margin-top: 2rem;
+}
+
+/* ---------- Hero ---------- */
+
+.mm-hero {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem var(--mm-pad) 3rem;
+}
+
+.mm-names {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(3.25rem, 17vw, 5.75rem);
+  letter-spacing: var(--mm-track);
+  line-height: 0.9;
+  margin-block: 3.5rem 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.mm-amp {
+  color: var(--mm-accent);
+  font-size: 0.5em;
+  font-weight: 400;
+  line-height: 1.1;
+  margin-block: 0.15em;
+}
+
+.mm-headline {
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-top: 1.5rem;
+}
+
+.mm-sub {
+  margin-top: 0.75rem;
+  max-width: 24rem;
+}
+
+.mm-hero-media {
+  margin-top: 2rem;
+}
+
+.mm-hero-media img {
+  aspect-ratio: 4 / 5;
+  background: var(--mm-soft);
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.mm-scroll {
+  margin-top: 2rem;
+}
+
+/* ---------- Bagian dan rel indeks ---------- */
+
+.mm-section {
+  border-top: 1px solid var(--mm-line);
+  padding: 3rem var(--mm-pad) 3.5rem;
+}
+
+.mm-head {
+  margin-bottom: 2rem;
+}
+
+.mm-head-rail {
+  align-items: center;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: auto 1fr;
+  margin-bottom: 1.25rem;
+}
+
+.mm-h2 {
+  font-size: clamp(2.25rem, 11vw, 3.25rem);
+  letter-spacing: var(--mm-track);
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+
+.mm-intro {
+  margin-top: 1rem;
+  max-width: 26rem;
+}
+
+.mm-count {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 2rem;
+}
+
+/* ---------- Mempelai ---------- */
+
+.mm-quote {
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin-bottom: 2.5rem;
+  max-width: 26rem;
+  text-wrap: balance;
+}
+
+.mm-couple {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.mm-partner:nth-child(2) {
+  margin-top: 2.5rem;
+}
+
+.mm-photo {
+  aspect-ratio: 3 / 4;
+  background: var(--mm-soft);
+  display: block;
+  overflow: hidden;
+  width: 100%;
+}
+
+.mm-photo img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.mm-plate {
+  color: var(--mm-accent);
+  position: relative;
+}
+
+.mm-plate-initial {
+  bottom: 0.5rem;
+  font-family: var(--mm-heading);
+  font-size: 7rem;
+  font-weight: 500;
+  left: 0.75rem;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  position: absolute;
+}
+
+.mm-plate-mark {
+  position: absolute;
+}
+
+.mm-plate-mark--tl {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.mm-plate-mark--br {
+  bottom: 0.75rem;
+  right: 0.75rem;
+}
+
+.mm-partner figcaption {
+  border-top: 1px solid var(--mm-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+}
+
+.mm-partner-name {
+  font-size: 1.4rem;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.mm-partner figcaption .mm-muted {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* ---------- Kisah ---------- */
+
+.mm-story {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin-left: 20%;
+  white-space: pre-line;
+}
+
+/* ---------- Acara: tabel editorial ---------- */
+
+.mm-table {
+  border-top: 1px solid var(--mm-ink);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mm-row {
+  border-bottom: 1px solid var(--mm-line);
+  display: grid;
+  gap: 0.75rem 1rem;
+  grid-template-columns: 7.5rem 1fr;
+  padding-block: 1.5rem;
+}
+
+.mm-row-when {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: lining-nums tabular-nums;
+  gap: 0.25rem;
+}
+
+.mm-row-date {
+  color: var(--mm-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.mm-row-time {
+  font-size: 0.875rem;
+}
+
+.mm-row-what {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.mm-row-title {
+  font-size: 1.6rem;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin-bottom: 0.25rem;
+}
+
+.mm-row-venue {
+  font-weight: 600;
+}
+
+.mm-row-address {
+  font-size: 0.9rem;
+}
+
+.mm-row-what .iv-btn {
+  margin-top: 0.75rem;
+}
+
+/* ---------- Galeri: dua kolom asimetris ---------- */
+
+.mm-gallery {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1.15fr 0.85fr;
+}
+
+.mm-gallery > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mm-gallery > div:nth-child(2) {
+  padding-top: 3.5rem;
+}
+
+.mm-gallery .iv-lightbox-trigger {
+  position: relative;
+}
+
+.mm-gallery img {
+  background: var(--mm-soft);
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.mm-gallery img[data-shape="tall"] {
+  aspect-ratio: 2 / 3;
+}
+
+.mm-gallery img[data-shape="square"] {
+  aspect-ratio: 1;
+}
+
+.mm-gallery img[data-shape="portrait"] {
+  aspect-ratio: 4 / 5;
+}
+
+.mm-cap {
+  background: var(--mm-bg);
+  bottom: 0;
+  color: var(--mm-ink);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  left: 0;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.5rem;
+  position: absolute;
+}
+
+/* ---------- Komponen bersama ---------- */
+
+.iv-count {
+  border-block: 1px solid var(--mm-ink);
+  text-align: left;
+}
+
+.iv-count > div {
+  padding-block: 1rem;
+}
+
+.iv-count > div + div {
+  border-left: 1px solid var(--mm-line);
+  padding-left: 0.75rem;
+}
+
+.iv-count-num {
+  font-family: var(--mm-heading);
+  font-size: clamp(2.25rem, 12vw, 3.25rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.iv-count-label {
+  color: var(--mm-muted);
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.iv-count-done {
+  font-family: var(--mm-heading);
+  font-size: 1.5rem;
+  text-align: left;
+}
+
+.iv-gift {
+  align-items: stretch;
+}
+
+.iv-account {
+  border-top: 1px solid var(--mm-ink);
+  padding: 1.25rem 0;
+}
+
+.iv-account-bank,
+.iv-account-holder,
+.iv-wish-text,
+.iv-empty,
+.iv-pager-status {
+  color: var(--mm-muted);
+}
+
+.iv-account-bank {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.iv-account-number {
+  font-family: var(--mm-heading);
+  font-size: 1.8rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.iv-account-holder {
+  font-size: 0.875rem;
+}
+
+.iv-qris {
+  border: 1px solid var(--mm-line);
+  border-radius: 0;
+}
+
+.iv-empty {
+  text-align: left;
+}
+
+.iv-wish {
+  border-top: 1px solid var(--mm-line);
+  padding-block: 1.1rem;
+}
+
+.iv-wish:first-child {
+  border-top: 1px solid var(--mm-ink);
+}
+
+.iv-wish-name {
+  font-family: var(--mm-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.iv-lightbox-btn {
+  border-radius: 0;
+}
+
+/* ---------- Statistik RSVP ---------- */
+
+.mm-stats {
+  border-block: 1px solid var(--mm-ink);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 1.5rem;
+}
+
+.mm-stats > div {
+  display: flex;
+  flex-direction: column;
+  padding-block: 1rem;
+}
+
+.mm-stats > div + div {
+  border-left: 1px solid var(--mm-line);
+  padding-left: 0.75rem;
+}
+
+.mm-stats dt {
+  color: var(--mm-muted);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  order: 2;
+  text-transform: uppercase;
+}
+
+.mm-stats dd {
+  color: var(--mm-accent);
+  font-family: var(--mm-heading);
+  font-size: 2.5rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+/* ---------- Form RSVP bawaan ---------- */
+
+.mm-rsvp > * {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mm-rsvp [class*="rounded"] {
+  border-radius: 0;
+}
+
+.mm-rsvp h2 {
+  font-family: var(--mm-heading);
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.mm-rsvp button[type="submit"] {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mm-banner {
+  background: var(--mm-soft);
+  color: var(--mm-ink);
+  padding: 0.75rem var(--mm-pad);
+}
+
+/* ---------- Penutup ---------- */
+
+.mm-closing {
+  background: var(--mm-ink);
+  color: var(--mm-bg);
+  padding: 2.5rem var(--mm-pad) 3rem;
+}
+
+.mm-closing .mm-rule {
+  background: var(--mm-bg);
+  margin-bottom: 1rem;
+}
+
+.mm-closing-names {
+  font-size: clamp(3.5rem, 19vw, 6.5rem);
+  letter-spacing: var(--mm-track);
+  line-height: 0.88;
+  margin-block: 2.5rem 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.mm-closing-body {
+  color: color-mix(in srgb, var(--mm-bg) 80%, var(--mm-ink));
+  max-width: 22rem;
+}
+
+.mm-closing .mm-date i {
+  color: var(--mm-bg);
+}
+
+.mm-watermark {
+  color: color-mix(in srgb, var(--mm-bg) 75%, var(--mm-ink));
+  font-size: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.mm-closing .iv-btn,
+.mm-closing :focus-visible {
+  outline-color: var(--mm-bg);
+}
+
+/* ---------- Gerak: garis rambut tergambar saat gulir ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes mm-draw {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .mm-rule:not(.mm-rule--static) {
+      animation: mm-draw linear both;
+      animation-range: entry 0% entry 80%;
+      animation-timeline: view();
+    }
+  }
+}
