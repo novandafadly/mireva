@@ -165,6 +165,36 @@ export const invitationSectionSchema = z.discriminatedUnion("type", [
 
 export type InvitationSection = z.infer<typeof invitationSectionSchema>;
 
+export const SECTION_TYPES = [
+  "hero",
+  "couple",
+  "story",
+  "schedule",
+  "gallery",
+  "envelope",
+  "music",
+  "messages",
+] as const satisfies readonly InvitationSection["type"][];
+
+/** Blok yang boleh tampil ke tamu: tersembunyi tidak pernah sampai ke publik. */
+export function visibleSections(sections: InvitationSection[]): InvitationSection[] {
+  return sections.filter((section) => section.visible);
+}
+
+/** Memindahkan blok satu posisi (untuk kontrol keyboard); di luar batas tidak mengubah apa pun. */
+export function moveSection(
+  sections: InvitationSection[],
+  id: string,
+  direction: -1 | 1,
+): InvitationSection[] {
+  const from = sections.findIndex((section) => section.id === id);
+  const to = from + direction;
+  if (from < 0 || to < 0 || to >= sections.length) return sections;
+  const next = [...sections];
+  [next[from], next[to]] = [next[to]!, next[from]!];
+  return next;
+}
+
 export const invitationConfigSchema = z.object({
   slug: invitationSlugSchema,
   templateKey: z.enum(TEMPLATE_KEYS),
@@ -177,7 +207,20 @@ export const invitationConfigSchema = z.object({
     })
     .default(""),
   waMessageTemplate: z.string().trim().max(1000).default(""),
-  sections: z.array(invitationSectionSchema).min(1),
+  sections: z
+    .array(invitationSectionSchema)
+    .max(16)
+    .superRefine((sections, ctx) => {
+      const ids = new Set(sections.map((section) => section.id));
+      const types = new Set(sections.map((section) => section.type));
+      if (ids.size !== sections.length) {
+        ctx.addIssue({ code: "custom", message: "duplicate_section_id" });
+      }
+      // Editor dan renderer mengandalkan tepat satu blok per tipe; urutannya bebas.
+      if (types.size !== sections.length || types.size !== SECTION_TYPES.length) {
+        ctx.addIssue({ code: "custom", message: "sections_must_have_each_type_once" });
+      }
+    }),
 });
 
 export type InvitationConfigInput = z.infer<typeof invitationConfigSchema>;

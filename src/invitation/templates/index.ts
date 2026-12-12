@@ -8,6 +8,20 @@ export const TEMPLATE_KEYS = [
 
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 
+/**
+ * Template premium butuh entitlement `invitation.premium_templates`. Daftar ini harus
+ * sama dengan trigger `invitations_premium_guard` di database (dijaga tes paritas).
+ */
+export const PREMIUM_TEMPLATE_KEYS = [
+  "daun-botani",
+  "senja-terakota",
+  "adat-anggun",
+] as const satisfies readonly TemplateKey[];
+
+export function isPremiumTemplate(key: string): boolean {
+  return (PREMIUM_TEMPLATE_KEYS as readonly string[]).includes(key);
+}
+
 export type InvitationTemplate = {
   key: TemplateKey;
   name: string;

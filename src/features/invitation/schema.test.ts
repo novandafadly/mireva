@@ -1,12 +1,21 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { INVITATION_TEMPLATE_LIST } from "@/invitation/templates";
+import {
+  INVITATION_TEMPLATE_LIST,
+  isPremiumTemplate,
+  PREMIUM_TEMPLATE_KEYS,
+  TEMPLATE_KEYS,
+} from "@/invitation/templates";
 import {
   buildWaShareUrl,
   defaultInvitationSections,
+  invitationConfigSchema,
   invitationSectionSchema,
   invitationSlugSchema,
+  moveSection,
   publicRsvpPayloadSchema,
   RESERVED_SLUGS,
+  visibleSections,
 } from "./schema";
 
 describe("template undangan orisinal", () => {
@@ -99,5 +108,69 @@ describe("publicRsvpPayloadSchema & buildWaShareUrl", () => {
     expect(decodeURIComponent(url)).toContain(
       "Halo Budi, undangan: https://example.com/u/rina-budi?to=tok123",
     );
+  });
+});
+
+describe("susunan blok undangan", () => {
+  const base = () => ({
+    slug: "rina-budi",
+    templateKey: "kertas-klasik" as const,
+    status: "draft" as const,
+    sections: defaultInvitationSections("Rina", "Budi"),
+  });
+
+  it("menerima urutan blok apa pun selama tiap tipe tepat satu", () => {
+    const sections = [...base().sections].reverse();
+    expect(invitationConfigSchema.safeParse({ ...base(), sections }).success).toBe(true);
+  });
+
+  it("menolak blok ganda, blok hilang, id ganda, dan blok tak dikenal", () => {
+    const sections = base().sections;
+    expect(
+      invitationConfigSchema.safeParse({ ...base(), sections: [...sections, sections[0]] }).success,
+    ).toBe(false);
+    expect(
+      invitationConfigSchema.safeParse({ ...base(), sections: sections.slice(1) }).success,
+    ).toBe(false);
+    const dupId = sections.map((s, i) => (i === 1 ? { ...s, id: sections[0]!.id } : s));
+    expect(invitationConfigSchema.safeParse({ ...base(), sections: dupId }).success).toBe(false);
+    const unknown = [...sections.slice(1), { id: "x", type: "script", visible: true, data: {} }];
+    expect(invitationConfigSchema.safeParse({ ...base(), sections: unknown }).success).toBe(false);
+  });
+
+  it("moveSection menukar posisi dan menjaga batas", () => {
+    const sections = defaultInvitationSections("Rina", "Budi");
+    const moved = moveSection(sections, "couple", -1);
+    expect(moved.map((s) => s.id).slice(0, 2)).toEqual(["couple", "hero"]);
+    expect(moveSection(sections, "hero", -1)).toBe(sections);
+    expect(moveSection(sections, "messages", 1)).toBe(sections);
+    expect(moveSection(sections, "tidak-ada", 1)).toBe(sections);
+  });
+
+  it("visibleSections membuang blok tersembunyi", () => {
+    const sections = defaultInvitationSections("Rina", "Budi");
+    const ids = visibleSections(sections).map((s) => s.id);
+    expect(ids).not.toContain("envelope");
+    expect(ids).toContain("hero");
+  });
+});
+
+describe("template premium", () => {
+  it("hanya template yang dikenal bisa premium dan minimal satu template gratis", () => {
+    for (const key of PREMIUM_TEMPLATE_KEYS) expect(TEMPLATE_KEYS).toContain(key);
+    expect(TEMPLATE_KEYS.some((key) => !isPremiumTemplate(key))).toBe(true);
+    expect(isPremiumTemplate("kertas-klasik")).toBe(false);
+    expect(isPremiumTemplate("adat-anggun")).toBe(true);
+    expect(isPremiumTemplate("tidak-ada")).toBe(false);
+  });
+
+  it("daftar premium sama dengan trigger invitations_premium_guard di database", () => {
+    const sql = readFileSync(
+      "supabase/migrations/20261203000600_invitation_premium_guard.sql",
+      "utf8",
+    );
+    const match = /new\.template_key in \(([^)]*)\)/.exec(sql);
+    const keys = [...(match?.[1] ?? "").matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+    expect([...keys].sort()).toEqual([...PREMIUM_TEMPLATE_KEYS].sort());
   });
 });

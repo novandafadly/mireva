@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
 import type { PublicInvitationData } from "@/features/invitation/queries";
+import { visibleSections } from "@/features/invitation/schema";
 import { formatClock, instantToLocalInput } from "@/lib/dates";
 import { hasWatermark } from "@/lib/entitlements";
 import { InvitationMusicToggle } from "./music-player";
@@ -69,8 +70,8 @@ export async function InvitationView({
           </p>
         ) : null}
 
-        {invitation.sections
-          .filter((section) => section.visible && section.type !== "music")
+        {visibleSections(invitation.sections)
+          .filter((section) => section.type !== "music")
           .map((section) => {
             if (section.type === "hero") {
               return (

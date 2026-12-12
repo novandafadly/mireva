@@ -1000,7 +1000,13 @@
       "qrisImageUrl": "URL gambar QRIS (opsional, https://...)",
       "musicHint": "Musik hanya menyala jika tamu menekan tombol putar (tanpa autoplay).",
       "saveSubmit": "Simpan pengaturan undangan",
-      "saved": "Pengaturan undangan tersimpan dan halaman publik diperbarui."
+      "saved": "Pengaturan undangan tersimpan dan halaman publik diperbarui.",
+      "premium": "Premium",
+      "premiumLocked": "Premium (butuh paket berbayar)",
+      "orderTitle": "Urutan blok",
+      "orderHint": "Gunakan tombol panah untuk memindahkan blok. Blok yang tidak dicentang tidak tampil ke tamu.",
+      "moveUp": "Pindahkan {name} ke atas",
+      "moveDown": "Pindahkan {name} ke bawah"
     },
     "moderation": {
       "title": "Moderasi ucapan tamu",
@@ -1025,7 +1031,8 @@
       "invalidInput": "Periksa kembali slug (3–40 karakter, bukan kata terlarang), URL, atau isian bagian.",
       "forbidden": "Anda tidak memiliki izin mengubah undangan atau wedding sedang diarsipkan.",
       "slugTaken": "Slug URL ini sudah digunakan wedding lain. Pilih slug berbeda.",
-      "generic": "Terjadi kesalahan. Coba lagi."
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "premiumRequired": "Template ini khusus paket berbayar. Pilih template lain atau tingkatkan paket."
     }
   },
   "publicInvitation": {

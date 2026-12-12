@@ -5,8 +5,13 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { INVITATION_TEMPLATE_LIST, type TemplateKey } from "@/invitation/templates";
+import {
+  INVITATION_TEMPLATE_LIST,
+  isPremiumTemplate,
+  type TemplateKey,
+} from "@/invitation/templates";
 import { instantToLocalInput } from "@/lib/dates";
+import { can } from "@/lib/entitlements";
 import {
   markGuestSent,
   saveInvitation,
@@ -16,6 +21,7 @@ import {
 import type { InvitationSendGuest, OwnerInvitationData } from "./queries";
 import {
   buildWaShareUrl,
+  moveSection,
   MUSIC_TRACK_KEYS,
   type InvitationSection,
   type MusicTrackKey,
@@ -53,6 +59,8 @@ export function InvitationEditorForm({
       ),
     );
   }
+
+  const premiumAllowed = can(data.entitlements, "invitation.premium_templates");
 
   const hero = sections.find((s) => s.type === "hero")!;
   const couple = sections.find((s) => s.type === "couple")!;
@@ -135,11 +143,13 @@ export function InvitationEditorForm({
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {INVITATION_TEMPLATE_LIST.map((tpl) => {
             const selected = templateKey === tpl.key;
+            const locked = isPremiumTemplate(tpl.key) && !premiumAllowed;
             return (
               <button
                 key={tpl.key}
                 type="button"
-                disabled={!canEdit}
+                disabled={!canEdit || locked}
+                aria-pressed={selected}
                 onClick={() => setTemplateKey(tpl.key)}
                 className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition ${
                   selected ? "border-primary ring-2 ring-primary/40" : "border-line"
@@ -147,7 +157,14 @@ export function InvitationEditorForm({
                 style={{ backgroundColor: tpl.pageBg, color: tpl.textPrimary }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-heading font-semibold">{tpl.name}</span>
+                  <span className="font-heading font-semibold">
+                    {tpl.name}
+                    {isPremiumTemplate(tpl.key) ? (
+                      <span className="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase">
+                        {locked ? t("editor.premiumLocked") : t("editor.premium")}
+                      </span>
+                    ) : null}
+                  </span>
                   <span
                     aria-hidden="true"
                     className="size-4 rounded-full border"
@@ -165,6 +182,59 @@ export function InvitationEditorForm({
 
       <section className="flex flex-col gap-5 rounded-xl border border-line bg-card p-5">
         <h2 className="font-heading text-lg font-semibold">{t("editor.sectionsTitle")}</h2>
+
+        {/* Urutan blok: tombol naik/turun agar bisa dioperasikan dengan keyboard */}
+        <div className="flex flex-col gap-2 rounded-lg border border-line bg-background p-4">
+          <h3 className="text-sm font-semibold">{t("editor.orderTitle")}</h3>
+          <p className="text-xs text-muted-foreground">{t("editor.orderHint")}</p>
+          <ol className="flex flex-col gap-2">
+            {sections.map((section, index) => (
+              <li
+                key={section.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-3 py-2"
+              >
+                <span className="text-sm">
+                  {index + 1}. {t(`sections.${section.type}`)}
+                </span>
+                <span className="flex items-center gap-2">
+                  <label className="flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={section.visible}
+                      disabled={!canEdit}
+                      onChange={(event) =>
+                        setSections((prev) =>
+                          prev.map((s) =>
+                            s.id === section.id ? { ...s, visible: event.target.checked } : s,
+                          ),
+                        )
+                      }
+                    />
+                    {t("editor.visible")}
+                  </label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!canEdit || index === 0}
+                    aria-label={t("editor.moveUp", { name: t(`sections.${section.type}`) })}
+                    onClick={() => setSections((prev) => moveSection(prev, section.id, -1))}
+                  >
+                    ↑
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!canEdit || index === sections.length - 1}
+                    aria-label={t("editor.moveDown", { name: t(`sections.${section.type}`) })}
+                    onClick={() => setSections((prev) => moveSection(prev, section.id, 1))}
+                  >
+                    ↓
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
 
         {/* Hero */}
         <fieldset className="flex flex-col gap-3 rounded-lg border border-line bg-background p-4">
