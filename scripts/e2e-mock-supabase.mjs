@@ -9,6 +9,39 @@ const GUEST_ID = "99999999-9999-4999-8999-999999999999";
 const GUEST_INVITE_TOKEN = "demo_guest_invite_token_2026";
 const GUEST_QR_TOKEN = "demo_guest_qr_token_20260001";
 
+// Pengguna uji untuk halaman /app. Harus sama dengan tests/e2e/session.ts.
+const E2E_USER_ID = "11111111-1111-4111-8111-111111111111";
+const E2E_USER_EMAIL = "pemilik-e2e@example.com";
+
+function bearerSub(req) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  try {
+    const payload = JSON.parse(
+      Buffer.from(token.split(".")[1] || "", "base64url").toString("utf8"),
+    );
+    return typeof payload.sub === "string" ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+const E2E_WEDDING_ROW = {
+  id: "33333333-3333-4333-8333-333333333333",
+  display_name: "Rina & Dimas",
+  partner_a_name: "Rina",
+  partner_b_name: "Dimas",
+  date_start: "2027-06-12",
+  date_end: null,
+  date_is_final: true,
+  city: "Bandung",
+  timezone: "Asia/Jakarta",
+  guest_estimate: 200,
+  total_budget: 150000000,
+  status: "active",
+  limits: { "invitation.watermark": true, "ai.monthly_tokens": 200000 },
+};
+
 const DEMO_INVITATION = {
   wedding_id: WEDDING_ID,
   slug: "rina-dimas-demo",
@@ -137,10 +170,38 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Auth endpoints: selalu unauthenticated untuk smoke test redirect /app -> /masuk.
+  // Auth: hanya token milik pengguna uji yang dikenali. Tanpa token, smoke test
+  // redirect /app -> /masuk tetap berlaku.
+  if (pathname === "/auth/v1/user" && bearerSub(req) === E2E_USER_ID) {
+    sendJson(res, 200, {
+      id: E2E_USER_ID,
+      aud: "authenticated",
+      role: "authenticated",
+      email: E2E_USER_EMAIL,
+    });
+    return;
+  }
   if (pathname.startsWith("/auth/v1/")) {
     sendJson(res, 401, { error: "unauthorized", message: "No active session" });
     return;
+  }
+
+  // Tabel yang hanya terlihat oleh pengguna uji yang login (RLS tiruan).
+  if (req.method === "GET" && bearerSub(req) === E2E_USER_ID) {
+    if (pathname === "/rest/v1/wedding_members") {
+      const row = {
+        id: "44444444-4444-4444-8444-444444444444",
+        role: "owner",
+        permissions: {},
+        weddings: E2E_WEDDING_ROW,
+      };
+      sendMaybeSingle(res, req, row);
+      return;
+    }
+    if (pathname === "/rest/v1/weddings") {
+      sendMaybeSingle(res, req, E2E_WEDDING_ROW);
+      return;
+    }
   }
 
   // RPC endpoints
