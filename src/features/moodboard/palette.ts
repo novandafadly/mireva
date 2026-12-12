@@ -3,10 +3,14 @@ import { z } from "zod";
 export const hexSchema = z.string().regex(/^#[0-9a-f]{6}$/);
 
 /** Tema undangan hasil moodboard. Hanya hex: nilai ini masuk ke atribut style publik. */
+export const THEME_FONTS = ["serif", "sans"] as const;
+export type ThemeFont = (typeof THEME_FONTS)[number];
+
 export const themeSchema = z.strictObject({
   accent: hexSchema,
   accentSoft: hexSchema,
   pageBg: hexSchema,
+  font: z.enum(THEME_FONTS).optional(),
 });
 export type InvitationTheme = z.infer<typeof themeSchema>;
 

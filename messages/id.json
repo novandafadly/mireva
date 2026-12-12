@@ -974,6 +974,18 @@
       "gamelan-lembut": "Gamelan Lembut (bawaan)"
     },
     "editor": {
+      "themeTitle": "Tema dan font kustom",
+      "themeLead": "Atur warna dan font sendiri. Menerapkan moodboard akan menimpa warna ini.",
+      "themeAccent": "Warna aksen",
+      "themeAccentSoft": "Aksen lembut",
+      "themePageBg": "Latar halaman",
+      "themeFont": "Font judul",
+      "fontDefault": "Bawaan template",
+      "fontSerif": "Serif (editorial)",
+      "fontSans": "Sans (modern)",
+      "themeSave": "Simpan tema",
+      "themeReset": "Kembalikan ke template",
+      "themeSaved": "Tema tersimpan.",
       "basicTitle": "Tautan & status terbit",
       "slug": "Slug URL (/u/...)",
       "slugHint": "3–40 karakter huruf kecil, angka, dan tanda hubung (contoh: rina-budi-2027).",
@@ -1033,7 +1045,8 @@
       "forbidden": "Anda tidak memiliki izin mengubah undangan atau wedding sedang diarsipkan.",
       "slugTaken": "Slug URL ini sudah digunakan wedding lain. Pilih slug berbeda.",
       "generic": "Terjadi kesalahan. Coba lagi.",
-      "premiumRequired": "Template ini khusus paket berbayar. Pilih template lain atau tingkatkan paket."
+      "premiumRequired": "Template ini khusus paket berbayar. Pilih template lain atau tingkatkan paket.",
+      "lowContrast": "Warna terlalu pudar sehingga teks sulit dibaca. Pilih aksen lebih gelap atau latar lebih terang."
     }
   },
   "publicInvitation": {

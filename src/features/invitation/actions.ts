@@ -5,10 +5,13 @@ import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import { DEFAULT_TIMEZONE, isWeddingTimezone, localInputToInstant } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { getInvitationTemplate } from "@/invitation/templates";
+import { validateCustomTheme } from "@/invitation/templates/theme";
 import { invitationConfigSchema, type InvitationSection } from "./schema";
 
 export type InvitationActionState = {
-  error?: "invalidInput" | "forbidden" | "slugTaken" | "premiumRequired" | "generic";
+  error?:
+    "invalidInput" | "forbidden" | "slugTaken" | "premiumRequired" | "lowContrast" | "generic";
   saved?: boolean;
 };
 
@@ -166,4 +169,49 @@ export async function markGuestSent(weddingId: string, guestId: string): Promise
   revalidatePath(`${invitationPath(weddingId)}/kirim`);
   revalidatePath(`/app/w/${weddingId}/tamu`);
   return { ok: true };
+}
+
+/** Tema kustom (warna + font). Kolom kosong atau `reset` mengembalikan ke tema template. */
+export async function saveInvitationTheme(
+  weddingId: string,
+  _state: InvitationActionState,
+  formData: FormData,
+): Promise<InvitationActionState> {
+  await requireUser(invitationPath(weddingId));
+  if (!validIds(weddingId)) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("invitations")
+    .select("slug, template_key")
+    .eq("wedding_id", weddingId)
+    .maybeSingle();
+  if (!existing) return { error: "invalidInput" };
+
+  let theme: unknown = {};
+  if (text(formData, "intent") !== "reset") {
+    const result = validateCustomTheme(
+      {
+        accent: text(formData, "accent").toLowerCase(),
+        accentSoft: text(formData, "accentSoft").toLowerCase(),
+        pageBg: text(formData, "pageBg").toLowerCase(),
+        ...(text(formData, "font") ? { font: text(formData, "font") } : {}),
+      },
+      getInvitationTemplate(existing.template_key as string),
+    );
+    if (!result.ok) return { error: result.error };
+    theme = result.theme;
+  }
+
+  const response = await supabase
+    .from("invitations")
+    .update({ theme: theme as never })
+    .eq("wedding_id", weddingId)
+    .select("slug");
+  if (response.error) return { error: errorKey(response.error) };
+  if (!response.data?.length) return { error: "forbidden" };
+
+  updateTag(`invitation:${String(existing.slug).toLowerCase()}`);
+  revalidateOwnerPages(weddingId);
+  return { saved: true };
 }

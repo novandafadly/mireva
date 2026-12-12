@@ -4,7 +4,11 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
-import { InvitationEditorForm, MessageModerationRow } from "@/features/invitation/owner-forms";
+import {
+  InvitationEditorForm,
+  InvitationThemeForm,
+  MessageModerationRow,
+} from "@/features/invitation/owner-forms";
 import { getOwnerInvitationData } from "@/features/invitation/queries";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
@@ -70,6 +74,7 @@ export default async function InvitationPage({ params }: PageProps<"/app/w/[wedd
       ) : null}
 
       <InvitationEditorForm data={data} canEdit={editable} />
+      {data.exists ? <InvitationThemeForm data={data} canEdit={editable} /> : null}
 
       <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
         <h2 className="font-heading text-lg font-semibold">{t("moderation.title")}</h2>
