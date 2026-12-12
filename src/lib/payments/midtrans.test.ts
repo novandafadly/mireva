@@ -84,7 +84,12 @@ describe("mapMidtransStatus", () => {
 
 describe("buildMidtransEventKey", () => {
   it("stabil untuk notifikasi yang sama dan berbeda untuk transisi berbeda", () => {
-    const a = { order_id: "MIR-1", transaction_status: "settlement", status_code: "200", transaction_id: "t1" };
+    const a = {
+      order_id: "MIR-1",
+      transaction_status: "settlement",
+      status_code: "200",
+      transaction_id: "t1",
+    };
     expect(buildMidtransEventKey(a)).toBe(buildMidtransEventKey({ ...a }));
     expect(buildMidtransEventKey(a)).not.toBe(
       buildMidtransEventKey({ ...a, transaction_status: "pending" }),

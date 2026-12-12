@@ -12,6 +12,8 @@ export const LIMIT_KEYS = [
   "sessions.max",
   "members.max",
   "ai.monthly_tokens",
+  "album.max_photos",
+  "album.max_storage_mb",
 ] as const;
 
 export const FEATURE_KEYS = [

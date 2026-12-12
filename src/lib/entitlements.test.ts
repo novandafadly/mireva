@@ -99,20 +99,34 @@ describe("assertWithinLimit", () => {
 });
 
 describe("paritas entitlement TS↔SQL", () => {
-  it("seluruh kunci pada seed public.plans cocok persis dengan ENTITLEMENT_KEYS", () => {
-    const sql = readFileSync(
-      resolve(process.cwd(), "supabase/migrations/20261116000100_accounts_and_weddings.sql"),
-      "utf8",
-    );
+  function readMigration(name: string) {
+    return readFileSync(resolve(process.cwd(), "supabase/migrations", name), "utf8");
+  }
+
+  it("seed public.plans ditambah migrasi billing cocok persis dengan ENTITLEMENT_KEYS", () => {
+    const sql = readMigration("20261116000100_accounts_and_weddings.sql");
     const seedBlock = sql.match(/insert into public\.plans[\s\S]*?;/)?.[0] ?? "";
-    const jsonBlocks = [...seedBlock.matchAll(/'(\{[\s\S]*?\})'/g)].map(
-      (m) => JSON.parse(m[1]) as Record<string, unknown>,
+    const seeds = [...seedBlock.matchAll(/\('(\w+)',\s*'[^']*',\s*\w+,\s*'(\{[\s\S]*?\})'\)/g)].map(
+      (m) => ({
+        key: m[1],
+        base: JSON.parse(m[2]) as Record<string, unknown>,
+      }),
     );
-    expect(jsonBlocks.length).toBeGreaterThanOrEqual(3);
+    expect(seeds.length).toBeGreaterThanOrEqual(3);
+
+    // Migrasi lanjutan menambah kunci lewat `limits || '{...}'` per paket.
+    const billing = readMigration("20261203000200_billing_and_paywall.sql");
+    const extensions = new Map<string, Record<string, unknown>>();
+    for (const m of billing.matchAll(
+      /update public\.plans set limits = limits \|\| '(\{[^']*\})'[\s\S]*?where key = '(\w+)'/g,
+    )) {
+      extensions.set(m[2], JSON.parse(m[1]) as Record<string, unknown>);
+    }
 
     const expectedKeys = [...ENTITLEMENT_KEYS].sort();
-    for (const block of jsonBlocks) {
-      expect(Object.keys(block).sort()).toEqual(expectedKeys);
+    for (const seed of seeds) {
+      const merged = { ...seed.base, ...(extensions.get(seed.key) ?? {}) };
+      expect(Object.keys(merged).sort(), `paket ${seed.key}`).toEqual(expectedKeys);
     }
   });
 });

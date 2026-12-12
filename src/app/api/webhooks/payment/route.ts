@@ -143,7 +143,8 @@ async function refreshInvitationCache(
       .select("slug")
       .eq("wedding_id", order.wedding_id)
       .maybeSingle();
-    if (invitation?.slug) revalidateTag(`invitation:${String(invitation.slug).toLowerCase()}`, "max");
+    if (invitation?.slug)
+      revalidateTag(`invitation:${String(invitation.slug).toLowerCase()}`, "max");
   } catch (err) {
     console.error("[payment-webhook] gagal menyegarkan cache undangan:", err);
   }
