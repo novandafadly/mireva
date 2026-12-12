@@ -4,5 +4,13 @@
     "accessibility": 0.85,
     "best-practices": 0.85
   },
-  "urls": ["/u/rina-dimas-demo", "/u/rina-dimas-botani", "/"]
+  "urls": [
+    "/u/rina-dimas-demo",
+    "/u/rina-dimas-botani",
+    "/u/rina-dimas-kertas-klasik",
+    "/u/rina-dimas-senja-terakota",
+    "/u/rina-dimas-minimalis-modern",
+    "/u/rina-dimas-adat-anggun",
+    "/"
+  ]
 }

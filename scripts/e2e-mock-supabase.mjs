@@ -195,6 +195,15 @@ const BOTANI_CUSTOM_INVITATION = {
   ],
 };
 
+/** Satu undangan lengkap per template lain, slug `rina-dimas-<template>`, untuk e2e dan Lighthouse. */
+const OTHER_TEMPLATE_KEYS = ["kertas-klasik", "senja-terakota", "minimalis-modern", "adat-anggun"];
+const TEMPLATE_INVITATIONS = Object.fromEntries(
+  OTHER_TEMPLATE_KEYS.map((key) => [
+    `rina-dimas-${key}`,
+    { ...BOTANI_INVITATION, slug: `rina-dimas-${key}`, template_key: key },
+  ]),
+);
+
 const DEMO_SESSIONS = [
   {
     id: SESSION_AKAD_ID,
@@ -391,7 +400,7 @@ const server = http.createServer(async (req, res) => {
           ? BOTANI_INVITATION
           : slugParam === "eq.rina-dimas-botani-kustom"
             ? BOTANI_CUSTOM_INVITATION
-            : null;
+            : (TEMPLATE_INVITATIONS[(slugParam ?? "").replace(/^eq\./, "")] ?? null);
     sendMaybeSingle(res, req, match);
     return;
   }
