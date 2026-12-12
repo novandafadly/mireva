@@ -95,6 +95,90 @@ const DEMO_INVITATION = {
   },
 };
 
+/** Undangan Daun Botani lengkap (prototype template): semua bagian terisi, galeri memakai gambar placeholder SVG. */
+const PLACEHOLDER_PHOTO = (hue) =>
+  `http://127.0.0.1:${process.env.E2E_MOCK_SUPABASE_PORT || 54399}/placeholder/${hue}.svg`;
+
+const BOTANI_INVITATION = {
+  ...DEMO_INVITATION,
+  slug: "rina-dimas-botani",
+  template_key: "daun-botani",
+  sections: [
+    {
+      id: "hero-1",
+      type: "hero",
+      visible: true,
+      data: {
+        headline: "",
+        subheadline:
+          "Dengan memohon rahmat Tuhan Yang Maha Esa, kami mengundang Anda untuk hadir di hari bahagia kami.",
+        coverImageUrl: "",
+      },
+    },
+    {
+      id: "couple-1",
+      type: "couple",
+      visible: true,
+      data: {
+        partnerAFullName: "Rina Putri Lestari",
+        partnerAParents: "Putri dari Bapak Hendra & Ibu Sari",
+        partnerBFullName: "Dimas Pratama",
+        partnerBParents: "Putra dari Bapak Agus & Ibu Dewi",
+        quote:
+          "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan dari jenismu sendiri.",
+      },
+    },
+    {
+      id: "story-1",
+      type: "story",
+      visible: true,
+      data: {
+        title: "Kisah Kami",
+        body: "Kami bertemu di sebuah perpustakaan kecil di Bandung, ketika dua orang asing berebut buku yang sama.\n\nDari obrolan tentang buku, kami belajar bahwa rumah bisa berupa seseorang.",
+      },
+    },
+    {
+      id: "schedule-1",
+      type: "schedule",
+      visible: true,
+      data: { title: "Rangkaian Acara", intro: "Kehadiran Anda adalah kebahagiaan kami." },
+    },
+    {
+      id: "gallery-1",
+      type: "gallery",
+      visible: true,
+      data: {
+        title: "Momen Kami",
+        imageUrls: [
+          PLACEHOLDER_PHOTO(150),
+          PLACEHOLDER_PHOTO(110),
+          PLACEHOLDER_PHOTO(170),
+          PLACEHOLDER_PHOTO(130),
+        ],
+      },
+    },
+    {
+      id: "envelope-1",
+      type: "envelope",
+      visible: true,
+      data: {
+        title: "Tanda Kasih",
+        note: "Doa restu Anda sudah cukup. Bila ingin berbagi, kami sampaikan terima kasih.",
+        bankAccounts: [
+          {
+            bankName: "Bank Contoh",
+            accountNumber: "1234567890",
+            accountHolder: "Rina Putri Lestari",
+          },
+        ],
+        qrisImageUrl: "",
+      },
+    },
+    { id: "music-1", type: "music", visible: true, data: { trackKey: "gamelan-lembut" } },
+    { id: "messages-1", type: "messages", visible: true, data: { title: "Ucapan & Doa" } },
+  ],
+};
+
 const DEMO_SESSIONS = [
   {
     id: SESSION_AKAD_ID,
@@ -118,6 +202,16 @@ const DEMO_SESSIONS = [
   },
 ];
 
+const EXTRA_MESSAGE_NAMES = [
+  "Sahabat Kuliah",
+  "Tim Kantor",
+  "Tetangga",
+  "Om Budi",
+  "Tante Rina",
+  "Kak Sinta",
+  "Pak RT",
+];
+
 const DEMO_MESSAGES = [
   {
     id: "msg-1",
@@ -126,6 +220,15 @@ const DEMO_MESSAGES = [
     created_at: "2026-12-01T08:00:00.000Z",
   },
 ];
+
+EXTRA_MESSAGE_NAMES.forEach((name, i) =>
+  DEMO_MESSAGES.push({
+    id: `msg-extra-${i}`,
+    display_name: name,
+    message: "Selamat menempuh hidup baru. Semoga bahagia dan penuh berkah.",
+    created_at: `2026-12-0${i + 2}T08:00:00.000Z`,
+  }),
+);
 
 let storedRsvps = [];
 
@@ -204,6 +307,15 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  const placeholder = pathname.match(/^\/placeholder\/(\d{1,3})\.svg$/);
+  if (req.method === "GET" && placeholder) {
+    res.writeHead(200, { "content-type": "image/svg+xml" });
+    res.end(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="hsl(${placeholder[1]} 22% 72%)"/></svg>`,
+    );
+    return;
+  }
+
   // RPC endpoints
   if (req.method === "POST" && pathname === "/rest/v1/rpc/rpc_hit_rate_limit") {
     sendJson(res, 200, [
@@ -251,7 +363,12 @@ const server = http.createServer(async (req, res) => {
   // PostgREST table reads
   if (req.method === "GET" && pathname === "/rest/v1/invitations") {
     const slugParam = url.searchParams.get("slug");
-    const match = slugParam === "eq.rina-dimas-demo" ? DEMO_INVITATION : null;
+    const match =
+      slugParam === "eq.rina-dimas-demo"
+        ? DEMO_INVITATION
+        : slugParam === "eq.rina-dimas-botani"
+          ? BOTANI_INVITATION
+          : null;
     sendMaybeSingle(res, req, match);
     return;
   }
