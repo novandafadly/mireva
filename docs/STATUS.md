@@ -1,0 +1,80 @@
+# Status Proyek dan Dokumen Serah Terima (Handoff) — Mireva
+
+**Tanggal pembaruan:** 12 Desember 2026  
+**Branch utama:** `main` (commit terakhir sebelum dokumen ini: `f53451f`, PR #52)  
+**Posisi pengembangan:** Kode **Gate G0, Phase 1, Phase 2, dan Phase 3** telah selesai dan ter-merge ke `main`. **Phase 4 (Wedding Organizer, referral, admin panel, layar sapa, offline penuh) belum dimulai** dan tidak boleh dimulai sebelum validasi produk, gladi G1, dan gerbang komersial G3 tuntas.
+
+Dokumen ini menjadi titik masuk serah terima bagi pemilik produk, insinyur, maupun sesi AI berikutnya agar dapat langsung memahami apa yang sudah jadi, apa yang masih menggantung di branch, dan keputusan/akun apa yang sedang menunggu pemilik.
+
+---
+
+## 1. Apa yang Sudah Selesai dan Ter-merge ke `main`
+
+Seluruh kode modul dari fondasi hingga Phase 3 sudah ter-merge ke `main` dengan pengujian unit (Vitest), basis data/RLS (pgTAP), E2E + aksesibilitas (`Playwright` + `axe-core`), dan performa (`Lighthouse CI`).
+
+| Fase / Area | Ringkasan yang Sudah Selesai di `main` | Bukti Utama (PR / Issue / Dokumen) |
+| --- | --- | --- |
+| **Gate G0 (Kode CI & Infra)** | Hardening `ci.yml` (`permissions`, cek drift `database.types.ts`, `supabase db advisors`, penjaga `test:db` non-prod), hardening konfigurasi `infra/supabase/` & `infra/app/`, skrip backup terenkripsi 3-2-1, `/api/health/ready`, build Docker ARM asli (`ubuntu-24.04-arm`). | Issue #12, #13; PR #20, #26 |
+| **Phase 1 (MVP: Modul 1.0–1.9)** | Auth email & Google, multi-tenant wedding bersama (maks. 2 owner + kolaborator izin 10 modul), wizard onboarding `/app/baru`, dasbor utama, checklist & rundown, anggaran & pembayaran bertahap, vendor & perbandingan penawaran + lampiran privat, manajemen tamu + impor CSV/Excel di browser + sesi acara, undangan digital (5 template dasar) + RSVP per sesi + `wa.me` + PWA, check-in Hari H + mode kru PWA offline + gladi + dasbor realtime, rate limit Postgres, audit log, ekspor/hapus UU PDP, halaman `/privasi` & `/syarat`, desain antarmuka "Kertas & Daun". | PR #1, #3, #4, #6, #10; Issue #14–#19 |
+| **Phase 2 (Pembeda: Modul 2.1–2.5)** | Wishlist kado (*gift registry*) anti-klaim ganda, 8 template adat Indonesia (berstatus draf menunggu reviu manusia), keuangan lanjutan (pembagian biaya per pihak berbasis basis poin, simulasi jumlah tamu berbasis RSVP, arus kas, tabungan nikah, rekap amplop & kado, laporan biaya bersih Excel/PDF), pemindai struk AI dengan konfirmasi wajib, pengingat email harian + cron terpadu, PDF rundown & daftar tamu, panduan kru, checklist kesiapan H-1, halaman `/status`. | Issue #21–#25 |
+| **Phase 3 (Lengkap & Monetisasi: Modul 3.0–3.6)** | Audit keamanan pra-G3 (CSP, IP rate-limit tepercaya), fondasi storage & izin Phase 3 (M-19), billing & paywall (`orders`, `payment_events` idempoten, adapter Midtrans, `/harga`, `/pengaturan/paket`, saklar `paywall_enabled` default `false` + grandfathering beta), moodboard & ekstrak palet ke tema, seserahan & seragam, album bersama pasca-acara (persetujuan UU PDP, kompresi klien, uji beban 100 unggahan dari 1 IP venue) & ucapan terima kasih `wa.me`, editor blok undangan + gating template premium + tema/font kustom berpenjaga kontras, asisten AI kontekstual (halaman `/asisten` + panel geser) dengan persetujuan diff, laporan akhir PDF, serta tes `axe-core` E2E untuk album publik & halaman `/app` terautentikasi. | PR #35–#40, #42, #44, #46, #48, #50, #52; Issue #27–#34, #41, #43, #45, #47, #49, #51; `docs/runbooks/billing.md`, `album.md`, `ai-assistant.md`, `go-live-g3.md` |
+| **Discovery Produk** | Analisis pernyataan masalah, peta perjalanan pengguna per peran, kriteria sukses & pengukuran, analisis kesenjangan (termasuk evaluasi 5 template PR #54), serta rencana validasi 6–8 wawancara. | [docs/product/problem.md](./product/problem.md), [journeys.md](./product/journeys.md), [success-criteria.md](./product/success-criteria.md), [gaps.md](./product/gaps.md), [research-plan.md](./product/research-plan.md) |
+
+> **Catatan kesenjangan antara status kode dan kesiapan nyata:** Meski kode Phase 1–3 sudah ter-merge ke `main`, produk **belum siap dibuka untuk pelanggan berbayar** karena (1) kualitas pengalaman undangan masih memiliki kesenjangan kritis (tercatat di [docs/product/gaps.md](./product/gaps.md)), dan (2) daftar gerbang operasional/bisnis di Bagian 3 di bawah masih menunggu tindakan pemilik.
+
+---
+
+## 2. Apa yang Masih Ada di Branch (Belum Di-merge)
+
+| Branch / PR | Status | Isi dan Alasan Belum Merge |
+| --- | --- | --- |
+| **`claude/template-prototype-1797089518` — Draft PR #54** (terkait Issue #53) | **DRAFT**, CI `check`, `database`, dan `e2e` **hijau** | Redesign 5 template undangan agar tidak lagi memakai satu layout kartu seragam (`kertas-klasik`, `daun-botani`, `senja-terakota`, `minimalis-modern`, `adat-anggun`): tiap template punya layout, font Google, dan ornamen SVG sendiri; ditambah cover pembuka (`InvitationGate`), hitung mundur nyata, tanda kasih tersembunyi + salin 1 ketuk, buku tamu berhalaman + statistik RSVP nyata (`rpc_public_rsvp_stats`), lightbox `<dialog>`, dan kolom foto mempelai. **Sengaja tidak di-merge** sampai pemilik menilai arah visualnya, memverifikasi tangkapan layar 4 template selain `daun-botani`, dan menyelaraskan kartu RSVP + musik latar. |
+| **`ccr-00b5ff22-eqn59d`** | Tanpa PR (1 commit di atas commit lama) | Menambahkan berkas skill `fable-playbook` (`d19d1f8`). Bukan bagian dari kode aplikasi Mireva; dapat diarsipkan atau dihapus bila tidak diperlukan. |
+| **Branch `claude/*` lama lainnya** | PR sudah merged/closed | Sisa branch kerja lama (PR #6, #7, #8, #9, #10, #20, #26, #35–#52) yang dapat dibersihkan di GitHub agar daftar branch rapi. |
+
+---
+
+## 3. Apa yang Menunggu Pemilik (Daftar Aksi & Keputusan Manusia)
+
+Seluruh butir berikut **tidak dapat diselesaikan oleh agen AI** karena menyangkut akun produksi, legal, keputusan bisnis, atau verifikasi perangkat nyata. Merujuk [docs/runbooks/go-live-g3.md](./runbooks/go-live-g3.md), [docs/plan/07-quality-cicd-and-golive.md](./plan/07-quality-cicd-and-golive.md), dan Issue #11:
+
+| # | Area | Tindakan / Keputusan yang Ditunggu dari Pemilik | Gerbang |
+| --- | --- | --- | --- |
+| 1 | **Audit live VPS OCI & staging (Issue #11)** | Jalankan audit langsung pada VPS OCI Free Tier (verifikasi shape Ampere A1 Flex, firewall, staging, backup terenkripsi 3-2-1, dan 1 kali uji pulih/*restore drill*). Catat hasilnya di catatan privat, bukan di repo publik. | Wajib G0 |
+| 2 | **Domain produksi & Resend** | Siapkan domain produksi, atur DNS (SPF/DKIM/DMARC), dan aktifkan akun Resend (`RESEND_API_KEY`, `EMAIL_FROM`, serta SMTP GoTrue) sebelum pendaftaran publik dibuka (`DISABLE_SIGNUP=false`). | Wajib G1 & G3 |
+| 3 | **Gladi G1 (uji penuh 1 pernikahan)** | Jalankan satu simulasi pernikahan utuh dari onboarding, publikasi undangan, RSVP di ponsel nyata, sampai check-in kru dengan mode gladi & sinyal lemah untuk memastikan keandalan Hari H. | Wajib G1 |
+| 4 | **Penilaian desain PR #54 & validasi wawancara** | Nilai visual kelima template di PR #54 dan jalankan 6–8 wawancara singkat sesuai [docs/product/research-plan.md](./product/research-plan.md) sebelum memutuskan arah akhir template dan harga. | Wajib pra-G3 |
+| 5 | **Midtrans (KYC & uji sandbox)** | Daftar akun Midtrans Individu (KTP + NPWP pribadi, sesuai D-035), isi `PAYMENT_PROVIDER=midtrans` & `MIDTRANS_SERVER_KEY` sandbox di server, arahkan webhook ke `https://<domain>/api/webhooks/payment`, dan loloskan uji skenario (sukses, kedaluwarsa, webhook ganda, urutan terbalik) sebelum memakai kunci produksi. | Wajib G3 |
+| 6 | **Harga paket, add-on, & pembagian template premium** | Konfirmasi harga final paket `paid` (placeholder seed saat ini Rp149.000; baseline rencana Rp149.000–Rp199.000), harga `addon_catalog` (placeholder: storage 1 GB Rp29.000, 250 foto Rp19.000, 100 ribu token AI Rp25.000), apakah perlu menambah add-on kuota tamu/sesi, serta konfirmasi pembagian 3 template premium (`daun-botani`, `senja-terakota`, `adat-anggun`) vs 2 gratis. | Wajib G3 |
+| 7 | **Legal (`/syarat` & `/privasi`)** | Tentukan kebijakan pengembalian dana (*refund*) dan pajak (dengan peninjauan hukum) lalu tulis di `/syarat`. Perbarui `/privasi` agar mencakup persetujuan UU PDP foto album bersama serta penggunaan data oleh Asisten AI (saat ini baru menyebut Pemindai Struk). | Wajib G3 |
+| 8 | **`ANTHROPIC_API_KEY`** | Sediakan kunci API Anthropic di env server produksi. Tanpa kunci ini, Pemindai Struk dan Asisten AI memakai penyedia palsu deterministik dan tidak boleh dijual sebagai fitur berbayar. | Wajib G3 |
+| 9 | **Cloudflare R2 (penyimpanan album & backup)** | Putuskan apakah penyimpanan foto album tetap memakai Supabase Storage (`wedding-files`) atau dipindahkan ke Cloudflare R2 sesuai rencana G3 dan D-033 (karena R2 bebas biaya egress dan direncanakan untuk beban foto tamu). | Wajib G3 |
+| 10 | **Cloudflare Turnstile** | Buat kunci `TURNSTILE_SECRET_KEY` dan `NEXT_PUBLIC_TURNSTILE_SITE_KEY` untuk melindungi unggah album tamu publik (saat ini kosong = verifikasi dilewati, hanya rate limit) serta alur auth per D-034. | Disarankan keras G3 |
+| 11 | **Reviewer manusia konten adat** | Tugaskan narasumber untuk meninjau 8 template adat (Jawa, Sunda, Minang, Batak, Bugis, Betawi, Bali, nasional) agar statusnya dapat dinaikkan dari `draft` ke `reviewed` (D-023, DG-13). | Wajib G2/komersial |
+| 12 | **Verifikasi Sentry di produksi** | Pastikan `NEXT_PUBLIC_SENTRY_DSN` aktif di produksi dan verifikasi ulang bahwa PII serta prompt/respons AI tidak ikut terkirim. | Disarankan G1/G3 |
+
+---
+
+## 4. Keputusan yang Sudah Diambil (Ringkasan Terkunci)
+
+Seluruh Decision Gate P0–P2 (`DG-01` hingga `DG-18` di [docs/PLAN.md](./PLAN.md)) dan ADR `D-001` hingga `D-035` di [docs/DECISIONS.md](./DECISIONS.md) telah dikunci. Keputusan yang paling memengaruhi arah produk dan operasi saat ini:
+
+- **Nama & merek terpusat (`D-001`, `DG-03`):** Nama produk `"Mireva"` hanya ditulis di `src/config/brand.ts`; domain produksi disimpan privat di variabel lingkungan.
+- **Keamanan & privasi (`D-003`–`D-006`, `D-026`, `D-027`):** RLS aktif di semua tabel; peran `anon` tidak punya hak apa pun; akses tamu dan kru hanya lewat Route Handler ber-rate-limit; `invite_token` dipisah dari `qr_token`.
+- **Anti-konflik Hari H (`D-007`, `D-008`, `D-015`):** Mode kru berbasis PWA + IndexedDB dengan antrean lokal idempoten (`client_op_id`), sinkron delta, dan index unik parsial ("yang pertama diterima menang").
+- **Uang & batas pembayaran (`D-010`, `D-022`, `D-030`):** Nominal Rupiah selalu integer (`bigint`); Mireva **tidak pernah** menampung atau menyalurkan dana amplop/kado tamu.
+- **Performa & etika undangan (`D-013`, `D-014`, `DG-10`):** Undangan berupa daftar blok sejak Fase 1, dirender di server agar Lighthouse mobile ≥ 85 di HP murah/3G, dan musik latar **tidak pernah diputar otomatis (*autoplay*)**.
+- **AI aman & terkendali (`D-020`, `D-021`):** Kunci API hanya di server; AI membaca konteks dengan sesi RLS pengguna dan hanya menulis perubahan setelah pengguna menyetujui perbandingan sebelum/sesudah (*diff*).
+- **Konten adat jujur (`D-023`):** Seluruh isi adat dan berkas administrasi wajib ditandai sebagai draf sampai direviu manusia.
+- **Infrastruktur & pembayaran usaha perorangan (`D-031`–`D-035`, `DG-01`–`DG-07`):** Aplikasi (`output: "standalone"`, Docker ARM) dan Supabase self-hosted berjalan di VPS OCI; Cloudflare Free + R2 untuk edge/Turnstile/media/backup terenkripsi; Resend terpadu untuk email; Midtrans (akun Individu KTP + NPWP) untuk billing; pernikahan yang dibuat saat beta mendapat *grandfathering* gratis seumur hidup pernikahan tersebut.
+- **Pemicu migrasi hosting (`DG-18`):** Pertimbangkan migrasi ke Supabase Pro bila mencapai ≥ 30–50 pernikahan berbayar/bulan, ukuran database > 10 GB, atau tuntutan SLA Hari H lebih ketat.
+
+---
+
+## 5. Langkah Berikutnya (Urutan yang Disarankan)
+
+1. **Jalankan validasi produk singkat (1–2 minggu):** laksanakan 6–8 wawancara pasangan & tamu serta uji 5 template PR #54 sesuai [docs/product/research-plan.md](./product/research-plan.md).
+2. **Tutup kesenjangan pengalaman undangan prioritas P0 ([docs/product/gaps.md](./product/gaps.md)):** berdasarkan hasil uji, selesaikan verifikasi visual 4 template + penyelarasan kartu RSVP pada PR #54, tambahkan metadata Open Graph WhatsApp di `/u/[slug]`, ganti audio gelombang sinus dengan musik instrumen asli berlisensi bebas royalti, dan bangun unggah foto langsung ke bucket `invitation-media` di editor undangan.
+3. **Selesaikan gerbang operasional G0 & G1 oleh pemilik:** tutup Issue #11 (audit OCI + staging + uji pulih backup), aktifkan domain produksi + Resend, dan jalankan gladi penuh 1 pernikahan uji.
+4. **Siapkan gerbang komersial G3 (jangan nyalakan paywall sebelumnya):** selesaikan pendaftaran & uji sandbox Midtrans, tetapkan harga final dan pembagian template premium, perbarui `/syarat` & `/privasi`, isi `ANTHROPIC_API_KEY` + Turnstile, dan putuskan migrasi penyimpanan album ke R2.
+5. **Luncurkan beta bertahap sebelum skala:** ikuti pola di [docs/runbooks/go-live-g3.md](./runbooks/go-live-g3.md) — **1 pernikahan nyata diawasi → 5 → 20**, ukur metrik di [docs/product/success-criteria.md](./product/success-criteria.md) (rasio buka, waktu RSVP, konversi, NPS), baru evaluasi kesiapan masuk ke **Phase 4** atas persetujuan pemilik.
