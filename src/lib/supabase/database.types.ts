@@ -69,6 +69,66 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_actions": {
+                  Row: {
+                    "after_state": NonNullable<Json>,"before_state": Json | null,"created_at": string,"decided_at": string | null,"expires_at": string,"id": string,"kind": string,"payload": NonNullable<Json>,"status": string,"thread_id": string,"user_id": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "after_state": NonNullable<Json>,"before_state"?: Json | null,"created_at"?: string,"decided_at"?: string | null,"expires_at"?: string,"id"?: string,"kind": string,"payload": NonNullable<Json>,"status"?: string,"thread_id": string,"user_id"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "after_state"?: NonNullable<Json>,"before_state"?: Json | null,"created_at"?: string,"decided_at"?: string | null,"expires_at"?: string,"id"?: string,"kind"?: string,"payload"?: NonNullable<Json>,"status"?: string,"thread_id"?: string,"user_id"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_actions_thread_fkey"
+      columns: ["thread_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "ai_threads"
+      referencedColumns: ["id","wedding_id"]
+    }
+                  ]
+                },"ai_messages": {
+                  Row: {
+                    "content": string,"created_at": string,"id": string,"role": string,"thread_id": string,"user_id": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": string,"created_at"?: string,"id"?: string,"role": string,"thread_id": string,"user_id"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "content"?: string,"created_at"?: string,"id"?: string,"role"?: string,"thread_id"?: string,"user_id"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_messages_thread_fkey"
+      columns: ["thread_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "ai_threads"
+      referencedColumns: ["id","wedding_id"]
+    }
+                  ]
+                },"ai_threads": {
+                  Row: {
+                    "created_at": string,"id": string,"title": string,"updated_at": string,"user_id": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_threads_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ai_usage": {
                   Row: {
                     "created_at": string,"feature": string,"id": string,"month_wib": string,"tokens_used": number,"user_id": string,"wedding_id": string
@@ -1278,6 +1338,9 @@ isOneToOne: false
                            },
 "rpc_crew_check_in":
 { Args: { "p_checked_in_at"?: string,"p_client_op_id": string,"p_crew_device_id": string,"p_event_session_id": string,"p_gift_description"?: string,"p_gift_kind"?: string,"p_gift_label"?: string,"p_guest_id"?: string,"p_method"?: string,"p_pax_actual"?: number,"p_qr_token"?: string,"p_walk_in_name"?: string,"p_wedding_id": string }; Returns: Json
+                           },
+"rpc_decide_ai_action":
+{ Args: { "p_action_id": string,"p_approve": boolean }; Returns: Json
                            },
 "rpc_enqueue_notification":
 { Args: { "p_body"?: string,"p_channel": string,"p_dedupe_key": string,"p_kind": string,"p_title": string,"p_user_id": string,"p_wedding_id": string }; Returns: {

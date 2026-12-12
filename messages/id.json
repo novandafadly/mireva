@@ -272,7 +272,8 @@
     "seserahan": "Seserahan",
     "uniforms": "Seragam",
     "album": "Album tamu",
-    "thankYou": "Terima kasih"
+    "thankYou": "Terima kasih",
+    "assistant": "Asisten AI"
   },
   "dashboard": {
     "title": "Dasbor",
@@ -1386,6 +1387,42 @@
       "invalidInput": "Periksa lagi isian Anda.",
       "forbidden": "Anda tidak punya izin untuk tindakan ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
+    }
+  },
+  "assistant": {
+    "title": "Asisten AI",
+    "lead": "Tanyakan rencana pernikahan Anda. Asisten hanya mengusulkan perubahan; tidak ada yang berubah sebelum Anda menyetujui.",
+    "notIncluded": "Paket wedding ini belum mencakup asisten AI.",
+    "noAccess": "Anda tidak memiliki izin melihat modul ini.",
+    "empty": "Belum ada percakapan. Coba tanyakan apa yang perlu disiapkan bulan ini.",
+    "ask": "Pertanyaan Anda",
+    "placeholder": "Contoh: tambah checklist Survei katering",
+    "send": "Kirim",
+    "thinking": "Berpikir…",
+    "proposalTitle": "Usulan tugas baru (butuh persetujuan)",
+    "before": "Sebelum",
+    "after": "Sesudah",
+    "nothing": "Belum ada",
+    "stage": "Tahap",
+    "due": "tenggat",
+    "approve": "Setujui dan tambahkan",
+    "reject": "Tolak",
+    "needsEdit": "Menyetujui usulan butuh izin edit Checklist.",
+    "status": {
+      "applied": "Sudah diterapkan",
+      "rejected": "Ditolak",
+      "expired": "Kedaluwarsa, tidak diterapkan"
+    },
+    "disclaimer": "Jawaban AI bisa keliru; periksa sebelum bertindak. Nama tamu tidak dikirim ke AI.",
+    "errors": {
+      "invalidInput": "Periksa lagi isian Anda.",
+      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "notPending": "Usulan ini sudah diputuskan.",
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "ai_not_included": "Paket wedding ini belum mencakup asisten AI.",
+      "ai_quota_exceeded": "Kuota token AI bulan ini habis.",
+      "rate_limited": "Terlalu banyak pertanyaan. Tunggu sebentar.",
+      "invalid_payload": "Pertanyaan tidak valid (maksimal 1000 karakter)."
     }
   }
 }
