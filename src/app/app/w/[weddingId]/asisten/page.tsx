@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { resolveAssistantAccess } from "@/features/assistant/access";
 import { AssistantChat } from "@/features/assistant/assistant-client";
 import { getLatestThread } from "@/features/assistant/queries";
 import { requireUser } from "@/features/auth/session";
-import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
-import { limit } from "@/lib/entitlements";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("assistant");
@@ -22,10 +21,11 @@ export default async function AssistantPage({ params }: PageProps<"/app/w/[weddi
   if (!context) notFound();
 
   const t = await getTranslations("assistant");
-  if (!canView(context, "planning")) {
+  const access = resolveAssistantAccess(context);
+  if (access.state === "noAccess") {
     return <p className="text-muted-foreground">{t("noAccess")}</p>;
   }
-  if (limit(context.entitlements, "ai.monthly_tokens") <= 0) {
+  if (access.state === "notIncluded") {
     return (
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
@@ -41,11 +41,7 @@ export default async function AssistantPage({ params }: PageProps<"/app/w/[weddi
         <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
-      <AssistantChat
-        weddingId={weddingId}
-        thread={thread}
-        canApply={canEdit(context, "planning") && context.status === "active"}
-      />
+      <AssistantChat weddingId={weddingId} thread={thread} canApply={access.canApply} />
     </div>
   );
 }

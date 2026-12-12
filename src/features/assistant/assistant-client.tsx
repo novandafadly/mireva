@@ -11,10 +11,12 @@ function ActionCard({
   weddingId,
   action,
   canApply,
+  onChanged,
 }: {
   weddingId: string;
   action: AssistantAction;
   canApply: boolean;
+  onChanged?: () => void;
 }) {
   const t = useTranslations("assistant");
   const router = useRouter();
@@ -26,7 +28,10 @@ function ActionCard({
     startTransition(async () => {
       const result: AssistantActionState = await decideAction(weddingId, action.id, approve);
       if (result.error) setError(result.error);
-      else router.refresh();
+      else {
+        router.refresh();
+        onChanged?.();
+      }
     });
   }
 
@@ -83,10 +88,13 @@ export function AssistantChat({
   weddingId,
   thread,
   canApply,
+  onChanged,
 }: {
   weddingId: string;
   thread: AssistantThread | null;
   canApply: boolean;
+  /** Panel geser memuat ulang datanya sendiri karena tidak berada di pohon server halaman. */
+  onChanged?: () => void;
 }) {
   const t = useTranslations("assistant");
   const router = useRouter();
@@ -113,6 +121,7 @@ export function AssistantChat({
       }
       form.current?.reset();
       router.refresh();
+      onChanged?.();
     } catch {
       setError("generic");
     } finally {
@@ -142,7 +151,13 @@ export function AssistantChat({
       {thread && thread.actions.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {thread.actions.map((action) => (
-            <ActionCard key={action.id} weddingId={weddingId} action={action} canApply={canApply} />
+            <ActionCard
+              key={action.id}
+              weddingId={weddingId}
+              action={action}
+              canApply={canApply}
+              onChanged={onChanged}
+            />
           ))}
         </ul>
       ) : null}

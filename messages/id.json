@@ -1404,6 +1404,9 @@
     }
   },
   "assistant": {
+    "panelOpen": "Tanya asisten",
+    "panelClose": "Tutup panel asisten",
+    "panelLoading": "Memuat percakapan...",
     "title": "Asisten AI",
     "lead": "Tanyakan rencana pernikahan Anda. Asisten hanya mengusulkan perubahan; tidak ada yang berubah sebelum Anda menyetujui.",
     "notIncluded": "Paket wedding ini belum mencakup asisten AI.",
