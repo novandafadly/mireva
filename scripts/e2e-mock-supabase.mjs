@@ -155,6 +155,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "POST" && pathname === "/rest/v1/rpc/rpc_public_album") {
+    sendJson(res, 200, []);
+    return;
+  }
+
   if (req.method === "POST" && pathname === "/rest/v1/rpc/rpc_mark_invitation_opened") {
     sendJson(res, 200, true);
     return;
