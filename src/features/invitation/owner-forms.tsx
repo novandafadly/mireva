@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { themeSchema } from "@/features/moodboard/palette";
 import {
+  getInvitationTemplate,
   INVITATION_TEMPLATE_LIST,
   isPremiumTemplate,
   type TemplateKey,
@@ -15,6 +17,7 @@ import { can } from "@/lib/entitlements";
 import {
   markGuestSent,
   saveInvitation,
+  saveInvitationTheme,
   toggleMessageHidden,
   type InvitationActionState,
 } from "./actions";
@@ -31,6 +34,89 @@ const textareaClass =
   "min-h-24 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 const selectClass =
   "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+
+export function InvitationThemeForm({
+  data,
+  canEdit,
+}: {
+  data: OwnerInvitationData;
+  canEdit: boolean;
+}) {
+  const t = useTranslations("invitation");
+  const [state, action, pending] = useActionState<InvitationActionState, FormData>(
+    saveInvitationTheme.bind(null, data.weddingId),
+    {},
+  );
+  const template = getInvitationTemplate(data.templateKey);
+  const current = themeSchema.safeParse(data.theme);
+  const colors = current.success
+    ? current.data
+    : { accent: template.accent, accentSoft: template.accentSoft, pageBg: template.pageBg };
+  const font = current.success ? (current.data.font ?? "") : "";
+  const fields = [
+    ["accent", "themeAccent"],
+    ["accentSoft", "themeAccentSoft"],
+    ["pageBg", "themePageBg"],
+  ] as const;
+
+  return (
+    <form action={action} className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-heading text-lg font-semibold">{t("editor.themeTitle")}</h2>
+        <p className="text-sm text-muted-foreground">{t("editor.themeLead")}</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-4">
+        {fields.map(([name, label]) => (
+          <div key={name} className="flex flex-col gap-1.5">
+            <Label htmlFor={`theme-${name}`}>{t(`editor.${label}`)}</Label>
+            <input
+              id={`theme-${name}`}
+              name={name}
+              type="color"
+              defaultValue={colors[name]}
+              disabled={!canEdit}
+              className="h-11 w-full rounded-lg border border-input bg-card p-1"
+            />
+          </div>
+        ))}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="theme-font">{t("editor.themeFont")}</Label>
+          <select
+            id="theme-font"
+            name="font"
+            defaultValue={font}
+            disabled={!canEdit}
+            className={selectClass}
+          >
+            <option value="">{t("editor.fontDefault")}</option>
+            <option value="serif">{t("editor.fontSerif")}</option>
+            <option value="sans">{t("editor.fontSans")}</option>
+          </select>
+        </div>
+      </div>
+      {state.error ? (
+        <p role="alert" className="text-sm font-semibold text-soon">
+          {t(`errors.${state.error}`)}
+        </p>
+      ) : null}
+      {state.saved ? (
+        <p role="status" className="text-sm font-semibold text-primary">
+          {t("editor.themeSaved")}
+        </p>
+      ) : null}
+      {canEdit ? (
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={pending}>
+            {t("editor.themeSave")}
+          </Button>
+          <Button type="submit" name="intent" value="reset" variant="outline" disabled={pending}>
+            {t("editor.themeReset")}
+          </Button>
+        </div>
+      ) : null}
+    </form>
+  );
+}
 
 export function InvitationEditorForm({
   data,
