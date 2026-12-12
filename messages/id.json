@@ -566,6 +566,7 @@
     "title": "Pengaturan wedding",
     "lead": "Ubah informasi dasar pernikahan atau arsipkan wedding.",
     "manageMembers": "Kelola anggota",
+    "finalReport": "Unduh laporan akhir (PDF)",
     "ownerOnly": "Hanya owner yang dapat mengubah pengaturan wedding ini.",
     "fields": {
       "displayName": "Nama tampilan wedding",

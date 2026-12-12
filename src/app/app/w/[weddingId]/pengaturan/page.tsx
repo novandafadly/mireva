@@ -52,6 +52,12 @@ export default async function WeddingSettingsPage({
               {t("billing")}
             </Link>
           ) : null}
+          <a
+            href={`/app/w/${weddingId}/pengaturan/laporan-akhir`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("finalReport")}
+          </a>
           <Link
             href={`/app/w/${weddingId}/pengaturan/anggota`}
             className={buttonVariants({ variant: "outline" })}
