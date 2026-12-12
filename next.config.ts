@@ -36,12 +36,22 @@ const CSP_REPORT_ONLY = [
   "form-action 'self'",
 ].join("; ");
 
+// Direktif yang aman diberlakukan tanpa nonce. `script-src`/`style-src` masih Report-Only
+// sampai nonce per-request siap, karena `unsafe-inline` dibutuhkan inline script Next.js.
+const CSP_ENFORCED = [
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join("; ");
+
 const GLOBAL_SECURITY_HEADERS = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Content-Security-Policy", value: CSP_ENFORCED },
   { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
 ];
 
@@ -52,7 +62,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
-  serverExternalPackages: ["esbuild"],
+  serverExternalPackages: ["esbuild", "exceljs"],
   images: {
     remotePatterns: storageRemotePatterns(),
   },

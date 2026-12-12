@@ -56,7 +56,7 @@ describe("POST /api/public/opened", () => {
     const token = "b".repeat(22);
     const req = new NextRequest("http://localhost/api/public/opened", {
       method: "POST",
-      headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.11" },
+      headers: { "content-type": "application/json", "x-real-ip": "203.0.113.11" },
       body: JSON.stringify({ token }),
     });
 

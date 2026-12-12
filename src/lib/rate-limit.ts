@@ -31,14 +31,22 @@ export const RATE_LIMIT_POLICIES = {
   publicRegistryClaimSlug: { limit: 20, windowSeconds: 60 },
 } as const;
 
-/** Ekstrak IP klien dari header reverse proxy (Cloudflare / Nginx). */
+/**
+ * Ekstrak IP klien. Nginx menimpa `X-Real-IP` dan `X-Forwarded-For` dengan alamat
+ * sambungan sebenarnya, jadi keduanya tidak bisa dipalsukan klien. `CF-Connecting-IP`
+ * lolos apa adanya dari klien, sehingga hanya dipercaya bila origin dikunci ke IP
+ * Cloudflare (`TRUST_CF_CONNECTING_IP=true`); bila tidak, penyerang bisa memutar
+ * header ini untuk menghindari rate limit.
+ */
 export function clientIpFromHeaders(headers: Headers): string {
-  const cfIp = headers.get("cf-connecting-ip")?.trim();
-  if (cfIp) return cfIp;
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded;
+  if (process.env.TRUST_CF_CONNECTING_IP === "true") {
+    const cfIp = headers.get("cf-connecting-ip")?.trim();
+    if (cfIp) return cfIp;
+  }
   const realIp = headers.get("x-real-ip")?.trim();
   if (realIp) return realIp;
+  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (forwarded) return forwarded;
   return "unknown";
 }
 

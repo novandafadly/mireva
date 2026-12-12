@@ -76,7 +76,7 @@ describe("POST /api/public/rsvp", () => {
     const token = "d".repeat(22);
     const req = new NextRequest("http://localhost/api/public/rsvp", {
       method: "POST",
-      headers: { "content-type": "application/json", "cf-connecting-ip": "198.51.100.3" },
+      headers: { "content-type": "application/json", "x-real-ip": "198.51.100.3" },
       body: JSON.stringify({
         token,
         responses: [{ eventSessionId: SESSION_ID, status: "attending", paxCount: 2 }],
