@@ -5,7 +5,65 @@ const STRIPPED_EXPORT_KEYS = new Set([
   "session_token_hash",
   "invite_token",
   "qr_token",
+  "payment_url",
 ]);
+
+/** Seluruh tabel data milik wedding (Phase 1–3) yang disertakan dalam ekspor UU PDP. */
+export const WEDDING_EXPORT_TABLES = [
+  // Phase 1
+  "wedding_members",
+  "event_sessions",
+  "checklist_items",
+  "rundown_items",
+  "budget_categories",
+  "budget_items",
+  "payments",
+  "vendors",
+  "vendor_offers",
+  "guest_groups",
+  "guests",
+  "guest_sessions",
+  "invitations",
+  "rsvps",
+  "guest_messages",
+  "checkins",
+  "gifts",
+  "attachments",
+  // Phase 2
+  "notifications",
+  "registry_items",
+  "registry_claims",
+  "parties",
+  "budget_item_shares",
+  "contributions",
+  "guest_simulations",
+  "savings_goals",
+  "savings_deposits",
+  "receipt_scans",
+  // Phase 3
+  "orders",
+  "addons",
+  "moodboards",
+  "moodboard_images",
+  "seserahan_items",
+  "uniform_people",
+  "album_photos",
+  "thank_you_messages",
+  "ai_threads",
+  "ai_messages",
+  "ai_actions",
+] as const;
+
+/** Tabel internal keamanan/operasional berkolom wedding_id yang sengaja tidak diekspor. */
+export const EXCLUDED_WEDDING_EXPORT_TABLES = [
+  "crew_access",
+  "crew_devices",
+  "wedding_invites",
+  "audit_logs",
+  "ai_usage",
+] as const;
+
+const EXCLUDED_TABLE_SET = new Set<string>(EXCLUDED_WEDDING_EXPORT_TABLES);
 
 export type ExportRecord = Record<string, unknown>;
 
@@ -32,7 +90,7 @@ export function buildWeddingExportBundle(input: {
 }): WeddingExportBundle {
   const sanitizedTables: Record<string, ExportRecord[]> = {};
   for (const [tableName, rows] of Object.entries(input.tables)) {
-    if (tableName === "crew_access" || tableName === "crew_devices") continue;
+    if (EXCLUDED_TABLE_SET.has(tableName)) continue;
     sanitizedTables[tableName] = rows.map(sanitizeRecord);
   }
   return {

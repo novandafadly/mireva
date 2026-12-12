@@ -59,7 +59,7 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
   const { data: wedding } = await supabase
     .from("weddings")
     .select(
-      "id, display_name, partner_a_name, partner_b_name, date_start, date_end, date_is_final, city, timezone, guest_estimate, total_budget, status, created_at, updated_at",
+      "id, display_name, partner_a_name, partner_b_name, ceremony_type, customs, date_start, date_end, date_is_final, city, timezone, guest_estimate, guest_quota_bride, guest_quota_groom, total_budget, plan, status, archived_at, created_at, updated_at",
     )
     .eq("id", weddingId)
     .maybeSingle();
@@ -71,6 +71,7 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
     );
   }
 
+  // Batching per fase agar tidak membanjiri pool koneksi DB dalam satu request.
   const [
     members,
     sessions,
@@ -122,6 +123,84 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
       .eq("wedding_id", weddingId),
   ]);
 
+  const [
+    notifications,
+    registryItems,
+    registryClaims,
+    parties,
+    budgetItemShares,
+    contributions,
+    guestSimulations,
+    savingsGoals,
+    savingsDeposits,
+    receiptScans,
+  ] = await Promise.all([
+    supabase
+      .from("notifications")
+      .select(
+        "id, wedding_id, user_id, kind, channel, title, body, status, sent_at, read_at, created_at",
+      )
+      .eq("wedding_id", weddingId),
+    supabase
+      .from("registry_items")
+      .select(
+        "id, wedding_id, title, description, external_url, mode, target_amount, is_active, sort_order, created_at, updated_at",
+      )
+      .eq("wedding_id", weddingId),
+    supabase.from("registry_claims").select("*").eq("wedding_id", weddingId),
+    supabase.from("parties").select("*").eq("wedding_id", weddingId),
+    supabase.from("budget_item_shares").select("*").eq("wedding_id", weddingId),
+    supabase.from("contributions").select("*").eq("wedding_id", weddingId),
+    supabase.from("guest_simulations").select("*").eq("wedding_id", weddingId),
+    supabase.from("savings_goals").select("*").eq("wedding_id", weddingId),
+    supabase.from("savings_deposits").select("*").eq("wedding_id", weddingId),
+    supabase.from("receipt_scans").select("*").eq("wedding_id", weddingId),
+  ]);
+
+  const [
+    orders,
+    addons,
+    moodboards,
+    moodboardImages,
+    seserahanItems,
+    uniformPeople,
+    albumPhotos,
+    thankYouMessages,
+    aiThreads,
+    aiMessages,
+    aiActions,
+  ] = await Promise.all([
+    supabase
+      .from("orders")
+      .select(
+        "id, wedding_id, user_id, kind, plan_key, addon_key, quantity, amount_idr, provider, provider_order_id, status, paid_at, refunded_at, created_at, updated_at",
+      )
+      .eq("wedding_id", weddingId),
+    supabase.from("addons").select("*").eq("wedding_id", weddingId),
+    supabase.from("moodboards").select("*").eq("wedding_id", weddingId),
+    supabase
+      .from("moodboard_images")
+      .select("id, wedding_id, moodboard_id, caption, palette, sort_order, created_at")
+      .eq("wedding_id", weddingId),
+    supabase
+      .from("seserahan_items")
+      .select(
+        "id, wedding_id, name, quantity, estimated_amount, status, budget_item_id, notes, sort_order, created_at, updated_at",
+      )
+      .eq("wedding_id", weddingId),
+    supabase.from("uniform_people").select("*").eq("wedding_id", weddingId),
+    supabase
+      .from("album_photos")
+      .select(
+        "id, wedding_id, uploader_name, mime_type, size_bytes, status, consent_given, consent_at, created_at",
+      )
+      .eq("wedding_id", weddingId),
+    supabase.from("thank_you_messages").select("*").eq("wedding_id", weddingId),
+    supabase.from("ai_threads").select("*").eq("wedding_id", weddingId),
+    supabase.from("ai_messages").select("*").eq("wedding_id", weddingId),
+    supabase.from("ai_actions").select("*").eq("wedding_id", weddingId),
+  ]);
+
   const exportedAt = new Date().toISOString();
   const bundle = buildWeddingExportBundle({
     exportedAt,
@@ -145,6 +224,27 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
       checkins: (checkins.data ?? []) as ExportRecord[],
       gifts: (gifts.data ?? []) as ExportRecord[],
       attachments: (attachments.data ?? []) as ExportRecord[],
+      notifications: (notifications.data ?? []) as ExportRecord[],
+      registry_items: (registryItems.data ?? []) as ExportRecord[],
+      registry_claims: (registryClaims.data ?? []) as ExportRecord[],
+      parties: (parties.data ?? []) as ExportRecord[],
+      budget_item_shares: (budgetItemShares.data ?? []) as ExportRecord[],
+      contributions: (contributions.data ?? []) as ExportRecord[],
+      guest_simulations: (guestSimulations.data ?? []) as ExportRecord[],
+      savings_goals: (savingsGoals.data ?? []) as ExportRecord[],
+      savings_deposits: (savingsDeposits.data ?? []) as ExportRecord[],
+      receipt_scans: (receiptScans.data ?? []) as ExportRecord[],
+      orders: (orders.data ?? []) as ExportRecord[],
+      addons: (addons.data ?? []) as ExportRecord[],
+      moodboards: (moodboards.data ?? []) as ExportRecord[],
+      moodboard_images: (moodboardImages.data ?? []) as ExportRecord[],
+      seserahan_items: (seserahanItems.data ?? []) as ExportRecord[],
+      uniform_people: (uniformPeople.data ?? []) as ExportRecord[],
+      album_photos: (albumPhotos.data ?? []) as ExportRecord[],
+      thank_you_messages: (thankYouMessages.data ?? []) as ExportRecord[],
+      ai_threads: (aiThreads.data ?? []) as ExportRecord[],
+      ai_messages: (aiMessages.data ?? []) as ExportRecord[],
+      ai_actions: (aiActions.data ?? []) as ExportRecord[],
     },
   });
 

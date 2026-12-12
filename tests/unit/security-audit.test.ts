@@ -97,4 +97,15 @@ describe("audit keamanan peluncuran (Modul 1.9)", () => {
     expect(fileNameSchema.safeParse("a/b.pdf").success).toBe(false);
     expect(fileNameSchema.safeParse("bad\r\nheader.pdf").success).toBe(false);
   });
+
+  it("Dockerfile, CI deploy, dan .env.example menyertakan variabel Turnstile dan Anthropic", () => {
+    const dockerfile = readFileSync(path.join(ROOT, "Dockerfile"), "utf8");
+    const ci = readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+    const envExample = readFileSync(path.join(ROOT, ".env.example"), "utf8");
+
+    expect(dockerfile).toContain("ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY");
+    expect(ci).toContain("NEXT_PUBLIC_TURNSTILE_SITE_KEY=");
+    expect(envExample).toContain("ANTHROPIC_API_KEY=");
+    expect(envExample).toContain("NEXT_PUBLIC_TURNSTILE_SITE_KEY=");
+  });
 });

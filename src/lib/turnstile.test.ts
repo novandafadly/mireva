@@ -2,11 +2,31 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { verifyTurnstile } from "./turnstile";
+import { getTurnstileSiteKey, verifyTurnstile } from "./turnstile";
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+describe("getTurnstileSiteKey", () => {
+  it("mengembalikan undefined bila tidak disetel atau hanya spasi", () => {
+    vi.stubEnv("TURNSTILE_SITE_KEY", "");
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "   ");
+    expect(getTurnstileSiteKey()).toBeUndefined();
+  });
+
+  it("membaca NEXT_PUBLIC_TURNSTILE_SITE_KEY yang sudah di-trim saat runtime", () => {
+    vi.stubEnv("TURNSTILE_SITE_KEY", "");
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "  site-key-pub  ");
+    expect(getTurnstileSiteKey()).toBe("site-key-pub");
+  });
+
+  it("mengutamakan TURNSTILE_SITE_KEY server runtime bila tersedia", () => {
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site-key-runtime");
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key-pub");
+    expect(getTurnstileSiteKey()).toBe("site-key-runtime");
+  });
 });
 
 describe("verifyTurnstile", () => {

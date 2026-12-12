@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicAlbumUpload } from "@/features/album/public-upload";
 import { getPublicAlbum } from "@/features/album/queries";
+import { getTurnstileSiteKey } from "@/lib/turnstile";
 
 export const metadata: Metadata = {
   title: "Album Pernikahan",
@@ -29,10 +30,7 @@ async function PublicAlbumContent({ params }: { params: Promise<{ slug: string }
         </Link>
       </header>
 
-      <PublicAlbumUpload
-        slug={slug}
-        turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-      />
+      <PublicAlbumUpload slug={slug} turnstileSiteKey={getTurnstileSiteKey()} />
 
       {album.photos.length === 0 ? (
         <p className="text-sm text-muted-foreground">Belum ada foto yang ditampilkan.</p>
