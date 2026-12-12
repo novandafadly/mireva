@@ -1,4 +1,5 @@
 "use client";
+import "./shared.css";
 
 import { useSyncExternalStore } from "react";
 
@@ -31,7 +32,7 @@ export function Countdown({ targetIso, labels }: { targetIso: string; labels: Co
   if (Number.isNaN(target)) return null;
 
   if (nowSec !== null && nowSec >= target) {
-    return <p className="bt-display text-center text-3xl italic">{labels.done}</p>;
+    return <p className="iv-count-done">{labels.done}</p>;
   }
 
   const remaining = nowSec === null ? null : Math.max(0, target - nowSec);
@@ -56,16 +57,16 @@ export function Countdown({ targetIso, labels }: { targetIso: string; labels: Co
 
   return (
     <div
-      className="bt-count"
+      className="iv-count"
       role="group"
       aria-label={`${labels.days}, ${labels.hours}, ${labels.minutes}, ${labels.seconds}`}
     >
       {cells.map((cell) => (
         <div key={cell.key}>
-          <span className="bt-count-num">
+          <span className="iv-count-num">
             {cell.value === null ? " " : String(cell.value).padStart(2, "0")}
           </span>
-          <span className="bt-label bt-muted mt-2 block text-[0.65rem]">{cell.label}</span>
+          <span className="iv-count-label">{cell.label}</span>
         </div>
       ))}
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import "./shared.css";
 
 import { useId, useState } from "react";
 
@@ -41,10 +42,10 @@ export function GiftToggle({
   }
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="iv-gift">
       <button
         type="button"
-        className="bt-btn"
+        className="iv-btn"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
@@ -52,28 +53,28 @@ export function GiftToggle({
         {open ? labels.hide : labels.show}
       </button>
 
-      <div id={panelId} hidden={!open} className="w-full">
+      <div id={panelId} hidden={!open} className="iv-gift-panel">
         {accounts.map((account, index) => (
-          <div key={`${account.bankName}-${index}`} className="bt-account">
-            <p className="bt-label bt-muted">{account.bankName}</p>
-            <p className="bt-account-number mt-1">{account.accountNumber}</p>
-            <p className="bt-muted mt-1 text-sm">
+          <div key={`${account.bankName}-${index}`} className="iv-account">
+            <p className="iv-account-bank">{account.bankName}</p>
+            <p className="iv-account-number">{account.accountNumber}</p>
+            <p className="iv-account-holder">
               {labels.holder} {account.accountHolder}
             </p>
             <button
               type="button"
-              className="bt-btn mt-3 w-full"
+              className="iv-btn iv-account-copy"
               onClick={() => void copy(index, account.accountNumber)}
             >
               {labels.copy}
             </button>
-            <p role="status" className="mt-2 min-h-5 text-center text-sm">
+            <p role="status" className="iv-copy-status">
               {status?.index === index ? (status.ok ? labels.copied : labels.copyFailed) : ""}
             </p>
           </div>
         ))}
         {qrisImageUrl ? (
-          <div className="mt-4 flex justify-center">
+          <div className="iv-qris-wrap">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={qrisImageUrl}
@@ -81,7 +82,7 @@ export function GiftToggle({
               width={256}
               height={256}
               loading="lazy"
-              className="h-auto max-h-64 w-auto rounded border border-(--bt-line) bg-white p-2"
+              className="iv-qris"
             />
           </div>
         ) : null}

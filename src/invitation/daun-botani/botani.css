@@ -38,24 +38,24 @@
   font-family: var(--bt-sans);
 }
 
-.bt-label {
+.iv-label {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
-.bt-band-dark {
+.iv-band-dark {
   --bt-focus: var(--bt-soft);
   background: var(--bt-ink);
   color: var(--bt-bg);
 }
 
-.bt-band-dark .bt-muted {
+.iv-band-dark .iv-muted {
   color: color-mix(in srgb, var(--bt-bg) 82%, var(--bt-ink));
 }
 
-.bt-muted {
+.iv-muted {
   color: var(--bt-muted);
 }
 
@@ -65,7 +65,7 @@
 }
 
 /* Tombol: persegi dengan sudut kecil, seperti label cetak. */
-.bt-btn {
+.iv-btn {
   align-items: center;
   background: transparent;
   border: 1px solid currentColor;
@@ -87,51 +87,51 @@
     color 0.2s;
 }
 
-.bt-btn:hover {
+.iv-btn:hover {
   background: var(--bt-accent);
   border-color: var(--bt-accent);
   color: #fff;
 }
 
-.bt-btn:active {
+.iv-btn:active {
   transform: translateY(1px);
 }
 
-.bt-btn:disabled {
+.iv-btn:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
-.bt-btn--solid {
+.iv-btn--solid {
   background: var(--bt-accent);
   border-color: var(--bt-accent);
   color: #fff;
 }
 
-.bt-btn--solid:hover {
+.iv-btn--solid:hover {
   background: var(--bt-ink);
   border-color: var(--bt-ink);
 }
 
-.bt-band-dark .bt-btn--solid {
+.iv-band-dark .iv-btn--solid {
   background: var(--bt-bg);
   border-color: var(--bt-bg);
   color: var(--bt-ink);
 }
 
-.bt-band-dark .bt-btn--solid:hover {
+.iv-band-dark .iv-btn--solid:hover {
   background: var(--bt-soft);
   border-color: var(--bt-soft);
   color: var(--bt-ink);
 }
 
-.bt-band-dark .bt-btn:hover {
+.iv-band-dark .iv-btn:hover {
   background: var(--bt-soft);
   border-color: var(--bt-soft);
   color: var(--bt-ink);
 }
 
-.bt-textbtn {
+.iv-textbtn {
   background: none;
   border: 0;
   color: inherit;
@@ -144,7 +144,7 @@
   text-underline-offset: 4px;
 }
 
-.bt-textbtn:hover {
+.iv-textbtn:hover {
   text-decoration-thickness: 2px;
 }
 
@@ -356,18 +356,18 @@
 
 /* ---------- Hitung mundur ---------- */
 
-.bt-count {
+.iv-count {
   display: grid;
   gap: 0;
   grid-template-columns: repeat(4, 1fr);
   text-align: center;
 }
 
-.bt-count > div + div {
+.iv-count > div + div {
   border-left: 1px solid color-mix(in srgb, var(--bt-bg) 28%, transparent);
 }
 
-.bt-count-num {
+.iv-count-num {
   display: block;
   font-family: var(--bt-display);
   font-size: 2.9rem;
@@ -483,18 +483,18 @@
   background: var(--bt-soft);
 }
 
-.bt-account {
+.iv-account {
   background: var(--bt-card);
   border: 1px solid var(--bt-line);
   border-radius: 4px;
   padding: 1.25rem;
 }
 
-.bt-account + .bt-account {
+.iv-account + .iv-account {
   margin-top: 0.85rem;
 }
 
-.bt-account-number {
+.iv-account-number {
   font-family: var(--bt-display);
   font-size: 1.9rem;
   font-variant-numeric: lining-nums tabular-nums;
@@ -506,16 +506,16 @@
 
 /* ---------- Buku tamu ---------- */
 
-.bt-wish {
+.iv-wish {
   border-top: 1px solid var(--bt-line);
   padding-block: 1.1rem;
 }
 
-.bt-wish:first-child {
+.iv-wish:first-child {
   border-top: 0;
 }
 
-.bt-wish-name {
+.iv-wish-name {
   font-family: var(--bt-display);
   font-size: 1.35rem;
   font-style: italic;
@@ -588,7 +588,7 @@
 
 /* ---------- Paginasi buku tamu ---------- */
 
-.bt-pager {
+.iv-pager {
   align-items: center;
   display: grid;
   gap: 0.5rem;
@@ -596,7 +596,7 @@
   margin-top: 1rem;
 }
 
-.bt-pager .bt-btn {
+.iv-pager .iv-btn {
   letter-spacing: 0.08em;
   padding-inline: 0.5rem;
 }
@@ -624,4 +624,105 @@
   font-size: 0.8rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+/* ---------- Komponen bersama (iv-*) mengikuti bahasa visual Daun Botani ---------- */
+
+.iv-count-label {
+  color: color-mix(in srgb, var(--bt-bg) 82%, var(--bt-ink));
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.iv-count-done {
+  font-family: var(--bt-display);
+  font-size: 1.9rem;
+  font-style: italic;
+}
+
+.iv-account-bank {
+  color: var(--bt-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.iv-account-holder,
+.iv-wish-text,
+.iv-empty,
+.iv-pager-status {
+  color: var(--bt-muted);
+}
+
+.iv-account-holder {
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.iv-qris {
+  border: 1px solid var(--bt-line);
+  border-radius: 4px;
+}
+
+.bt-gallery .iv-lightbox-trigger img {
+  transition: opacity 0.2s;
+}
+
+.bt-gallery .iv-lightbox-trigger:hover img {
+  opacity: 0.88;
+}
+
+/* ---------- Foto mempelai ---------- */
+
+.bt-arch-photo {
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 2px 2px;
+  overflow: hidden;
+}
+
+.bt-arch-photo img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* ---------- Statistik RSVP ---------- */
+
+.bt-stats {
+  border-block: 1px solid var(--bt-line);
+  display: grid;
+  gap: 0;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 1.5rem;
+  padding-block: 1rem;
+  text-align: center;
+}
+
+.bt-stats > div + div {
+  border-left: 1px solid var(--bt-line);
+}
+
+.bt-stats dt {
+  color: var(--bt-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  order: 2;
+  text-transform: uppercase;
+}
+
+.bt-stats dd {
+  color: var(--bt-accent);
+  font-family: var(--bt-display);
+  font-size: 2.4rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.bt-stats > div {
+  display: flex;
+  flex-direction: column;
 }

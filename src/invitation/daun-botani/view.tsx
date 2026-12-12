@@ -1,92 +1,79 @@
 import type { CSSProperties, ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
-import type { PublicInvitationData } from "@/features/invitation/queries";
-import { visibleSections } from "@/features/invitation/schema";
 import { formatClock } from "@/lib/dates";
 import { hasWatermark } from "@/lib/entitlements";
-import type { InvitationTemplate } from "../templates";
+import { Countdown } from "../shared/countdown";
+import { GateContent, GateCover, GateOpenButton, InvitationGate } from "../shared/gate";
+import { GiftToggle } from "../shared/gift";
+import { Guestbook } from "../shared/guestbook";
+import { LightboxGroup, LightboxTrigger } from "../shared/lightbox";
+import {
+  dateParts,
+  firstSessionStart,
+  formatLongDate,
+  galleryColumns,
+  initialOf,
+  musicTrackOf,
+  orderedSections,
+} from "../shared/prepare";
+import type { TemplateViewProps } from "../shared/types";
 import "./botani.css";
-import { Countdown } from "./countdown";
 import { botaniBody, botaniDisplay } from "./fonts";
-import { GiftToggle } from "./gift";
-import { Guestbook } from "./guestbook";
 import { ArchFrame, Sprig, SprigDivider } from "./ornaments";
-import { InvitationShell } from "./shell";
 
-function initialOf(name: string): string {
-  return Array.from(name.trim())[0]?.toUpperCase() ?? "";
-}
-
-/** `date_start` datang sebagai tanggal ISO (YYYY-MM-DD); tamu membacanya sebagai "12 Juni 2027". */
-function formatLongDate(value: string | null, timezone: string): string | null {
-  if (!value) return null;
-  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00Z` : value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("id-ID", {
-    timeZone: timezone,
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
-}
-
-function dateParts(iso: string, timezone: string) {
-  const date = new Date(iso);
-  const pick = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("id-ID", { timeZone: timezone, ...options }).format(date);
-  return {
-    day: pick({ day: "numeric" }),
-    month: pick({ month: "long" }),
-    year: pick({ year: "numeric" }),
-    weekday: pick({ weekday: "long" }),
-  };
+function Portrait({
+  name,
+  initial,
+  photoUrl,
+  alt,
+}: {
+  name: string;
+  initial: string;
+  photoUrl: string;
+  alt: string;
+}) {
+  if (!photoUrl) return <ArchFrame initial={initial} className="bt-arch" />;
+  return (
+    <div className="bt-arch bt-arch-photo" data-name={name}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={photoUrl} alt={alt} width={480} height={600} loading="lazy" />
+    </div>
+  );
 }
 
 /**
- * Layout Daun Botani: satu kolom ala cetakan, pembuka bergaya cover, ritme bagian berganti
- * (pita gelap, kartu, teks lepas) dan gerak halus saat gulir. Model data sama dengan renderer lain.
+ * Layout Daun Botani: satu kolom ala cetakan, cover pembuka, ritme bagian yang berganti
+ * (pita gelap, kartu, teks lepas) dan gerak halus saat gulir. Model data, urutan dan
+ * visibilitas blok editor, serta override tema pemilik sama dengan template lain.
  */
-export async function BotaniView({
+async function DaunBotaniView({
   invitation,
   template,
   guestName,
   guestSlot,
   isPreview,
-}: {
-  invitation: PublicInvitationData;
-  template: InvitationTemplate;
-  guestName: string | null;
-  guestSlot?: ReactNode;
-  isPreview: boolean;
-}) {
+}: TemplateViewProps) {
   const t = await getTranslations("publicInvitation");
   const showWatermark = hasWatermark(invitation.entitlements);
-
-  const musicSection = invitation.sections.find(
-    (section) => section.type === "music" && section.visible,
-  );
-  const trackKey =
-    musicSection && musicSection.type === "music" ? musicSection.data.trackKey : "none";
-
+  const trackKey = musicTrackOf(invitation.sections);
   const dateLabel = formatLongDate(invitation.dateStart, invitation.timezone);
-  const firstSessionStart =
-    invitation.sessions.find((session) => session.startsAt)?.startsAt ?? null;
+  const countdownTarget = firstSessionStart(invitation.sessions);
 
   const style = {
     "--bt-bg": template.pageBg,
     "--bt-card": template.cardBg,
     "--bt-ink": template.textPrimary,
-    "--bt-muted": template.textMuted,
+    "--iv-muted": template.textMuted,
     "--bt-accent": template.accent,
     "--bt-soft": template.accentSoft,
     "--bt-line": template.border,
   } as CSSProperties;
 
-  const sections = visibleSections(invitation.sections).filter(
-    (section) => section.type !== "music",
-  );
+  const sections = orderedSections(invitation.sections);
   const messagesIndex = sections.findIndex((section) => section.type === "messages");
+  const stats = invitation.rsvpStats;
+  const hasStats = stats !== null && stats.attendingGuests + stats.declinedGuests > 0;
 
   const nodes: ReactNode[] = [];
   sections.forEach((section, index) => {
@@ -104,7 +91,7 @@ export async function BotaniView({
           ? section.data.headline
           : null;
       nodes.push(
-        <header key={section.id} className="bt-hero bt-band-dark">
+        <header key={section.id} className="bt-hero iv-band-dark">
           {section.data.coverImageUrl ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -122,7 +109,7 @@ export async function BotaniView({
           <Sprig className="bt-hero-sprig -top-2 -left-8" />
           <Sprig mirrored className="bt-hero-sprig -right-8 top-24" />
           <div className="bt-hero-inner">
-            <p className="bt-label bt-muted">{t("weddingOf")}</p>
+            <p className="iv-label iv-muted">{t("weddingOf")}</p>
             <h1 className="bt-names bt-display">
               <span>{invitation.partnerAName}</span> <span className="bt-amp">&amp;</span>{" "}
               <span>{invitation.partnerBName}</span>
@@ -130,26 +117,26 @@ export async function BotaniView({
             <div>
               {dateLabel ? <p className="text-lg">{dateLabel}</p> : null}
               {customHeadline ? (
-                <p className="bt-display bt-muted mt-1 text-xl italic">{customHeadline}</p>
+                <p className="bt-display iv-muted mt-1 text-xl italic">{customHeadline}</p>
               ) : null}
               {section.data.subheadline ? (
-                <p className="bt-muted mt-3 max-w-sm">{section.data.subheadline}</p>
+                <p className="iv-muted mt-3 max-w-sm">{section.data.subheadline}</p>
               ) : null}
             </div>
-            <p className="bt-scroll-cue bt-label bt-muted">{t("scrollHint")}</p>
+            <p className="bt-scroll-cue iv-label iv-muted">{t("scrollHint")}</p>
           </div>
         </header>,
       );
-      if (firstSessionStart) {
+      if (countdownTarget) {
         nodes.push(
           <section
             key="countdown"
-            className="bt-section bt-band-dark bt-rise"
+            className="bt-section iv-band-dark bt-rise"
             style={{ paddingBlock: "3rem" }}
           >
-            <h2 className="bt-label bt-muted mb-5 text-center">{t("countdownTitle")}</h2>
+            <h2 className="iv-label iv-muted mb-5 text-center">{t("countdownTitle")}</h2>
             <Countdown
-              targetIso={firstSessionStart}
+              targetIso={countdownTarget}
               labels={{
                 days: t("countdownDays"),
                 hours: t("countdownHours"),
@@ -180,14 +167,29 @@ export async function BotaniView({
             <SprigDivider className="mx-auto mb-12 w-44 text-(--bt-accent)" />
           </div>
           {[
-            { name: nameA, parents: section.data.partnerAParents, initial: initialOf(nameA) },
-            { name: nameB, parents: section.data.partnerBParents, initial: initialOf(nameB) },
+            {
+              name: nameA,
+              parents: section.data.partnerAParents,
+              initial: initialOf(nameA),
+              photoUrl: section.data.partnerAPhotoUrl,
+            },
+            {
+              name: nameB,
+              parents: section.data.partnerBParents,
+              initial: initialOf(nameB),
+              photoUrl: section.data.partnerBPhotoUrl,
+            },
           ].map((partner) => (
             <div key={partner.name} className="bt-partner bt-rise">
-              <ArchFrame initial={partner.initial} className="bt-arch" />
+              <Portrait
+                name={partner.name}
+                initial={partner.initial}
+                photoUrl={partner.photoUrl}
+                alt={t("partnerPhotoAlt", { name: partner.name })}
+              />
               <div>
                 <h2 className="bt-partner-name bt-display">{partner.name}</h2>
-                {partner.parents ? <p className="bt-muted mt-2">{partner.parents}</p> : null}
+                {partner.parents ? <p className="iv-muted mt-2">{partner.parents}</p> : null}
               </div>
             </div>
           ))}
@@ -217,7 +219,7 @@ export async function BotaniView({
         <section key={section.id} className="bt-section">
           <div className="bt-rise mb-8">
             <h2 className="bt-h2 bt-display">{section.data.title}</h2>
-            {section.data.intro ? <p className="bt-muted mt-2">{section.data.intro}</p> : null}
+            {section.data.intro ? <p className="iv-muted mt-2">{section.data.intro}</p> : null}
           </div>
           {invitation.sessions.map((session) => {
             const parts = session.startsAt
@@ -234,9 +236,9 @@ export async function BotaniView({
                 <div className="bt-event-date" aria-hidden={parts ? undefined : true}>
                   {parts ? (
                     <>
-                      <span className="bt-label text-[0.65rem]">{parts.weekday}</span>
+                      <span className="iv-label text-[0.65rem]">{parts.weekday}</span>
                       <span className="bt-event-day">{parts.day}</span>
-                      <span className="bt-label text-[0.65rem]">
+                      <span className="iv-label text-[0.65rem]">
                         {parts.month} {parts.year}
                       </span>
                     </>
@@ -251,14 +253,14 @@ export async function BotaniView({
                   ) : null}
                   {session.venueName ? <p className="font-medium">{session.venueName}</p> : null}
                   {session.venueAddress ? (
-                    <p className="bt-muted text-sm">{session.venueAddress}</p>
+                    <p className="iv-muted text-sm">{session.venueAddress}</p>
                   ) : null}
                   {session.mapsUrl ? (
                     <a
                       href={session.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bt-btn mt-3 self-start"
+                      className="iv-btn mt-3 self-start"
                     >
                       {t("openMaps")}
                     </a>
@@ -273,36 +275,46 @@ export async function BotaniView({
     }
 
     if (section.type === "gallery" && section.data.imageUrls.length > 0) {
-      const shapes = ["tall", "square", "portrait"] as const;
-      const columns: { url: string; shape: (typeof shapes)[number]; n: number }[][] = [[], []];
-      section.data.imageUrls.forEach((url, i) => {
-        columns[i % 2]!.push({
-          url,
-          shape: shapes[(i + Math.floor(i / 2)) % shapes.length]!,
-          n: i + 1,
-        });
-      });
+      const columns = galleryColumns(section.data.imageUrls);
+      const lightboxImages = section.data.imageUrls.map((url, i) => ({
+        url,
+        alt: `${section.data.title} ${i + 1}`,
+      }));
       nodes.push(
         <section key={section.id} className="bt-section" style={{ background: "var(--bt-card)" }}>
           <h2 className="bt-h2 bt-display bt-rise mb-8 text-center">{section.data.title}</h2>
-          <div className="bt-gallery bt-rise">
-            {columns.map((column, colIndex) => (
-              <div key={colIndex}>
-                {column.map((item) => (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    key={item.n}
-                    src={item.url}
-                    alt={`${section.data.title} ${item.n}`}
-                    width={600}
-                    height={800}
-                    loading="lazy"
-                    data-shape={item.shape}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
+          <LightboxGroup
+            images={lightboxImages}
+            labels={{
+              close: t("lightboxClose"),
+              prev: t("lightboxPrev"),
+              next: t("lightboxNext"),
+            }}
+          >
+            <div className="bt-gallery bt-rise">
+              {columns.map((column, colIndex) => (
+                <div key={colIndex}>
+                  {column.map((item) => (
+                    <LightboxTrigger
+                      key={item.n}
+                      index={item.n - 1}
+                      label={t("lightboxOpen", { n: item.n })}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.url}
+                        alt={`${section.data.title} ${item.n}`}
+                        width={600}
+                        height={800}
+                        loading="lazy"
+                        data-shape={item.shape}
+                      />
+                    </LightboxTrigger>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </LightboxGroup>
         </section>,
       );
       return;
@@ -318,7 +330,7 @@ export async function BotaniView({
             <SprigDivider className="mx-auto mb-6 w-36 text-(--bt-accent)" />
             <h2 className="bt-h2 bt-display">{section.data.title}</h2>
             {section.data.note ? (
-              <p className="bt-muted mx-auto mt-3 mb-8 max-w-sm">{section.data.note}</p>
+              <p className="iv-muted mx-auto mt-3 mb-8 max-w-sm">{section.data.note}</p>
             ) : null}
           </div>
           <GiftToggle
@@ -343,6 +355,22 @@ export async function BotaniView({
       nodes.push(
         <section key={section.id} className="bt-section">
           <h2 className="bt-h2 bt-display bt-rise mb-6">{section.data.title}</h2>
+          {hasStats ? (
+            <dl className="bt-stats bt-rise" aria-label={t("statsTitle")}>
+              <div>
+                <dt>{t("statsAttending")}</dt>
+                <dd>{stats.attendingGuests}</dd>
+              </div>
+              <div>
+                <dt>{t("statsPax")}</dt>
+                <dd>{stats.attendingPax}</dd>
+              </div>
+              <div>
+                <dt>{t("statsDeclined")}</dt>
+                <dd>{stats.declinedGuests}</dd>
+              </div>
+            </dl>
+          ) : null}
           <Guestbook
             messages={invitation.messages.map((message) => ({
               id: message.id,
@@ -370,6 +398,7 @@ export async function BotaniView({
   }
 
   const Container = isPreview ? "div" : "main";
+  const names = `${invitation.partnerAName} & ${invitation.partnerBName}`;
 
   return (
     <div
@@ -377,43 +406,64 @@ export async function BotaniView({
       data-heading={template.fontClass === "font-sans" ? "sans" : "serif"}
       style={style}
     >
-      <InvitationShell
-        names={`${invitation.partnerAName} & ${invitation.partnerBName}`}
-        dateLabel={dateLabel}
-        guestName={guestName}
+      <InvitationGate
+        className="bt-col"
         trackKey={trackKey}
         accent={template.accent}
         startOpen={isPreview}
-        labels={{
-          weddingOf: t("weddingOf"),
-          greetingPrefix: t("greetingPrefix"),
-          open: t("openInvitation"),
-          openWithoutMusic: t("openWithoutMusic"),
-          musicNote: t("coverMusicNote"),
-          musicPlay: t("musicPlay"),
-          musicMute: t("musicMute"),
-        }}
+        musicPlayLabel={t("musicPlay")}
+        musicMuteLabel={t("musicMute")}
       >
-        <Container>
-          {isPreview ? (
-            <p className="bt-label bg-(--bt-soft) px-4 py-2.5 text-center text-(--bt-accent)">
-              {t("previewBanner")}
-            </p>
+        <GateCover className="bt-cover iv-band-dark" ariaLabel={t("weddingOf")}>
+          <Sprig className="absolute -top-4 -left-6 w-44 opacity-45" />
+          <Sprig mirrored className="absolute -right-6 -bottom-4 w-44 rotate-180 opacity-45" />
+          <p className="iv-label iv-muted relative">{t("weddingOf")}</p>
+          <p className="bt-cover-names bt-display relative">{names}</p>
+          {dateLabel ? <p className="iv-muted relative text-base">{dateLabel}</p> : null}
+          {guestName ? (
+            <div className="bt-cover-guest relative">
+              <span className="iv-muted text-sm">{t("greetingPrefix")}</span>
+              <strong>{guestName}</strong>
+            </div>
+          ) : (
+            <div className="h-8" />
+          )}
+          <GateOpenButton withMusic autoFocus className="iv-btn iv-btn--solid relative">
+            {t("openInvitation")}
+          </GateOpenButton>
+          {trackKey !== "none" ? (
+            <div className="relative mt-3 flex flex-col items-center">
+              <GateOpenButton withMusic={false} className="iv-textbtn">
+                {t("openWithoutMusic")}
+              </GateOpenButton>
+              <p className="iv-muted mt-1 max-w-64 text-xs">{t("coverMusicNote")}</p>
+            </div>
           ) : null}
-          {nodes}
-          <section className="bt-section bt-band-dark bt-rise text-center">
-            <SprigDivider className="mx-auto mb-6 w-40 text-(--bt-soft)" />
-            <h2 className="bt-h2 bt-display">{t("closingTitle")}</h2>
-            <p className="bt-muted mx-auto mt-3 max-w-xs">{t("closingBody")}</p>
-            <p className="bt-display mt-8 text-3xl italic">
-              {invitation.partnerAName} &amp; {invitation.partnerBName}
-            </p>
-            {showWatermark ? (
-              <p className="bt-muted mt-10 text-xs">{t("watermark", { brand: brand.name })}</p>
+        </GateCover>
+
+        <GateContent>
+          <Container>
+            {isPreview ? (
+              <p className="iv-label bg-(--bt-soft) px-4 py-2.5 text-center text-(--bt-accent)">
+                {t("previewBanner")}
+              </p>
             ) : null}
-          </section>
-        </Container>
-      </InvitationShell>
+            {nodes}
+            <section className="bt-section iv-band-dark bt-rise text-center">
+              <SprigDivider className="mx-auto mb-6 w-40 text-(--bt-soft)" />
+              <h2 className="bt-h2 bt-display">{t("closingTitle")}</h2>
+              <p className="iv-muted mx-auto mt-3 max-w-xs">{t("closingBody")}</p>
+              <p className="bt-display mt-8 text-3xl italic">
+                {invitation.partnerAName} &amp; {invitation.partnerBName}
+              </p>
+              {showWatermark ? (
+                <p className="iv-muted mt-10 text-xs">{t("watermark", { brand: brand.name })}</p>
+              ) : null}
+            </section>
+          </Container>
+        </GateContent>
+      </InvitationGate>
     </div>
   );
 }
+export default DaunBotaniView;

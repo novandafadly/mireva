@@ -124,6 +124,7 @@ const BOTANI_INVITATION = {
         partnerAParents: "Putri dari Bapak Hendra & Ibu Sari",
         partnerBFullName: "Dimas Pratama",
         partnerBParents: "Putra dari Bapak Agus & Ibu Dewi",
+        partnerAPhotoUrl: PLACEHOLDER_PHOTO(20),
         quote:
           "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan dari jenismu sendiri.",
       },
@@ -176,6 +177,21 @@ const BOTANI_INVITATION = {
     },
     { id: "music-1", type: "music", visible: true, data: { trackKey: "gamelan-lembut" } },
     { id: "messages-1", type: "messages", visible: true, data: { title: "Ucapan & Doa" } },
+  ],
+};
+
+/** Variasi untuk menguji editor (urutan dan visibilitas blok) dan override tema pemilik. */
+const BOTANI_CUSTOM_INVITATION = {
+  ...BOTANI_INVITATION,
+  slug: "rina-dimas-botani-kustom",
+  theme: { accent: "#7a2832", accentSoft: "#f3e4e5", pageBg: "#faf4ee", font: "sans" },
+  sections: [
+    BOTANI_INVITATION.sections[0],
+    BOTANI_INVITATION.sections[3],
+    BOTANI_INVITATION.sections[1],
+    { ...BOTANI_INVITATION.sections[2], visible: false },
+    BOTANI_INVITATION.sections[4],
+    BOTANI_INVITATION.sections[7],
   ],
 };
 
@@ -373,7 +389,9 @@ const server = http.createServer(async (req, res) => {
         ? DEMO_INVITATION
         : slugParam === "eq.rina-dimas-botani"
           ? BOTANI_INVITATION
-          : null;
+          : slugParam === "eq.rina-dimas-botani-kustom"
+            ? BOTANI_CUSTOM_INVITATION
+            : null;
     sendMaybeSingle(res, req, match);
     return;
   }
