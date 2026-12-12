@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
+import { AssistantPanel } from "@/features/assistant/assistant-panel";
 import { signOut } from "@/features/auth/actions";
 import { BottomNav, SidebarNav, type NavItem } from "@/features/weddings/wedding-nav";
 
@@ -175,6 +176,7 @@ export default async function WeddingLayout({
       <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-4 md:px-10 md:py-8">
         {children}
       </main>
+      <AssistantPanel weddingId={weddingId} />
       <BottomNav items={bottomItems} label={t("label")} />
     </div>
   );
