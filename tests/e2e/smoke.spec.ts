@@ -114,3 +114,29 @@ test.describe("Alur 3: Check-in Crew PWA & Mode Gladi", () => {
     await expectNoSeriousA11yIssues(page);
   });
 });
+
+test.describe("Alur 4: Album tamu publik (/u/[slug]/album)", () => {
+  test("halaman album lulus axe, persetujuan tidak tercentang bawaan, dan unggah terkunci sampai setuju", async ({
+    page,
+  }) => {
+    const res = await page.goto("/u/rina-dimas-demo/album");
+    expect(res?.status()).toBe(200);
+    expect(res?.headers()["x-robots-tag"]).toContain("noindex");
+
+    await expect(page.locator("h1")).toContainText("Rina & Dimas");
+    const consent = page.locator('input[type="checkbox"]');
+    await expect(consent).not.toBeChecked();
+    await expect(page.locator('form button[type="submit"]')).toBeDisabled();
+
+    await consent.check();
+    await expect(page.locator('form button[type="submit"]')).toBeEnabled();
+    await expectNoSeriousA11yIssues(page);
+  });
+
+  test("slug yang tidak ada tidak menampilkan form unggah", async ({ page }) => {
+    // Streaming (PPR) sudah mengirim status 200 sebelum notFound(), jadi yang dicek adalah isinya.
+    await page.goto("/u/tidak-ada-slug/album");
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    await expect(page.locator('input[type="checkbox"]')).toHaveCount(0);
+  });
+});
