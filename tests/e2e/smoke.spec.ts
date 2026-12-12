@@ -58,6 +58,7 @@ test.describe("Alur 2: Undangan Publik & RSVP Tamu (/u/[slug])", () => {
     expect(res?.headers()["referrer-policy"]).toBe("no-referrer");
     expect(res?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
 
+    await page.getByRole("button", { name: "Buka Undangan" }).click();
     await expect(page.locator("h1")).toContainText("Rina & Dimas");
     await expect(page.locator('button[type="submit"]')).toHaveCount(0);
     await expectNoSeriousA11yIssues(page);
@@ -65,7 +66,8 @@ test.describe("Alur 2: Undangan Publik & RSVP Tamu (/u/[slug])", () => {
 
   test("tamu dengan ?to= mengirim RSVP dan menerima QR check-in", async ({ page, request }) => {
     await page.goto("/u/rina-dimas-demo?to=demo_guest_invite_token_2026");
-    await expect(page.getByText("Tamu Demo")).toBeVisible();
+    await page.getByRole("button", { name: "Buka Undangan" }).click();
+    await expect(page.getByRole("heading", { name: "Tamu Demo" })).toBeVisible();
 
     const submitButton = page.locator('form button[type="submit"]');
     await expect(submitButton).toBeVisible();

@@ -3,6 +3,18 @@ import { expect, test, type Page } from "@playwright/test";
 
 const KEYS = ["kertas-klasik", "senja-terakota", "minimalis-modern", "adat-anggun"] as const;
 
+/** Tunggu transisi waktu selesai (animasi gulir tidak ikut), supaya axe tidak membaca warna di tengah fade. */
+async function settleAnimations(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.timeline instanceof DocumentTimeline)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 async function expectNoSeriousA11yIssues(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
   const blocking = results.violations.filter(
@@ -70,6 +82,7 @@ for (const key of KEYS) {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
+      await settleAnimations(page);
       await expectNoSeriousA11yIssues(page);
     });
 

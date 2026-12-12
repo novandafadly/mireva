@@ -127,9 +127,7 @@ async function KertasKlasikView({
             <p className="kk-label kk-muted">{t("weddingOf")}</p>
             <Monogram a={initialA} b={initialB} className="kk-seal" />
             <h1 className="kk-names kk-display">
-              <span>{nameA}</span>
-              <span className="kk-amp">&amp;</span>
-              <span>{nameB}</span>
+              <span>{nameA}</span> <span className="kk-amp">&amp;</span> <span>{nameB}</span>
             </h1>
             {dateLabel ? <p className="kk-date kk-display">{dateLabel}</p> : null}
             {customHeadline ? <p className="kk-headline">{customHeadline}</p> : null}
@@ -414,9 +412,7 @@ async function KertasKlasikView({
             <p className="kk-label kk-muted">{t("weddingOf")}</p>
             <Monogram a={initialA} b={initialB} className="kk-seal kk-seal--cover" />
             <p className="kk-names kk-display">
-              <span>{nameA}</span>
-              <span className="kk-amp">&amp;</span>
-              <span>{nameB}</span>
+              <span>{nameA}</span> <span className="kk-amp">&amp;</span> <span>{nameB}</span>
             </p>
             {dateLabel ? <p className="kk-date kk-display">{dateLabel}</p> : null}
             {guestName ? (

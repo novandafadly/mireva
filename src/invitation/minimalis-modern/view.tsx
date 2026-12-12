@@ -329,22 +329,22 @@ async function MinimalisModernView({
               {columns.map((column, colIndex) => (
                 <div key={colIndex}>
                   {column.map((item) => (
-                    <LightboxTrigger
-                      key={item.n}
-                      index={item.n - 1}
-                      label={t("lightboxOpen", { n: item.n })}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.url}
-                        alt={`${section.data.title} ${item.n}`}
-                        width={600}
-                        height={800}
-                        loading="lazy"
-                        data-shape={item.shape}
-                      />
-                      <span className="mm-cap">{String(item.n).padStart(2, "0")}</span>
-                    </LightboxTrigger>
+                    <div key={item.n} className="mm-fig">
+                      <LightboxTrigger index={item.n - 1} label={t("lightboxOpen", { n: item.n })}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.url}
+                          alt={`${section.data.title} ${item.n}`}
+                          width={600}
+                          height={800}
+                          loading="lazy"
+                          data-shape={item.shape}
+                        />
+                      </LightboxTrigger>
+                      <span className="mm-cap" aria-hidden="true">
+                        {String(item.n).padStart(2, "0")}
+                      </span>
+                    </div>
                   ))}
                 </div>
               ))}
