@@ -66,6 +66,18 @@ export default async function WeddingLayout({
       group: t("groups.plan"),
     },
     {
+      key: "seserahan",
+      href: `${base}/seserahan`,
+      label: t("seserahan"),
+      group: t("groups.plan"),
+    },
+    {
+      key: "uniforms",
+      href: `${base}/seragam`,
+      label: t("uniforms"),
+      group: t("groups.plan"),
+    },
+    {
       key: "eventDay",
       href: `${base}/hari-h`,
       label: t("eventDay"),

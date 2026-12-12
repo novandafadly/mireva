@@ -185,7 +185,8 @@
       "guests": "Tamu",
       "invitation": "Undangan",
       "event_day": "Hari H",
-      "moodboard": "Moodboard"
+      "moodboard": "Moodboard",
+      "seserahan": "Seserahan dan seragam"
     },
     "levels": {
       "none": "Tanpa akses",
@@ -266,7 +267,9 @@
     "payments": "Pembayaran",
     "account": "Akun",
     "menu": "Navigasi utama",
-    "moodboard": "Moodboard"
+    "moodboard": "Moodboard",
+    "seserahan": "Seserahan",
+    "uniforms": "Seragam"
   },
   "dashboard": {
     "title": "Dasbor",
@@ -1254,6 +1257,72 @@
       "upload": "Unggahan gagal. Coba lagi.",
       "type": "Hanya JPG, PNG, atau WebP.",
       "tooLarge": "Gambar terlalu besar."
+    }
+  },
+  "seserahan": {
+    "title": "Seserahan",
+    "lead": "Catat barang seserahan, status persiapannya, dan tautkan ke anggaran.",
+    "name": "Nama barang",
+    "quantity": "Jumlah",
+    "amount": "Perkiraan harga (Rp)",
+    "add": "Tambah",
+    "empty": "Belum ada seserahan.",
+    "total": "Total perkiraan",
+    "status": "Status",
+    "statuses": {
+      "planned": "Direncanakan",
+      "bought": "Sudah dibeli",
+      "packed": "Sudah dikemas",
+      "handed": "Sudah diserahkan"
+    },
+    "budgetLink": "Tautan anggaran",
+    "noBudgetLink": "Tanpa tautan anggaran",
+    "linkedHidden": "Tertaut ke anggaran yang tidak Anda lihat",
+    "photo": "Unggah foto",
+    "delete": "Hapus",
+    "confirmDelete": "Hapus item ini?",
+    "viewOnly": "Anda hanya dapat melihat seserahan.",
+    "noAccess": "Anda tidak memiliki izin melihat seserahan.",
+    "errors": {
+      "invalidInput": "Periksa lagi isian Anda (batas 200 item seserahan dan 300 orang seragam).",
+      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "needsBudgetEdit": "Menautkan ke anggaran juga butuh izin edit Anggaran.",
+      "limitReached": "Batas jumlah data tercapai.",
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "upload": "Unggahan gagal. Coba lagi.",
+      "type": "Hanya JPG, PNG, atau WebP.",
+      "tooLarge": "Foto terlalu besar (maksimal 5 MB)."
+    }
+  },
+  "uniforms": {
+    "title": "Seragam",
+    "lead": "Daftar orang yang berseragam: ukuran, warna, dan status pengerjaan.",
+    "name": "Nama",
+    "role": "Peran",
+    "size": "Ukuran",
+    "color": "Warna",
+    "add": "Tambah",
+    "empty": "Belum ada data seragam.",
+    "status": "Status",
+    "statuses": {
+      "pending": "Belum diukur",
+      "measured": "Sudah diukur",
+      "ready": "Siap",
+      "delivered": "Sudah diserahkan"
+    },
+    "delete": "Hapus",
+    "confirmDelete": "Hapus orang ini?",
+    "viewOnly": "Anda hanya dapat melihat seragam.",
+    "noAccess": "Anda tidak memiliki izin melihat seragam.",
+    "errors": {
+      "invalidInput": "Periksa lagi isian Anda (batas 200 item seserahan dan 300 orang seragam).",
+      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "needsBudgetEdit": "Menautkan ke anggaran juga butuh izin edit Anggaran.",
+      "limitReached": "Batas jumlah data tercapai.",
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "upload": "Unggahan gagal. Coba lagi.",
+      "type": "Hanya JPG, PNG, atau WebP.",
+      "tooLarge": "Foto terlalu besar (maksimal 5 MB)."
     }
   }
 }

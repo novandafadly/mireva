@@ -1019,6 +1019,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"seserahan_items": {
+                  Row: {
+                    "budget_item_id": string | null,"created_at": string,"estimated_amount": number,"id": string,"name": string,"notes": string,"photo_path": string | null,"quantity": number,"sort_order": number,"status": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "budget_item_id"?: string | null,"created_at"?: string,"estimated_amount"?: number,"id"?: string,"name": string,"notes"?: string,"photo_path"?: string | null,"quantity"?: number,"sort_order"?: number,"status"?: string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "budget_item_id"?: string | null,"created_at"?: string,"estimated_amount"?: number,"id"?: string,"name"?: string,"notes"?: string,"photo_path"?: string | null,"quantity"?: number,"sort_order"?: number,"status"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "seserahan_items_budget_fkey"
+      columns: ["budget_item_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "budget_items"
+      referencedColumns: ["id","wedding_id"]
+    },{
+      foreignKeyName: "seserahan_items_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"uniform_people": {
+                  Row: {
+                    "color": string,"created_at": string,"id": string,"name": string,"notes": string,"role": string,"size": string,"sort_order": number,"status": string,"updated_at": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: string,"created_at"?: string,"id"?: string,"name": string,"notes"?: string,"role"?: string,"size"?: string,"sort_order"?: number,"status"?: string,"updated_at"?: string,"wedding_id": string
+                  }
+                  Update: {
+                    "color"?: string,"created_at"?: string,"id"?: string,"name"?: string,"notes"?: string,"role"?: string,"size"?: string,"sort_order"?: number,"status"?: string,"updated_at"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "uniform_people_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"vendor_offers": {
                   Row: {
                     "created_at": string,"id": string,"inclusions": string,"is_selected": boolean,"notes": string,"package_name": string,"price": number,"updated_at": string,"vendor_id": string,"wedding_id": string

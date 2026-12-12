@@ -12,8 +12,10 @@ import {
   LayoutDashboard,
   ListChecks,
   Mail,
+  Package,
   QrCode,
   Settings,
+  Shirt,
   Store,
   UserCheck,
   Users,
@@ -35,6 +37,8 @@ export type NavKey =
   | "invitation"
   | "registry"
   | "moodboard"
+  | "seserahan"
+  | "uniforms"
   | "eventDay"
   | "settings"
   | "members";
@@ -52,6 +56,8 @@ const ICONS: Record<NavKey, LucideIcon> = {
   invitation: Mail,
   registry: Gift,
   moodboard: Images,
+  seserahan: Package,
+  uniforms: Shirt,
   eventDay: QrCode,
   settings: Settings,
   members: Users,
