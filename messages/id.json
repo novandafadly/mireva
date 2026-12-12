@@ -1020,7 +1020,9 @@
       "orderTitle": "Urutan blok",
       "orderHint": "Gunakan tombol panah untuk memindahkan blok. Blok yang tidak dicentang tidak tampil ke tamu.",
       "moveUp": "Pindahkan {name} ke atas",
-      "moveDown": "Pindahkan {name} ke bawah"
+      "moveDown": "Pindahkan {name} ke bawah",
+      "partnerAPhotoUrl": "URL foto mempelai pertama (https://...)",
+      "partnerBPhotoUrl": "URL foto mempelai kedua (https://...)"
     },
     "moderation": {
       "title": "Moderasi ucapan tamu",
@@ -1101,7 +1103,16 @@
     "guestbookNext": "Berikutnya",
     "guestbookPage": "Halaman {page} dari {total}",
     "closingTitle": "Terima kasih",
-    "closingBody": "Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami."
+    "closingBody": "Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami.",
+    "statsTitle": "Konfirmasi kehadiran",
+    "statsAttending": "Tamu hadir",
+    "statsPax": "Total orang",
+    "statsDeclined": "Berhalangan",
+    "lightboxClose": "Tutup foto",
+    "lightboxPrev": "Foto sebelumnya",
+    "lightboxNext": "Foto berikutnya",
+    "lightboxOpen": "Perbesar foto {n}",
+    "partnerPhotoAlt": "Foto {name}"
   },
   "eventDay": {
     "title": "Check-in Hari H",

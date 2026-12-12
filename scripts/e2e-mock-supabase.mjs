@@ -328,6 +328,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "POST" && pathname === "/rest/v1/rpc/rpc_public_rsvp_stats") {
+    sendJson(res, 200, [{ attending_guests: 3, attending_pax: 5, declined_guests: 1 }]);
+    return;
+  }
+
   if (req.method === "POST" && pathname === "/rest/v1/rpc/rpc_public_album") {
     sendJson(res, 200, []);
     return;

@@ -68,6 +68,8 @@ export const coupleDataSchema = z.object({
   partnerAParents: z.string().trim().max(200).default(""),
   partnerBFullName: z.string().trim().max(120).default(""),
   partnerBParents: z.string().trim().max(200).default(""),
+  partnerAPhotoUrl: optionalHttpUrl.default(""),
+  partnerBPhotoUrl: optionalHttpUrl.default(""),
   quote: z.string().trim().max(500).default(""),
 });
 
@@ -270,6 +272,8 @@ export function defaultInvitationSections(
         partnerAParents: "",
         partnerBFullName: partnerBName,
         partnerBParents: "",
+        partnerAPhotoUrl: "",
+        partnerBPhotoUrl: "",
         quote: "",
       },
     },

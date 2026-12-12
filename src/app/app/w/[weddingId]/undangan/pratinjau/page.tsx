@@ -57,6 +57,7 @@ export default async function InvitationPreviewPage({
             sections: data.sections,
             sessions: data.sessions,
             messages: data.messages.filter((m) => !m.isHidden),
+            rsvpStats: null,
             entitlements: data.entitlements,
           }}
         />

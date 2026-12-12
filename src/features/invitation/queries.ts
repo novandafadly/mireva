@@ -30,6 +30,13 @@ export type PublicGuestMessage = {
   createdAt: string;
 };
 
+/** Agregat RSVP untuk buku tamu; tidak memuat nama atau data per tamu. */
+export type PublicRsvpStats = {
+  attendingGuests: number;
+  attendingPax: number;
+  declinedGuests: number;
+};
+
 export type PublicInvitationData = {
   weddingId: string;
   slug: string;
@@ -44,6 +51,7 @@ export type PublicInvitationData = {
   sections: InvitationSection[];
   sessions: PublicEventSession[];
   messages: PublicGuestMessage[];
+  rsvpStats: PublicRsvpStats | null;
   /** Tema dari moodboard; divalidasi oleh `applyThemeOverride`. */
   theme: unknown;
   /** Hanya diteruskan ke `hasWatermark()` di `src/lib/entitlements.ts`. */
@@ -117,7 +125,7 @@ export async function getCachedPublicInvitation(
   if (!wedding || wedding.status !== "active") return null;
 
   const weddingId = inv.wedding_id as string;
-  const [sessionsRes, messagesRes] = await Promise.all([
+  const [sessionsRes, messagesRes, statsRes] = await Promise.all([
     supabase
       .from("event_sessions")
       .select("id, kind, name, starts_at, ends_at, venue_name, venue_address, maps_url")
@@ -130,7 +138,9 @@ export async function getCachedPublicInvitation(
       .eq("is_hidden", false)
       .order("created_at", { ascending: false })
       .limit(50),
+    supabase.rpc("rpc_public_rsvp_stats", { p_slug: normalizedSlug }),
   ]);
+  const statsRow = Array.isArray(statsRes.data) ? statsRes.data[0] : null;
 
   const rawTz = (wedding.timezone as string) ?? DEFAULT_TIMEZONE;
   const { limits } = wedding as { limits: unknown };
@@ -171,6 +181,13 @@ export async function getCachedPublicInvitation(
       message: row.message as string,
       createdAt: row.created_at as string,
     })),
+    rsvpStats: statsRow
+      ? {
+          attendingGuests: Number(statsRow.attending_guests),
+          attendingPax: Number(statsRow.attending_pax),
+          declinedGuests: Number(statsRow.declined_guests),
+        }
+      : null,
     entitlements: { limits },
   };
 }

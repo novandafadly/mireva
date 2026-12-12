@@ -443,6 +443,32 @@ export function InvitationEditorForm({
                 }))
               }
             />
+            <Input
+              type="url"
+              value={couple.data.partnerAPhotoUrl}
+              disabled={!canEdit}
+              placeholder={t("editor.partnerAPhotoUrl")}
+              aria-label={t("editor.partnerAPhotoUrl")}
+              onChange={(e) =>
+                updateSection("couple", (s) => ({
+                  ...s,
+                  data: { ...s.data, partnerAPhotoUrl: e.target.value },
+                }))
+              }
+            />
+            <Input
+              type="url"
+              value={couple.data.partnerBPhotoUrl}
+              disabled={!canEdit}
+              placeholder={t("editor.partnerBPhotoUrl")}
+              aria-label={t("editor.partnerBPhotoUrl")}
+              onChange={(e) =>
+                updateSection("couple", (s) => ({
+                  ...s,
+                  data: { ...s.data, partnerBPhotoUrl: e.target.value },
+                }))
+              }
+            />
           </div>
           <textarea
             value={couple.data.quote}
