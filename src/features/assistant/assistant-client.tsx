@@ -1,0 +1,191 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { decideAction, type AssistantActionState } from "./actions";
+import type { AssistantAction, AssistantThread } from "./queries";
+
+function ActionCard({
+  weddingId,
+  action,
+  canApply,
+}: {
+  weddingId: string;
+  action: AssistantAction;
+  canApply: boolean;
+}) {
+  const t = useTranslations("assistant");
+  const router = useRouter();
+  const [error, setError] = useState<NonNullable<AssistantActionState["error"]> | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function decide(approve: boolean) {
+    setError(null);
+    startTransition(async () => {
+      const result: AssistantActionState = await decideAction(weddingId, action.id, approve);
+      if (result.error) setError(result.error);
+      else router.refresh();
+    });
+  }
+
+  return (
+    <li className="flex flex-col gap-2 rounded-xl border p-4">
+      <p className="text-sm font-semibold">{t("proposalTitle")}</p>
+      <div className="grid gap-2 text-sm sm:grid-cols-2">
+        <div className="rounded-lg bg-muted p-3">
+          <p className="text-xs font-semibold uppercase text-muted-foreground">{t("before")}</p>
+          <p>{t("nothing")}</p>
+        </div>
+        <div className="rounded-lg border border-primary/40 p-3">
+          <p className="text-xs font-semibold uppercase text-muted-foreground">{t("after")}</p>
+          <p className="font-semibold">{action.title}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("stage")}: {action.stage}
+            {action.dueDate ? ` · ${t("due")} ${action.dueDate}` : ""}
+          </p>
+        </div>
+      </div>
+      {action.status === "pending" ? (
+        canApply ? (
+          <div className="flex gap-2">
+            <Button type="button" disabled={pending} onClick={() => decide(true)}>
+              {t("approve")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              onClick={() => decide(false)}
+            >
+              {t("reject")}
+            </Button>
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">{t("needsEdit")}</p>
+        )
+      ) : (
+        <p className="text-xs font-semibold text-muted-foreground">
+          {t(`status.${action.status}`)}
+        </p>
+      )}
+      {error ? (
+        <p role="alert" className="text-sm font-semibold text-late">
+          {t(`errors.${error}`)}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+export function AssistantChat({
+  weddingId,
+  thread,
+  canApply,
+}: {
+  weddingId: string;
+  thread: AssistantThread | null;
+  canApply: boolean;
+}) {
+  const t = useTranslations("assistant");
+  const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = String(new FormData(event.currentTarget).get("message") ?? "").trim();
+    if (!message) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/ai/assistant", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ weddingId, threadId: thread?.id, message }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!response.ok || !body.ok) {
+        setError(body.error ?? "generic");
+        return;
+      }
+      form.current?.reset();
+      router.refresh();
+    } catch {
+      setError("generic");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {thread && thread.messages.length > 0 ? (
+        <ul aria-live="polite" className="flex flex-col gap-3">
+          {thread.messages.map((message) => (
+            <li
+              key={message.id}
+              className={`max-w-[85%] rounded-xl px-4 py-3 text-sm whitespace-pre-line ${
+                message.role === "user" ? "self-end bg-primary text-primary-foreground" : "bg-muted"
+              }`}
+            >
+              {message.content}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+      )}
+
+      {thread && thread.actions.length > 0 ? (
+        <ul className="flex flex-col gap-3">
+          {thread.actions.map((action) => (
+            <ActionCard key={action.id} weddingId={weddingId} action={action} canApply={canApply} />
+          ))}
+        </ul>
+      ) : null}
+
+      <form ref={form} onSubmit={send} className="flex flex-col gap-2">
+        <label htmlFor="assistant-message" className="text-sm font-medium">
+          {t("ask")}
+        </label>
+        <textarea
+          id="assistant-message"
+          name="message"
+          required
+          rows={3}
+          maxLength={1000}
+          disabled={busy}
+          placeholder={t("placeholder")}
+          className="rounded-lg border bg-background p-3 text-sm"
+        />
+        <Button type="submit" disabled={busy} className="sm:self-start">
+          {busy ? t("thinking") : t("send")}
+        </Button>
+        {error ? (
+          <p role="alert" className="text-sm font-semibold text-late">
+            {t(`errors.${errorKey(error)}`)}
+          </p>
+        ) : null}
+      </form>
+      <p className="text-xs text-muted-foreground">{t("disclaimer")}</p>
+    </div>
+  );
+}
+
+const CHAT_ERRORS = [
+  "ai_not_included",
+  "ai_quota_exceeded",
+  "rate_limited",
+  "forbidden",
+  "invalid_payload",
+  "generic",
+] as const;
+
+function errorKey(error: string): (typeof CHAT_ERRORS)[number] {
+  return (CHAT_ERRORS as readonly string[]).includes(error)
+    ? (error as (typeof CHAT_ERRORS)[number])
+    : "generic";
+}

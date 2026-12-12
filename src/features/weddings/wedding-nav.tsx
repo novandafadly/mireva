@@ -18,6 +18,7 @@ import {
   QrCode,
   Settings,
   Shirt,
+  Sparkles,
   Store,
   UserCheck,
   Users,
@@ -43,6 +44,7 @@ export type NavKey =
   | "uniforms"
   | "album"
   | "thankYou"
+  | "assistant"
   | "eventDay"
   | "settings"
   | "members";
@@ -64,6 +66,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   uniforms: Shirt,
   album: Camera,
   thankYou: HeartHandshake,
+  assistant: Sparkles,
   eventDay: QrCode,
   settings: Settings,
   members: Users,
