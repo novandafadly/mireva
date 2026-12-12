@@ -4,7 +4,15 @@ Nama produk belum final dan hanya ditulis di `src/config/brand.ts`.
 
 - Kebutuhan: [docs/BRIEF.md](docs/BRIEF.md)
 - Spesifikasi: [docs/SPEC.md](docs/SPEC.md)
+- Rencana pengembangan: [docs/PLAN.md](docs/PLAN.md)
 - Keputusan arsitektur: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Status & serah terima proyek: [docs/STATUS.md](docs/STATUS.md)
+- Discovery produk:
+  - Pernyataan masalah: [docs/product/problem.md](docs/product/problem.md)
+  - Peta perjalanan pengguna: [docs/product/journeys.md](docs/product/journeys.md)
+  - Kriteria sukses & pengukuran: [docs/product/success-criteria.md](docs/product/success-criteria.md)
+  - Analisis kesenjangan: [docs/product/gaps.md](docs/product/gaps.md)
+  - Rencana validasi & uji template: [docs/product/research-plan.md](docs/product/research-plan.md)
 - Supabase self-hosted: [infra/supabase/README.md](infra/supabase/README.md)
 - Deploy aplikasi ke server sendiri: [infra/app/README.md](infra/app/README.md)
 
