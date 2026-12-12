@@ -8,6 +8,7 @@ import {
   DEFAULT_WA_TEMPLATE,
   parseSections,
   slugifyWeddingName,
+  visibleSections,
   type InvitationSection,
 } from "./schema";
 
@@ -146,10 +147,13 @@ export async function getCachedPublicInvitation(
     status: "published",
     theme: inv.theme,
     rsvpDeadline: (inv.rsvp_deadline as string | null) ?? null,
-    sections: parseSections(
-      inv.sections,
-      wedding.partner_a_name as string,
-      wedding.partner_b_name as string,
+    // Blok tersembunyi (mis. rekening amplop) tidak boleh ikut ke halaman tamu.
+    sections: visibleSections(
+      parseSections(
+        inv.sections,
+        wedding.partner_a_name as string,
+        wedding.partner_b_name as string,
+      ),
     ),
     sessions: (sessionsRes.data ?? []).map((row) => ({
       id: row.id as string,

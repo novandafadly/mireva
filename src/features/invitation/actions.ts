@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { invitationConfigSchema, type InvitationSection } from "./schema";
 
 export type InvitationActionState = {
-  error?: "invalidInput" | "forbidden" | "slugTaken" | "generic";
+  error?: "invalidInput" | "forbidden" | "slugTaken" | "premiumRequired" | "generic";
   saved?: boolean;
 };
 
@@ -31,7 +31,11 @@ function revalidateOwnerPages(weddingId: string) {
   revalidatePath(`/app/w/${weddingId}/dasbor`);
 }
 
-function errorKey(error: { code?: string }): NonNullable<InvitationActionState["error"]> {
+function errorKey(error: {
+  code?: string;
+  message?: string;
+}): NonNullable<InvitationActionState["error"]> {
+  if (error.message?.includes("premium_template_required")) return "premiumRequired";
   if (error.code === "42501") return "forbidden";
   if (error.code === "23505") return "slugTaken";
   if (error.code === "23514" || error.code === "23503") return "invalidInput";
