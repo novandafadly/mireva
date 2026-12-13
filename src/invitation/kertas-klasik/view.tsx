@@ -107,6 +107,13 @@ async function KertasKlasikView({
   const nextNumeral = () => toRoman(++marker);
 
   const nodes: ReactNode[] = [];
+  if (!sections.some((section) => section.type === "hero")) {
+    nodes.push(
+      <h1 key="title" className="sr-only">
+        {invitation.partnerAName} &amp; {invitation.partnerBName}
+      </h1>,
+    );
+  }
   sections.forEach((section, index) => {
     if (index === messagesIndex && guestSlot) {
       nodes.push(
@@ -192,7 +199,7 @@ async function KertasKlasikView({
             <blockquote className="kk-quote kk-rise">{section.data.quote}</blockquote>
           ) : null}
           {partners.map((partner, i) => (
-            <div key={partner.name}>
+            <div key={i}>
               {i === 1 ? (
                 <p className="kk-between kk-display kk-rise" aria-hidden="true">
                   &amp;

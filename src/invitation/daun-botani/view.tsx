@@ -76,6 +76,13 @@ async function DaunBotaniView({
   const hasStats = stats !== null && stats.attendingGuests + stats.declinedGuests > 0;
 
   const nodes: ReactNode[] = [];
+  if (!sections.some((section) => section.type === "hero")) {
+    nodes.push(
+      <h1 key="title" className="sr-only">
+        {invitation.partnerAName} &amp; {invitation.partnerBName}
+      </h1>,
+    );
+  }
   sections.forEach((section, index) => {
     if (index === messagesIndex && guestSlot) {
       nodes.push(
@@ -179,8 +186,8 @@ async function DaunBotaniView({
               initial: initialOf(nameB),
               photoUrl: section.data.partnerBPhotoUrl,
             },
-          ].map((partner) => (
-            <div key={partner.name} className="bt-partner bt-rise">
+          ].map((partner, i) => (
+            <div key={i} className="bt-partner bt-rise">
               <Portrait
                 name={partner.name}
                 initial={partner.initial}

@@ -111,6 +111,13 @@ async function MinimalisModernView({
     String(numbered.findIndex((section) => section.id === id) + 1).padStart(2, "0");
 
   const nodes: ReactNode[] = [];
+  if (!sections.some((section) => section.type === "hero")) {
+    nodes.push(
+      <h1 key="title" className="sr-only">
+        {invitation.partnerAName} &amp; {invitation.partnerBName}
+      </h1>,
+    );
+  }
   sections.forEach((section, index) => {
     if (index === messagesIndex && guestSlot) {
       nodes.push(

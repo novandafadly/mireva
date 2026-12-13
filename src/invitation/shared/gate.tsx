@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import type { MusicTrackKey } from "@/features/invitation/schema";
 import { InvitationMusicToggle } from "../music-player";
 
@@ -145,9 +153,17 @@ export function GateOpenButton({
   );
 }
 
+const subscribeNever = () => () => {};
+
 /** Isi undangan: tidak bisa difokuskan atau diklik sampai cover dibuka. */
 export function GateContent({ className, children }: { className?: string; children: ReactNode }) {
   const { opened } = useGate();
+  // Tanpa JS cover tidak bisa dibuka; kunci `inert` hanya dipasang setelah hidrasi.
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
   const ref = useRef<HTMLDivElement>(null);
   const wasOpened = useRef(opened);
   useEffect(() => {
@@ -157,7 +173,12 @@ export function GateContent({ className, children }: { className?: string; child
     }
   }, [opened]);
   return (
-    <div ref={ref} tabIndex={-1} inert={!opened} className={className ?? "outline-none"}>
+    <div
+      ref={ref}
+      tabIndex={-1}
+      inert={hydrated && !opened}
+      className={className ?? "outline-none"}
+    >
       {children}
     </div>
   );

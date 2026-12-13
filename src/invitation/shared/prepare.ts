@@ -32,7 +32,14 @@ export function initialOf(name: string): string {
 }
 
 export function firstSessionStart(sessions: { startsAt: string | null }[]): string | null {
-  return sessions.find((session) => session.startsAt)?.startsAt ?? null;
+  let earliest: string | null = null;
+  for (const session of sessions) {
+    if (!session.startsAt) continue;
+    if (earliest === null || Date.parse(session.startsAt) < Date.parse(earliest)) {
+      earliest = session.startsAt;
+    }
+  }
+  return earliest;
 }
 
 /** Musik hanya berlaku bila blok musik terlihat; selalu opt-in di sisi tamu (D-014). */

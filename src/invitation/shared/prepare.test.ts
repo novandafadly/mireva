@@ -42,6 +42,15 @@ describe("initialOf", () => {
 });
 
 describe("firstSessionStart", () => {
+  it("memilih sesi paling awal walau urutan sort_order tidak kronologis", () => {
+    expect(
+      firstSessionStart([
+        { startsAt: "2027-06-12T05:00:00.000Z" },
+        { startsAt: "2027-06-12T01:00:00.000Z" },
+      ]),
+    ).toBe("2027-06-12T01:00:00.000Z");
+  });
+
   it("mengembalikan waktu mulai sesi pertama yang punya jadwal", () => {
     expect(firstSessionStart([{ startsAt: null }, { startsAt: "2027-06-12T01:00:00.000Z" }])).toBe(
       "2027-06-12T01:00:00.000Z",

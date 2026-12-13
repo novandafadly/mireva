@@ -59,8 +59,10 @@ export function InvitationMusicToggle({
     const AudioCtx = window.AudioContext;
     if (!AudioCtx) return;
     const pattern = TRACK_PATTERNS[trackKey];
+    if (ctxRef.current) return;
     const ctx = new AudioCtx();
     ctxRef.current = ctx;
+    void ctx.resume();
     let step = 0;
 
     const playNote = () => {
