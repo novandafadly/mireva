@@ -162,7 +162,7 @@ Dengan fokus perencanaan, butir gap diurutkan ulang. Ini hipotesis kerja yang di
 
 | Prioritas baru | Butir | Alasan |
 | --- | --- | --- |
-| P0 | Gladi G1 satu pernikahan penuh (milik pemilik) dan perbaikan instrumentasi perencanaan (event aktivitas, definisi aktif) | Check-in dan keandalan Hari H adalah bagian inti yang dijual; tanpa gladi tidak boleh dijual |
+| P0 | Gladi G1 satu pernikahan penuh (milik pemilik) dan perbaikan instrumentasi perencanaan (event aktivitas, definisi aktif; **selesai**: `planning_activity`, success-criteria.md §6.1) | Check-in dan keandalan Hari H adalah bagian inti yang dijual; tanpa gladi tidak boleh dijual |
 | P0 | Wawancara fokus perencanaan (research-plan.md bagian 7) | Wedge baru perlu bukti |
 | P1 | Onboarding dan nilai pertama sesi pertama (anggaran terisi cepat, templat checklist per adat) | Metrik North Star baru |
 | P1 | Tautan data undangan ke perencanaan: RSVP menggerakkan estimasi katering, tamu tanpa link personal | Pembeda utama: modul saling terhubung |

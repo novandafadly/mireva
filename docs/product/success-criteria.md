@@ -124,8 +124,18 @@ Status: **[Usulan, belum divalidasi]**. Angka ambang (14 hari, satu vendor) adal
 | --- | --- | --- |
 | Pernikahan dengan anggaran terisi | tabel anggaran | Baseline belum ada |
 | Pernikahan dengan vendor tercatat | tabel vendor | Baseline belum ada |
-| Pernikahan yang kembali membuka app minggu berikutnya | log aktivitas atau audit log | Perlu definisi "aktif" yang patuh UU PDP |
+| Pernikahan yang kembali membuka app minggu berikutnya | log aktivitas atau audit log | Terukur lewat `planning_activity` (bagian 6.1) |
 | Pernikahan yang memakai RSVP untuk estimasi katering | simulasi tamu | Butuh event penggunaan |
 | Pernikahan yang mencatat amplop Hari H | tabel amplop | Bergantung gladi G1 |
+
+### 6.1 Definisi "aktif" dan sumber ukur (diimplementasikan)
+
+- **Aktivitas** = pengguna login menambah atau mengubah satu baris pada area anggaran, vendor, checklist, tamu, sesi acara, atau rundown. Dihitung oleh trigger database ke tabel `planning_activity` (migrasi `20261204000200`): satu baris per wedding, hari (zona Asia/Jakarta), dan area, dengan kolom `touches` sebagai hitungan.
+- **Hari aktif** = hari dengan sedikitnya satu baris aktivitas. Membuka halaman tanpa mengubah data tidak dihitung; ini disengaja, karena mencatat setiap kunjungan membutuhkan pelacakan perilaku yang lebih luas dan persetujuan eksplisit.
+- **Kembali pada minggu berikutnya** = ada hari aktif pada hari ke-7 sampai ke-28 sejak wedding dibuat.
+- **Aktivasi** = dalam 14 hari sejak wedding dibuat: ada item anggaran, ada vendor, dan ada sesi acara dengan daftar tamu.
+- **Patuh UU PDP (minimisasi data)**: tabel hanya menyimpan `wedding_id`, hari, area, dan hitungan. Tidak ada ID pengguna, nama, isi, perangkat, atau IP. Aksi sistem (cron, seed) tidak dihitung. Tidak ada akses baca atau tulis bagi pengguna biasa (RLS tanpa kebijakan); hanya `service_role`.
+- **Cara membaca**: pemilik produk memanggil `rpc_planning_activation_report(p_since date)` lewat `service_role` (atau SQL editor) dan mendapat satu baris per wedding aktif: `activated`, `active_days`, `returned_next_week`, dan tiga milestone. Tidak ada UI; panel admin termasuk Phase 4 dan belum dimulai.
+- **Keterbatasan**: wedding yang dibuat sebelum migrasi tidak punya riwayat aktivitas, jadi `returned_next_week` hanya bermakna untuk wedding baru. Hitungan 14 hari memakai `created_at` baris, bukan jam kerja aktif.
 
 Pemilik dan ambang keputusan tiap metrik mengikuti kolom di bagian 5.2. Metrik pembayaran tetap tidak terukur selama beta (bagian 5.1).
