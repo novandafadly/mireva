@@ -88,7 +88,13 @@ async function runSingleLighthouseAudit(chromePath, target, categories) {
   } finally {
     chrome.kill("SIGTERM");
     await new Promise((r) => setTimeout(r, 300));
-    rmSync(profileDir, { recursive: true, force: true });
+    // Chrome masih menulis ke profil sesaat setelah SIGTERM; kegagalan bersih-bersih tidak boleh
+    // menggagalkan audit yang sudah selesai.
+    try {
+      rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch (error) {
+      console.warn(`[lighthouse] gagal menghapus profil sementara: ${error.code ?? error.message}`);
+    }
   }
 }
 
