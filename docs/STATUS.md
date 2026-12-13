@@ -106,7 +106,20 @@ Diperbarui setiap PR. Format: tanggal, PR, hasil, butir pemilik.
 | 13 Des 2026 | #57 | P0 instrumentasi: tabel `planning_activity` (hitungan harian per wedding dan area, tanpa data pribadi) dan `rpc_planning_activation_report` (service_role). Definisi aktif di `success-criteria.md` bagian 6.1 | Migrasi `20261204000200` di produksi |
 | 13 Des 2026 | #58 | Perbaikan CI: kegagalan hapus folder sementara Lighthouse tidak lagi menggagalkan e2e | - |
 | 13 Des 2026 | #60 | P1: item anggaran per orang berbasis RSVP memakai total tamu hadir nyata (anggaran, dasbor, form item). Tanpa migrasi | - |
-| 13 Des 2026 | (PR Open Graph) | P1: metadata Open Graph dan gambar pratinjau `/u/[slug]` (nama mempelai dan tanggal saja, noindex tetap). Butuh `NEXT_PUBLIC_SITE_URL` terisi saat build agar URL absolut | Pastikan variabel itu terisi di CI/produksi |
+| 13 Des 2026 | #61 | P1: metadata Open Graph dan gambar pratinjau `/u/[slug]` (nama mempelai dan tanggal saja, noindex tetap). Butuh `NEXT_PUBLIC_SITE_URL` terisi saat build agar URL absolut | Pastikan variabel itu terisi di CI/produksi |
+| 13 Des 2026 | #61 | Open Graph ter-merge | - |
 | 13 Des 2026 | (insiden) | 504 di domain aplikasi disebabkan aturan ingress OCI yang hilang, bukan deploy; sudah dipulihkan pemilik | - |
 
 Sisa P0 milik pemilik: gladi G1 dan wawancara fokus perencanaan. P1 dikerjakan berurutan sesuai `docs/product/gaps.md` bagian 5; kemajuannya dicatat di tabel di atas.
+
+### Sisa P1 dan langkah berikutnya (per 13 Desember 2026)
+
+Selesai: tautan RSVP ke anggaran (#60), Open Graph (#61), instrumentasi (#57). Belum dikerjakan, dengan alasan:
+
+1. **Tamu tanpa tautan personal (grup keluarga besar):** butuh keputusan pemilik soal desain keamanan. Usul: tautan grup opsional dengan input nama, kuota terbatas, dan rate limit selaras D-005/D-006. Risiko: spam RSVP dan token yang diteruskan. Tunggu hasil wawancara (`research-plan.md` bagian 7) sebelum membangun.
+2. **Fallback webview WhatsApp/Instagram:** perlu uji perangkat nyata; tidak bisa diverifikasi dari lingkungan agen.
+3. **Onboarding nilai pertama:** wizard sudah membuat rencana, anggaran, dan checklist dari template umum. Perbaikan lanjutan (templat checklist per adat saat onboarding) bergantung reviu konten adat oleh manusia (butir pemilik 11, D-023).
+4. **Butir milik pemilik yang menghalangi:** migrasi produksi (butir 0), gladi G1, wawancara fokus perencanaan.
+
+Phase 4 tetap belum dimulai.
+
