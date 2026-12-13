@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import type { MusicTrackKey } from "@/features/invitation/schema";
 
@@ -31,11 +31,17 @@ export function InvitationMusicToggle({
   accent,
   playLabel,
   muteLabel,
+  startSignal = 0,
 }: {
   trackKey: MusicTrackKey;
   accent: string;
   playLabel: string;
   muteLabel: string;
+  /**
+   * Naik dari 0 saat tamu memilih "buka dengan musik" di cover. Tetap tindakan eksplisit
+   * tamu (D-014), bukan autoplay saat halaman dimuat.
+   */
+  startSignal?: number;
 }) {
   const [playing, setPlaying] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -48,27 +54,15 @@ export function InvitationMusicToggle({
     };
   }, []);
 
-  if (trackKey === "none") return null;
-
-  function stop() {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (ctxRef.current) {
-      void ctxRef.current.close();
-      ctxRef.current = null;
-    }
-    setPlaying(false);
-  }
-
-  function start() {
+  const start = useCallback(() => {
     if (typeof window === "undefined" || trackKey === "none") return;
     const AudioCtx = window.AudioContext;
     if (!AudioCtx) return;
     const pattern = TRACK_PATTERNS[trackKey];
+    if (ctxRef.current) return;
     const ctx = new AudioCtx();
     ctxRef.current = ctx;
+    void ctx.resume();
     let step = 0;
 
     const playNote = () => {
@@ -90,6 +84,28 @@ export function InvitationMusicToggle({
     playNote();
     timerRef.current = window.setInterval(playNote, pattern.tempoMs);
     setPlaying(true);
+  }, [trackKey]);
+
+  const handledSignalRef = useRef(0);
+  useEffect(() => {
+    if (startSignal > handledSignalRef.current) {
+      handledSignalRef.current = startSignal;
+      start();
+    }
+  }, [startSignal, start]);
+
+  if (trackKey === "none") return null;
+
+  function stop() {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (ctxRef.current) {
+      void ctxRef.current.close();
+      ctxRef.current = null;
+    }
+    setPlaying(false);
   }
 
   return (

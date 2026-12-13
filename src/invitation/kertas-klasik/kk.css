@@ -1,0 +1,882 @@
+/*
+ * Template Kertas Klasik. Warna datang dari token template (variabel --kk-* diisi view.tsx),
+ * jadi override tema pemilik tetap berlaku. Semua aturan dibatasi di bawah .kk-root.
+ */
+
+.kk-root {
+  --kk-display: var(--font-kk-display), "Cormorant SC", Georgia, serif;
+  --kk-serif: var(--font-kk-body), "Libre Caslon Text", Georgia, serif;
+  --kk-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --kk-tint: color-mix(in srgb, var(--kk-accent) 14%, var(--kk-bg));
+  background: color-mix(in srgb, var(--kk-bg) 90%, var(--kk-accent));
+  color: var(--kk-ink);
+  font-family: var(--kk-serif);
+  font-size: 1rem;
+  line-height: 1.7;
+  min-height: 100dvh;
+}
+
+.kk-root[data-heading="sans"] {
+  --kk-display: var(--kk-sans);
+}
+
+.kk-root[data-heading="sans"] .kk-display {
+  font-variant: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.kk-col {
+  background: var(--kk-bg);
+  margin-inline: auto;
+  max-width: 30rem;
+  min-height: 100dvh;
+  overflow-x: clip;
+  position: relative;
+}
+
+@media (min-width: 40rem) {
+  .kk-col {
+    box-shadow:
+      0 0 0 1px var(--kk-line),
+      0 0 2.5rem color-mix(in srgb, var(--kk-ink) 10%, transparent);
+  }
+}
+
+.kk-display {
+  font-family: var(--kk-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+
+.kk-muted {
+  color: var(--kk-muted);
+}
+
+.kk-label {
+  font-family: var(--kk-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.kk-root :focus-visible {
+  outline: 2px solid var(--kk-focus, var(--kk-accent));
+  outline-offset: 3px;
+}
+
+/* ---------- Tombol: label cetak persegi ---------- */
+
+.kk-root .iv-btn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--kk-accent);
+  border-radius: 0;
+  color: var(--kk-accent);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--kk-display);
+  font-size: 1rem;
+  font-weight: 600;
+  justify-content: center;
+  letter-spacing: 0.16em;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.kk-root .iv-btn:hover {
+  background: var(--kk-accent);
+  color: var(--kk-bg);
+}
+
+.kk-root .iv-btn:active {
+  transform: translateY(1px);
+}
+
+.kk-root .iv-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.kk-root .iv-btn--solid {
+  background: var(--kk-accent);
+  color: var(--kk-bg);
+}
+
+.kk-root .iv-btn--solid:hover {
+  background: var(--kk-ink);
+  border-color: var(--kk-ink);
+}
+
+.kk-root .iv-textbtn {
+  background: none;
+  border: 0;
+  color: var(--kk-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.kk-root .iv-textbtn:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Bingkai ganda dan segel ---------- */
+
+.kk-card {
+  background: var(--kk-bg);
+  border: 4px double var(--kk-accent);
+  padding: 2.25rem 1.25rem 1.75rem;
+  text-align: center;
+}
+
+.kk-seal {
+  color: var(--kk-accent);
+  display: block;
+  height: auto;
+  margin: 1rem auto 1.25rem;
+  width: 8.5rem;
+}
+
+.kk-seal--cover {
+  width: 7rem;
+}
+
+.kk-seal-letters text {
+  font-family: var(--kk-display);
+  font-weight: 600;
+}
+
+.kk-root .kk-seal-amp {
+  font-family: var(--kk-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.kk-names {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(2.4rem, 12vw, 3.25rem);
+  line-height: 1.05;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.kk-amp {
+  color: var(--kk-accent);
+  font-family: var(--kk-serif);
+  font-size: 0.55em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.kk-date {
+  font-size: 1.15rem;
+  letter-spacing: 0.2em;
+  margin: 1.25rem 0 0;
+  padding-block: 0.65rem;
+  position: relative;
+  text-transform: uppercase;
+}
+
+.kk-date::before,
+.kk-date::after {
+  background: var(--kk-accent);
+  content: "";
+  display: block;
+  height: 1px;
+  margin-inline: auto;
+  width: 5rem;
+}
+
+.kk-date::before {
+  margin-bottom: 0.65rem;
+}
+
+.kk-date::after {
+  margin-top: 0.65rem;
+}
+
+.kk-headline {
+  font-style: italic;
+  font-size: 1.15rem;
+  margin: 0.75rem 0 0;
+}
+
+.kk-sub {
+  margin: 0.5rem auto 0;
+  max-width: 21rem;
+}
+
+/* ---------- Cover ---------- */
+
+.kk-cover {
+  background: var(--kk-bg);
+  inset: 0;
+  overflow-y: auto;
+  padding: 0.75rem;
+  position: fixed;
+  transition:
+    opacity 0.7s ease,
+    visibility 0s linear 0.7s;
+  z-index: 50;
+}
+
+.kk-cover[data-open="true"] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kk-cover {
+    transition: none;
+  }
+}
+
+.kk-cover-card {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-inline: auto;
+  max-width: 28rem;
+  min-height: calc(100dvh - 1.5rem);
+}
+
+.kk-cover-card .kk-names {
+  font-size: clamp(2.2rem, 11vw, 3rem);
+}
+
+.kk-guest {
+  border-block: 1px solid var(--kk-line);
+  display: flex;
+  flex-direction: column;
+  margin-block: 1.5rem;
+  padding-block: 0.9rem;
+  width: min(100%, 18rem);
+}
+
+.kk-guest strong {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.kk-cover-card > .iv-btn {
+  margin-top: 1.75rem;
+}
+
+.kk-guest + .iv-btn {
+  margin-top: 0;
+}
+
+.kk-cover-alt {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.75rem;
+}
+
+.kk-cover-alt p {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  margin: 0.25rem 0 0;
+  max-width: 16rem;
+}
+
+/* ---------- Hero ---------- */
+
+.kk-hero {
+  padding: 0.75rem;
+}
+
+.kk-hero .kk-card {
+  padding-top: 2rem;
+}
+
+.kk-plate {
+  background: var(--kk-card);
+  border: 1px solid var(--kk-line);
+  margin: 1.75rem auto 0;
+  padding: 0.5rem;
+  width: min(100%, 13rem);
+}
+
+.kk-plate img {
+  aspect-ratio: 4 / 5;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.kk-countdown {
+  border-top: 1px solid var(--kk-line);
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+}
+
+.kk-countdown h2 {
+  font-size: 0.85rem;
+  margin: 0 0 1rem;
+}
+
+.kk-root .iv-count > div + div {
+  border-left: 1px solid var(--kk-line);
+}
+
+.kk-root .iv-count-num {
+  font-family: var(--kk-display);
+  font-size: 2.1rem;
+  font-weight: 600;
+}
+
+.kk-root .iv-count-label {
+  color: var(--kk-muted);
+  font-family: var(--kk-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.kk-root .iv-count-done {
+  font-style: italic;
+  font-size: 1.15rem;
+}
+
+.kk-cue {
+  font-size: 0.8rem;
+  margin: 1.75rem 0 0;
+}
+
+.kk-preview {
+  background: var(--kk-soft);
+  color: var(--kk-accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  text-align: center;
+}
+
+/* ---------- Bagian umum ---------- */
+
+.kk-section {
+  padding: 3.25rem 1.5rem;
+  text-align: center;
+}
+
+.kk-paper {
+  background: var(--kk-tint);
+  border-block: 1px solid var(--kk-line);
+}
+
+.kk-head {
+  margin-bottom: 2rem;
+}
+
+.kk-numeral {
+  align-items: center;
+  border: 1px solid var(--kk-accent);
+  color: var(--kk-accent);
+  display: inline-flex;
+  font-family: var(--kk-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  height: 2.5rem;
+  justify-content: center;
+  letter-spacing: 0.08em;
+  min-width: 2.5rem;
+  outline: 1px solid var(--kk-accent);
+  outline-offset: 3px;
+  padding-inline: 0.4rem;
+  transform: rotate(0deg);
+}
+
+.kk-h2 {
+  font-size: 2.1rem;
+  line-height: 1.15;
+  margin: 1.1rem 0 0;
+}
+
+.kk-intro {
+  margin: 0.75rem auto 0;
+  max-width: 22rem;
+  white-space: pre-line;
+}
+
+.kk-fleuron {
+  color: var(--kk-accent);
+  display: block;
+  height: auto;
+  margin: 1.25rem auto 0;
+  width: 8rem;
+}
+
+/* ---------- Pasangan ---------- */
+
+.kk-quote {
+  border-block: 1px solid var(--kk-line);
+  font-size: 1.1rem;
+  font-style: italic;
+  margin: 0 auto 3rem;
+  max-width: 22rem;
+  padding-block: 1.25rem;
+  text-wrap: balance;
+}
+
+.kk-oval {
+  align-items: center;
+  aspect-ratio: 4 / 5;
+  background: var(--kk-soft);
+  border: 3px double var(--kk-accent);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  margin-inline: auto;
+  overflow: hidden;
+  padding: 0.35rem;
+  width: 11rem;
+}
+
+.kk-oval img {
+  border-radius: 50%;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.kk-oval-initial {
+  color: var(--kk-accent);
+  font-size: 5rem;
+  line-height: 1;
+}
+
+.kk-partner-name {
+  font-size: 2rem;
+  line-height: 1.15;
+  margin: 1.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.kk-parents {
+  margin: 0.5rem auto 0;
+  max-width: 20rem;
+}
+
+.kk-between {
+  color: var(--kk-accent);
+  font-family: var(--kk-serif);
+  font-size: 3rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  margin: 2rem 0;
+}
+
+/* ---------- Kisah ---------- */
+
+.kk-story {
+  margin-inline: auto;
+  max-width: 24rem;
+  text-align: left;
+  white-space: pre-line;
+}
+
+.kk-story p {
+  margin: 0;
+}
+
+.kk-story p::first-letter {
+  color: var(--kk-accent);
+  float: left;
+  font-family: var(--kk-display);
+  font-size: 4rem;
+  font-weight: 600;
+  line-height: 0.8;
+  padding: 0.35rem 0.5rem 0 0;
+}
+
+/* ---------- Program acara ---------- */
+
+.kk-program {
+  margin-inline: auto;
+  max-width: 24rem;
+}
+
+.kk-event {
+  padding-block: 1.75rem;
+}
+
+.kk-event + .kk-event {
+  border-top: 1px solid var(--kk-line);
+}
+
+.kk-event:first-child {
+  padding-top: 0;
+}
+
+.kk-event .kk-label {
+  font-size: 0.85rem;
+  margin: 0 0 0.75rem;
+}
+
+.kk-row {
+  align-items: baseline;
+  display: flex;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.kk-time {
+  color: var(--kk-accent);
+  flex: none;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.kk-leader {
+  border-bottom: 2px dotted var(--kk-muted);
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  transform: translateY(-0.25rem);
+}
+
+.kk-event-name {
+  font-size: 1.45rem;
+  line-height: 1.2;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  text-wrap: pretty;
+}
+
+.kk-row:not(:has(.kk-time)) {
+  justify-content: center;
+}
+
+.kk-row:not(:has(.kk-time)) .kk-event-name {
+  text-align: center;
+}
+
+.kk-venue {
+  font-weight: 700;
+  margin: 1rem 0 0;
+}
+
+.kk-address {
+  font-size: 0.9rem;
+  margin: 0.15rem 0 0;
+}
+
+.kk-event .iv-btn {
+  margin-top: 1rem;
+}
+
+/* ---------- Galeri: cetakan dengan sudut foto ---------- */
+
+.kk-gallery {
+  display: grid;
+  gap: 1.5rem 1.1rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.kk-print {
+  background: var(--kk-card);
+  border: 1px solid var(--kk-line);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--kk-ink) 14%, transparent);
+  margin: 0;
+  padding: 0.5rem;
+  position: relative;
+}
+
+.kk-print:nth-child(odd) {
+  transform: rotate(-1.2deg);
+}
+
+.kk-print:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.kk-print:nth-child(3n + 1) {
+  grid-column: span 2;
+}
+
+.kk-print img {
+  aspect-ratio: 3 / 4;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.kk-print:nth-child(3n + 1) img {
+  aspect-ratio: 4 / 3;
+}
+
+.kk-print::before,
+.kk-print::after {
+  content: "";
+  height: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 0;
+  z-index: 1;
+}
+
+.kk-print::before {
+  border-right: 1.5rem solid transparent;
+  border-top: 1.5rem solid color-mix(in srgb, var(--kk-accent) 78%, var(--kk-bg));
+  left: -1px;
+  top: -1px;
+}
+
+.kk-print::after {
+  border-bottom: 1.5rem solid color-mix(in srgb, var(--kk-accent) 78%, var(--kk-bg));
+  border-left: 1.5rem solid transparent;
+  bottom: -1px;
+  right: -1px;
+}
+
+.kk-print .iv-lightbox-trigger {
+  cursor: pointer;
+}
+
+.kk-print .iv-lightbox-trigger:hover img {
+  opacity: 0.92;
+}
+
+/* ---------- Amplop digital ---------- */
+
+.kk-gift {
+  margin-inline: auto;
+  max-width: 22rem;
+}
+
+.kk-root .iv-account {
+  background: var(--kk-card);
+  border: 1px solid var(--kk-line);
+  outline: 1px solid var(--kk-line);
+  outline-offset: -0.4rem;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+}
+
+.kk-root .iv-account-bank {
+  color: var(--kk-accent);
+  font-family: var(--kk-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.kk-root .iv-account-number {
+  font-family: var(--kk-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.kk-root .iv-account-holder {
+  color: var(--kk-muted);
+  font-size: 0.9rem;
+}
+
+.kk-root .iv-copy-status {
+  color: var(--kk-muted);
+}
+
+.kk-root .iv-qris {
+  border: 1px solid var(--kk-line);
+}
+
+/* ---------- Ucapan dan statistik ---------- */
+
+.kk-stats {
+  border-block: 1px solid var(--kk-line);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 auto 2rem;
+  max-width: 24rem;
+  padding-block: 1rem;
+}
+
+.kk-stats > div + div {
+  border-left: 1px solid var(--kk-line);
+}
+
+.kk-stats dt {
+  color: var(--kk-muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  padding-inline: 0.25rem;
+}
+
+.kk-stats dd {
+  color: var(--kk-accent);
+  font-family: var(--kk-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0.25rem 0 0;
+}
+
+.kk-section .iv-empty {
+  color: var(--kk-muted);
+  font-style: italic;
+}
+
+.kk-root .iv-wish {
+  border-top: 1px solid var(--kk-line);
+  margin-inline: auto;
+  max-width: 24rem;
+  padding-block: 1.25rem;
+}
+
+.kk-root .iv-wish:first-child {
+  border-top: 0;
+}
+
+.kk-root .iv-wish-name {
+  color: var(--kk-accent);
+  font-family: var(--kk-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.kk-root .iv-wish-text {
+  font-style: italic;
+}
+
+.kk-root .iv-pager-status {
+  color: var(--kk-muted);
+}
+
+.kk-root .iv-pager .iv-btn {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  padding-inline: 0.5rem;
+}
+
+/* ---------- Form RSVP bawaan ---------- */
+
+.kk-rsvp > * {
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+}
+
+.kk-rsvp h2 {
+  font-family: var(--kk-display);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.kk-rsvp [class*="rounded"] {
+  border-radius: 0;
+}
+
+.kk-rsvp button[type="submit"] {
+  cursor: pointer;
+  font-family: var(--kk-display);
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---------- Penutup: tinta hijau dengan tepi bergerigi dan stempel ---------- */
+
+.kk-closing {
+  --kk-focus: var(--kk-bg);
+  background: var(--kk-accent);
+  color: var(--kk-bg);
+  padding: 4.5rem 1.5rem 3rem;
+  position: relative;
+  text-align: center;
+}
+
+.kk-closing::before {
+  background: radial-gradient(circle at 50% 0, var(--kk-bg) 0.3rem, transparent 0.32rem) 0 0 /
+    0.8rem 0.5rem repeat-x;
+  content: "";
+  height: 0.5rem;
+  inset: 0 0 auto;
+  position: absolute;
+}
+
+.kk-stamp {
+  color: var(--kk-bg);
+  display: block;
+  height: auto;
+  margin: 0 auto 1.5rem;
+  opacity: 0.95;
+  transform: rotate(-7deg);
+  width: 9rem;
+}
+
+.kk-stamp .kk-stamp-ring {
+  font-family: var(--kk-display);
+  font-weight: 600;
+}
+
+.kk-closing .kk-h2 {
+  margin: 0;
+}
+
+.kk-closing-body {
+  color: color-mix(in srgb, var(--kk-bg) 88%, var(--kk-accent));
+  margin: 0.75rem auto 0;
+  max-width: 20rem;
+}
+
+.kk-closing-names {
+  font-size: 1.75rem;
+  margin: 1.75rem 0 0;
+}
+
+.kk-watermark {
+  color: color-mix(in srgb, var(--kk-bg) 82%, var(--kk-accent));
+  font-size: 0.8rem;
+  margin: 2.5rem 0 0;
+}
+
+/* ---------- Gerak: hanya muncul halus saat gulir ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes kk-rise {
+      from {
+        opacity: 0;
+        transform: translateY(1.25rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .kk-rise {
+      animation: kk-rise linear both;
+      animation-range: entry 5% entry 50%;
+      animation-timeline: view();
+    }
+  }
+}

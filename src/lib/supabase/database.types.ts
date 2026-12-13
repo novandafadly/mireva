@@ -1380,6 +1380,11 @@ isOneToOne: false
               "display_name": string,"path": string,"uploader_name": string
             }[]
                            },
+"rpc_public_rsvp_stats":
+{ Args: { "p_slug": string }; Returns: {
+              "attending_guests": number,"attending_pax": number,"declined_guests": number
+            }[]
+                           },
 "rpc_reserve_album_photo":
 { Args: { "p_consent": boolean,"p_mime_type": string,"p_size_bytes": number,"p_slug": string,"p_uploader_name": string }; Returns: Json
                            },
