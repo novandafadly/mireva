@@ -1,6 +1,6 @@
 # Status Proyek dan Dokumen Serah Terima (Handoff) — Mireva
 
-**Tanggal pembaruan:** 12 Desember 2026  
+**Tanggal pembaruan:** 13 Desember 2026  
 **Branch utama:** `main` (lihat `git log` untuk commit terbaru; hash tidak dicatat di sini karena cepat basi)  
 **Posisi pengembangan:** Kode **Gate G0, Phase 1, Phase 2, dan Phase 3** telah selesai dan ter-merge ke `main`. **Phase 4 (Wedding Organizer, referral, admin panel, layar sapa, offline penuh) belum dimulai** dan tidak boleh dimulai sebelum validasi produk, gladi G1, dan gerbang komersial G3 tuntas.
 
@@ -26,10 +26,7 @@ Seluruh kode modul dari fondasi hingga Phase 3 sudah ter-merge ke `main` dengan 
 
 ## 2. Apa yang Masih Ada di Branch (Belum Di-merge)
 
-| Branch / PR | Status | Isi dan Alasan Belum Merge |
-| --- | --- | --- |
-| **`claude/template-prototype-1797089518` — Draft PR #54** (terkait Issue #53) | **DRAFT**, CI `check`, `database`, dan `e2e` **hijau** pada commit terakhir yang dilaporkan; empat template selain `daun-botani` sudah ditulis dan punya tangkapan layar (`docs/design/template-prototype/` di branch PR #54), dan hasil code review sudah ditindaklanjuti | Redesign 5 template undangan agar tidak lagi memakai satu layout kartu seragam (`kertas-klasik`, `daun-botani`, `senja-terakota`, `minimalis-modern`, `adat-anggun`): tiap template punya layout, font Google, dan ornamen SVG sendiri; ditambah cover pembuka (`InvitationGate`), hitung mundur nyata, tanda kasih tersembunyi + salin 1 ketuk, buku tamu berhalaman + statistik RSVP nyata (`rpc_public_rsvp_stats`), lightbox `<dialog>`, dan kolom foto mempelai. **Sengaja tidak di-merge** sampai pemilik menilai arah visualnya, memverifikasi tangkapan layar 4 template selain `daun-botani`, dan menyelaraskan kartu RSVP + musik latar. |
-| **Branch `claude/*` lama** | PR sudah merged atau ditutup | Dapat dibersihkan di GitHub agar daftar branch rapi (nomor PR tidak dicatat di sini). |
+Tidak ada PR fitur yang menunggu. PR #54 (redesign 5 template, terkait Issue #53), #56 (dokumen wedge), #57 (instrumentasi perencanaan), dan #58 (perbaikan CI Lighthouse) sudah di-merge pada 13 Desember 2026. Branch `claude/*` lama dapat dibersihkan di GitHub.
 
 ---
 
@@ -50,6 +47,7 @@ Seluruh butir berikut **tidak dapat diselesaikan oleh agen AI** karena menyangku
 | 9 | **Cloudflare R2 (penyimpanan album & backup)** | Putuskan apakah penyimpanan foto album tetap memakai Supabase Storage (`wedding-files`) atau dipindahkan ke Cloudflare R2 sesuai rencana G3 dan D-033 (karena R2 bebas biaya egress dan direncanakan untuk beban foto tamu). | Wajib G3 |
 | 10 | **Cloudflare Turnstile** | Buat kunci `TURNSTILE_SECRET_KEY` dan `NEXT_PUBLIC_TURNSTILE_SITE_KEY` untuk melindungi unggah album tamu publik (saat ini kosong = verifikasi dilewati, hanya rate limit) serta alur auth per D-034. | Disarankan keras G3 |
 | 11 | **Reviewer manusia konten adat** | Tugaskan narasumber untuk meninjau 8 template adat (Jawa, Sunda, Minang, Batak, Bugis, Betawi, Bali, nasional) agar statusnya dapat dinaikkan dari `draft` ke `reviewed` (D-023, DG-13). | Wajib G2/komersial |
+| 0 | **Terapkan 2 migrasi produksi (mendesak)** | Deploy tidak menjalankan migrasi (lihat `infra/app/README.md`). Terapkan manual `20261204000100_public_rsvp_stats.sql` (statistik RSVP di halaman undangan) lalu `20261204000200_planning_activity.sql` (instrumentasi perencanaan): backup dulu, jalankan berurutan, catat di `supabase_migrations.schema_migrations`, lalu verifikasi. Langkah rinci: `docs/runbooks/prod-migrations.md`. Setiap PR berikutnya yang menambah migrasi masuk daftar ini. | Wajib sekarang |
 | 12 | **Verifikasi Sentry di produksi** | Pastikan `NEXT_PUBLIC_SENTRY_DSN` aktif di produksi dan verifikasi ulang bahwa PII serta prompt/respons AI tidak ikut terkirim. | Disarankan G1/G3 |
 
 ---
@@ -96,4 +94,17 @@ Pemilik memutuskan **fokus perencanaan pernikahan, undangan sebagai fitur penduk
 - **PR #54 (template):** rekomendasi tetap layak merge setelah pemilik menilai arah visual; tidak lagi menjadi pintu masuk penjualan, dan pekerjaan tambahan template turun prioritas.
 - **Premium dan harga:** alasan bayar utama diduga fitur perencanaan lanjutan, bukan template; harga Rp149.000 sampai Rp199.000 harus dibandingkan dengan nilai bundel, bukan harga undangan, dan diuji lewat wawancara. Keputusan harga tetap milik pemilik.
 - **Langkah berikutnya (pembaruan):** gladi G1 dan wawancara fokus perencanaan (`research-plan.md` bagian 7) lebih dulu, lalu P1 di `gaps.md` bagian 5.
-- **Telaah #56:** PR dokumen ini masih draft menunggu tinjauan pemilik.
+- **Telaah #56:** sudah di-merge.
+
+## 8. Catatan Kemajuan (Log Sesi)
+
+Diperbarui setiap PR. Format: tanggal, PR, hasil, butir pemilik.
+
+| Tanggal | PR | Hasil | Butir pemilik |
+| --- | --- | --- | --- |
+| 13 Des 2026 | #54, #56 | Redesign template dan dokumen wedge ter-merge; deploy produksi sukses | Migrasi produksi (butir 0) |
+| 13 Des 2026 | #57 | P0 instrumentasi: tabel `planning_activity` (hitungan harian per wedding dan area, tanpa data pribadi) dan `rpc_planning_activation_report` (service_role). Definisi aktif di `success-criteria.md` bagian 6.1 | Migrasi `20261204000200` di produksi |
+| 13 Des 2026 | #58 | Perbaikan CI: kegagalan hapus folder sementara Lighthouse tidak lagi menggagalkan e2e | - |
+| 13 Des 2026 | (insiden) | 504 di domain aplikasi disebabkan aturan ingress OCI yang hilang, bukan deploy; sudah dipulihkan pemilik | - |
+
+Sisa P0 milik pemilik: gladi G1 dan wawancara fokus perencanaan. P1 dikerjakan berurutan sesuai `docs/product/gaps.md` bagian 5; kemajuannya dicatat di tabel di atas.
