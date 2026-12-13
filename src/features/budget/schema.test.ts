@@ -76,6 +76,19 @@ describe("budgetItemSchema", () => {
     expect(parsed.paxBasis).toBe("guest_estimate");
   });
 
+  it("basis RSVP diterima tanpa jumlah manual", () => {
+    const parsed = budgetItemSchema.parse({
+      ...fixed,
+      pricingMode: "per_pax",
+      estimatedAmount: "",
+      unitPrice: "85000",
+      paxBasis: "rsvp",
+      paxManual: "99",
+    });
+    expect(parsed.paxBasis).toBe("rsvp");
+    expect(parsed.paxManual).toBeNull();
+  });
+
   it("menolak nominal yang tidak sah", () => {
     expect(budgetItemSchema.safeParse({ ...fixed, estimatedAmount: "dua juta" }).success).toBe(
       false,

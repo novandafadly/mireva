@@ -4,7 +4,7 @@ import { MAX_AMOUNT, MAX_PAX, MAX_UNIT_PRICE } from "@/lib/limits";
 import { parseRupiah } from "@/lib/money";
 
 export const PRICING_MODES = ["fixed", "per_pax"] as const;
-export const PAX_BASES = ["guest_estimate", "manual"] as const;
+export const PAX_BASES = ["guest_estimate", "rsvp", "manual"] as const;
 export const PAYMENT_KINDS = ["dp", "termin", "pelunasan", "lainnya"] as const;
 
 /** Nominal Rupiah dari teks, paling besar `max`. Kosong menjadi `emptyValue`. */

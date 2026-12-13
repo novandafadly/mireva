@@ -49,11 +49,28 @@ export type BudgetSummary = {
   };
 };
 
-/** Estimasi satu item. Basis RSVP memakai perkiraan tamu sampai simulasi ada (Fase 2). */
-export function itemEstimate(item: BudgetItemRow, guestEstimate: number): number {
+/**
+ * Jumlah orang yang dipakai item per orang. Basis RSVP memakai total tamu hadir nyata dari RSVP
+ * begitu ada yang hadir; sebelum itu memakai perkiraan tamu agar estimasi tidak jatuh ke nol.
+ */
+export function effectivePax(
+  item: BudgetItemRow,
+  guestEstimate: number,
+  rsvpAttendingPax = 0,
+): number {
+  if (item.paxBasis === "manual") return item.paxManual ?? 0;
+  if (item.paxBasis === "rsvp" && rsvpAttendingPax > 0) return rsvpAttendingPax;
+  return guestEstimate;
+}
+
+/** Estimasi satu item. */
+export function itemEstimate(
+  item: BudgetItemRow,
+  guestEstimate: number,
+  rsvpAttendingPax = 0,
+): number {
   if (item.pricingMode === "fixed") return item.estimatedAmount;
-  const pax = item.paxBasis === "manual" ? (item.paxManual ?? 0) : guestEstimate;
-  return (item.unitPrice ?? 0) * pax;
+  return (item.unitPrice ?? 0) * effectivePax(item, guestEstimate, rsvpAttendingPax);
 }
 
 function amounts(estimate: number, realized: number, committed: number, limit = estimate): Amounts {
@@ -74,6 +91,8 @@ export function summarizeBudget(input: {
   payments: readonly PaymentRow[];
   totalBudget: number;
   guestEstimate: number;
+  /** Total tamu hadir dari RSVP; 0 bila belum ada. */
+  rsvpAttendingPax?: number;
 }): BudgetSummary {
   const paid = new Map<string, number>();
   const committed = new Map<string, number>();
@@ -94,7 +113,7 @@ export function summarizeBudget(input: {
       .map((item) => ({
         ...item,
         ...amounts(
-          itemEstimate(item, input.guestEstimate),
+          itemEstimate(item, input.guestEstimate, input.rsvpAttendingPax ?? 0),
           paid.get(item.id) ?? 0,
           committed.get(item.id) ?? 0,
         ),

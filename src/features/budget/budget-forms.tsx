@@ -180,9 +180,10 @@ function ItemFields({
           id={id("basis")}
           name="paxBasis"
           className={`${fieldClass} h-12`}
-          defaultValue={item?.paxBasis === "manual" ? "manual" : "guest_estimate"}
+          defaultValue={item?.paxBasis ?? "guest_estimate"}
         >
           <option value="guest_estimate">{t("guest_estimate", { count: guestEstimate })}</option>
+          <option value="rsvp">{t("rsvp")}</option>
           <option value="manual">{t("manual")}</option>
         </select>
       </div>

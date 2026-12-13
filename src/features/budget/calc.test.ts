@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  effectivePax,
   itemEstimate,
   summarizeBudget,
   upcomingPayments,
@@ -55,6 +56,43 @@ describe("itemEstimate", () => {
   it("basis RSVP memakai perkiraan tamu sampai simulasi tersedia", () => {
     const perPax = item({ pricingMode: "per_pax", unitPrice: 10_000, paxBasis: "rsvp" });
     expect(itemEstimate(perPax, 200)).toBe(2_000_000);
+  });
+
+  it("basis RSVP memakai tamu hadir nyata begitu ada RSVP hadir", () => {
+    const perPax = item({ pricingMode: "per_pax", unitPrice: 10_000, paxBasis: "rsvp" });
+    expect(itemEstimate(perPax, 200, 120)).toBe(1_200_000);
+    expect(effectivePax(perPax, 200, 120)).toBe(120);
+  });
+
+  it("basis RSVP kembali ke perkiraan tamu bila belum ada RSVP hadir", () => {
+    const perPax = item({ pricingMode: "per_pax", unitPrice: 10_000, paxBasis: "rsvp" });
+    expect(itemEstimate(perPax, 200, 0)).toBe(2_000_000);
+    expect(effectivePax(perPax, 200, 0)).toBe(200);
+  });
+
+  it("basis lain tidak terpengaruh RSVP", () => {
+    const est = item({ pricingMode: "per_pax", unitPrice: 10_000, paxBasis: "guest_estimate" });
+    expect(itemEstimate(est, 200, 120)).toBe(2_000_000);
+  });
+
+  it("ringkasan anggaran memakai RSVP untuk item berbasis RSVP", () => {
+    const summary = summarizeBudget({
+      categories,
+      items: [
+        item({
+          id: "a",
+          categoryId: "c1",
+          pricingMode: "per_pax",
+          unitPrice: 100_000,
+          paxBasis: "rsvp",
+        }),
+      ],
+      payments: [],
+      totalBudget: 0,
+      guestEstimate: 300,
+      rsvpAttendingPax: 150,
+    });
+    expect(summary.totals.estimate).toBe(15_000_000);
   });
 
   it("item per orang tanpa harga satuan bernilai nol", () => {
