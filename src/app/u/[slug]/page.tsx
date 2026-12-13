@@ -6,6 +6,8 @@ import {
   getPublicGuestByToken,
   type PublicEventSession,
 } from "@/features/invitation/queries";
+import { brand } from "@/config/brand";
+import { buildShareMetadata } from "@/invitation/share-metadata";
 import { InvitationView } from "@/invitation/invitation-view";
 import { PublicGuestRsvpSlot } from "@/invitation/rsvp-client";
 import { getInvitationTemplate } from "@/invitation/templates";
@@ -15,10 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[slug]">): Prom
   const { slug } = await params;
   const invitation = await getCachedPublicInvitation(slug);
   if (!invitation) return { title: "Undangan", robots: { index: false, follow: false } };
-  return {
-    title: invitation.displayName,
-    robots: { index: false, follow: false },
-  };
+  return buildShareMetadata(invitation, process.env.NEXT_PUBLIC_SITE_URL ?? null, brand.name);
 }
 
 /**
