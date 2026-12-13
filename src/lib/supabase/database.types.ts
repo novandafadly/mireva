@@ -845,6 +845,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"planning_activity": {
+                  Row: {
+                    "area": string,"day": string,"touches": number,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area": string,"day": string,"touches"?: number,"wedding_id": string
+                  }
+                  Update: {
+                    "area"?: string,"day"?: string,"touches"?: number,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "planning_activity_wedding_id_fkey"
+      columns: ["wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"plans": {
                   Row: {
                     "created_at": string,"is_active": boolean,"key": string,"limits": NonNullable<Json>,"name": string,"price_idr": number | null,"updated_at": string
@@ -1371,6 +1391,11 @@ isOneToOne: false
                            },
 "rpc_mark_template_reviewed":
 { Args: { "p_custom_key": string,"p_reviewer_name": string }; Returns: undefined
+                           },
+"rpc_planning_activation_report":
+{ Args: { "p_since": string }; Returns: {
+              "activated": boolean,"active_days": number,"budget_filled": boolean,"created_on": string,"returned_next_week": boolean,"session_with_guests": boolean,"vendor_recorded": boolean,"wedding_id": string
+            }[]
                            },
 "rpc_prune_rate_limits":
 { Args: { "p_older_than_seconds"?: number }; Returns: number
