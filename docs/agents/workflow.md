@@ -4,7 +4,7 @@ This document ensures **any AI coding platform** (Antigravity, Claude Code, Code
 
 ## 1. Session Start Checklist (Every Platform)
 
-1. Read `AGENTS.md`, `docs/PLAN.md`, and `docs/DECISIONS.md` (especially recent ADRs).
+1. Read `AGENTS.md`, `docs/STATUS.md` (current handoff state), `docs/PLAN.md`, and `docs/DECISIONS.md` (especially recent ADRs), plus the relevant `docs/product/` documents.
 2. Run `git status` and `git log -n 10 --oneline` to inspect the latest committed state.
 3. Query the active frontier on GitHub Issues (tickets labelled `ready-for-agent` with 0 open blockers):
    ```bash

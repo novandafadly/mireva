@@ -8,6 +8,8 @@ Dua peran utama — **Pasangan (Owner)** dan **Tamu** — dibahas secara mendala
 
 ---
 
+> **Status bukti (telaah Desember 2026):** Kutipan, angka waktu (misalnya "kurang dari 15 detik", "30 menit pertama", "H-7") dan emosi pada tabel di bawah adalah **ilustrasi asumsi**, bukan data riset. Anggap setiap sel emosi, pain point, dan momen penentu sebagai **[A] asumsi** dan hal yang ditandai kode atau repo sebagai **[F] fakta**. Peta ini baru menjadi bukti setelah wawancara di [research-plan.md](./research-plan.md). Lihat [review-2026-12.md](./review-2026-12.md).
+
 ## 1. Perjalanan Pasangan (Owner) — Mendalam
 
 Pasangan terdiri dari satu atau dua akun pemilik (`role = 'owner'`) yang mengelola seluruh persiapan, undangan, tamu, dan hari acara untuk satu pernikahan.
@@ -93,3 +95,47 @@ Tamu tidak memiliki akun dan tidak perlu login. Mereka mengakses undangan melalu
 - **Tujuan:** Mengelola banyak pernikahan klien dari satu akun organisasi, menugaskan tim WO ke masing-masing acara, dan menampilkan identitas merek WO pada undangan klien bila diizinkan paket langganan.
 - **Alur inti rencana (`docs/BRIEF.md`, `docs/plan/06-phase-4-scale.md`):** Mendaftar sebagai organisasi WO → berpindah antar-wedding klien di satu dasbor → mengekspor data klien jika langganan berakhir (mode baca-saja sesuai DG-17).
 - **Status:** Sengaja belum dibangun dan tidak boleh dimulai sebelum seluruh Gate G0–G3 lulus serta validasi produk dengan pasangan mandiri berhasil.
+
+---
+
+## 4. Tambahan Hasil Telaah (Desember 2026): Persona dan Momen yang Belum Dipetakan
+
+Semua isi bagian ini berstatus **[A] asumsi, belum diriset**, dan menjadi bahan pertanyaan wawancara.
+
+### 4.1 Persona yang belum punya jalur sendiri
+
+| Persona | Mengapa penting | Titik rawan yang perlu diuji |
+| --- | --- | --- |
+| Tamu senior atau hanya memakai WhatsApp | Kasus paling rawan: webview WhatsApp, musik, QR atau berkas yang tidak bisa diunduh, teks kecil | Apakah bisa membuka, memahami, RSVP, dan menyimpan QR tanpa bantuan? Uji dengan pembesaran font 200 persen |
+| Orang tua mempelai (pemberi restu, sering pembayar) | Menentukan daftar tamu dan kerap meminta perubahan | Siapa yang memegang akses edit, bagaimana mereka meninjau undangan sebelum disebar |
+| Tamu penerima terusan (bukan penerima asli) | Link `?to=` yang diteruskan memberi orang lain akses RSVP dan QR milik tamu asli | Apa yang terjadi saat link diteruskan ke grup |
+| Tamu tanpa ponsel pintar, pendamping (+1), hibrida cetak | Tidak semua tamu bisa memakai undangan digital | Apakah ada jalur cadangan |
+
+### 4.2 Momen yang belum ada di peta
+
+| Momen | Risiko | Status kode |
+| --- | --- | --- |
+| Pratinjau tautan WhatsApp di-cache | Foto pratinjau tidak berubah setelah undangan diedit | Open Graph belum ada [F] |
+| Tautan personal diteruskan ke grup | Orang lain RSVP atas nama tamu, melihat nama dan QR tamu asli | Ada `no-referrer` dan noindex [F], tidak ada peringatan di UI |
+| Privasi nama tamu, ucapan publik, anak di bawah umur | Isu UU PDP pada ucapan yang tampil publik | Perlu kebijakan |
+| Jaringan lambat atau mode hemat data, webview WhatsApp | Dialog, `inert`, clipboard, audio bisa berbeda di webview lama | Belum diuji di perangkat nyata [F] |
+| Perubahan jadwal setelah undangan dikirim | Tamu memegang info lama | Belum ada notifikasi perubahan |
+| Mengubah atau membatalkan RSVP, nomor WhatsApp salah | Data kehadiran tidak akurat | Perlu dicek alurnya |
+| Bahasa selain Indonesia (daerah, Inggris) | Tamu tidak paham | Hanya `id` [F] |
+
+---
+
+## 5. Dampak Keputusan Wedge Perencanaan (D-036)
+
+Dengan fokus perencanaan, pusat perjalanan pasangan bergeser: tahap perencanaan (anggaran, vendor, daftar tamu, rundown, RSVP, amplop) menjadi **tahap inti yang menentukan retensi dan alasan bayar**, sedangkan pembuatan dan penyebaran undangan menjadi **tahap pendukung** yang menyambung ke data perencanaan. Semua isi di bawah berstatus [Asumsi].
+
+| Tahap pasangan | Peran di wedge perencanaan | Momen penentu yang diuji |
+| --- | --- | --- |
+| Menyusun anggaran dan membagi biaya antar pihak | Inti | Apakah pasangan melihat sisa anggaran dan bagian tiap pihak dengan jelas dalam sesi pertama |
+| Memilih vendor dan membandingkan penawaran | Inti | Apakah perbandingan menggantikan spreadsheet |
+| Mengelola tamu dan RSVP, mengunci jumlah katering | Inti, titik temu dengan undangan | Apakah angka RSVP dipercaya untuk memutuskan katering |
+| Menyebar undangan | Pendukung | Apakah tautan personal sampai ke tamu dan RSVP kembali ke daftar tamu |
+| Hari H: check-in dan amplop | Inti bila gladi lolos | Apakah amplop tercatat tanpa kerja dua kali |
+| Laporan akhir | Inti, bukti nilai | Apakah pasangan melihat biaya bersih pernikahan |
+
+Perjalanan tamu tetap penting sebagai **sumber data RSVP yang dipercaya**, bukan lagi sebagai tempat utama menjual produk.

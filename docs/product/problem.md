@@ -4,6 +4,8 @@ Dokumen ini memetakan masalah nyata yang dialami calon pengantin dan tamu undang
 
 Latar belakang penulisan dokumen ini adalah temuan pemilik produk bahwa template undangan Mireva masih terasa generik seperti buatan kecerdasan buatan (AI) dan pengalaman pengguna (UI/UX — tampilan antarmuka dan alur pemakaian) masih kurang meyakinkan, padahal undangan digital merupakan wajah utama yang dilihat publik sekaligus pendorong utama orang mau membayar.
 
+> **Status bukti (telaah Desember 2026):** Belum ada satu pun data primer dari pengguna. Penilaian "template terasa AI" adalah penilaian pemilik, bukan hasil uji ke pasangan atau tamu. Bagian "Dampaknya" pada Masalah 1 sampai 3 adalah **[Hipotesis]**, kecuali yang jelas menyebut kode atau dokumen repo. Detail temuan ada di [review-2026-12.md](./review-2026-12.md).
+>
 > **Cara membaca dokumen ini:** Semua pernyataan dipisahkan secara tegas menjadi **Fakta** (terverifikasi di kode, dokumen repo, atau umpan balik pemilik), **Asumsi** (dugaan kerja berdasarkan kebiasaan umum di Indonesia yang belum diuji langsung), dan **Hipotesis** (pernyataan sebab-akibat yang harus diuji lewat wawancara di [research-plan.md](./research-plan.md)). Dokumen ini sengaja tidak mencantumkan angka riset pasar yang tidak memiliki sumber primer.
 
 ---
@@ -35,7 +37,7 @@ Pasangan membutuhkan undangan digital yang dapat dibuat cepat dari ponsel, teras
 2. **Hambatan teknis saat mengisi konten visual:** di Mireva saat ini, pasangan tidak dapat mengunggah foto langsung dari galeri ponsel di editor undangan; mereka harus menempelkan alamat tautan gambar (URL) satu per satu untuk foto sampul, foto galeri, foto mempelai (di draf PR #54), dan gambar QRIS. Selain itu, perubahan tidak terlihat langsung berdampingan (*live preview*), dan pasangan tidak bisa mencoba pratinjau template premium yang terkunci dengan data mereka sendiri sebelum membayar.
 3. **Beban penyebaran ke ratusan tamu dan benturan kebiasaan grup WhatsApp:** menyalin atau menekan tombol kirim WhatsApp satu per satu untuk 200 hingga 500 tamu tanpa penyaring status atau progres pengiriman sangat melelahkan. Di sisi lain, orang tua hampir selalu meminta satu tautan umum untuk diteruskan ke grup WhatsApp keluarga besar, padahal tautan umum tanpa kode tamu pribadi (`?to=`) di Mireva saat ini tidak menampilkan nama tamu maupun formulir konfirmasi kehadiran (RSVP — *Répondez s'il vous plaît*, balasan konfirmasi datang atau tidak).
 
-### Dampaknya
+### Dampaknya (semua butir di bawah berstatus [Hipotesis] sampai diuji)
 
 - **Dampak emosional dan sosial:** pasangan menunda publikasi undangan karena terus merasa "belum layak dikirim", atau akhirnya beralih ke penyedia lain agar tidak mendapat komentar negatif dari keluarga.
 - **Dampak waktu dan tenaga:** waktu pasangan tersita untuk mengutak-atik foto, menyunting teks pengantar WhatsApp berulang kali, dan memeriksa manual siapa yang sudah dikirimi dan siapa yang belum.
@@ -75,7 +77,7 @@ Tamu membuka tautan undangan di sela kesibukan dengan perhatian terbatas. Mereka
 3. **Informasi penting dan tindakan lanjutan terasa terputus:** tamu yang sudah membaca jadwal acara tidak menemukan tombol "Tambahkan ke Kalender" (padahal tercantum di `docs/BRIEF.md`), tidak melihat tautan menuju daftar kado (*wishlist*) atau album foto bersama dari dalam halaman undangan, dan setelah mengisi RSVP hadir tidak memiliki tombol cepat untuk menyimpan gambar QR ke galeri ponsel sebagai bekal saat sinyal venue buruk.
 4. **Ketidakselarasan visual di bagian paling penting (RSVP):** bahkan pada draf redesign PR #54, kotak formulir RSVP masih memakai gaya kartu generik lama dan tidak mengikuti warna tema kustom pemilik, sehingga suasana visual halaman tiba-tiba "patah" tepat ketika tamu diminta bertindak.
 
-### Dampaknya
+### Dampaknya (semua butir di bawah berstatus [Hipotesis] sampai diuji)
 
 - **Tautan tidak dibuka atau segera ditutup:** tamu yang tidak langsung menangkap siapa pengantinnya atau merasa tampilan undangan terasa aneh cenderung menutup halaman dalam beberapa detik.
 - **RSVP tidak diisi:** tamu membaca jadwal lalu membalas "InsyaAllah datang" lewat chat WhatsApp biasa alih-alih mengisi formulir, sehingga data kehadiran di dasbor pasangan tidak akurat.
@@ -109,7 +111,7 @@ Di Mireva saat ini, alasan membayar tersebut melemah karena tiga hal:
 2. **Pasangan tidak bisa melihat hasil undangannya sendiri dalam template premium sebelum membayar:** di editor undangan (`src/features/invitation/owner-forms.tsx`), tombol template premium hanya dinonaktifkan (*disabled*) saat paket gratis aktif — tidak ada pratinjau contoh, tidak ada mode coba lihat dengan nama mempelai sendiri, dan tidak ada ajakan upgrade yang menjelaskan manfaatnya tepat di titik tersebut.
 3. **Nilai jual utama tidak tampil di halaman depan:** halaman utama Mireva (`/`) saat ini hanya menampilkan kartu contoh hitung mundur dan checklist perencanaan (bahkan menyebut "Pilih desain undangan cetak" di daftar contoh!), tanpa memamerkan satu pun template undangan digital dan tanpa tautan ke halaman `/harga`. Pasangan yang datang mencari undangan digital premium tidak melihat bukti kualitas visual sejak awal.
 
-### Dampaknya
+### Dampaknya (semua butir di bawah berstatus [Hipotesis] sampai diuji)
 
 - **Tingkat konversi gratis ke berbayar berisiko rendah:** meski fitur perencanaan, keuangan, dan check-in Hari H sudah lengkap, pasangan tetap ragu membayar Rp149.000–Rp199.000 jika wajah utama yang dilihat ratusan tamu (undangan digital) belum terasa lebih baik dari penyedia spesialis undangan seharga setara.
 - **Risiko salah pasang harga atau salah membagi paket:** tanpa validasi alasan membayar, pembagian 3 template premium versus 2 gratis dan batas paket gratis (100 tamu, 2 sesi, dengan watermark) berisiko terlalu longgar (orang tidak perlu bayar) atau terlalu sempit sebelum merasakan manfaat (orang langsung pergi).
@@ -155,3 +157,60 @@ Tabel berikut menjaga tim agar tidak menganggap dugaan sebagai fakta sebelum val
 - **H4 (Kepercayaan di WhatsApp):** Menampilkan pratinjau Open Graph yang rapi (foto mempelai, nama, dan tanggal acara) meningkatkan kemungkinan tamu mengetuk tautan undangan di ruang obrolan WhatsApp dibandingkan tautan polos.
 - **H5 (Alur grup WhatsApp keluarga):** Sebagian besar pasangan tetap membutuhkan cara membagikan undangan ke grup WhatsApp (keluarga besar atau alumni) dengan opsi tamu mengisi nama dan RSVP sendiri, selain tautan personal 1-per-1 (`?to=`).
 - **H6 (Tanda kasih tersembunyi):** Menyembunyikan nomor rekening di balik tombol "Kirim Tanda Kasih" (seperti di PR #54) dinilai lebih sopan oleh tamu dan orang tua dibandingkan memajang nomor rekening secara terbuka di halaman utama.
+
+---
+
+## Tambahan Hasil Telaah (Desember 2026)
+
+Bagian ini memuat hal yang belum tercakup di versi awal. Sumber dan alasan lengkap ada di [review-2026-12.md](./review-2026-12.md).
+
+### A. Keputusan wedge: perencanaan (D-036, 13 Desember 2026)
+
+Dua dokumen sebelumnya menunjuk pembeda berbeda (`BRIEF.md`: perencanaan dan keuangan; dokumen ini: undangan). Pemilik memutuskan **fokus perencanaan, undangan sebagai fitur pendukung** ([D-036](../DECISIONS.md), implikasi di [wedge-perencanaan.md](./wedge-perencanaan.md)). Akibatnya Masalah 3 di atas (alasan membayar template premium) tidak lagi menjadi tesis utama: undangan menjadi pendukung dan alasan membayar utama diduga ada di perencanaan lanjutan. Keputusan ini adalah **hipotesis kerja**, bukan hasil data pengguna.
+
+### A2. Masalah 4 (hipotesis): pasangan mengelola perencanaan pernikahan di banyak tempat
+
+| Unsur | Isi | Status |
+| --- | --- | --- |
+| Siapa | Calon pengantin dan keluarga inti yang mengurus anggaran, vendor, tamu, dan rundown sendiri tanpa WO | [Asumsi] |
+| Kapan | Berbulan-bulan sebelum acara: menyusun anggaran, membandingkan vendor, mengunci jumlah tamu untuk katering, mencatat pembayaran bertahap; saat acara: mencatat amplop dan kehadiran | [Asumsi] |
+| Masalah | Data tersebar (chat, spreadsheet, catatan), sulit tahu sisa anggaran dan siapa menanggung apa, jumlah tamu hadir tidak pasti saat harus mengunci katering, amplop tercecer | [Hipotesis] |
+| Dampak | Biaya membengkak, konflik antar pihak keluarga, kesalahan hitung katering, stres | [Hipotesis] |
+| Cara sekarang | Spreadsheet, aplikasi catatan, grup WhatsApp, buku catatan, WO berbayar | [Asumsi] |
+| Yang harus dibuktikan | Apakah pasangan merasakan ini cukup berat untuk membayar solusi bundel; fitur mana yang paling dihargai | Diuji di research-plan.md bagian 7 |
+
+### B. Pemisahan "gap produk" dan "masalah pengguna"
+
+Sebagian besar Masalah 2 (tamu) bertumpu pada fitur yang belum ada di kode (Open Graph, kalender, tautan kado). Itu adalah **gap produk yang terverifikasi di kode**, bukan bukti bahwa tamu mengalami masalah tersebut. Bukti masalah pengguna baru ada setelah wawancara pada [research-plan.md](./research-plan.md).
+
+### C. Benchmark harga pesaing (belum terverifikasi, ambil ulang sebelum dipakai)
+
+Hasil pencarian web standar pada Desember 2026, seluruhnya dari sumber sekunder atau promosi. **Wajib dicek ulang ke situs resmi dan dicatat tanggal ambilnya sebelum wawancara.**
+
+| Pesaing | Harga yang ditemukan | Sumber | Status |
+| --- | --- | --- | --- |
+| Sebarundangan.id (Premium) | Rp49.000 | cermati.com (artikel "10 situs membuat undangan pernikahan gratis"), idntimes.com | Belum terverifikasi |
+| Invitee.site | Rp75.000 sampai Rp200.000 | pencarian web | Belum terverifikasi |
+| Reseller INVI | Rp99.000 per klien | pencarian web | Belum terverifikasi |
+| Template di marketplace (Tokopedia) | mulai sekitar Rp20.000 | tokopedia.com/find/undangan-pernikahan-digital | Belum terverifikasi |
+| Viding, Katsudoto | tidak ditemukan halaman harga resmi | n/a | Tidak terverifikasi |
+
+Implikasi sementara: harga placeholder Rp149.000 sampai Rp199.000 berada di atas banyak pesaing dan hanya bisa dibenarkan lewat bundel (perencanaan, keuangan, check-in, album), bukan lewat undangan saja. Harga dan pembagian 3 premium vs 2 gratis adalah **keputusan terbuka**, bukan fakta.
+
+### D. Akuisisi dan unit economics (belum ada)
+
+Belum ada jawaban tertulis untuk: bagaimana pasangan menemukan Mireva (pesaing kuat di SEO, marketplace, reseller, dan rekomendasi vendor seperti WO dan fotografer), berapa biaya akuisisi maksimal yang masih menyisakan margin dari harga per pernikahan, dan berapa biaya variabel per pernikahan (token AI, penyimpanan album, biaya Midtrans). **Tindakan:** isi tabel hipotesis kanal dan margin sebelum beta diperluas melebihi 5 pernikahan.
+
+### E. Risiko yang belum tertulis
+
+| Risiko | Mitigasi yang disarankan | Pemilik |
+| --- | --- | --- |
+| Pembelian sekali per pasangan, pendapatan berhenti setelah acara, ada musiman | Tentukan kanal berulang (WO, vendor) dan jangan memproyeksikan retensi | Pemilik |
+| Kepercayaan: pasangan menaruh data tamu dan catatan amplop di produk tanpa merek dan ulasan | Transparansi data (UU PDP), beta diawasi, kasus nyata dengan izin | Pemilik |
+| Keandalan Hari H tanpa tim venue (self-service) bertabrakan dengan klaim check-in QR | Gladi G1 wajib sebelum menjual check-in | Pemilik |
+| Tidak ada rencana dukungan (support) lewat WhatsApp | Tentukan jam dan batas dukungan beta | Pemilik |
+| Template adat generik menyamakan banyak budaya dan memuat motif bermakna | Lihat bagian F | Pemilik dan peninjau adat |
+
+### F. Risiko budaya template `adat-anggun`
+
+Satu template berlabel "adat" menyamakan banyak tradisi (Jawa, Sunda, Minang, Batak, Bugis, Bali). Motif seperti parang atau kawung punya aturan pemakaian pada acara tertentu, dan ulos atau songket diklaim komunitas tertentu. Ornamen di template ini adalah geometri orisinal, bukan tiruan motif asli, tetapi labelnya tetap bisa terbaca keliru. Saran: beri nama netral (misalnya "Nusantara Klasik"), jangan klaim adat tertentu, jadikan salam dan ayat dapat diganti atau dimatikan (tidak semua pasangan Muslim, dan teks suci tidak boleh salah ketik), dan hanya buat template per adat setelah ditinjau penutur adat (D-023).

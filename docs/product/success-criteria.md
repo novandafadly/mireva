@@ -11,6 +11,8 @@ Dokumen ini menetapkan ukuran keberhasilan yang jelas dan dapat diverifikasi unt
 
 ---
 
+> **Koreksi telaah (Desember 2026):** semua target di dokumen ini adalah **asumsi tanpa baseline**. Sebelum dipakai mengambil keputusan, setiap metrik harus punya pemilik, sumber data, ambang keputusan, dan ukuran sampel minimum, seperti diringkas di Bagian 5. Lihat [review-2026-12.md](./review-2026-12.md).
+
 ## 1. Ringkasan Metrik Bintang Utara (*North Star*)
 
 Untuk fase validasi hingga peluncuran komersial (Gate G1–G3), satu ukuran utama yang membuktikan bahwa undangan Mireva benar-benar dipercaya dan dipakai secara nyata adalah:
@@ -73,3 +75,57 @@ Sebelum peluncuran komersial (Gate G3) dan uji beta 5–20 pernikahan, hanya tig
 1. **Penanda sumber klik upgrade** ke `/pengaturan/paket` (untuk membuktikan pemicu bayar utama: template premium, watermark, kuota tamu, atau check-in).
 2. **Durasi pengisian RSVP & rasio buka cover/pilihan musik** secara agregat (untuk memvalidasi apakah cover dan musik membantu atau malah menghambat tamu).
 3. **Kartu survei NPS + 1 pertanyaan terbuka** untuk pasangan setelah menyebar undangan dan setelah Hari H (untuk mengukur kepuasan nyata dan mendeteksi keluhan lebih dini).
+
+---
+
+## 5. Koreksi Hasil Telaah (Desember 2026)
+
+### 5.1 Apa yang bisa diukur selama beta
+
+Beta 1, 5, lalu 20 pernikahan berjalan dengan `paywall_enabled=false` dan plan `beta` (grandfathering). Karena itu:
+
+- **Konversi free ke paid dan pemicu upgrade tidak bisa diukur selama beta.** Konversi baru terukur setelah paywall aktif. Selama beta, niat bayar hanya diukur lewat wawancara dan uji harga, bukan lewat data transaksi.
+- Target konversi 15 sampai 25 persen, "pemicu dominan lebih dari 60 persen", dan NPS minimal +40 **tidak punya dasar** dan tidak bermakna secara statistik pada 5 sampai 20 pernikahan. Anggap sebagai **rentang kalibrasi**, bukan target. Selama beta, laporkan hitungan absolut dan cerita kualitatif, bukan persentase.
+- Tidak ada penilaian statistik sebelum jumlah responden sedikitnya 50.
+
+### 5.2 Kolom yang wajib ada pada setiap metrik
+
+| Kolom | Isi yang diminta | Contoh |
+| --- | --- | --- |
+| Pemilik | Siapa yang membaca metrik dan bertindak | Pemilik produk |
+| Sumber data | Tabel, event, atau survei | `rsvps.responded_at`, survei pasca-acara |
+| Baseline | Nilai awal sebelum target | "Belum ada, ukur 5 pernikahan pertama" |
+| Ambang keputusan | Apa yang diubah bila di bawah target | "Di bawah 60 persen publikasi: tinjau alur editor" |
+| Ukuran sampel minimum | Batas sebelum angka dipercaya | "n minimal 20 pernikahan" |
+
+### 5.3 Masalah instrumentasi yang sudah diketahui
+
+| Metrik | Masalah | Perbaikan |
+| --- | --- | --- |
+| Open Rate (`opened_at`) | Terpicu saat halaman dimuat, bisa oleh prefetch atau webview yang dimuat ulang, sebelum tamu mengetuk "Buka Undangan" | Pindahkan pemicu ke interaksi cover (setelah PR #54 merge) atau ke `visibilitychange` visible |
+| Waktu isi RSVP | `responded_at` dikurangi `opened_at` bisa berhari-hari, tidak mencerminkan waktu mengisi | Ukur di klien dari fokus pertama sampai sukses, batas 600 detik, kirim bersama payload RSVP |
+| Waktu muat bermakna pertama | Tidak ada metrik sama sekali | Agregat `web-vitals` tanpa token, atau ukur di Lighthouse CI |
+| Waktu pasangan menyelesaikan undangan | Event `invitation_editor_started` dan tabel `wedding_feedback` belum ada | Buat tiket dan skema di backlog |
+| RSVP lewat chat | Tidak ada metrik tandingan, padahal sebagian RSVP terjadi di luar app | Tambah pertanyaan wajib di tindak lanjut pasangan: berapa RSVP masuk lewat chat |
+| Tamu dari grup WhatsApp | Tanpa `?to=` valid tamu tidak bisa RSVP, tetapi dihitung di penyebut | Keluarkan dari penyebut, atau tampilkan pesan minta link personal |
+| Penyebut pasangan | `profiles` dibandingkan `weddings.created_by` (bisa null, tidak 1:1) | Definisikan penyebut: wedding aktif yang dibuat sejak tanggal X |
+
+---
+
+## 6. Dampak Keputusan Wedge Perencanaan (D-036)
+
+North Star pada Bagian 1 (undangan terbit, 20 tamu, 10 RSVP) mengukur undangan. Dengan wedge perencanaan, usulan North Star untuk fase validasi:
+
+> **Jumlah pernikahan aktif yang, dalam 14 hari setelah dibuat, memiliki anggaran terisi, sedikitnya satu vendor tercatat, dan sedikitnya satu sesi acara dengan daftar tamu, lalu kembali membuka app pada minggu berikutnya.**
+
+Status: **[Usulan, belum divalidasi]**. Angka ambang (14 hari, satu vendor) adalah asumsi dan harus dikalibrasi dari beta pertama; di bawah n=20 laporkan hitungan absolut. Metrik undangan pada bagian 2 tetap dipakai sebagai metrik pendukung.
+
+| Metrik perencanaan (usulan) | Sumber data | Catatan |
+| --- | --- | --- |
+| Pernikahan dengan anggaran terisi | tabel anggaran | Baseline belum ada |
+| Pernikahan dengan vendor tercatat | tabel vendor | Baseline belum ada |
+| Pernikahan yang kembali membuka app minggu berikutnya | log aktivitas atau audit log | Perlu definisi "aktif" yang patuh UU PDP |
+| Pernikahan yang memakai RSVP untuk estimasi katering | simulasi tamu | Butuh event penggunaan |
+| Pernikahan yang mencatat amplop Hari H | tabel amplop | Bergantung gladi G1 |
+
+Pemilik dan ambang keputusan tiap metrik mengikuti kolom di bagian 5.2. Metrik pembayaran tetap tidak terukur selama beta (bagian 5.1).

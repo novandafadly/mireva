@@ -64,8 +64,8 @@ Prinsip wawancara: **tanyakan pengalaman nyata yang sudah terjadi**, bukan perta
 **Bagian 3 — Kesediaan membayar & paket (10 menit)**
 
 6. Untuk undangan digital saja, berapa kisaran harga yang pernah kamu bayar atau anggap wajar? Apa yang membuatmu rela mengeluarkan uang lebih dibandingkan memakai versi gratis?
-7. Kalau dalam satu tempat kamu dapat undangan digital tanpa watermark, kuota 500 tamu, check-in QR hari H, anggaran + rekap amplop, dan album foto tamu dengan harga sekali bayar di kisaran Rp149.000–Rp199.000, apa reaksi jujurmu? Terlalu mahal, pas, atau justru mencurigakan murahnya?
-8. Di antara hal-hal berikut, mana **dua hal terpenting** yang paling membuatmu mau pindah dari gratis ke berbayar: (a) menghilangkan watermark, (b) membuka template premium, (c) kuota di atas 100 tamu, (d) QR check-in hari H, (e) fitur keuangan & rekap amplop, (f) album foto tamu, (g) asisten AI? Mengapa?
+7. (Tanpa menyebut angka lebih dulu.) Untuk layanan undangan digital dan perencanaan pernikahan seperti ini, berapa harga yang terasa **terlalu murah sampai kamu ragu** kualitasnya? Berapa yang terasa **murah tapi masih wajar**? Berapa yang mulai **terasa mahal**? Berapa yang **terlalu mahal sampai tidak akan kamu pertimbangkan**? (Metode Van Westendorp: empat pertanyaan terpisah.)
+8. Pikirkan terakhir kali kamu membayar untuk sesuatu terkait pernikahan atau undangan. Apa yang membuatmu memutuskan membayar saat itu? (Tanya dulu tanpa daftar pilihan. Baru setelah dijawab, tunjukkan kartu fitur dan minta dia mengurutkan dua yang paling berpengaruh.)
 
 ### 3.2 Panduan Wawancara Tamu (25–30 menit)
 
@@ -119,3 +119,55 @@ Setelah 6–8 wawancara selesai, rangkum hasilnya dalam satu catatan temuan (1�
 | **Hanya 1–2 template** mendapat skor ≥ 4/5, sementara template lain masih disebut "kaku / terasa AI" | Konsep pemisahan layout berhasil, tetapi eksekusi visual beberapa template masih kurang kuat | **Revisi selektif:** pertahankan template pemenang sebagai standar mutu, lalu perbaiki tipografi/ornamen/komposisi template yang lemah sebelum merge penuh. |
 | **< 2 dari 5 pasangan** memberi skor ≥ 4/5 pada template mana pun meski sudah diisi foto realistis | Masalah berada pada arah artistik dasar (gaya visual belum cocok dengan selera pernikahan Indonesia) | **Berhenti dan rancang ulang arah desain:** ajak desainer grafis undangan pernikahan lokal membuat 2–3 arah referensi baru sebelum menulis kode template lagi. |
 | **Mayoritas responden** menolak membayar di atas Rp100.000 atau tidak memilih template sebagai alasan upgrade | Posisi harga atau pemisahan paket gratis vs berbayar perlu disesuaikan | **Tinjau ulang paket & harga:** uji ulang batas paket gratis (misalnya batas tamu atau fitur) dan sorot nilai gabungan perencanaan + undangan + check-in. |
+
+---
+
+## 6. Koreksi Hasil Telaah (Desember 2026)
+
+Lihat [review-2026-12.md](./review-2026-12.md) untuk alasan lengkap.
+
+### 6.1 Kriteria gugur untuk H3 sampai H6 (sebelumnya hanya H1 dan H2)
+
+| Hipotesis | Gugur bila | Akibat |
+| --- | --- | --- |
+| H3 (pembagian premium vs gratis) | Pasangan tidak bisa menjelaskan mengapa template premium layak dibayar, atau gratis dianggap sudah cukup bagi mayoritas | Tinjau ulang pembagian, uji titik harga lain |
+| H4 (pratinjau WhatsApp memengaruhi ketukan) | Open Graph belum ada, jadi **tidak bisa diuji dengan demo PR #54**. Bandingkan dua tangkapan layar kartu pratinjau (polos vs dengan gambar), atau tunda sampai Open Graph ada | Tunda atau uji dengan tangkapan layar |
+| H5 (pasangan membagikan lewat grup) | Kurang dari 3 dari 5 pasangan memakai grup WhatsApp | Prioritaskan alur link personal |
+| H6 (tanda kasih tersembunyi) | 2 atau lebih tamu lebih suka rekening langsung terlihat | Ubah menjadi terbuka secara bawaan |
+
+### 6.2 Ambang disesuaikan dengan ukuran sampel
+
+Ambang "4 dari 5" pada Bagian 5 tidak cocok bila hanya 4 pasangan berpartisipasi. Gunakan **proporsi dan hitungan mutlak**: dengan n pasangan, "mayoritas kuat" berarti sedikitnya n dikurangi satu. Pada n kecil, hasil adalah sinyal arah, bukan bukti statistik. Rentang "1 sampai 2 template" dan "kurang dari 2 pasangan" saling tumpang; perlakukan baris yang lebih ketat sebagai pemenang.
+
+### 6.3 Rekrutmen dan bias
+
+- Kuota wajib: 2 tamu berusia 50 tahun ke atas yang membuka undangan hanya lewat WhatsApp, dan 2 responden dari luar jejaring pemilik (grup komunitas), karena responden dari jejaring dekat cenderung sungkan.
+- Beri skrip netral: "Kami tidak membuat produk ini, jawaban jujur paling membantu."
+- Pada uji template, **bisukan audio pada putaran pertama** (musik sinus bisa dinilai ketimbang layout), lalu putar sebagai variabel terpisah. Acak urutan template.
+- Sediakan hosting pratinjau (tautan yang bisa dibuka di ponsel responden), karena `/u/rina-dimas-demo` hanya ada di lingkungan uji.
+- Tambah pertanyaan: "Pernah menerima undangan yang diteruskan orang lain? Apa yang terjadi?"
+
+---
+
+## 7. Fokus Perencanaan (D-036): Hipotesis dan Pertanyaan Tambahan
+
+Setelah keputusan wedge perencanaan, validasi bergeser dari "template mana yang premium" ke "apakah perencanaan terpusat bernilai dan cukup untuk dibayar". Hipotesis H1 sampai H6 tetap berlaku sebagai pendukung.
+
+### 7.1 Hipotesis baru
+
+| Kode | Hipotesis | Gugur bila | Akibat |
+| --- | --- | --- | --- |
+| H7 | Pasangan mengelola anggaran, vendor, dan tamu di banyak tempat dan merasa itu menyakitkan | Kurang dari mayoritas responden menyebut ini sebagai masalah nyata, atau spreadsheet sudah dirasa cukup | Tinjau ulang wedge |
+| H8 | Menghubungkan RSVP ke estimasi katering dan amplop ke laporan akhir bernilai bagi pasangan | Responden tidak melihat nilai dari keterhubungan itu | Prioritaskan fitur lain |
+| H9 | Fitur perencanaan lanjutan lebih menentukan keputusan bayar daripada template | Responden menyebut template, bukan perencanaan, sebagai alasan bayar | Kembali menimbang wedge undangan |
+
+### 7.2 Pertanyaan tambahan untuk pasangan (netral, tanpa menyebut fitur Mireva)
+
+1. Ceritakan bagaimana kamu (atau rencananya) melacak anggaran pernikahan. Alat apa, siapa yang mengisi, dan apa yang paling merepotkan?
+2. Terakhir kali ada selisih uang atau konflik soal siapa menanggung apa, apa yang terjadi?
+3. Bagaimana kamu memutuskan jumlah porsi katering dan kapan mengunci angkanya?
+4. Bagaimana rencana mencatat amplop dan kado, dan siapa yang bertugas?
+5. Kalau semua ini ada di satu tempat, apa yang harus ada supaya kamu pindah dari cara sekarang? Apa yang akan membuatmu kembali ke spreadsheet?
+6. (Setelah dijawab tanpa daftar) Tunjukkan prototipe alur anggaran dan minta diurutkan mana yang paling berguna.
+
+Gunakan kuota rekrutmen dan skrip netral dari bagian 6.3. Uji harga memakai metode Van Westendorp seperti di Q7.
