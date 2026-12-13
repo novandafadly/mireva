@@ -771,6 +771,7 @@
 .iv-wish-text,
 .iv-empty,
 .iv-pager-status {
+  white-space: nowrap;
   color: var(--aa-muted);
 }
 
@@ -975,4 +976,8 @@
   .aa-frame .iv-lightbox-trigger {
     transition: none;
   }
+}
+
+.iv-pager-status {
+  white-space: nowrap;
 }

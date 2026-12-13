@@ -37,13 +37,11 @@ function SectionHead({ title, intro }: { title: string; intro?: string }) {
 function Panel({
   name,
   parents,
-  childOf,
   photoUrl,
   alt,
 }: {
   name: string;
   parents: string;
-  childOf: string;
   photoUrl: string;
   alt: string;
 }) {
@@ -60,7 +58,6 @@ function Panel({
       <h3 className="aa-panel-name aa-display">{name}</h3>
       {parents ? (
         <p className="aa-panel-parents">
-          <span className="aa-label">{childOf}</span>
           <span>{parents}</span>
         </p>
       ) : null}
@@ -191,7 +188,6 @@ async function AdatAnggunView({
             <Panel
               name={nameA}
               parents={section.data.partnerAParents}
-              childOf={t("childOf")}
               photoUrl={section.data.partnerAPhotoUrl}
               alt={t("partnerPhotoAlt", { name: nameA })}
             />
@@ -201,7 +197,6 @@ async function AdatAnggunView({
             <Panel
               name={nameB}
               parents={section.data.partnerBParents}
-              childOf={t("childOf")}
               photoUrl={section.data.partnerBPhotoUrl}
               alt={t("partnerPhotoAlt", { name: nameB })}
             />

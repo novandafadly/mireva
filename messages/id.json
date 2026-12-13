@@ -1112,8 +1112,7 @@
     "lightboxPrev": "Foto sebelumnya",
     "lightboxNext": "Foto berikutnya",
     "lightboxOpen": "Perbesar foto {n}",
-    "partnerPhotoAlt": "Foto {name}",
-    "childOf": "Putra/putri dari"
+    "partnerPhotoAlt": "Foto {name}"
   },
   "eventDay": {
     "title": "Check-in Hari H",

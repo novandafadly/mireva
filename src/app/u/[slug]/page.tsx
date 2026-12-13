@@ -9,6 +9,7 @@ import {
 import { InvitationView } from "@/invitation/invitation-view";
 import { PublicGuestRsvpSlot } from "@/invitation/rsvp-client";
 import { getInvitationTemplate } from "@/invitation/templates";
+import { applyThemeOverride } from "@/invitation/templates/theme";
 
 export async function generateMetadata({ params }: PageProps<"/u/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -27,18 +28,18 @@ export async function generateMetadata({ params }: PageProps<"/u/[slug]">): Prom
 function GuestPersonalSlot({
   guest,
   sessions,
-  templateKey,
+  template,
 }: {
   guest: NonNullable<Awaited<ReturnType<typeof getPublicGuestByToken>>>;
   sessions: PublicEventSession[];
-  templateKey: string;
+  template: ReturnType<typeof getInvitationTemplate>;
 }) {
   return (
     <PublicGuestRsvpSlot
       guest={guest}
       sessions={sessions}
       deadlinePassed={guest.deadlinePassed}
-      template={getInvitationTemplate(templateKey)}
+      template={template}
     />
   );
 }
@@ -69,7 +70,10 @@ async function PublicInvitationContent({
           <GuestPersonalSlot
             guest={guest}
             sessions={invitation.sessions}
-            templateKey={invitation.templateKey}
+            template={applyThemeOverride(
+              getInvitationTemplate(invitation.templateKey),
+              invitation.theme,
+            )}
           />
         ) : null
       }
