@@ -164,9 +164,20 @@ Tabel berikut menjaga tim agar tidak menganggap dugaan sebagai fakta sebelum val
 
 Bagian ini memuat hal yang belum tercakup di versi awal. Sumber dan alasan lengkap ada di [review-2026-12.md](./review-2026-12.md).
 
-### A. Dua dokumen menunjuk wedge yang berbeda (keputusan terbuka)
+### A. Keputusan wedge: perencanaan (D-036, 13 Desember 2026)
 
-`docs/BRIEF.md` memposisikan pembeda Mireva di perencanaan dan keuangan (anggaran, rekap amplop, check-in), sedangkan dokumen ini menganggap undangan sebagai pendorong utama orang membayar. Keduanya belum diuji. **Keputusan pemilik yang dibutuhkan:** pilih satu wedge untuk beta (undangan, atau perencanaan dan keuangan), lalu tulis eksplisit di BRIEF dan di sini. Sampai itu diputuskan, tesis "undangan = pemicu bayar utama" adalah **[Asumsi]**, bukan fakta.
+Dua dokumen sebelumnya menunjuk pembeda berbeda (`BRIEF.md`: perencanaan dan keuangan; dokumen ini: undangan). Pemilik memutuskan **fokus perencanaan, undangan sebagai fitur pendukung** ([D-036](../DECISIONS.md), implikasi di [wedge-perencanaan.md](./wedge-perencanaan.md)). Akibatnya Masalah 3 di atas (alasan membayar template premium) tidak lagi menjadi tesis utama: undangan menjadi pendukung dan alasan membayar utama diduga ada di perencanaan lanjutan. Keputusan ini adalah **hipotesis kerja**, bukan hasil data pengguna.
+
+### A2. Masalah 4 (hipotesis): pasangan mengelola perencanaan pernikahan di banyak tempat
+
+| Unsur | Isi | Status |
+| --- | --- | --- |
+| Siapa | Calon pengantin dan keluarga inti yang mengurus anggaran, vendor, tamu, dan rundown sendiri tanpa WO | [Asumsi] |
+| Kapan | Berbulan-bulan sebelum acara: menyusun anggaran, membandingkan vendor, mengunci jumlah tamu untuk katering, mencatat pembayaran bertahap; saat acara: mencatat amplop dan kehadiran | [Asumsi] |
+| Masalah | Data tersebar (chat, spreadsheet, catatan), sulit tahu sisa anggaran dan siapa menanggung apa, jumlah tamu hadir tidak pasti saat harus mengunci katering, amplop tercecer | [Hipotesis] |
+| Dampak | Biaya membengkak, konflik antar pihak keluarga, kesalahan hitung katering, stres | [Hipotesis] |
+| Cara sekarang | Spreadsheet, aplikasi catatan, grup WhatsApp, buku catatan, WO berbayar | [Asumsi] |
+| Yang harus dibuktikan | Apakah pasangan merasakan ini cukup berat untuk membayar solusi bundel; fitur mana yang paling dihargai | Diuji di research-plan.md bagian 7 |
 
 ### B. Pemisahan "gap produk" dan "masalah pengguna"
 

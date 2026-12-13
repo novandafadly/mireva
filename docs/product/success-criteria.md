@@ -109,3 +109,23 @@ Beta 1, 5, lalu 20 pernikahan berjalan dengan `paywall_enabled=false` dan plan `
 | RSVP lewat chat | Tidak ada metrik tandingan, padahal sebagian RSVP terjadi di luar app | Tambah pertanyaan wajib di tindak lanjut pasangan: berapa RSVP masuk lewat chat |
 | Tamu dari grup WhatsApp | Tanpa `?to=` valid tamu tidak bisa RSVP, tetapi dihitung di penyebut | Keluarkan dari penyebut, atau tampilkan pesan minta link personal |
 | Penyebut pasangan | `profiles` dibandingkan `weddings.created_by` (bisa null, tidak 1:1) | Definisikan penyebut: wedding aktif yang dibuat sejak tanggal X |
+
+---
+
+## 6. Dampak Keputusan Wedge Perencanaan (D-036)
+
+North Star pada Bagian 1 (undangan terbit, 20 tamu, 10 RSVP) mengukur undangan. Dengan wedge perencanaan, usulan North Star untuk fase validasi:
+
+> **Jumlah pernikahan aktif yang, dalam 14 hari setelah dibuat, memiliki anggaran terisi, sedikitnya satu vendor tercatat, dan sedikitnya satu sesi acara dengan daftar tamu, lalu kembali membuka app pada minggu berikutnya.**
+
+Status: **[Usulan, belum divalidasi]**. Angka ambang (14 hari, satu vendor) adalah asumsi dan harus dikalibrasi dari beta pertama; di bawah n=20 laporkan hitungan absolut. Metrik undangan pada bagian 2 tetap dipakai sebagai metrik pendukung.
+
+| Metrik perencanaan (usulan) | Sumber data | Catatan |
+| --- | --- | --- |
+| Pernikahan dengan anggaran terisi | tabel anggaran | Baseline belum ada |
+| Pernikahan dengan vendor tercatat | tabel vendor | Baseline belum ada |
+| Pernikahan yang kembali membuka app minggu berikutnya | log aktivitas atau audit log | Perlu definisi "aktif" yang patuh UU PDP |
+| Pernikahan yang memakai RSVP untuk estimasi katering | simulasi tamu | Butuh event penggunaan |
+| Pernikahan yang mencatat amplop Hari H | tabel amplop | Bergantung gladi G1 |
+
+Pemilik dan ambang keputusan tiap metrik mengikuti kolom di bagian 5.2. Metrik pembayaran tetap tidak terukur selama beta (bagian 5.1).

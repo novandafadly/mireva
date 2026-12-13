@@ -108,6 +108,7 @@ Status per 2026-12-01 — seluruh Decision Gate P0–P2 telah dikunci.
 | D-033 | Cloudflare Free + R2 untuk edge, WAF/Turnstile, media, dan backup off-site | DG-04 | Tercatat di `DECISIONS.md` |
 | D-034 | Jaringan privat VPS↔OCI (WireGuard/loopback) dan perbaikan rate limit auth via browser + Turnstile | DG-05 | Tercatat di `DECISIONS.md` |
 | D-035 | Midtrans untuk payment gateway usaha pribadi dan Resend terpadu untuk email | DG-06, DG-07 | Tercatat di `DECISIONS.md` |
+| D-036 | Wedge produk: perencanaan pernikahan, undangan sebagai fitur pendukung | Keputusan pemilik 13 Des 2026 | Tercatat di `DECISIONS.md` |
 
 ## 7. Langkah Berikutnya
 

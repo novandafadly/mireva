@@ -153,3 +153,22 @@ Aturan di atas P0 melarang kode sebelum validasi, jadi label "kerjakan pertama" 
 | P2 | Ubah nama `adat-anggun` menjadi netral dan beri label draf; template per adat hanya setelah tinjauan | Lihat problem.md bagian F |
 | P2 | Unggah atau tautan musik pilihan pasangan, dengan perhatian lisensi | Pasangan sering ingin lagu sendiri |
 | P2 | Anggaran ukuran halaman (misalnya JS awal di bawah 300 KB), muat malas `qrcode`, uji pembesaran font 200 persen | Biaya data tamu |
+
+---
+
+## 5. Prioritas Ulang Setelah Keputusan Wedge Perencanaan (D-036)
+
+Dengan fokus perencanaan, butir gap diurutkan ulang. Ini hipotesis kerja yang diputuskan final setelah wawancara; tulis usaha dalam hari saat dikerjakan.
+
+| Prioritas baru | Butir | Alasan |
+| --- | --- | --- |
+| P0 | Gladi G1 satu pernikahan penuh (milik pemilik) dan perbaikan instrumentasi perencanaan (event aktivitas, definisi aktif) | Check-in dan keandalan Hari H adalah bagian inti yang dijual; tanpa gladi tidak boleh dijual |
+| P0 | Wawancara fokus perencanaan (research-plan.md bagian 7) | Wedge baru perlu bukti |
+| P1 | Onboarding dan nilai pertama sesi pertama (anggaran terisi cepat, templat checklist per adat) | Metrik North Star baru |
+| P1 | Tautan data undangan ke perencanaan: RSVP menggerakkan estimasi katering, tamu tanpa link personal | Pembeda utama: modul saling terhubung |
+| P1 | Merge PR #54 (arah visual ditinjau pemilik), Open Graph, fallback webview | Wajah publik tetap harus meyakinkan; turun dari P0 |
+| P2 | Penanganan foto, demo template di beranda, unggah foto | Pendukung; naik lagi bila wawancara menunjukkan undangan menentukan keputusan bayar |
+| P2 | Tipografi Arab, rename template adat, musik asli | Pendukung |
+| Tunda | Menambah template baru | Sama seperti sebelumnya |
+
+Butir pada bagian 3 dan 4.3 yang belum disebut di tabel ini mempertahankan prioritas lama sampai ditinjau ulang.

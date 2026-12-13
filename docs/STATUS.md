@@ -88,3 +88,12 @@ Dokumen discovery di `docs/product/` ditelaah ulang oleh lima peran (strategi pr
 - **Konversi dan pemicu upgrade tidak bisa diukur selama beta** karena `paywall_enabled=false`; beta hanya mengukur niat bayar lewat wawancara. Pada beta 5 sampai 20 pernikahan, laporkan hitungan absolut, bukan persentase.
 - **Keputusan terbuka untuk pemilik:** wedge produk (undangan, atau perencanaan dan keuangan), harga dan benchmark pesaing yang harus diverifikasi, kanal akuisisi dan unit economics, nama dan klaim template `adat-anggun`.
 - **Open Graph, penanganan foto, dan demo template di beranda** diusulkan naik ke P0 (lihat `docs/product/gaps.md` Bagian 4).
+
+## 7. Keputusan Wedge Produk (13 Desember 2026)
+
+Pemilik memutuskan **fokus perencanaan pernikahan, undangan sebagai fitur pendukung** ([D-036](./DECISIONS.md), implikasi di [docs/product/wedge-perencanaan.md](./product/wedge-perencanaan.md)). Ini hipotesis kerja sampai wawancara. Dampaknya:
+
+- **PR #54 (template):** rekomendasi tetap layak merge setelah pemilik menilai arah visual; tidak lagi menjadi pintu masuk penjualan, dan pekerjaan tambahan template turun prioritas.
+- **Premium dan harga:** alasan bayar utama diduga fitur perencanaan lanjutan, bukan template; harga Rp149.000 sampai Rp199.000 harus dibandingkan dengan nilai bundel, bukan harga undangan, dan diuji lewat wawancara. Keputusan harga tetap milik pemilik.
+- **Langkah berikutnya (pembaruan):** gladi G1 dan wawancara fokus perencanaan (`research-plan.md` bagian 7) lebih dulu, lalu P1 di `gaps.md` bagian 5.
+- **Telaah #56:** PR dokumen ini masih draft menunggu tinjauan pemilik.

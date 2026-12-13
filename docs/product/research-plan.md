@@ -146,3 +146,28 @@ Ambang "4 dari 5" pada Bagian 5 tidak cocok bila hanya 4 pasangan berpartisipasi
 - Pada uji template, **bisukan audio pada putaran pertama** (musik sinus bisa dinilai ketimbang layout), lalu putar sebagai variabel terpisah. Acak urutan template.
 - Sediakan hosting pratinjau (tautan yang bisa dibuka di ponsel responden), karena `/u/rina-dimas-demo` hanya ada di lingkungan uji.
 - Tambah pertanyaan: "Pernah menerima undangan yang diteruskan orang lain? Apa yang terjadi?"
+
+---
+
+## 7. Fokus Perencanaan (D-036): Hipotesis dan Pertanyaan Tambahan
+
+Setelah keputusan wedge perencanaan, validasi bergeser dari "template mana yang premium" ke "apakah perencanaan terpusat bernilai dan cukup untuk dibayar". Hipotesis H1 sampai H6 tetap berlaku sebagai pendukung.
+
+### 7.1 Hipotesis baru
+
+| Kode | Hipotesis | Gugur bila | Akibat |
+| --- | --- | --- | --- |
+| H7 | Pasangan mengelola anggaran, vendor, dan tamu di banyak tempat dan merasa itu menyakitkan | Kurang dari mayoritas responden menyebut ini sebagai masalah nyata, atau spreadsheet sudah dirasa cukup | Tinjau ulang wedge |
+| H8 | Menghubungkan RSVP ke estimasi katering dan amplop ke laporan akhir bernilai bagi pasangan | Responden tidak melihat nilai dari keterhubungan itu | Prioritaskan fitur lain |
+| H9 | Fitur perencanaan lanjutan lebih menentukan keputusan bayar daripada template | Responden menyebut template, bukan perencanaan, sebagai alasan bayar | Kembali menimbang wedge undangan |
+
+### 7.2 Pertanyaan tambahan untuk pasangan (netral, tanpa menyebut fitur Mireva)
+
+1. Ceritakan bagaimana kamu (atau rencananya) melacak anggaran pernikahan. Alat apa, siapa yang mengisi, dan apa yang paling merepotkan?
+2. Terakhir kali ada selisih uang atau konflik soal siapa menanggung apa, apa yang terjadi?
+3. Bagaimana kamu memutuskan jumlah porsi katering dan kapan mengunci angkanya?
+4. Bagaimana rencana mencatat amplop dan kado, dan siapa yang bertugas?
+5. Kalau semua ini ada di satu tempat, apa yang harus ada supaya kamu pindah dari cara sekarang? Apa yang akan membuatmu kembali ke spreadsheet?
+6. (Setelah dijawab tanpa daftar) Tunjukkan prototipe alur anggaran dan minta diurutkan mana yang paling berguna.
+
+Gunakan kuota rekrutmen dan skrip netral dari bagian 6.3. Uji harga memakai metode Van Westendorp seperti di Q7.

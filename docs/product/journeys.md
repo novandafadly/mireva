@@ -122,3 +122,20 @@ Semua isi bagian ini berstatus **[A] asumsi, belum diriset**, dan menjadi bahan 
 | Perubahan jadwal setelah undangan dikirim | Tamu memegang info lama | Belum ada notifikasi perubahan |
 | Mengubah atau membatalkan RSVP, nomor WhatsApp salah | Data kehadiran tidak akurat | Perlu dicek alurnya |
 | Bahasa selain Indonesia (daerah, Inggris) | Tamu tidak paham | Hanya `id` [F] |
+
+---
+
+## 5. Dampak Keputusan Wedge Perencanaan (D-036)
+
+Dengan fokus perencanaan, pusat perjalanan pasangan bergeser: tahap perencanaan (anggaran, vendor, daftar tamu, rundown, RSVP, amplop) menjadi **tahap inti yang menentukan retensi dan alasan bayar**, sedangkan pembuatan dan penyebaran undangan menjadi **tahap pendukung** yang menyambung ke data perencanaan. Semua isi di bawah berstatus [Asumsi].
+
+| Tahap pasangan | Peran di wedge perencanaan | Momen penentu yang diuji |
+| --- | --- | --- |
+| Menyusun anggaran dan membagi biaya antar pihak | Inti | Apakah pasangan melihat sisa anggaran dan bagian tiap pihak dengan jelas dalam sesi pertama |
+| Memilih vendor dan membandingkan penawaran | Inti | Apakah perbandingan menggantikan spreadsheet |
+| Mengelola tamu dan RSVP, mengunci jumlah katering | Inti, titik temu dengan undangan | Apakah angka RSVP dipercaya untuk memutuskan katering |
+| Menyebar undangan | Pendukung | Apakah tautan personal sampai ke tamu dan RSVP kembali ke daftar tamu |
+| Hari H: check-in dan amplop | Inti bila gladi lolos | Apakah amplop tercatat tanpa kerja dua kali |
+| Laporan akhir | Inti, bukti nilai | Apakah pasangan melihat biaya bersih pernikahan |
+
+Perjalanan tamu tetap penting sebagai **sumber data RSVP yang dipercaya**, bukan lagi sebagai tempat utama menjual produk.
