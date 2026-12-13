@@ -13,6 +13,7 @@ Nama produk belum final dan hanya ditulis di `src/config/brand.ts`.
   - Kriteria sukses & pengukuran: [docs/product/success-criteria.md](docs/product/success-criteria.md)
   - Analisis kesenjangan: [docs/product/gaps.md](docs/product/gaps.md)
   - Rencana validasi & uji template: [docs/product/research-plan.md](docs/product/research-plan.md)
+  - Telaah kritis (Desember 2026): [docs/product/review-2026-12.md](docs/product/review-2026-12.md)
 - Supabase self-hosted: [infra/supabase/README.md](infra/supabase/README.md)
 - Deploy aplikasi ke server sendiri: [infra/app/README.md](infra/app/README.md)
 

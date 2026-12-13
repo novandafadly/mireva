@@ -1,7 +1,7 @@
 # Status Proyek dan Dokumen Serah Terima (Handoff) — Mireva
 
 **Tanggal pembaruan:** 12 Desember 2026  
-**Branch utama:** `main` (commit terakhir sebelum dokumen ini: `f53451f`, PR #52)  
+**Branch utama:** `main` (lihat `git log` untuk commit terbaru; hash tidak dicatat di sini karena cepat basi)  
 **Posisi pengembangan:** Kode **Gate G0, Phase 1, Phase 2, dan Phase 3** telah selesai dan ter-merge ke `main`. **Phase 4 (Wedding Organizer, referral, admin panel, layar sapa, offline penuh) belum dimulai** dan tidak boleh dimulai sebelum validasi produk, gladi G1, dan gerbang komersial G3 tuntas.
 
 Dokumen ini menjadi titik masuk serah terima bagi pemilik produk, insinyur, maupun sesi AI berikutnya agar dapat langsung memahami apa yang sudah jadi, apa yang masih menggantung di branch, dan keputusan/akun apa yang sedang menunggu pemilik.
@@ -28,9 +28,8 @@ Seluruh kode modul dari fondasi hingga Phase 3 sudah ter-merge ke `main` dengan 
 
 | Branch / PR | Status | Isi dan Alasan Belum Merge |
 | --- | --- | --- |
-| **`claude/template-prototype-1797089518` — Draft PR #54** (terkait Issue #53) | **DRAFT**, CI `check`, `database`, dan `e2e` **hijau** | Redesign 5 template undangan agar tidak lagi memakai satu layout kartu seragam (`kertas-klasik`, `daun-botani`, `senja-terakota`, `minimalis-modern`, `adat-anggun`): tiap template punya layout, font Google, dan ornamen SVG sendiri; ditambah cover pembuka (`InvitationGate`), hitung mundur nyata, tanda kasih tersembunyi + salin 1 ketuk, buku tamu berhalaman + statistik RSVP nyata (`rpc_public_rsvp_stats`), lightbox `<dialog>`, dan kolom foto mempelai. **Sengaja tidak di-merge** sampai pemilik menilai arah visualnya, memverifikasi tangkapan layar 4 template selain `daun-botani`, dan menyelaraskan kartu RSVP + musik latar. |
-| **`ccr-00b5ff22-eqn59d`** | Tanpa PR (1 commit di atas commit lama) | Menambahkan berkas skill `fable-playbook` (`d19d1f8`). Bukan bagian dari kode aplikasi Mireva; dapat diarsipkan atau dihapus bila tidak diperlukan. |
-| **Branch `claude/*` lama lainnya** | PR sudah merged/closed | Sisa branch kerja lama (PR #6, #7, #8, #9, #10, #20, #26, #35–#52) yang dapat dibersihkan di GitHub agar daftar branch rapi. |
+| **`claude/template-prototype-1797089518` — Draft PR #54** (terkait Issue #53) | **DRAFT**, CI `check`, `database`, dan `e2e` **hijau** pada commit terakhir yang dilaporkan; empat template selain `daun-botani` sudah ditulis dan punya tangkapan layar (`docs/design/template-prototype/` di branch PR #54), dan hasil code review sudah ditindaklanjuti | Redesign 5 template undangan agar tidak lagi memakai satu layout kartu seragam (`kertas-klasik`, `daun-botani`, `senja-terakota`, `minimalis-modern`, `adat-anggun`): tiap template punya layout, font Google, dan ornamen SVG sendiri; ditambah cover pembuka (`InvitationGate`), hitung mundur nyata, tanda kasih tersembunyi + salin 1 ketuk, buku tamu berhalaman + statistik RSVP nyata (`rpc_public_rsvp_stats`), lightbox `<dialog>`, dan kolom foto mempelai. **Sengaja tidak di-merge** sampai pemilik menilai arah visualnya, memverifikasi tangkapan layar 4 template selain `daun-botani`, dan menyelaraskan kartu RSVP + musik latar. |
+| **Branch `claude/*` lama** | PR sudah merged atau ditutup | Dapat dibersihkan di GitHub agar daftar branch rapi (nomor PR tidak dicatat di sini). |
 
 ---
 
@@ -78,3 +77,14 @@ Seluruh Decision Gate P0–P2 (`DG-01` hingga `DG-18` di [docs/PLAN.md](./PLAN.m
 3. **Selesaikan gerbang operasional G0 & G1 oleh pemilik:** tutup Issue #11 (audit OCI + staging + uji pulih backup), aktifkan domain produksi + Resend, dan jalankan gladi penuh 1 pernikahan uji.
 4. **Siapkan gerbang komersial G3 (jangan nyalakan paywall sebelumnya):** selesaikan pendaftaran & uji sandbox Midtrans, tetapkan harga final dan pembagian template premium, perbarui `/syarat` & `/privasi`, isi `ANTHROPIC_API_KEY` + Turnstile, dan putuskan migrasi penyimpanan album ke R2.
 5. **Luncurkan beta bertahap sebelum skala:** ikuti pola di [docs/runbooks/go-live-g3.md](./runbooks/go-live-g3.md) — **1 pernikahan nyata diawasi → 5 → 20**, ukur metrik di [docs/product/success-criteria.md](./product/success-criteria.md) (rasio buka, waktu RSVP, konversi, NPS), baru evaluasi kesiapan masuk ke **Phase 4** atas persetujuan pemilik.
+
+---
+
+## 6. Telaah Discovery (Desember 2026)
+
+Dokumen discovery di `docs/product/` ditelaah ulang oleh lima peran (strategi produk, riset UX, desainer undangan, tamu WhatsApp/mobile, reviewer adversarial). Ringkasannya ada di [docs/product/review-2026-12.md](./product/review-2026-12.md). Hal yang mengubah cara membaca status:
+
+- **Belum ada data pengguna primer.** Semua persona, emosi, kutipan, dan target di `docs/product/` adalah asumsi sampai wawancara selesai.
+- **Konversi dan pemicu upgrade tidak bisa diukur selama beta** karena `paywall_enabled=false`; beta hanya mengukur niat bayar lewat wawancara. Pada beta 5 sampai 20 pernikahan, laporkan hitungan absolut, bukan persentase.
+- **Keputusan terbuka untuk pemilik:** wedge produk (undangan, atau perencanaan dan keuangan), harga dan benchmark pesaing yang harus diverifikasi, kanal akuisisi dan unit economics, nama dan klaim template `adat-anggun`.
+- **Open Graph, penanganan foto, dan demo template di beranda** diusulkan naik ke P0 (lihat `docs/product/gaps.md` Bagian 4).

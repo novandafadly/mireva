@@ -22,7 +22,7 @@ Dokumen ini merangkum syarat G3 di `docs/plan/07-quality-cicd-and-golive.md` §6
 4. **Legal**: perbarui `/privasi` untuk foto album (persetujuan UU PDP) dan data asisten AI.
 5. **Domain dan email**: domain produksi, dan Resend untuk email transaksional.
 6. **`ANTHROPIC_API_KEY`**: tanpa kunci ini asisten memakai penyedia palsu.
-7. **Penyimpanan album**: saat ini Supabase Storage. Putuskan tetap atau pindah ke R2 (D-031, DG-18). Rencana G3 menyebut R2.
+7. **Penyimpanan album**: saat ini Supabase Storage. Putuskan tetap atau pindah ke R2 (D-033, DG-04). Rencana G3 menyebut R2.
 8. **Pembagian template premium**: kode mengasumsikan 3 premium (`daun-botani`, `senja-terakota`, `adat-anggun`) dan 2 gratis. Konfirmasi.
 
 ## 3. Butir opsional yang disarankan

@@ -28,13 +28,13 @@ Prinsip rencana ini: **keamanan dan backup dulu** (karena satu server tanpa cada
 
 | Area | Status |
 |---|---|
-| Kode | Modul 1.0–1.4 + desain UI "Kertas & Daun" & setup VPS (`PR #10` merged); CI hijau (`check`, `database`) |
+| Kode | Phase 1 sampai 3 sudah ter-merge ke `main`; status terkini dan langkah berikut ada di [STATUS.md](./STATUS.md) |
 | PR GitHub | PR #10 merged; PR lama (#9, #8, #5, #2) sudah ditutup |
 | Brand | `src/config/brand.ts` sudah `"Mireva"` |
 | Infra (kata user) | Ada: domain, VPS OCI Free Tier, nginx + SSL, Supabase self-hosted di OCI. Belum ada: staging, backup off-site, observability |
 | Infra (terverifikasi repo) | `infra/supabase/` dan `infra/app/` sudah ada, namun masih perlu hardening (lihat [Vol. 01](./plan/01-infrastructure-and-ops.md)); kondisi live belum diaudit |
 | Tracker & Agent | GitHub Issues aktif dengan label triage & fase; panduan lintas platform di `AGENTS.md` & `docs/agents/` |
-| Belum ada | `/privasi`, `/syarat`, `database.types.ts`, seed, Playwright, Lighthouse CI, hardening CI/infra |
+| Belum ada | Lihat [STATUS.md](./STATUS.md) bagian 3 (menunggu pemilik); `/privasi` dan `/syarat` sudah ada tetapi teks legal final menunggu pemilik |
 
 ## 3. Peta Volume
 

@@ -69,7 +69,7 @@ Urutan berikut disusun dari nilai tertinggi terhadap masalah inti (membuat undan
 
 > **Catatan aturan:** Daftar ini adalah masukan prioritas produk. Tidak ada pekerjaan kode yang boleh dimulai sebelum validasi singkat di [research-plan.md](./research-plan.md) dan keputusan pemilik selesai.
 
-### P0 — Dampak Sangat Tinggi, Usaha Kecil–Menengah (Kerjakan Pertama Sebelum Uji Beta Luas)
+### P0 — Dampak Sangat Tinggi, Usaha Kecil–Menengah (Kandidat Pertama, Urutan Final Setelah Validasi)
 
 1. **Verifikasi visual & penyelarasan akhir PR #54 (5 template + blok RSVP)**
    - *Dampak:* Sangat tinggi — menyelesaikan keluhan utama "terlalu AI" pada seluruh 5 template secara utuh, termasuk menyelaraskan tampilan `PublicGuestRsvpSlot` dengan gaya dan tema kustom tiap template serta mengambil tangkapan layar verifikasi untuk 4 template tersisa.
@@ -119,3 +119,37 @@ Urutan berikut disusun dari nilai tertinggi terhadap masalah inti (membuat undan
 - **Editor seret-lepas (*drag-and-drop*) visual penuh di layar ponsel:** tombol naik/turun saat ini sudah ramah keyboard dan cukup untuk fase awal; prioritas lebih tinggi adalah kualitas hasil visual dan unggah foto.
 - **Katalog 20+ template tambahan:** jangan menambah jumlah template sebelum 5 template orisinal ini terbukti lolos uji kesan premium pada wawancara.
 - **Semua modul Phase 4 (Wedding Organizer multi-klien, referral, admin panel `/admin/*`, layar sapa, mode offline penuh):** sengaja ditunda sampai Gate G1–G3 tuntas dan ada bukti traksi dari pasangan mandiri.
+
+---
+
+## 4. Koreksi Hasil Telaah (Desember 2026)
+
+Lihat [review-2026-12.md](./review-2026-12.md) untuk sumber tiap butir.
+
+### 4.1 Koreksi fakta dan rujukan
+
+- Angka PR #54 di Bagian 1 (Lighthouse, jumlah tes E2E, tangkapan layar) adalah **laporan dari PR #54**, bukan fakta yang bisa diverifikasi dari `main`. Berkas `docs/design/` hanya ada di branch PR #54.
+- Rujukan "`docs/BRIEF.md` §11" salah: BRIEF tidak punya bagian bernomor 11. Add-on dibahas di bagian harga dan add-on BRIEF (sekitar baris 137), dan `limit_key` di kode hanya `album.max_storage_mb`, `album.max_photos`, `ai.monthly_tokens`.
+- Klaim "kebijakan RLS `invitation-media` sudah ada, tinggal signed URL" **belum diverifikasi**: bucket bertanda publik, batas 5 MB, tolak HTML/SVG (migrasi `20261201000500`), dan kebijakan unggah pemilik harus dicek sebelum usaha "Menengah" dipercaya. D-029 menyebut unggah langsung ke Storage.
+- Penilaian "Jauh membaik" pada tabel template di Bagian 1 hanya mengukur jumlah font, CSS, dan ornamen. Itu bukan bukti hilangnya kesan "AI". Penyebab yang lebih konkret: palet token hampir sama di banyak template (krem, sage, pasir, kartu putih, satu aksen kalem), struktur kartu seragam, tampilan kosong tanpa foto (jatuh ke inisial), dan musik sinus. Tambahkan kriteria "tidak terasa AI" yang bisa diuji (uji buta pasangan membandingkan dengan undangan referensi) sebelum menyebutnya membaik.
+
+### 4.2 Urutan prioritas
+
+Aturan di atas P0 melarang kode sebelum validasi, jadi label "kerjakan pertama" bertentangan. Urutan final ditentukan setelah wawancara. Sampai saat itu gunakan rumus sederhana: **dampak (hipotesis) dibagi usaha (hari)**, dan tulis usaha dalam hari, bukan "kecil/menengah". Butir P1 "esensial tamu" (kalender) murah dan layak naik bila usahanya di bawah satu hari.
+
+### 4.3 Butir baru atau yang dipertajam
+
+| Prioritas usulan | Butir | Alasan |
+| --- | --- | --- |
+| P0 | Open Graph: `og:image` 1200x630 digenerate (`opengraph-image`) berisi nama mempelai, tanggal, dan motif template, kurang dari 100 sampai 300 KB, tanpa nama tamu atau token | Menentukan apakah tautan diketuk; saat ini hanya `title` dan `robots` di `src/app/u/[slug]/page.tsx` |
+| P0 | Demo template di beranda dengan tangkapan layar nyata dalam bingkai ponsel dan tautan demo hidup per template | Aset penjualan utama bagi calon pasangan; naikkan dari P1 |
+| P0 | Penanganan foto: crop dengan titik fokus, rasio tetap per slot, kompresi dan WebP, fallback ilustrasi bila foto kosong | Unggah foto tanpa penanganan foto menghasilkan tampilan buruk |
+| P1 | Pesan untuk tamu tanpa tautan personal ("minta link personal ke pengundang") | Tamu grup tidak bisa RSVP sama sekali |
+| P1 | Peringatan "link ini khusus untuk [nama]" dan konfirmasi nama sebelum QR tampil | Mengurangi risiko link terusan |
+| P1 | Tombol unduh QR dengan petunjuk tangkap layar | Webview Android sering mengabaikan `download` |
+| P1 | Fallback webview: salin rekening tanpa `navigator.clipboard`, lightbox tanpa `<dialog>`, `webkitAudioContext` | Webview lama tidak andal |
+| P1 | Pratinjau di editor berdampingan dengan nama dan foto asli; "Uji Cover" jangan P2 | Cover adalah kesan pertama |
+| P2 | Tipografi Arab (Amiri atau Scheherazade New, `lang="ar"`, `dir="rtl"`) untuk salam dan ayat, ayat dapat dimatikan | Bukan semua pasangan Muslim; harakat tidak boleh terpotong |
+| P2 | Ubah nama `adat-anggun` menjadi netral dan beri label draf; template per adat hanya setelah tinjauan | Lihat problem.md bagian F |
+| P2 | Unggah atau tautan musik pilihan pasangan, dengan perhatian lisensi | Pasangan sering ingin lagu sendiri |
+| P2 | Anggaran ukuran halaman (misalnya JS awal di bawah 300 KB), muat malas `qrcode`, uji pembesaran font 200 persen | Biaya data tamu |
