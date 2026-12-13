@@ -142,3 +142,17 @@ test.describe("Alur 4: Album tamu publik (/u/[slug]/album)", () => {
     await expect(page.locator('input[type="checkbox"]')).toHaveCount(0);
   });
 });
+
+test("undangan publik punya metadata Open Graph dan gambar pratinjau", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/u/rina-dimas-demo");
+  const title = await page.locator('meta[property="og:title"]').getAttribute("content");
+  expect(title).toContain("Undangan Pernikahan");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toBeTruthy();
+  const response = await request.get(new URL(image!).pathname);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("image/png");
+});

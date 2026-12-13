@@ -105,6 +105,8 @@ Diperbarui setiap PR. Format: tanggal, PR, hasil, butir pemilik.
 | 13 Des 2026 | #54, #56 | Redesign template dan dokumen wedge ter-merge; deploy produksi sukses | Migrasi produksi (butir 0) |
 | 13 Des 2026 | #57 | P0 instrumentasi: tabel `planning_activity` (hitungan harian per wedding dan area, tanpa data pribadi) dan `rpc_planning_activation_report` (service_role). Definisi aktif di `success-criteria.md` bagian 6.1 | Migrasi `20261204000200` di produksi |
 | 13 Des 2026 | #58 | Perbaikan CI: kegagalan hapus folder sementara Lighthouse tidak lagi menggagalkan e2e | - |
+| 13 Des 2026 | #60 | P1: item anggaran per orang berbasis RSVP memakai total tamu hadir nyata (anggaran, dasbor, form item). Tanpa migrasi | - |
+| 13 Des 2026 | (PR Open Graph) | P1: metadata Open Graph dan gambar pratinjau `/u/[slug]` (nama mempelai dan tanggal saja, noindex tetap). Butuh `NEXT_PUBLIC_SITE_URL` terisi saat build agar URL absolut | Pastikan variabel itu terisi di CI/produksi |
 | 13 Des 2026 | (insiden) | 504 di domain aplikasi disebabkan aturan ingress OCI yang hilang, bukan deploy; sudah dipulihkan pemilik | - |
 
 Sisa P0 milik pemilik: gladi G1 dan wawancara fokus perencanaan. P1 dikerjakan berurutan sesuai `docs/product/gaps.md` bagian 5; kemajuannya dicatat di tabel di atas.

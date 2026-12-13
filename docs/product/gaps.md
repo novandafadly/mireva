@@ -166,7 +166,7 @@ Dengan fokus perencanaan, butir gap diurutkan ulang. Ini hipotesis kerja yang di
 | P0 | Wawancara fokus perencanaan (research-plan.md bagian 7) | Wedge baru perlu bukti |
 | P1 | Onboarding dan nilai pertama sesi pertama (anggaran terisi cepat, templat checklist per adat) | Metrik North Star baru |
 | P1 | Tautan data undangan ke perencanaan: RSVP menggerakkan estimasi katering, tamu tanpa link personal | Pembeda utama: modul saling terhubung |
-| P1 | Merge PR #54 (arah visual ditinjau pemilik), Open Graph, fallback webview | Wajah publik tetap harus meyakinkan; turun dari P0 |
+| P1 | Merge PR #54 (**selesai**), Open Graph (**selesai**), fallback webview | Wajah publik tetap harus meyakinkan; turun dari P0 |
 | P2 | Penanganan foto, demo template di beranda, unggah foto | Pendukung; naik lagi bila wawancara menunjukkan undangan menentukan keputusan bayar |
 | P2 | Tipografi Arab, rename template adat, musik asli | Pendukung |
 | Tunda | Menambah template baru | Sama seperti sebelumnya |
