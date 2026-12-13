@@ -61,6 +61,7 @@ export const EXCLUDED_WEDDING_EXPORT_TABLES = [
   "wedding_invites",
   "audit_logs",
   "ai_usage",
+  "planning_activity",
 ] as const;
 
 const EXCLUDED_TABLE_SET = new Set<string>(EXCLUDED_WEDDING_EXPORT_TABLES);
