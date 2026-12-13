@@ -12,7 +12,7 @@ import {
   CategoryControls,
   ItemControls,
 } from "@/features/budget/budget-forms";
-import { summarizeBudget, type Amounts } from "@/features/budget/calc";
+import { effectivePax, summarizeBudget, type Amounts } from "@/features/budget/calc";
 import { categoryColor, compactRupiah } from "@/features/budget/category-colors";
 import { getBudgetData } from "@/features/budget/queries";
 import { canEdit, canView } from "@/features/members/access";
@@ -326,10 +326,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
                             <p className="text-muted-foreground">
                               {t("perPax", {
                                 price: formatRupiah(item.unitPrice ?? 0),
-                                pax:
-                                  item.paxBasis === "manual"
-                                    ? (item.paxManual ?? 0)
-                                    : data.guestEstimate,
+                                pax: effectivePax(item, data.guestEstimate, data.rsvpAttendingPax),
                               })}
                             </p>
                           ) : null}

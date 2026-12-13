@@ -20,12 +20,14 @@ export type BudgetData = {
   payments: Payment[];
   totalBudget: number;
   guestEstimate: number;
+  /** Total tamu hadir dari RSVP (jumlah terbesar per tamu lintas sesi); 0 bila belum ada. */
+  rsvpAttendingPax: number;
 };
 
 /** Semua data anggaran satu wedding. Kosong bila tanpa izin modul budget (RLS). */
 export async function getBudgetData(weddingId: string): Promise<BudgetData | null> {
   const supabase = await createClient();
-  const [wedding, categories, items, payments] = await Promise.all([
+  const [wedding, categories, items, payments, rsvps] = await Promise.all([
     supabase
       .from("weddings")
       .select("total_budget, guest_estimate")
@@ -50,12 +52,23 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
       .select("id, budget_item_id, label, kind, amount, due_date, status, paid_at, method, notes")
       .eq("wedding_id", weddingId)
       .order("due_date", { ascending: true, nullsFirst: false }),
+    supabase
+      .from("rsvps")
+      .select("guest_id, pax_count")
+      .eq("wedding_id", weddingId)
+      .eq("status", "attending"),
   ]);
-  const failed = wedding.error ?? categories.error ?? items.error ?? payments.error;
+  const failed = wedding.error ?? categories.error ?? items.error ?? payments.error ?? rsvps.error;
   if (failed) throw new Error(`Gagal memuat anggaran: ${failed.message}`);
   if (!wedding.data) return null;
 
+  const maxPaxByGuest = new Map<string, number>();
+  for (const r of rsvps.data ?? []) {
+    maxPaxByGuest.set(r.guest_id, Math.max(maxPaxByGuest.get(r.guest_id) ?? 0, r.pax_count));
+  }
+
   return {
+    rsvpAttendingPax: [...maxPaxByGuest.values()].reduce((a, b) => a + b, 0),
     totalBudget: Number(wedding.data.total_budget),
     guestEstimate: Number(wedding.data.guest_estimate),
     categories: (categories.data ?? []).map((row) => ({

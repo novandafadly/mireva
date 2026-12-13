@@ -504,6 +504,7 @@
       "unitPrice": "Harga per orang (Rp)",
       "paxBasis": "Jumlah orang",
       "guest_estimate": "Ikut perkiraan tamu ({count})",
+      "rsvp": "Ikut tamu yang hadir (RSVP)",
       "manual": "Isi sendiri",
       "paxManual": "Jumlah orang",
       "notes": "Catatan"
