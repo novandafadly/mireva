@@ -2,6 +2,7 @@
 import "./shared.css";
 
 import { useId, useState } from "react";
+import { copyText } from "./compat";
 
 export type GiftLabels = {
   show: string;
@@ -33,12 +34,7 @@ export function GiftToggle({
   const panelId = useId();
 
   async function copy(index: number, value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setStatus({ index, ok: true });
-    } catch {
-      setStatus({ index, ok: false });
-    }
+    setStatus({ index, ok: await copyText(value) });
   }
 
   return (

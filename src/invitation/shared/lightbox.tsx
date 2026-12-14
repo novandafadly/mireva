@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import "./shared.css";
+import { closeModalSafely, openModalSafely } from "./compat";
 
 export type LightboxImage = { url: string; alt: string };
 
@@ -44,7 +45,7 @@ export function LightboxGroup({
   const openAt = useCallback((next: number) => {
     returnFocusRef.current = document.activeElement as HTMLElement | null;
     setIndex(next);
-    dialogRef.current?.showModal();
+    if (dialogRef.current) openModalSafely(dialogRef.current);
   }, []);
 
   const step = useCallback(
@@ -59,6 +60,8 @@ export function LightboxGroup({
       if (!dialog.open) return;
       if (event.key === "ArrowRight") step(1);
       if (event.key === "ArrowLeft") step(-1);
+      if (event.key === "Escape" && typeof dialog.showModal !== "function")
+        closeModalSafely(dialog);
     };
     const onClose = () => returnFocusRef.current?.focus();
     window.addEventListener("keydown", onKey);
@@ -84,7 +87,7 @@ export function LightboxGroup({
             type="button"
             className="iv-lightbox-btn iv-lightbox-close"
             aria-label={labels.close}
-            onClick={() => dialogRef.current?.close()}
+            onClick={() => dialogRef.current && closeModalSafely(dialogRef.current)}
           >
             <span aria-hidden="true">×</span>
           </button>
