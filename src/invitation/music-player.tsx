@@ -1,4 +1,5 @@
 "use client";
+import { resolveAudioContext } from "./shared/compat";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
@@ -56,7 +57,7 @@ export function InvitationMusicToggle({
 
   const start = useCallback(() => {
     if (typeof window === "undefined" || trackKey === "none") return;
-    const AudioCtx = window.AudioContext;
+    const AudioCtx = resolveAudioContext(window);
     if (!AudioCtx) return;
     const pattern = TRACK_PATTERNS[trackKey];
     if (ctxRef.current) return;
