@@ -9,6 +9,7 @@ import {
 import { brand } from "@/config/brand";
 import { buildShareMetadata } from "@/invitation/share-metadata";
 import { InvitationView } from "@/invitation/invitation-view";
+import { MissingGuestLinkNotice } from "@/invitation/missing-guest-link";
 import { PublicGuestRsvpSlot } from "@/invitation/rsvp-client";
 import { getInvitationTemplate } from "@/invitation/templates";
 import { applyThemeOverride } from "@/invitation/templates/theme";
@@ -60,21 +61,21 @@ async function PublicInvitationContent({
     ? await getPublicGuestByToken(invitation.weddingId, rawTo, invitation.rsvpDeadline)
     : null;
 
+  const template = applyThemeOverride(
+    getInvitationTemplate(invitation.templateKey),
+    invitation.theme,
+  );
+
   return (
     <InvitationView
       invitation={invitation}
       guestName={guest?.name ?? null}
       guestSlot={
         guest ? (
-          <GuestPersonalSlot
-            guest={guest}
-            sessions={invitation.sessions}
-            template={applyThemeOverride(
-              getInvitationTemplate(invitation.templateKey),
-              invitation.theme,
-            )}
-          />
-        ) : null
+          <GuestPersonalSlot guest={guest} sessions={invitation.sessions} template={template} />
+        ) : (
+          <MissingGuestLinkNotice invalid={rawTo !== ""} template={template} />
+        )
       }
     />
   );
