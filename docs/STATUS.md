@@ -108,6 +108,7 @@ Diperbarui setiap PR. Format: tanggal, PR, hasil, butir pemilik.
 | 13 Des 2026 | #60 | P1: item anggaran per orang berbasis RSVP memakai total tamu hadir nyata (anggaran, dasbor, form item). Tanpa migrasi | - |
 | 13 Des 2026 | #61 | P1: metadata Open Graph dan gambar pratinjau `/u/[slug]` (nama mempelai dan tanggal saja, noindex tetap). Butuh `NEXT_PUBLIC_SITE_URL` terisi saat build agar URL absolut | Pastikan variabel itu terisi di CI/produksi |
 | 13 Des 2026 | #61 | Open Graph ter-merge | - |
+| 14 Des 2026 | (PR UX tautan tamu) | Tamu tanpa tautan personal atau dengan tautan tidak sah melihat pesan "minta tautan personal ke pengundang" (bukan RSVP grup; desain itu tetap keputusan pemilik). Kartu RSVP memuat "Tautan ini khusus untuk [nama]"; QR tampil setelah tamu mengonfirmasi namanya; tombol Unduh QR dengan petunjuk tangkap layar. Tanpa perubahan gaya atau tata letak | Uji di HP nyata |
 | 13 Des 2026 | (insiden) | 504 di domain aplikasi disebabkan aturan ingress OCI yang hilang, bukan deploy; sudah dipulihkan pemilik | - |
 
 Sisa P0 milik pemilik: gladi G1 dan wawancara fokus perencanaan. P1 dikerjakan berurutan sesuai `docs/product/gaps.md` bagian 5; kemajuannya dicatat di tabel di atas.

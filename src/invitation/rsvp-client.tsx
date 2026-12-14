@@ -42,6 +42,7 @@ export function PublicGuestRsvpSlot({
   const [submitting, setSubmitting] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [qrConfirmed, setQrConfirmed] = useState(false);
   const [qrToken, setQrToken] = useState<string | null>(guest.qrToken);
   const [qrState, setQrState] = useState<{ token: string; url: string } | null>(null);
 
@@ -125,6 +126,9 @@ export function PublicGuestRsvpSlot({
         <h2 className={`${template.fontClass} text-2xl font-semibold`}>{guest.name}</h2>
         <p style={{ color: template.textMuted }} className="text-sm">
           {t("quotaInfo", { pax: guest.paxQuota })}
+        </p>
+        <p style={{ color: template.textMuted }} className="text-xs">
+          {t("personalNotice", { name: guest.name })}
         </p>
       </div>
 
@@ -281,17 +285,46 @@ export function PublicGuestRsvpSlot({
           className="flex flex-col items-center gap-2 rounded-xl border p-5 text-center"
         >
           <p className="text-sm font-semibold">{t("qrTitle")}</p>
-          <p style={{ color: template.textMuted }} className="text-xs">
-            {t("qrHint")}
-          </p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={qrDataUrl}
-            alt={t("qrAlt", { name: guest.name })}
-            width={220}
-            height={220}
-            className="mt-1 rounded-lg bg-white p-2"
-          />
+          {qrConfirmed ? (
+            <>
+              <p style={{ color: template.textMuted }} className="text-xs">
+                {t("qrHint")}
+              </p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={qrDataUrl}
+                alt={t("qrAlt", { name: guest.name })}
+                width={220}
+                height={220}
+                className="mt-1 rounded-lg bg-white p-2"
+              />
+              <a
+                href={qrDataUrl}
+                download="qr-checkin.png"
+                style={{ color: template.accent }}
+                className="inline-flex min-h-11 items-center px-3 text-sm font-semibold underline"
+              >
+                {t("qrDownload")}
+              </a>
+              <p style={{ color: template.textMuted }} className="text-xs">
+                {t("qrScreenshotHint")}
+              </p>
+            </>
+          ) : (
+            <>
+              <p style={{ color: template.textMuted }} className="text-xs">
+                {t("qrConfirmPrompt")}
+              </p>
+              <button
+                type="button"
+                onClick={() => setQrConfirmed(true)}
+                style={{ backgroundColor: template.accent }}
+                className="min-h-11 rounded-lg px-4 py-2.5 text-sm font-semibold text-white"
+              >
+                {t("qrConfirmButton", { name: guest.name })}
+              </button>
+            </>
+          )}
         </div>
       ) : null}
     </section>
