@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import QRCode from "qrcode";
 import type { PublicEventSession, PublicGuestPersonalData } from "@/features/invitation/queries";
 import type { InvitationTemplate } from "./templates";
 
@@ -59,7 +58,9 @@ export function PublicGuestRsvpSlot({
   useEffect(() => {
     if (!qrToken) return;
     let active = true;
-    void QRCode.toDataURL(qrToken, { width: 220, margin: 1 })
+    // Pustaka QR dimuat saat dibutuhkan agar tidak membebani bundel undangan tamu lain.
+    void import("qrcode")
+      .then(({ default: QRCode }) => QRCode.toDataURL(qrToken, { width: 220, margin: 1 }))
       .then((url) => {
         if (active) setQrState({ token: qrToken, url });
       })
