@@ -61,7 +61,15 @@ test.describe("Alur 2: Undangan Publik & RSVP Tamu (/u/[slug])", () => {
     await page.getByRole("button", { name: "Buka Undangan" }).click();
     await expect(page.locator("h1")).toContainText("Rina & Dimas");
     await expect(page.locator('button[type="submit"]')).toHaveCount(0);
+    await expect(page.getByText("Minta tautan personal kepada pengundang")).toBeVisible();
     await expectNoSeriousA11yIssues(page);
+  });
+
+  test("tautan personal tidak valid menampilkan pesan, bukan form RSVP", async ({ page }) => {
+    await page.goto("/u/rina-dimas-demo?to=token_salah_123456789012345");
+    await page.getByRole("button", { name: "Buka Undangan" }).click();
+    await expect(page.getByText("Tautan personal ini tidak dikenali")).toBeVisible();
+    await expect(page.locator('form button[type="submit"]')).toHaveCount(0);
   });
 
   test("tamu dengan ?to= mengirim RSVP dan menerima QR check-in", async ({ page, request }) => {
@@ -73,7 +81,14 @@ test.describe("Alur 2: Undangan Publik & RSVP Tamu (/u/[slug])", () => {
     await expect(submitButton).toBeVisible();
     await submitButton.click();
 
+    await expect(page.getByText("Tautan ini khusus untuk Tamu Demo")).toBeVisible();
+    // QR tidak tampil sebelum tamu mengonfirmasi namanya.
+    await expect(page.locator('img[src^="data:image/png"]')).toHaveCount(0);
+    await page.getByRole("button", { name: /Ya, saya Tamu Demo/ }).click();
     await expect(page.locator('img[src^="data:image/png"]')).toBeVisible();
+    const download = page.getByRole("link", { name: "Unduh QR" });
+    await expect(download).toHaveAttribute("download", "qr-checkin.png");
+    await expect(page.getByText(/tangkap layar/i)).toBeVisible();
     await expectNoSeriousA11yIssues(page);
 
     // Payload tidak valid ditolak 400 + Cache-Control: no-store
