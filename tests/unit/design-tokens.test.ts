@@ -50,8 +50,9 @@ describe("token warna gaya baru", () => {
     ["muted-foreground", "card"],
     ["muted-foreground", "muted"],
     ["primary-foreground", "primary"],
-    ["primary", "background"],
-    ["primary", "card"],
+    ["brand-text", "background"],
+    ["brand-text", "card"],
+    ["brand-text", "muted"],
     ["nav-text", "nav"],
     ["nav-label", "nav"],
     ["primary-foreground", "nav"],
@@ -69,6 +70,30 @@ describe("token warna gaya baru", () => {
   ];
   it.each(kontrol)("batas kontrol %s di atas %s lolos 3:1", (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each([0.05, 0.1, 0.15])("teks merek terbaca di atas tint primary %s", (alpha) => {
+    const campur = (bg: string) => {
+      const [f, b] = [resolve("primary"), resolve(bg)];
+      const ch = (i: number) =>
+        Math.round(
+          parseInt(f.slice(i, i + 2), 16) * alpha + parseInt(b.slice(i, i + 2), 16) * (1 - alpha),
+        );
+      return `#${[1, 3, 5].map((i) => ch(i).toString(16).padStart(2, "0")).join("")}`;
+    };
+    for (const bg of ["card", "background"]) {
+      const [hi, lo] = [luminance(resolve("brand-text")), luminance(campur(bg))].sort(
+        (a, b) => b - a,
+      );
+      expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("teks berwarna merek memakai text-brand-text, bukan text-primary", () => {
+    const sisa = sourceFiles("src").filter((f) =>
+      /\btext-primary(?![-\w])/.test(readFileSync(f, "utf8")),
+    );
+    expect(sisa).toEqual([]);
   });
 
   it("merek memakai pink panas", () => {

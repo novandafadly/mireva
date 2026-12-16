@@ -36,7 +36,7 @@ export default async function GuestGroupsPage({
       <div className="flex flex-col gap-2">
         <Link
           href={`/app/w/${weddingId}/tamu`}
-          className="text-sm font-medium text-primary underline underline-offset-4"
+          className="text-sm font-medium text-brand-text underline underline-offset-4"
         >
           ← {t("backToList")}
         </Link>

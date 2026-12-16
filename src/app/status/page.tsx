@@ -33,21 +33,21 @@ export default function ServiceStatusPage() {
 
         <section className="grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
-            <CheckCircle2 className="size-5 text-primary" aria-hidden="true" />
+            <CheckCircle2 className="size-5 text-brand-text" aria-hidden="true" />
             <h2 className="font-heading text-base font-extrabold">Aplikasi Web</h2>
             <p className="text-sm text-muted-foreground">
               Endpoint kesehatan tersedia di /api/health.
             </p>
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
-            <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
+            <ShieldCheck className="size-5 text-brand-text" aria-hidden="true" />
             <h2 className="font-heading text-base font-extrabold">Basis Data &amp; Auth</h2>
             <p className="text-sm text-muted-foreground">
               Cek kesiapan langsung di /api/health/ready.
             </p>
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
-            <Radio className="size-5 text-primary" aria-hidden="true" />
+            <Radio className="size-5 text-brand-text" aria-hidden="true" />
             <h2 className="font-heading text-base font-extrabold">Mode Crew Offline</h2>
             <p className="text-sm text-muted-foreground">
               Check-in tetap berjalan lokal di perangkat walau jaringan venue terputus.

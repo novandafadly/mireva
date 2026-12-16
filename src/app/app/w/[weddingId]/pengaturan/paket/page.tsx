@@ -40,7 +40,7 @@ export default async function BillingPage({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <Link href={`/app/w/${weddingId}/pengaturan`} className="text-sm text-primary">
+        <Link href={`/app/w/${weddingId}/pengaturan`} className="text-sm text-brand-text">
           {t("back")}
         </Link>
         <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>

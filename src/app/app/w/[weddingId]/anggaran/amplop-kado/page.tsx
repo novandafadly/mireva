@@ -72,7 +72,7 @@ export default async function GiftRecapPage({
         </div>
         <div className="rounded-2xl border bg-card p-5 shadow-card">
           <p className="text-xs text-muted-foreground">Biaya Bersih (Realisasi - Amplop)</p>
-          <p className="mt-1 font-heading text-xl font-extrabold text-primary">
+          <p className="mt-1 font-heading text-xl font-extrabold text-brand-text">
             {giftRecap.netWeddingCost >= 0
               ? formatRupiah(giftRecap.netWeddingCost)
               : `Surplus ${formatRupiah(Math.abs(giftRecap.netWeddingCost))}`}

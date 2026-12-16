@@ -114,7 +114,7 @@ export function PublicRegistryClient({
           className={
             feedback.kind === "err"
               ? "rounded-xl border border-late/40 bg-late/10 p-3 text-sm font-semibold text-late"
-              : "rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-medium text-primary"
+              : "rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-medium text-brand-text"
           }
         >
           {feedback.text}
@@ -148,7 +148,7 @@ export function PublicRegistryClient({
                     href={item.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-semibold text-primary underline"
+                    className="text-xs font-semibold text-brand-text underline"
                   >
                     Lihat referensi produk
                   </a>

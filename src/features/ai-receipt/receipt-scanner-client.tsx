@@ -164,7 +164,7 @@ export function ReceiptScannerClient({
               className={
                 feedback.kind === "err"
                   ? "text-sm font-semibold text-soon"
-                  : "text-sm font-medium text-primary"
+                  : "text-sm font-medium text-brand-text"
               }
             >
               {feedback.text}

@@ -82,7 +82,7 @@ export default async function PaymentsPage({
         <p className="text-muted-foreground">{t("lead")}</p>
         <Link
           href={`/app/w/${weddingId}/anggaran`}
-          className="flex min-h-11 items-center self-start font-semibold text-primary"
+          className="flex min-h-11 items-center self-start font-semibold text-brand-text"
         >
           {budgetText("toBudget")}
         </Link>

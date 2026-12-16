@@ -103,7 +103,7 @@ export function RegistryAddForm({ weddingId, disabled }: { weddingId: string; di
         </p>
       ) : null}
       {state.saved ? (
-        <p role="status" className="text-sm text-primary">
+        <p role="status" className="text-sm text-brand-text">
           Item wishlist ditambahkan.
         </p>
       ) : null}

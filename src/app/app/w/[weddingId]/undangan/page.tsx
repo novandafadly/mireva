@@ -66,7 +66,7 @@ export default async function InvitationPage({ params }: PageProps<"/app/w/[wedd
             href={`/u/${data.slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-primary underline underline-offset-4"
+            className="font-semibold text-brand-text underline underline-offset-4"
           >
             /u/{data.slug}
           </a>

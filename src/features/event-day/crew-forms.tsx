@@ -47,7 +47,7 @@ export function CreateCrewAccessForm({ weddingId, origin }: { weddingId: string;
 
       {state.created ? (
         <div className="flex flex-col gap-2 rounded-xl border border-primary bg-primary/5 p-4 text-sm">
-          <p className="font-semibold text-primary">{t("crew.createdOnceNotice")}</p>
+          <p className="font-semibold text-brand-text">{t("crew.createdOnceNotice")}</p>
           <p>
             <strong>{t("crew.linkLabel")}:</strong>{" "}
             <code className="break-all">

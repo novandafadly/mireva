@@ -183,7 +183,7 @@ export function GuestImportClient({
           </p>
         ) : null}
         {result?.saved ? (
-          <p role="status" className="text-sm font-semibold text-primary">
+          <p role="status" className="text-sm font-semibold text-brand-text">
             {t("import.success", { count: result.importedCount ?? 0 })}
           </p>
         ) : null}
@@ -319,7 +319,7 @@ export function GuestImportClient({
                               {t("import.duplicateFile")}
                             </span>
                           ) : (
-                            <span className="text-primary">{t("import.statusUnique")}</span>
+                            <span className="text-brand-text">{t("import.statusUnique")}</span>
                           )}
                         </td>
                       </tr>

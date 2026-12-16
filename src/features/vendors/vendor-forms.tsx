@@ -184,7 +184,7 @@ export function AddVendorForm({
           </p>
         ) : null}
         {state.saved ? (
-          <p role="status" className="text-sm font-medium text-primary">
+          <p role="status" className="text-sm font-medium text-brand-text">
             {t("form.saved")}
           </p>
         ) : null}
@@ -228,7 +228,7 @@ export function EditVendorForm({
           </p>
         ) : null}
         {state.saved ? (
-          <p role="status" className="text-sm font-medium text-primary">
+          <p role="status" className="text-sm font-medium text-brand-text">
             {t("form.saved")}
           </p>
         ) : null}
@@ -290,7 +290,7 @@ function OfferRow({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold">{offer.packageName}</h3>
             {offer.isSelected ? (
-              <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-brand-text">
                 {t("selectedOffer")}
               </span>
             ) : null}
@@ -587,7 +587,7 @@ export function LinkOfferToBudgetForm({
         </p>
       ) : null}
       {state.saved ? (
-        <p role="status" className="text-sm font-medium text-primary">
+        <p role="status" className="text-sm font-medium text-brand-text">
           {t("budgetLink.saved")}
         </p>
       ) : null}

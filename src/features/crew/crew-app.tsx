@@ -372,12 +372,12 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   if (mode === "gladi") {
     return (
       <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
-        <div className="rounded-xl border border-primary bg-primary/10 p-4 text-sm font-semibold text-primary">
+        <div className="rounded-xl border border-primary bg-primary/10 p-4 text-sm font-semibold text-brand-text">
           {t("gladi.banner")}
         </div>
         <div className="flex items-center justify-between">
           <h1 className="font-heading text-2xl font-extrabold">{t("gladi.title")}</h1>
-          <Link href={`/crew/${token}`} className="text-sm font-medium text-primary underline">
+          <Link href={`/crew/${token}`} className="text-sm font-medium text-brand-text underline">
             {t("nav.home")}
           </Link>
         </div>
@@ -564,7 +564,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               ? "border-late bg-late/10 text-late"
               : banner.kind === "warn"
                 ? "border-soon bg-soon/10 text-soon"
-                : "border-primary/40 bg-primary/10 text-primary"
+                : "border-primary/40 bg-primary/10 text-brand-text"
           }`}
         >
           {banner.text}
@@ -677,7 +677,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                     <div className="flex items-center gap-2">
                       <span className="font-semibold">{guest.name}</span>
                       {guest.category === "vip" ? (
-                        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
+                        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-brand-text">
                           VIP
                         </span>
                       ) : null}

@@ -267,7 +267,9 @@ export default async function AdvancedFinancePage({
                 <span>
                   <strong>{s.label}</strong> ({s.simulatedPax} pax)
                 </span>
-                <span className="font-semibold text-primary">{formatRupiah(s.projectedTotal)}</span>
+                <span className="font-semibold text-brand-text">
+                  {formatRupiah(s.projectedTotal)}
+                </span>
               </li>
             ))}
           </ul>
@@ -308,7 +310,7 @@ export default async function AdvancedFinancePage({
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="font-semibold">{goal.title}</p>
-                    <span className="text-xs font-semibold text-primary">{pct}%</span>
+                    <span className="text-xs font-semibold text-brand-text">{pct}%</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {formatRupiah(goal.depositedTotal)} / {formatRupiah(goal.targetAmount)}

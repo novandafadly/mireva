@@ -96,20 +96,22 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
               {complete ? (
                 <CircleCheck
                   aria-hidden="true"
-                  className="size-6 shrink-0 text-primary"
+                  className="size-6 shrink-0 text-brand-text"
                   strokeWidth={1.5}
                 />
               ) : (
                 <Circle
                   aria-hidden="true"
-                  className="size-6 shrink-0 text-primary"
+                  className="size-6 shrink-0 text-brand-text"
                   strokeWidth={3}
                 />
               )}
               <span className="min-w-0 flex-1 font-heading text-lg leading-snug font-extrabold">
                 {t(`stages.${group.stage}`)}
               </span>
-              <span className={complete ? "font-semibold text-primary" : "text-muted-foreground"}>
+              <span
+                className={complete ? "font-semibold text-brand-text" : "text-muted-foreground"}
+              >
                 {t("stageProgress", { done: group.done, total: group.total })}
               </span>
               {complete ? null : (

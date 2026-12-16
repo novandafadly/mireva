@@ -37,7 +37,7 @@ export default async function EventDayCrewPage({
       <div className="flex flex-col gap-2">
         <Link
           href={`/app/w/${weddingId}/hari-h`}
-          className="text-sm font-medium text-primary underline underline-offset-4"
+          className="text-sm font-medium text-brand-text underline underline-offset-4"
         >
           ← {t("backToDashboard")}
         </Link>

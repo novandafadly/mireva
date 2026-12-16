@@ -113,7 +113,7 @@ export default async function HomePage() {
                 <li key={step.title} className="min-w-0 flex-1 border-t border-input pt-6">
                   <span
                     aria-hidden="true"
-                    className="block font-heading text-7xl leading-none font-extrabold text-primary"
+                    className="block font-heading text-7xl leading-none font-extrabold text-brand-text"
                   >
                     {index + 1}
                   </span>

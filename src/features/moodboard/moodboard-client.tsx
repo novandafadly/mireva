@@ -251,7 +251,7 @@ function BoardView({
         </p>
       ) : null}
       {message ? (
-        <p role="status" className="text-sm font-semibold text-primary">
+        <p role="status" className="text-sm font-semibold text-brand-text">
           {message}
         </p>
       ) : null}

@@ -86,7 +86,7 @@ export function CustomsManagerClient({
           </p>
         ) : null}
         {state.message ? (
-          <p role="status" className="text-sm text-primary">
+          <p role="status" className="text-sm text-brand-text">
             {state.message}
           </p>
         ) : null}
@@ -118,7 +118,7 @@ export function CustomsManagerClient({
                       className={
                         tpl.isDraft
                           ? "rounded-full border border-soon/40 bg-soon/10 px-2.5 py-0.5 text-xs font-semibold text-soon"
-                          : "rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary"
+                          : "rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-brand-text"
                       }
                     >
                       {tpl.statusBadge}

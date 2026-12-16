@@ -167,7 +167,7 @@ export function PublicAlbumUpload({
       {message ? (
         <p
           role={message.kind === "error" ? "alert" : "status"}
-          className={`text-sm font-semibold ${message.kind === "error" ? "text-late" : "text-primary"}`}
+          className={`text-sm font-semibold ${message.kind === "error" ? "text-late" : "text-brand-text"}`}
         >
           {message.text}
         </p>

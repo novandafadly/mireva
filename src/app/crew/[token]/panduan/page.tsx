@@ -38,7 +38,9 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-primary uppercase">Mode Crew</p>
+          <p className="text-xs font-semibold tracking-wider text-brand-text uppercase">
+            Mode Crew
+          </p>
           <h1 className="font-heading text-2xl font-extrabold">Panduan Singkat Hari-H</h1>
         </div>
         <div className="flex gap-2">
@@ -97,7 +99,9 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
             key={step.num}
             className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card"
           >
-            <span className="font-mono text-xs font-semibold text-primary">LANGKAH {step.num}</span>
+            <span className="font-mono text-xs font-semibold text-brand-text">
+              LANGKAH {step.num}
+            </span>
             <h2 className="font-heading text-lg font-extrabold">{step.title}</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
           </li>

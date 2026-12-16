@@ -73,10 +73,10 @@ export default async function PricingPage() {
         </div>
         <p className="text-sm text-muted-foreground">{t("note")}</p>
         <p className="flex gap-4 text-sm">
-          <Link href="/syarat" className="text-primary underline">
+          <Link href="/syarat" className="text-brand-text underline">
             {t("terms")}
           </Link>
-          <Link href="/privasi" className="text-primary underline">
+          <Link href="/privasi" className="text-brand-text underline">
             {t("privacy")}
           </Link>
         </p>

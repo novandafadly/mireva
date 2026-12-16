@@ -51,4 +51,4 @@ export function AuthShell({
 
 /** Tautan teks hijau 44px untuk kartu sekunder dan tautan kecil. */
 export const authLinkClass =
-  "inline-flex min-h-11 items-center gap-0.5 font-semibold whitespace-nowrap text-primary";
+  "inline-flex min-h-11 items-center gap-0.5 font-semibold whitespace-nowrap text-brand-text";

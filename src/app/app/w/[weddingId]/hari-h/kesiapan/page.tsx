@@ -132,7 +132,7 @@ export default async function EventDayReadinessPage({
         <div className="flex flex-col gap-1">
           <Link
             href={`/app/w/${weddingId}/hari-h`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-text hover:underline"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Kembali ke Hari-H
@@ -165,7 +165,7 @@ export default async function EventDayReadinessPage({
       <section className="rounded-2xl border bg-card p-5 shadow-card">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="font-heading text-lg font-extrabold">Skor Kesiapan</h2>
-          <span className="font-heading text-2xl font-extrabold text-primary">
+          <span className="font-heading text-2xl font-extrabold text-brand-text">
             {report.percent}% ({report.readyCount}/{report.totalCount})
           </span>
         </div>
@@ -188,7 +188,7 @@ export default async function EventDayReadinessPage({
               <div className="flex items-start gap-3">
                 {item.ready ? (
                   <CheckCircle2
-                    className="mt-0.5 size-5 shrink-0 text-primary"
+                    className="mt-0.5 size-5 shrink-0 text-brand-text"
                     aria-hidden="true"
                   />
                 ) : (
@@ -223,7 +223,7 @@ export default async function EventDayReadinessPage({
           </li>
           <li>
             Pantau status layanan dan kanal bantuan Hari-H di{" "}
-            <Link href="/status" className="font-semibold text-primary underline">
+            <Link href="/status" className="font-semibold text-brand-text underline">
               halaman /status
             </Link>
             .

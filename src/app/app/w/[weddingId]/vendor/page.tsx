@@ -160,7 +160,7 @@ export default async function VendorsPage({
                   <div className="flex flex-wrap items-center gap-3 text-sm">
                     <span>{t("offersCount", { count: offers.length })}</span>
                     {selectedOffer ? (
-                      <span className="font-semibold text-primary tabular-nums">
+                      <span className="font-semibold text-brand-text tabular-nums">
                         {t("selectedOffer")}: {formatRupiah(selectedOffer.price)}
                       </span>
                     ) : lowestPrice !== null ? (
@@ -179,7 +179,7 @@ export default async function VendorsPage({
                   </span>
                   <Link
                     href={`/app/w/${weddingId}/vendor/${vendor.id}`}
-                    className="font-semibold text-primary underline underline-offset-4"
+                    className="font-semibold text-brand-text underline underline-offset-4"
                   >
                     {t("form.editTitle")}
                   </Link>

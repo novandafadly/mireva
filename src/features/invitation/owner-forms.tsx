@@ -101,7 +101,7 @@ export function InvitationThemeForm({
         </p>
       ) : null}
       {state.saved ? (
-        <p role="status" className="text-sm font-semibold text-primary">
+        <p role="status" className="text-sm font-semibold text-brand-text">
           {t("editor.themeSaved")}
         </p>
       ) : null}
@@ -702,7 +702,7 @@ export function InvitationEditorForm({
         </p>
       ) : null}
       {state.saved ? (
-        <p role="status" className="text-sm font-semibold text-primary">
+        <p role="status" className="text-sm font-semibold text-brand-text">
           {t("editor.saved")}
         </p>
       ) : null}
