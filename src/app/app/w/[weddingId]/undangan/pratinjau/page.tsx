@@ -6,7 +6,10 @@ import { requireUser } from "@/features/auth/session";
 import { getOwnerInvitationData } from "@/features/invitation/queries";
 import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { can } from "@/lib/entitlements";
 import { InvitationView } from "@/invitation/invitation-view";
+import { getInvitationTemplate, isPremiumTemplate } from "@/invitation/templates";
+import { resolvePreviewTemplate } from "@/invitation/templates/preview";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("invitation");
@@ -17,8 +20,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function InvitationPreviewPage({
   params,
+  searchParams,
 }: PageProps<"/app/w/[weddingId]/undangan/pratinjau">) {
-  const { weddingId } = await params;
+  const [{ weddingId }, query] = await Promise.all([params, searchParams]);
   const user = await requireUser(`/app/w/${weddingId}/undangan/pratinjau`);
   const context = UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
   if (!context) notFound();
@@ -31,6 +35,10 @@ export default async function InvitationPreviewPage({
   const data = await getOwnerInvitationData(weddingId);
   if (!data) notFound();
 
+  const preview = resolvePreviewTemplate(query.template, data.templateKey);
+  const locked =
+    isPremiumTemplate(preview.key) && !can(data.entitlements, "invitation.premium_templates");
+
   return (
     <div className="flex flex-col gap-4">
       <Link
@@ -39,6 +47,41 @@ export default async function InvitationPreviewPage({
       >
         ← {t("backToEditor")}
       </Link>
+      {preview.isTrial ? (
+        <div
+          role="status"
+          className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4 text-sm"
+        >
+          <p>
+            {t("preview.trialNotice", {
+              template: getInvitationTemplate(preview.key).name,
+            })}
+          </p>
+          <div className="flex flex-wrap gap-4">
+            {locked ? (
+              <Link
+                href={`/app/w/${weddingId}/pengaturan/paket`}
+                className="font-medium text-brand-text underline underline-offset-4"
+              >
+                {t("preview.upgrade")}
+              </Link>
+            ) : (
+              <Link
+                href={`/app/w/${weddingId}/undangan`}
+                className="font-medium text-brand-text underline underline-offset-4"
+              >
+                {t("preview.useInEditor")}
+              </Link>
+            )}
+            <Link
+              href={`/app/w/${weddingId}/undangan/pratinjau`}
+              className="font-medium underline underline-offset-4"
+            >
+              {t("preview.backToSaved")}
+            </Link>
+          </div>
+        </div>
+      ) : null}
       <div className="overflow-hidden rounded-2xl border border-line">
         <InvitationView
           isPreview
@@ -50,7 +93,7 @@ export default async function InvitationPreviewPage({
             partnerBName: data.partnerBName,
             dateStart: data.dateStart,
             timezone: data.timezone,
-            templateKey: data.templateKey,
+            templateKey: preview.key,
             status: data.status,
             theme: data.theme,
             rsvpDeadline: data.rsvpDeadline,
