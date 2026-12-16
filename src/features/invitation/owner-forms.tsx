@@ -232,36 +232,45 @@ export function InvitationEditorForm({
             const selected = templateKey === tpl.key;
             const locked = isPremiumTemplate(tpl.key) && !premiumAllowed;
             return (
-              <button
-                key={tpl.key}
-                type="button"
-                disabled={!canEdit || locked}
-                aria-pressed={selected}
-                onClick={() => setTemplateKey(tpl.key)}
-                className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition ${
-                  selected ? "border-primary ring-2 ring-primary/40" : "border-line"
-                }`}
-                style={{ backgroundColor: tpl.pageBg, color: tpl.textPrimary }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-heading font-semibold">
-                    {tpl.name}
-                    {isPremiumTemplate(tpl.key) ? (
-                      <span className="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase">
-                        {locked ? t("editor.premiumLocked") : t("editor.premium")}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="size-4 rounded-full border"
-                    style={{ backgroundColor: tpl.accent, borderColor: tpl.border }}
-                  />
-                </div>
-                <p className="text-xs" style={{ color: tpl.textMuted }}>
-                  {tpl.description}
-                </p>
-              </button>
+              <div key={tpl.key} className="flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  disabled={!canEdit || locked}
+                  aria-pressed={selected}
+                  onClick={() => setTemplateKey(tpl.key)}
+                  className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition ${
+                    selected ? "border-primary ring-2 ring-primary/40" : "border-line"
+                  }`}
+                  style={{ backgroundColor: tpl.pageBg, color: tpl.textPrimary }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-heading font-semibold">
+                      {tpl.name}
+                      {isPremiumTemplate(tpl.key) ? (
+                        <span className="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase">
+                          {locked ? t("editor.premiumLocked") : t("editor.premium")}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="size-4 rounded-full border"
+                      style={{ backgroundColor: tpl.accent, borderColor: tpl.border }}
+                    />
+                  </div>
+                  <p className="text-xs" style={{ color: tpl.textMuted }}>
+                    {tpl.description}
+                  </p>
+                </button>
+                <a
+                  href={`/app/w/${data.weddingId}/undangan/pratinjau?template=${tpl.key}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-medium text-primary underline underline-offset-4"
+                >
+                  {t("editor.tryTemplate", { name: tpl.name })}
+                </a>
+              </div>
             );
           })}
         </div>
