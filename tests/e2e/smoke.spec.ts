@@ -65,6 +65,39 @@ test.describe("Alur 2: Undangan Publik & RSVP Tamu (/u/[slug])", () => {
     await expectNoSeriousA11yIssues(page);
   });
 
+  test("tamu mendapat tautan kalender, wishlist, dan album; berkas .ics valid", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/u/rina-dimas-demo?to=demo_guest_invite_token_2026");
+    await page.getByRole("button", { name: "Buka Undangan" }).click();
+
+    const nav = page.getByRole("navigation", { name: "Tautan untuk tamu" });
+    await expect(nav.getByRole("link", { name: "Google Kalender" })).toHaveCount(2);
+    await expect(nav.getByRole("link", { name: "Wishlist kado" })).toHaveAttribute(
+      "href",
+      /\/u\/rina-dimas-demo\/kado\?to=demo_guest_invite_token_2026$/,
+    );
+    await expect(nav.getByRole("link", { name: "Album pernikahan" })).toHaveAttribute(
+      "href",
+      "/u/rina-dimas-demo/album",
+    );
+
+    const href = await nav
+      .getByRole("link", { name: "Unduh berkas .ics" })
+      .first()
+      .getAttribute("href");
+    const res = await request.get(href!);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("text/calendar");
+    const body = await res.text();
+    expect(body).toContain("BEGIN:VEVENT");
+    expect(body).toContain("DTSTART:20270612T010000Z");
+
+    const missing = await request.get("/u/rina-dimas-demo/kalender?sesi=tidak-ada");
+    expect(missing.status()).toBe(404);
+  });
+
   test("tautan personal tidak valid menampilkan pesan, bukan form RSVP", async ({ page }) => {
     await page.goto("/u/rina-dimas-demo?to=token_salah_123456789012345");
     await page.getByRole("button", { name: "Buka Undangan" }).click();

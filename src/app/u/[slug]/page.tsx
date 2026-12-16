@@ -8,6 +8,7 @@ import {
 } from "@/features/invitation/queries";
 import { brand } from "@/config/brand";
 import { buildShareMetadata } from "@/invitation/share-metadata";
+import { GuestEssentials } from "@/invitation/guest-essentials";
 import { InvitationView } from "@/invitation/invitation-view";
 import { MissingGuestLinkNotice } from "@/invitation/missing-guest-link";
 import { PublicGuestRsvpSlot } from "@/invitation/rsvp-client";
@@ -71,11 +72,14 @@ async function PublicInvitationContent({
       invitation={invitation}
       guestName={guest?.name ?? null}
       guestSlot={
-        guest ? (
-          <GuestPersonalSlot guest={guest} sessions={invitation.sessions} template={template} />
-        ) : (
-          <MissingGuestLinkNotice invalid={rawTo !== ""} template={template} />
-        )
+        <>
+          {guest ? (
+            <GuestPersonalSlot guest={guest} sessions={invitation.sessions} template={template} />
+          ) : (
+            <MissingGuestLinkNotice invalid={rawTo !== ""} template={template} />
+          )}
+          <GuestEssentials invitation={invitation} inviteToken={guest ? rawTo : null} />
+        </>
       }
     />
   );
