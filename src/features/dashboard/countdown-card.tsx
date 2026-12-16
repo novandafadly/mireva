@@ -25,9 +25,6 @@ export async function CountdownCard({
   className?: string;
 }) {
   const t = await getTranslations("dashboard.countdown");
-  const stageLabels = STAGE_MONTHS.map((months) =>
-    months === 0 ? t("dayH") : t("stage", { months }),
-  );
   return (
     <section
       aria-label={t("label")}
@@ -50,47 +47,64 @@ export async function CountdownCard({
           {note ? <span className="text-muted-foreground">{note}</span> : null}
         </span>
       </div>
-      <div role="img" aria-label={t("timeline")} className="mt-3">
-        <div className="relative h-3">
-          <span className="absolute inset-x-0 top-1 h-1 rounded-sm bg-track" />
-          <span
-            className="absolute top-1 left-0 h-1 rounded-sm bg-primary"
-            style={{ width: `${timeline.today}%` }}
-          />
-          {timeline.stages.map((position, index) => (
-            <span
-              key={STAGE_MONTHS[index]}
-              className={cn(
-                STAGE_CLASS,
-                position <= timeline.today ? "border-primary bg-primary" : "border-input bg-card",
-              )}
-              style={{ left: `${position}%` }}
-            />
-          ))}
-          <span
-            className="absolute top-0 size-3 -translate-x-1/2 rounded-full bg-rose ring-2 ring-card"
-            style={{ left: `${timeline.today}%` }}
-          />
-        </div>
-        <div className="relative mt-1 h-4 text-xs leading-4 text-muted-foreground">
-          {timeline.stages.map((position, index) => (
-            <span
-              key={STAGE_MONTHS[index]}
-              className={cn(
-                "absolute top-0 whitespace-nowrap",
-                index === 0 && "left-0",
-                index === STAGE_MONTHS.length - 1 && "right-0",
-                index > 0 && index < STAGE_MONTHS.length - 1 && "-translate-x-1/2",
-              )}
-              style={
-                index > 0 && index < STAGE_MONTHS.length - 1 ? { left: `${position}%` } : undefined
-              }
-            >
-              {stageLabels[index]}
-            </span>
-          ))}
-        </div>
-      </div>
+      <CountdownTimeline timeline={timeline} className="mt-3" />
     </section>
+  );
+}
+
+/** Garis waktu tahap 12/9/6/3 bulan sebelum hari H, dipakai kartu dan petak beranda. */
+export async function CountdownTimeline({
+  timeline,
+  className,
+}: {
+  timeline: Timeline;
+  className?: string;
+}) {
+  const t = await getTranslations("dashboard.countdown");
+  const stageLabels = STAGE_MONTHS.map((months) =>
+    months === 0 ? t("dayH") : t("stage", { months }),
+  );
+  return (
+    <div role="img" aria-label={t("timeline")} className={className}>
+      <div className="relative h-3">
+        <span className="absolute inset-x-0 top-1 h-1 rounded-sm bg-track" />
+        <span
+          className="absolute top-1 left-0 h-1 rounded-sm bg-primary"
+          style={{ width: `${timeline.today}%` }}
+        />
+        {timeline.stages.map((position, index) => (
+          <span
+            key={STAGE_MONTHS[index]}
+            className={cn(
+              STAGE_CLASS,
+              position <= timeline.today ? "border-primary bg-primary" : "border-input bg-card",
+            )}
+            style={{ left: `${position}%` }}
+          />
+        ))}
+        <span
+          className="absolute top-0 size-3 -translate-x-1/2 rounded-full bg-rose ring-2 ring-card"
+          style={{ left: `${timeline.today}%` }}
+        />
+      </div>
+      <div className="relative mt-1 h-4 text-xs leading-4 text-muted-foreground">
+        {timeline.stages.map((position, index) => (
+          <span
+            key={STAGE_MONTHS[index]}
+            className={cn(
+              "absolute top-0 whitespace-nowrap",
+              index === 0 && "left-0",
+              index === STAGE_MONTHS.length - 1 && "right-0",
+              index > 0 && index < STAGE_MONTHS.length - 1 && "-translate-x-1/2",
+            )}
+            style={
+              index > 0 && index < STAGE_MONTHS.length - 1 ? { left: `${position}%` } : undefined
+            }
+          >
+            {stageLabels[index]}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -57,7 +57,14 @@ describe("token warna gaya baru", () => {
     ["nav-label", "nav"],
     ["primary-foreground", "nav"],
     ["primary-foreground", "nav-active"],
+    ["foreground", "tile-peach"],
+    ["foreground", "tile-purple"],
+    ["foreground", "tile-yellow"],
+    ["muted-foreground", "tile-peach"],
+    ["muted-foreground", "tile-purple"],
+    ["muted-foreground", "tile-yellow"],
     ["late", "late-wash"],
+    ["late", "tile-yellow"],
     ["soon", "soon-wash"],
   ];
   it.each(teks)("teks %s di atas %s lolos AA 4.5:1", (fg, bg) => {
