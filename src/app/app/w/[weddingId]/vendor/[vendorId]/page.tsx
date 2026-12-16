@@ -56,7 +56,7 @@ export default async function VendorDetailPage({
           ← {t("backToList")}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-2xl font-semibold">{data.vendor.name}</h1>
+          <h1 className="font-heading text-2xl font-extrabold">{data.vendor.name}</h1>
           <span className="rounded-full border border-line bg-card px-3 py-0.5 text-xs font-semibold">
             {t(`statuses.${data.vendor.status}`)}
           </span>
@@ -73,7 +73,7 @@ export default async function VendorDetailPage({
         <EditVendorForm weddingId={weddingId} vendor={data.vendor} categories={data.categories} />
       ) : (
         <section className="flex flex-col gap-2 rounded-xl border border-line bg-card p-5 text-sm">
-          <h2 className="font-heading text-lg font-semibold">{t("form.editTitle")}</h2>
+          <h2 className="font-heading text-lg font-extrabold">{t("form.editTitle")}</h2>
           {data.vendor.contactName ? <p>{data.vendor.contactName}</p> : null}
           {data.vendor.phone ? <p>{data.vendor.phone}</p> : null}
           {data.vendor.email ? <p>{data.vendor.email}</p> : null}
@@ -94,7 +94,7 @@ export default async function VendorDetailPage({
 
       <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
         <div className="flex flex-col gap-1">
-          <h2 className="font-heading text-lg font-semibold">{t("budgetLink.title")}</h2>
+          <h2 className="font-heading text-lg font-extrabold">{t("budgetLink.title")}</h2>
           <p className="text-sm text-muted-foreground">{t("budgetLink.lead")}</p>
         </div>
 
@@ -144,7 +144,7 @@ export default async function VendorDetailPage({
 
       <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
         <div className="flex flex-col gap-1">
-          <h2 className="font-heading text-lg font-semibold">{t("attachments.title")}</h2>
+          <h2 className="font-heading text-lg font-extrabold">{t("attachments.title")}</h2>
           <p className="text-sm text-muted-foreground">{t("attachments.lead")}</p>
         </div>
         <AttachmentList

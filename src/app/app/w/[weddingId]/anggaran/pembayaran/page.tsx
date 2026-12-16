@@ -78,7 +78,7 @@ export default async function PaymentsPage({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+        <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("lead")}</p>
         <Link
           href={`/app/w/${weddingId}/anggaran`}
@@ -105,7 +105,7 @@ export default async function PaymentsPage({
         return (
           <section key={status} className="flex flex-col gap-3" aria-labelledby={headingId}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id={headingId} className="font-heading text-lg leading-snug font-medium">
+              <h2 id={headingId} className="font-heading text-lg leading-snug font-extrabold">
                 {t(`sections.${status}`)}
               </h2>
               <p className="text-sm font-medium tabular-nums">

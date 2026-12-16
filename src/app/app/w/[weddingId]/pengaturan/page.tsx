@@ -40,7 +40,7 @@ export default async function WeddingSettingsPage({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <p className="text-sm text-muted-foreground">{wedding.displayName}</p>
-          <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("lead")}</p>
         </div>
         <div className="flex flex-wrap gap-2">

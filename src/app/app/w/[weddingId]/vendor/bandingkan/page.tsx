@@ -46,7 +46,7 @@ export default async function CompareVendorsPage({
         >
           ← {t("backToList")}
         </Link>
-        <h1 className="font-heading text-2xl font-semibold">{t("compare.title")}</h1>
+        <h1 className="font-heading text-2xl font-extrabold">{t("compare.title")}</h1>
         <p className="text-sm text-muted-foreground">{t("compare.lead")}</p>
       </div>
 

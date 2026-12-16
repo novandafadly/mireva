@@ -52,7 +52,7 @@ export default async function VendorsPage({
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="font-heading text-2xl font-extrabold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("lead")}</p>
         </div>
         <Link
@@ -137,7 +137,7 @@ export default async function VendorsPage({
                       <p className="text-xs font-medium text-muted-foreground">
                         {categoriesById.get(vendor.categoryId) ?? ""}
                       </p>
-                      <h2 className="font-heading text-lg font-semibold">
+                      <h2 className="font-heading text-lg font-extrabold">
                         <Link
                           href={`/app/w/${weddingId}/vendor/${vendor.id}`}
                           className="underline-offset-4 hover:underline"

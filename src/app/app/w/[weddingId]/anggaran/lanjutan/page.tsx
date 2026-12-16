@@ -44,7 +44,7 @@ export default async function AdvancedFinancePage({
   if (!data.hasAdvancedFinance) {
     return (
       <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-card">
-        <h1 className="font-heading text-2xl font-semibold">Keuangan Lanjutan</h1>
+        <h1 className="font-heading text-2xl font-extrabold">Keuangan Lanjutan</h1>
         <p className="text-sm text-muted-foreground">
           Fitur patungan pihak (basis poin), arus kas bulanan, simulasi RSVP, target tabungan, dan
           ekspor laporan Excel/PDF tidak tersedia pada paket wedding ini.
@@ -65,7 +65,7 @@ export default async function AdvancedFinancePage({
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold">Keuangan Lanjutan</h1>
+          <h1 className="font-heading text-2xl font-extrabold">Keuangan Lanjutan</h1>
           <p className="text-sm text-muted-foreground">
             Patungan pihak (100% / 10.000 basis poin), arus kas bulanan, simulasi jumlah tamu RSVP (
             {data.rsvpAttendingPax} pax hadir), dan target tabungan.
@@ -97,7 +97,7 @@ export default async function AdvancedFinancePage({
 
       {/* 1. Pihak & Kontribusi */}
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card">
-        <h2 className="font-heading text-lg font-medium">Pihak Patungan &amp; Saldo</h2>
+        <h2 className="font-heading text-lg font-extrabold">Pihak Patungan &amp; Saldo</h2>
         {data.partyBalances.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -188,7 +188,7 @@ export default async function AdvancedFinancePage({
       {editable && data.parties.length >= 2 && data.items.length > 0 ? (
         <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card">
           <div>
-            <h2 className="font-heading text-lg font-medium">
+            <h2 className="font-heading text-lg font-extrabold">
               Pembagian Porsi Item (Total = 100%)
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -232,7 +232,7 @@ export default async function AdvancedFinancePage({
       {/* 3. Arus Kas Bulanan & Simulasi Tamu */}
       <div className="grid gap-6 md:grid-cols-2">
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-          <h2 className="font-heading text-lg font-medium">Arus Kas Bulanan</h2>
+          <h2 className="font-heading text-lg font-extrabold">Arus Kas Bulanan</h2>
           {data.cashflow.length === 0 ? (
             <p className="text-sm text-muted-foreground">Belum ada jadwal pembayaran.</p>
           ) : (
@@ -254,7 +254,7 @@ export default async function AdvancedFinancePage({
         </section>
 
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-          <h2 className="font-heading text-lg font-medium">Simulasi Jumlah Tamu</h2>
+          <h2 className="font-heading text-lg font-extrabold">Simulasi Jumlah Tamu</h2>
           <p className="text-xs text-muted-foreground">
             Estimasi saat ini: {data.guestEstimate} pax · RSVP hadir: {data.rsvpAttendingPax} pax.
           </p>
@@ -293,7 +293,7 @@ export default async function AdvancedFinancePage({
 
       {/* 4. Target Tabungan */}
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card">
-        <h2 className="font-heading text-lg font-medium">Target Tabungan</h2>
+        <h2 className="font-heading text-lg font-extrabold">Target Tabungan</h2>
         {data.savingsGoals.length > 0 ? (
           <ul className="grid gap-3 sm:grid-cols-2">
             {data.savingsGoals.map((goal) => {

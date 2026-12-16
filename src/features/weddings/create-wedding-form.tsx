@@ -30,7 +30,7 @@ export function CreateWeddingForm() {
   return (
     <form action={formAction} className="flex flex-col gap-8">
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
           {t("sections.couple")}
         </legend>
         <div className="flex flex-col gap-1.5">
@@ -44,7 +44,7 @@ export function CreateWeddingForm() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
           {t("sections.date")}
         </legend>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -88,7 +88,7 @@ export function CreateWeddingForm() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
           {t("sections.place")}
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -115,7 +115,7 @@ export function CreateWeddingForm() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
           {t("sections.ceremony")}
         </legend>
         <div className="flex flex-col gap-1.5">
@@ -165,7 +165,7 @@ export function CreateWeddingForm() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-medium">
+        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
           {t("sections.scale")}
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">

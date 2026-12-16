@@ -63,7 +63,7 @@ export function InvitationThemeForm({
   return (
     <form action={action} className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
       <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-lg font-semibold">{t("editor.themeTitle")}</h2>
+        <h2 className="font-heading text-lg font-extrabold">{t("editor.themeTitle")}</h2>
         <p className="text-sm text-muted-foreground">{t("editor.themeLead")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-4">
@@ -170,7 +170,7 @@ export function InvitationEditorForm({
       <input type="hidden" name="templateKey" value={templateKey} />
 
       <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-        <h2 className="font-heading text-lg font-semibold">{t("editor.basicTitle")}</h2>
+        <h2 className="font-heading text-lg font-extrabold">{t("editor.basicTitle")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="inv-slug">{t("editor.slug")}</Label>
@@ -226,7 +226,7 @@ export function InvitationEditorForm({
       </section>
 
       <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-        <h2 className="font-heading text-lg font-semibold">{t("editor.templateTitle")}</h2>
+        <h2 className="font-heading text-lg font-extrabold">{t("editor.templateTitle")}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {INVITATION_TEMPLATE_LIST.map((tpl) => {
             const selected = templateKey === tpl.key;
@@ -244,7 +244,7 @@ export function InvitationEditorForm({
                 style={{ backgroundColor: tpl.pageBg, color: tpl.textPrimary }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-heading font-semibold">
+                  <span className="font-heading font-extrabold">
                     {tpl.name}
                     {isPremiumTemplate(tpl.key) ? (
                       <span className="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase">
@@ -268,7 +268,7 @@ export function InvitationEditorForm({
       </section>
 
       <section className="flex flex-col gap-5 rounded-xl border border-line bg-card p-5">
-        <h2 className="font-heading text-lg font-semibold">{t("editor.sectionsTitle")}</h2>
+        <h2 className="font-heading text-lg font-extrabold">{t("editor.sectionsTitle")}</h2>
 
         {/* Urutan blok: tombol naik/turun agar bisa dioperasikan dengan keyboard */}
         <div className="flex flex-col gap-2 rounded-lg border border-line bg-background p-4">

@@ -41,7 +41,7 @@ export default async function EventDayCrewPage({
         >
           ← {t("backToDashboard")}
         </Link>
-        <h1 className="font-heading text-2xl font-semibold">{t("crew.title")}</h1>
+        <h1 className="font-heading text-2xl font-extrabold">{t("crew.title")}</h1>
         <p className="text-sm text-muted-foreground">{t("crew.lead")}</p>
       </div>
 

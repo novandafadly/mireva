@@ -137,7 +137,7 @@ export default async function EventDayReadinessPage({
             <ArrowLeft className="size-4" aria-hidden="true" />
             Kembali ke Hari-H
           </Link>
-          <h1 className="font-heading text-2xl font-semibold">Kesiapan H-1 Hari-H</h1>
+          <h1 className="font-heading text-2xl font-extrabold">Kesiapan H-1 Hari-H</h1>
           <p className="text-sm text-muted-foreground">
             Periksa semua kelengkapan sebelum acara dan cetak cadangan PDF offline.
           </p>
@@ -164,8 +164,8 @@ export default async function EventDayReadinessPage({
 
       <section className="rounded-2xl border bg-card p-5 shadow-card">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-heading text-lg font-medium">Skor Kesiapan</h2>
-          <span className="font-heading text-2xl font-semibold text-primary">
+          <h2 className="font-heading text-lg font-extrabold">Skor Kesiapan</h2>
+          <span className="font-heading text-2xl font-extrabold text-primary">
             {report.percent}% ({report.readyCount}/{report.totalCount})
           </span>
         </div>
@@ -208,7 +208,9 @@ export default async function EventDayReadinessPage({
       </ul>
 
       <section className="rounded-2xl border bg-muted/40 p-5 text-sm text-muted-foreground">
-        <h2 className="font-heading text-base font-medium text-foreground">Protokol Darurat H-1</h2>
+        <h2 className="font-heading text-base font-extrabold text-foreground">
+          Protokol Darurat H-1
+        </h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>
             Buka tautan Crew PWA di setiap ponsel panitia saat Wi-Fi stabil agar daftar tamu

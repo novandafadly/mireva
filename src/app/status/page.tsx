@@ -10,8 +10,11 @@ export const metadata: Metadata = {
 export default function ServiceStatusPage() {
   return (
     <>
-      <header className="flex h-16 items-center justify-between bg-green px-4 md:px-10">
-        <Link href="/" className="font-heading text-[1.375rem] leading-none font-medium text-white">
+      <header className="flex h-16 items-center justify-between bg-nav px-4 md:px-10">
+        <Link
+          href="/"
+          className="font-heading text-[1.375rem] leading-none font-extrabold text-white"
+        >
           {brand.name}
         </Link>
         <Link href="/masuk" className="flex min-h-11 items-center px-3 font-semibold text-white">
@@ -21,7 +24,7 @@ export default function ServiceStatusPage() {
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-12 md:px-8">
         <header className="flex flex-col gap-2">
-          <h1 className="font-heading text-3xl font-medium">Status Layanan &amp; Hari-H</h1>
+          <h1 className="font-heading text-3xl font-extrabold">Status Layanan &amp; Hari-H</h1>
           <p className="text-muted-foreground">
             Informasi kesiapan sistem {brand.name} serta panduan darurat untuk acara yang sedang
             berlangsung.
@@ -31,21 +34,21 @@ export default function ServiceStatusPage() {
         <section className="grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
             <CheckCircle2 className="size-5 text-primary" aria-hidden="true" />
-            <h2 className="font-heading text-base font-medium">Aplikasi Web</h2>
+            <h2 className="font-heading text-base font-extrabold">Aplikasi Web</h2>
             <p className="text-sm text-muted-foreground">
               Endpoint kesehatan tersedia di /api/health.
             </p>
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
             <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
-            <h2 className="font-heading text-base font-medium">Basis Data &amp; Auth</h2>
+            <h2 className="font-heading text-base font-extrabold">Basis Data &amp; Auth</h2>
             <p className="text-sm text-muted-foreground">
               Cek kesiapan langsung di /api/health/ready.
             </p>
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
             <Radio className="size-5 text-primary" aria-hidden="true" />
-            <h2 className="font-heading text-base font-medium">Mode Crew Offline</h2>
+            <h2 className="font-heading text-base font-extrabold">Mode Crew Offline</h2>
             <p className="text-sm text-muted-foreground">
               Check-in tetap berjalan lokal di perangkat walau jaringan venue terputus.
             </p>
@@ -53,7 +56,7 @@ export default function ServiceStatusPage() {
         </section>
 
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-card">
-          <h2 className="font-heading text-xl font-medium">Kanal Darurat Hari-H</h2>
+          <h2 className="font-heading text-xl font-extrabold">Kanal Darurat Hari-H</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Bila panitia mengalami kendala jaringan saat acara berlangsung:
           </p>

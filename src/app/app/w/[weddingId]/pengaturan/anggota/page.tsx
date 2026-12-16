@@ -41,7 +41,7 @@ export default async function MembersPage({
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{wedding.displayName}</p>
-        <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+        <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
 
@@ -93,7 +93,7 @@ export default async function MembersPage({
       {canManage ? (
         <>
           <section className="flex flex-col gap-4" aria-labelledby="pending-title">
-            <h2 id="pending-title" className="font-heading text-lg leading-snug font-medium">
+            <h2 id="pending-title" className="font-heading text-lg leading-snug font-extrabold">
               {t("pending.title")}
             </h2>
             {invites.length === 0 ? (
@@ -133,7 +133,7 @@ export default async function MembersPage({
           </section>
 
           <section className="flex flex-col gap-4" aria-labelledby="invite-title">
-            <h2 id="invite-title" className="font-heading text-lg leading-snug font-medium">
+            <h2 id="invite-title" className="font-heading text-lg leading-snug font-extrabold">
               {t("invite.title")}
             </h2>
             <InviteForm weddingId={weddingId} />

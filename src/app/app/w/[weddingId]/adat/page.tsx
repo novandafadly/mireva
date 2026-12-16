@@ -28,7 +28,7 @@ export default async function WeddingCustomsPage({ params }: PageProps<"/app/w/[
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl font-semibold">Panduan &amp; Template Adat</h1>
+        <h1 className="font-heading text-2xl font-extrabold">Panduan &amp; Template Adat</h1>
         <p className="text-sm text-muted-foreground">
           8 template adat Indonesia siap diimpor ke checklist persiapan Anda. Konten yang belum
           ditandatangani reviewer adat ditandai sebagai draf.

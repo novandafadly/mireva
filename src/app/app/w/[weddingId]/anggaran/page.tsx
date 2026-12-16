@@ -124,7 +124,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
           <p className="mt-1 text-muted-foreground">{t("lead")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -164,14 +164,14 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
             {left !== null ? (
               <div className="flex items-baseline gap-3">
                 <span className="font-semibold">{t("summary.left")}</span>
-                <span className="font-heading text-3xl leading-tight font-medium tabular-nums md:text-[2.5rem]">
+                <span className="font-heading text-3xl leading-tight font-extrabold tabular-nums md:text-[2.5rem]">
                   {formatRupiah(left)}
                 </span>
               </div>
             ) : (
               <div className="flex items-baseline gap-3">
                 <span className="font-semibold">{t("summary.committed")}</span>
-                <span className="font-heading text-3xl leading-tight font-medium tabular-nums md:text-[2.5rem]">
+                <span className="font-heading text-3xl leading-tight font-extrabold tabular-nums md:text-[2.5rem]">
                   {formatRupiah(totals.committed)}
                 </span>
               </div>
@@ -275,7 +275,9 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         </div>
       </section>
 
-      <h2 className="font-heading text-lg leading-snug font-medium">{t("summary.sectionTitle")}</h2>
+      <h2 className="font-heading text-lg leading-snug font-extrabold">
+        {t("summary.sectionTitle")}
+      </h2>
 
       {editable ? <AddCategoryForm weddingId={weddingId} /> : null}
 
@@ -300,7 +302,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
                     aria-hidden="true"
                     className={`size-3 shrink-0 rounded-full ${categoryColor(index).bg}`}
                   />
-                  <h2 id={headingId} className="font-heading text-lg leading-snug font-medium">
+                  <h2 id={headingId} className="font-heading text-lg leading-snug font-extrabold">
                     {category.name}
                   </h2>
                 </span>

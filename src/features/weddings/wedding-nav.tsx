@@ -105,7 +105,7 @@ export function SidebarNav({
         {groups.map((group, index) => (
           <li key={group.name ?? index}>
             {group.name ? (
-              <p className="px-3 pt-3 pb-1 text-sm font-semibold text-green-label">{group.name}</p>
+              <p className="px-3 pt-3 pb-1 text-sm font-semibold text-nav-label">{group.name}</p>
             ) : null}
             <ul className="flex flex-col">
               {group.items.map((item) => {
@@ -117,10 +117,10 @@ export function SidebarNav({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex h-10 items-center gap-3 rounded-lg px-3 outline-none focus-visible:ring-2 focus-visible:ring-green-label",
+                        "flex h-10 items-center gap-3 rounded-lg px-3 outline-none focus-visible:ring-2 focus-visible:ring-nav-label",
                         active
-                          ? "bg-green-active font-semibold text-white"
-                          : "font-medium text-green-text hover:bg-green-active/60",
+                          ? "bg-nav-active font-semibold text-white"
+                          : "font-medium text-nav-text hover:bg-nav-active/60",
                       )}
                     >
                       <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />
@@ -138,13 +138,13 @@ export function SidebarNav({
   );
 }
 
-/** Bilah bawah (HP): lima tujuan utama. */
+/** Bilah bawah (HP): pil gelap melayang berisi lima tujuan utama. */
 export function BottomNav({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
     <nav
       aria-label={label}
-      className="sticky bottom-0 z-10 flex h-16 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="sticky bottom-3 z-10 mx-3 mb-3 flex h-16 items-center gap-1 rounded-full bg-nav p-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-card md:hidden"
     >
       {items.map((item) => {
         const Icon = ICONS[item.key];
@@ -155,19 +155,12 @@ export function BottomNav({ items, label }: { items: NavItem[]; label: string })
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs outline-none focus-visible:bg-muted",
-              active ? "font-semibold text-primary" : "font-medium text-muted-foreground",
+              "flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs outline-none focus-visible:ring-2 focus-visible:ring-nav-label",
+              active ? "bg-primary font-bold text-primary-foreground" : "font-medium text-nav-text",
             )}
           >
-            <span
-              className={cn(
-                "flex h-7 w-14 items-center justify-center rounded-xl",
-                active && "bg-muted",
-              )}
-            >
-              <Icon aria-hidden="true" className="size-5" strokeWidth={1.5} />
-            </span>
-            <span className="truncate">{item.label}</span>
+            <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <span className="max-w-full truncate px-1">{item.label}</span>
           </Link>
         );
       })}

@@ -22,7 +22,7 @@ export function CreateCrewAccessForm({ weddingId, origin }: { weddingId: string;
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-heading text-lg font-semibold">{t("crew.createTitle")}</h2>
+      <h2 className="font-heading text-lg font-extrabold">{t("crew.createTitle")}</h2>
       <form action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex flex-1 flex-col gap-1.5">
           <Label htmlFor="crew-access-label">{t("crew.labelField")}</Label>

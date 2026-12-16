@@ -40,7 +40,7 @@ export default async function InvitationSendPage({
         >
           ← {t("backToEditor")}
         </Link>
-        <h1 className="font-heading text-2xl font-semibold">{t("send.title")}</h1>
+        <h1 className="font-heading text-2xl font-extrabold">{t("send.title")}</h1>
         <p className="text-sm text-muted-foreground">{t("send.lead")}</p>
         <p className="rounded-lg border border-line bg-card p-3 text-xs text-muted-foreground">
           {t("send.sentDisclaimer")}

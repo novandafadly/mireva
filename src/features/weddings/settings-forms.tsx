@@ -202,7 +202,7 @@ export function WeddingArchiveControl({
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-      <h2 className="font-heading text-lg leading-snug font-medium">
+      <h2 className="font-heading text-lg leading-snug font-extrabold">
         {status === "active" ? t("title") : t("archivedTitle")}
       </h2>
       <p className="text-sm text-muted-foreground">
@@ -233,7 +233,7 @@ export function WeddingDataExportControl({ weddingId }: { weddingId: string }) {
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-      <h2 className="font-heading text-lg leading-snug font-medium">{t("title")}</h2>
+      <h2 className="font-heading text-lg leading-snug font-extrabold">{t("title")}</h2>
       <p className="text-sm text-muted-foreground">{t("body")}</p>
       <div className="flex flex-wrap gap-3">
         <a
@@ -272,7 +272,7 @@ export function WeddingPermanentDeleteControl({
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-late/40 bg-card p-5 shadow-card">
-      <h2 className="font-heading text-lg leading-snug font-medium text-late">{t("title")}</h2>
+      <h2 className="font-heading text-lg leading-snug font-extrabold text-late">{t("title")}</h2>
       <p className="text-sm text-muted-foreground">{t("body")}</p>
       <form
         action={action}

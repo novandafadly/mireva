@@ -106,7 +106,7 @@ export function ReceiptScannerClient({
     <div className="flex flex-col gap-6">
       <section className="rounded-2xl border bg-card p-5 shadow-card">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-heading text-lg font-medium">Kuota AI Bulan {monthWib} (WIB)</h2>
+          <h2 className="font-heading text-lg font-extrabold">Kuota AI Bulan {monthWib} (WIB)</h2>
           <p className="font-mono text-sm">
             Terpakai <strong>{usedThisMonth.toLocaleString("id-ID")}</strong> /{" "}
             {monthlyQuota.toLocaleString("id-ID")} token (sisa{" "}
@@ -120,7 +120,7 @@ export function ReceiptScannerClient({
           onSubmit={handleScan}
           className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card"
         >
-          <h2 className="font-heading text-lg font-medium">Pindai Struk Baru</h2>
+          <h2 className="font-heading text-lg font-extrabold">Pindai Struk Baru</h2>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="receipt-file">Foto struk (JPG/PNG/WebP, maks. 5 MB)</Label>
             <Input
@@ -181,7 +181,7 @@ export function ReceiptScannerClient({
       ) : null}
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-heading text-lg font-medium">Usulan &amp; Riwayat Pindai Struk</h2>
+        <h2 className="font-heading text-lg font-extrabold">Usulan &amp; Riwayat Pindai Struk</h2>
         {scans.length === 0 ? (
           <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">
             Belum ada riwayat pemindaian struk.

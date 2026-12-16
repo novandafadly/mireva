@@ -85,7 +85,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
           <p className="mt-1 text-muted-foreground">{context.displayName}</p>
           {context.status === "archived" ? (
             <p className="mt-1 text-muted-foreground">{t("archived")}</p>
@@ -108,7 +108,9 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
         <div className="flex min-w-0 flex-[7_1_30rem] flex-col gap-5">
           {focus ? (
             <Card className="px-4 md:px-6">
-              <h2 className="font-heading text-lg leading-snug font-medium">{t("focus.label")}</h2>
+              <h2 className="font-heading text-lg leading-snug font-extrabold">
+                {t("focus.label")}
+              </h2>
               {focus.length === 0 ? (
                 <p className="text-muted-foreground">{t("focus.empty")}</p>
               ) : (
@@ -178,7 +180,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
               ) : (
                 <>
                   <p className="flex items-baseline gap-2">
-                    <span className="font-heading text-[2.5rem] leading-none font-medium">
+                    <span className="font-heading text-[2.5rem] leading-none font-extrabold">
                       {progress.done}
                     </span>
                     <span className="text-muted-foreground">

@@ -219,7 +219,7 @@ export function EditVendorForm({
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-heading text-lg font-semibold">{t("form.editTitle")}</h2>
+      <h2 className="font-heading text-lg font-extrabold">{t("form.editTitle")}</h2>
       <form action={action} className="flex flex-col gap-4">
         <VendorFields categories={categories} vendor={vendor} idPrefix={`vendor-${vendor.id}`} />
         {state.error ? (
@@ -408,7 +408,7 @@ export function VendorOffersSection({
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-heading text-lg font-semibold">{t("offers.title")}</h2>
+      <h2 className="font-heading text-lg font-extrabold">{t("offers.title")}</h2>
       {offers.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("offers.empty")}</p>
       ) : (

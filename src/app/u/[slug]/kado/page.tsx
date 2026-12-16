@@ -30,7 +30,7 @@ async function PublicRegistryContent({
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">
             Wishlist Kado
           </p>
-          <h1 className="font-heading text-3xl font-medium">{data.weddingName}</h1>
+          <h1 className="font-heading text-3xl font-extrabold">{data.weddingName}</h1>
         </div>
         <Link
           href={

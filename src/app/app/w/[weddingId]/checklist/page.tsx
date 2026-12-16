@@ -58,7 +58,7 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
     <div className="flex flex-col gap-4 md:gap-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
           <p className="mt-1 text-muted-foreground">
             {context.displayName}
             {progress.total > 0 ? (
@@ -106,7 +106,7 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
                   strokeWidth={3}
                 />
               )}
-              <span className="min-w-0 flex-1 font-heading text-lg leading-snug font-medium">
+              <span className="min-w-0 flex-1 font-heading text-lg leading-snug font-extrabold">
                 {t(`stages.${group.stage}`)}
               </span>
               <span className={complete ? "font-semibold text-primary" : "text-muted-foreground"}>

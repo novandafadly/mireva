@@ -1,0 +1,108 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const css = readFileSync("src/app/globals.css", "utf8");
+
+function rootTokens(): Record<string, string> {
+  const block = css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  const tokens: Record<string, string> = {};
+  for (const m of block.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) tokens[m[1]] = m[2].trim();
+  return tokens;
+}
+
+function resolve(name: string, seen = new Set<string>()): string {
+  const value = rootTokens()[name];
+  if (value === undefined) throw new Error(`token --${name} tidak ada di :root`);
+  const ref = value.match(/^var\(--([a-z0-9-]+)\)$/);
+  if (!ref) return value.toLowerCase();
+  if (seen.has(name)) throw new Error(`token --${name} berputar`);
+  return resolve(ref[1], seen.add(name));
+}
+
+function luminance(hex: string): number {
+  if (!/^#[0-9a-f]{6}$/.test(hex)) throw new Error(`bukan hex 6 digit: ${hex}`);
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(fg: string, bg: string): number {
+  const [hi, lo] = [luminance(resolve(fg)), luminance(resolve(bg))].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sourceFiles(path);
+    return /\.(tsx?|css|svg)$/.test(name) ? [path] : [];
+  });
+}
+
+describe("token warna gaya baru", () => {
+  const teks: [string, string][] = [
+    ["foreground", "background"],
+    ["foreground", "card"],
+    ["muted-foreground", "background"],
+    ["muted-foreground", "card"],
+    ["muted-foreground", "muted"],
+    ["primary-foreground", "primary"],
+    ["primary", "background"],
+    ["primary", "card"],
+    ["nav-text", "nav"],
+    ["nav-label", "nav"],
+    ["primary-foreground", "nav"],
+    ["primary-foreground", "nav-active"],
+    ["late", "late-wash"],
+    ["soon", "soon-wash"],
+  ];
+  it.each(teks)("teks %s di atas %s lolos AA 4.5:1", (fg, bg) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  const kontrol: [string, string][] = [
+    ["input", "card"],
+    ["input", "background"],
+  ];
+  it.each(kontrol)("batas kontrol %s di atas %s lolos 3:1", (fg, bg) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("merek memakai pink panas", () => {
+    expect(resolve("primary")).toBe("#d3166b");
+    expect(resolve("background")).toBe("#fff2f6");
+  });
+});
+
+describe("tipografi dan sisa tema lama", () => {
+  it("judul memakai Plus Jakarta Sans, bukan Fraunces", () => {
+    expect(css).toMatch(/--font-heading:\s*var\(--font-jakarta\)/);
+    expect(readFileSync("src/app/layout.tsx", "utf8")).not.toMatch(/Fraunces/);
+  });
+
+  it("tidak ada lagi warna hijau lama atau token green di antarmuka aplikasi", () => {
+    // Warna aksen template undangan adalah data produk, bukan tema aplikasi.
+    // final-report.ts menggambar PDF laporan dengan palet sendiri.
+    const dikecualikan = ["src/invitation/templates", "src/features/weddings/final-report.ts"];
+    const sisa = sourceFiles("src").filter((f) => {
+      if (dikecualikan.some((d) => f.replaceAll("\\", "/").startsWith(d))) return false;
+      const isi = readFileSync(f, "utf8");
+      return /2E5A44|--green|bg-green|text-green|border-green|ring-green|from-green/i.test(isi);
+    });
+    expect(sisa).toEqual([]);
+  });
+
+  it("warna tema PWA sama dengan warna nav", () => {
+    const nav = resolve("nav");
+    const layout = readFileSync("src/app/layout.tsx", "utf8");
+    const manifest = readFileSync("src/app/manifest.ts", "utf8");
+    expect(layout.match(/themeColor:\s*"(#[0-9a-fA-F]{6})"/)?.[1]?.toLowerCase()).toBe(nav);
+    expect(manifest.match(/theme_color:\s*"(#[0-9a-fA-F]{6})"/)?.[1]?.toLowerCase()).toBe(nav);
+    expect(manifest.match(/background_color:\s*"(#[0-9a-fA-F]{6})"/)?.[1]?.toLowerCase()).toBe(
+      resolve("background"),
+    );
+  });
+});

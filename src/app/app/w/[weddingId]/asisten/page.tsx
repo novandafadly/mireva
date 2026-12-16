@@ -28,7 +28,7 @@ export default async function AssistantPage({ params }: PageProps<"/app/w/[weddi
   if (access.state === "notIncluded") {
     return (
       <div className="flex flex-col gap-2">
-        <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+        <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("notIncluded")}</p>
       </div>
     );
@@ -38,7 +38,7 @@ export default async function AssistantPage({ params }: PageProps<"/app/w/[weddi
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+        <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
       <AssistantChat weddingId={weddingId} thread={thread} canApply={access.canApply} />

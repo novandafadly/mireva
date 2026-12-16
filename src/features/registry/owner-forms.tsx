@@ -33,7 +33,7 @@ export function RegistryAddForm({ weddingId, disabled }: { weddingId: string; di
       action={action}
       className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card"
     >
-      <h2 className="font-heading text-lg font-medium">Tambah item wishlist</h2>
+      <h2 className="font-heading text-lg font-extrabold">Tambah item wishlist</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <Label htmlFor="reg-title">Nama kado / dana</Label>
@@ -142,7 +142,7 @@ export function RegistryOwnerList({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-heading text-lg font-medium">{item.title}</h3>
+                <h3 className="font-heading text-lg font-extrabold">{item.title}</h3>
                 <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
                   {MODE_LABELS[item.mode]}
                 </span>

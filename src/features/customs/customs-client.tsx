@@ -41,7 +41,7 @@ export function CustomsManagerClient({
         className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card"
       >
         <div>
-          <h2 className="font-heading text-lg font-medium">Pilih adat pernikahan (maks. 2)</h2>
+          <h2 className="font-heading text-lg font-extrabold">Pilih adat pernikahan (maks. 2)</h2>
           <p className="text-sm text-muted-foreground">
             {isOwner
               ? "Centang hingga 2 adat untuk menampilkan panduan dan mengimpor persiapan ke checklist."
@@ -113,7 +113,7 @@ export function CustomsManagerClient({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-heading text-xl font-medium">{tpl.title}</h3>
+                    <h3 className="font-heading text-xl font-extrabold">{tpl.title}</h3>
                     <span
                       className={
                         tpl.isDraft

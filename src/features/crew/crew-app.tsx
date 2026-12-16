@@ -376,7 +376,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
           {t("gladi.banner")}
         </div>
         <div className="flex items-center justify-between">
-          <h1 className="font-heading text-2xl font-semibold">{t("gladi.title")}</h1>
+          <h1 className="font-heading text-2xl font-extrabold">{t("gladi.title")}</h1>
           <Link href={`/crew/${token}`} className="text-sm font-medium text-primary underline">
             {t("nav.home")}
           </Link>
@@ -431,7 +431,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     return (
       <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10">
         <header className="flex flex-col gap-1 text-center">
-          <h1 className="font-heading text-2xl font-semibold">{t("login.title")}</h1>
+          <h1 className="font-heading text-2xl font-extrabold">{t("login.title")}</h1>
           <p className="text-sm text-muted-foreground">{t("login.lead")}</p>
         </header>
         <form
@@ -497,7 +497,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       <header className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card p-4">
         <div>
           <p className="text-xs text-muted-foreground">{session.deviceName}</p>
-          <h1 className="font-heading text-xl font-semibold">{session.weddingName}</h1>
+          <h1 className="font-heading text-xl font-extrabold">{session.weddingName}</h1>
         </div>
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-line bg-background px-2.5 py-1 text-xs">
@@ -575,11 +575,13 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         <section className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-line bg-card p-5">
             <p className="text-xs text-muted-foreground">{t("cachedGuests")}</p>
-            <p className="mt-1 font-heading text-3xl font-semibold tabular-nums">{guests.length}</p>
+            <p className="mt-1 font-heading text-3xl font-extrabold tabular-nums">
+              {guests.length}
+            </p>
           </div>
           <div className="rounded-xl border border-line bg-card p-5">
             <p className="text-xs text-muted-foreground">{t("checkedInSession")}</p>
-            <p className="mt-1 font-heading text-3xl font-semibold tabular-nums">
+            <p className="mt-1 font-heading text-3xl font-extrabold tabular-nums">
               {guests.filter((g) => g.checkedInSessionIds.includes(selectedSessionId)).length}
             </p>
           </div>
@@ -589,7 +591,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       {mode === "scan" ? (
         <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-semibold">{t("scan.title")}</h2>
+            <h2 className="font-heading text-lg font-extrabold">{t("scan.title")}</h2>
             <Button
               type="button"
               variant={cameraActive ? "outline" : "default"}
@@ -731,7 +733,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             setEnvelopeLabel("");
           }}
         >
-          <h2 className="font-heading text-lg font-semibold">{t("walkIn.title")}</h2>
+          <h2 className="font-heading text-lg font-extrabold">{t("walkIn.title")}</h2>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="walkin-name">{t("walkIn.name")}</Label>
             <Input

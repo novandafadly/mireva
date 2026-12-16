@@ -100,30 +100,30 @@ export function EventDayRealtimeDashboard({
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-line bg-card p-4">
           <p className="text-xs text-muted-foreground">{t("stats.checkedInGuests")}</p>
-          <p className="mt-1 font-heading text-3xl font-semibold tabular-nums">
+          <p className="mt-1 font-heading text-3xl font-extrabold tabular-nums">
             {activeCheckins.length}
           </p>
         </div>
         <div className="rounded-xl border border-line bg-card p-4">
           <p className="text-xs text-muted-foreground">{t("stats.checkedInPax")}</p>
-          <p className="mt-1 font-heading text-3xl font-semibold tabular-nums">
+          <p className="mt-1 font-heading text-3xl font-extrabold tabular-nums">
             {totalCheckedInPax}
           </p>
         </div>
         <div className="rounded-xl border border-line bg-card p-4">
           <p className="text-xs text-muted-foreground">{t("stats.rsvpPax")}</p>
-          <p className="mt-1 font-heading text-3xl font-semibold tabular-nums">
+          <p className="mt-1 font-heading text-3xl font-extrabold tabular-nums">
             {initial.rsvpAttendingPax}
           </p>
         </div>
         <div className="rounded-xl border border-line bg-card p-4">
           <p className="text-xs text-muted-foreground">{t("stats.overQuota")}</p>
-          <p className="mt-1 font-heading text-3xl font-semibold tabular-nums">{overQuotaCount}</p>
+          <p className="mt-1 font-heading text-3xl font-extrabold tabular-nums">{overQuotaCount}</p>
         </div>
       </section>
 
       <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
-        <h2 className="font-heading text-lg font-semibold">{t("feedTitle")}</h2>
+        <h2 className="font-heading text-lg font-extrabold">{t("feedTitle")}</h2>
         {initial.checkins.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("feedEmpty")}</p>
         ) : (

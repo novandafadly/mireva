@@ -48,7 +48,7 @@ export default async function GuestsPage({
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="font-heading text-2xl font-extrabold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("lead")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +72,7 @@ export default async function GuestsPage({
       <section aria-label={t("quota.title")} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-line bg-card p-4">
           <p className="text-xs font-medium text-muted-foreground">{t("quota.total")}</p>
-          <p className="mt-1 font-heading text-xl font-semibold tabular-nums">
+          <p className="mt-1 font-heading text-xl font-extrabold tabular-nums">
             {t("paxCount", { pax: quotaSummary.totalPax })}
           </p>
           <p className="text-xs text-muted-foreground">

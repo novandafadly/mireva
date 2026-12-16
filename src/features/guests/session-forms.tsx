@@ -166,7 +166,7 @@ export function EventSessionCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-heading text-lg font-semibold">{session.name}</h2>
+            <h2 className="font-heading text-lg font-extrabold">{session.name}</h2>
             <span className="rounded-full border border-line bg-background px-2.5 py-0.5 text-xs">
               {t(`kinds.${session.kind}`)}
             </span>

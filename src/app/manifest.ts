@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
       brand.tagline || "Perencanaan pernikahan, undangan digital, RSVP, dan check-in hari H.",
     start_url: "/app",
     display: "standalone",
-    background_color: "#FAF7F2",
-    theme_color: "#2E5A44",
+    background_color: "#FFF2F6",
+    theme_color: "#3B1E2F",
     icons: [
       {
         src: "/icon.svg",

@@ -23,7 +23,7 @@ async function PublicAlbumContent({ params }: { params: Promise<{ slug: string }
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">
             Album Pernikahan
           </p>
-          <h1 className="font-heading text-3xl font-medium">{album.displayName}</h1>
+          <h1 className="font-heading text-3xl font-extrabold">{album.displayName}</h1>
         </div>
         <Link href={`/u/${slug}`} className="text-sm font-semibold text-primary underline">
           Kembali ke Undangan
