@@ -1067,6 +1067,14 @@
     }
   },
   "publicInvitation": {
+    "essentials": {
+      "label": "Tautan untuk tamu",
+      "calendarTitle": "Tambah ke kalender",
+      "googleCalendar": "Google Kalender",
+      "icsFile": "Unduh berkas .ics",
+      "registry": "Wishlist kado",
+      "album": "Album pernikahan"
+    },
     "previewBanner": "Mode pratinjau draf — form RSVP personal hanya tampil saat tamu membuka tautan (?to=...).",
     "weddingOf": "Undangan Pernikahan",
     "openMaps": "Buka di Google Maps",
