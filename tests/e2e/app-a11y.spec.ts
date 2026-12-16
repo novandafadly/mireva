@@ -37,4 +37,16 @@ test.describe("Halaman /app (sesi pemilik tiruan): axe", () => {
       ).toEqual([]);
     });
   }
+
+  test("pratinjau percobaan template memakai data pasangan dan menawarkan pilihan", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE}/undangan/pratinjau?template=adat-anggun`);
+    const notice = page.getByRole("status");
+    await expect(notice).toContainText("Pilihan ini belum disimpan");
+    await expect(notice.getByRole("link").first()).toBeVisible();
+
+    await page.goto(`${BASE}/undangan/pratinjau?template=tidak-ada`);
+    await expect(page.getByRole("status")).toHaveCount(0);
+  });
 });

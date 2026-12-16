@@ -952,6 +952,12 @@
     "lead": "Pilih template orisinal, atur blok konten, terbitkan tautan publik, dan bagikan ke tamu lewat WhatsApp.",
     "noAccess": "Anda tidak punya izin melihat modul undangan pada wedding ini.",
     "previewLink": "Pratinjau undangan",
+    "preview": {
+      "trialNotice": "Anda sedang mencoba template {template} dengan nama, foto, dan acara Anda. Pilihan ini belum disimpan.",
+      "upgrade": "Buka dengan paket berbayar",
+      "useInEditor": "Pilih template ini di editor",
+      "backToSaved": "Kembali ke template tersimpan"
+    },
     "sendLink": "Kirim via WhatsApp",
     "backToEditor": "Kembali ke pengaturan undangan",
     "publishedNotice": "Undangan Anda sudah tayang di:",
@@ -1018,6 +1024,7 @@
       "saved": "Pengaturan undangan tersimpan dan halaman publik diperbarui.",
       "premium": "Premium",
       "premiumLocked": "Premium (butuh paket berbayar)",
+      "tryTemplate": "Coba lihat {name} dengan data Anda",
       "orderTitle": "Urutan blok",
       "orderHint": "Gunakan tombol panah untuk memindahkan blok. Blok yang tidak dicentang tidak tampil ke tamu.",
       "moveUp": "Pindahkan {name} ke atas",
