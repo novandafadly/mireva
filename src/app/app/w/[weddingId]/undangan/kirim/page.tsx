@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/features/auth/session";
-import { SendGuestRow } from "@/features/invitation/owner-forms";
+import { SendGuestList } from "@/features/invitation/owner-forms";
 import { getInvitationSendData } from "@/features/invitation/queries";
 import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
@@ -56,18 +56,13 @@ export default async function InvitationSendPage({
           {t("send.emptyGuests")}
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {data.guests.map((guest) => (
-            <SendGuestRow
-              key={guest.id}
-              weddingId={weddingId}
-              guest={guest}
-              origin={origin}
-              slug={data.slug!}
-              waMessageTemplate={data.waMessageTemplate}
-            />
-          ))}
-        </ul>
+        <SendGuestList
+          weddingId={weddingId}
+          guests={data.guests}
+          origin={origin}
+          slug={data.slug}
+          waMessageTemplate={data.waMessageTemplate}
+        />
       )}
     </div>
   );
