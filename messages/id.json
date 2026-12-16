@@ -1042,7 +1042,20 @@
       "noPhone": "Tanpa nomor HP",
       "copyLink": "Salin tautan",
       "copied": "Tersalin",
-      "openWa": "Kirim via WA"
+      "openWa": "Kirim via WA",
+      "progress": "{sent} dari {total} tamu sudah dikirimi tautan",
+      "progressDetail": "{opened} sudah membuka, {responded} sudah menjawab RSVP.",
+      "searchLabel": "Cari tamu",
+      "searchPlaceholder": "Nama atau nomor HP",
+      "filterLabel": "Tampilkan",
+      "filters": {
+        "all": "Semua tamu",
+        "unsent": "Belum dikirimi",
+        "followup": "Sudah dibuka, belum RSVP",
+        "nophone": "Tanpa nomor HP"
+      },
+      "showing": "Menampilkan {shown} dari {total} tamu",
+      "noMatch": "Tidak ada tamu yang cocok dengan pencarian atau filter ini."
     },
     "errors": {
       "invalidInput": "Periksa kembali slug (3–40 karakter, bukan kata terlarang), URL, atau isian bagian.",

@@ -22,6 +22,7 @@ import {
   type InvitationActionState,
 } from "./actions";
 import type { InvitationSendGuest, OwnerInvitationData } from "./queries";
+import { SEND_FILTERS, filterSendGuests, summarizeSend, type SendFilter } from "./send-filter";
 import {
   buildWaShareUrl,
   moveSection,
@@ -820,5 +821,96 @@ export function SendGuestRow({
         </Button>
       </div>
     </li>
+  );
+}
+
+export function SendGuestList({
+  weddingId,
+  guests,
+  origin,
+  slug,
+  waMessageTemplate,
+}: {
+  weddingId: string;
+  guests: InvitationSendGuest[];
+  origin: string;
+  slug: string;
+  waMessageTemplate: string;
+}) {
+  const t = useTranslations("invitation");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<SendFilter>("all");
+
+  const summary = summarizeSend(guests);
+  const visible = filterSendGuests(guests, { query, filter });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4">
+        <label htmlFor="send-progress" className="text-sm font-medium">
+          {t("send.progress", { sent: summary.sent, total: summary.total })}
+        </label>
+        <progress
+          id="send-progress"
+          className="h-2 w-full"
+          value={summary.sent}
+          max={Math.max(summary.total, 1)}
+        />
+        <p className="text-xs text-muted-foreground">
+          {t("send.progressDetail", { opened: summary.opened, responded: summary.responded })}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex min-w-48 flex-1 flex-col gap-1.5">
+          <Label htmlFor="send-search">{t("send.searchLabel")}</Label>
+          <Input
+            id="send-search"
+            type="search"
+            value={query}
+            placeholder={t("send.searchPlaceholder")}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="send-filter">{t("send.filterLabel")}</Label>
+          <select
+            id="send-filter"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as SendFilter)}
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+          >
+            {SEND_FILTERS.map((value) => (
+              <option key={value} value={value}>
+                {t(`send.filters.${value}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <p role="status" className="text-xs text-muted-foreground">
+        {t("send.showing", { shown: visible.length, total: guests.length })}
+      </p>
+
+      {visible.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted-foreground">
+          {t("send.noMatch")}
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {visible.map((guest) => (
+            <SendGuestRow
+              key={guest.id}
+              weddingId={weddingId}
+              guest={guest}
+              origin={origin}
+              slug={slug}
+              waMessageTemplate={waMessageTemplate}
+            />
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
