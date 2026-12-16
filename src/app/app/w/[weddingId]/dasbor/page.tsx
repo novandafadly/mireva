@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  CalendarHeart,
+  CreditCard,
+  ListChecks,
+  UserCheck,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { CardTitleLink } from "@/components/card-title-link";
 import { HTag } from "@/components/h-tag";
 import { ProgressBar } from "@/components/progress-bar";
 import { LateLabel } from "@/components/status-label";
@@ -15,7 +24,9 @@ import {
   listChecklistRows,
 } from "@/features/dashboard/queries";
 import { checklistProgress, focusThisWeek } from "@/features/dashboard/summary";
-import { CountdownCard } from "@/features/dashboard/countdown-card";
+import { BentoTile, type BentoTone } from "@/features/dashboard/bento-tile";
+import { bentoTiles, type TileKey } from "@/features/dashboard/bento-layout";
+import { CountdownTimeline } from "@/features/dashboard/countdown-card";
 import { countdownTimeline } from "@/features/dashboard/timeline";
 import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
@@ -81,203 +92,230 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   const due = budget ? upcomingPayments(budget.payments, today) : [];
   const paymentLabels = new Map(budget?.payments.map((payment) => [payment.id, payment.label]));
 
-  return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
-          <p className="mt-1 text-muted-foreground">{context.displayName}</p>
-          {context.status === "archived" ? (
-            <p className="mt-1 text-muted-foreground">{t("archived")}</p>
-          ) : null}
-        </div>
-        {daysLeft !== null && wedding.dateStart ? (
-          <CountdownCard
-            className="w-full md:w-110"
-            days={daysLeft}
-            dateLabel={formatDate(wedding.dateStart)}
-            note={wedding.dateIsFinal ? undefined : t("countdown.estimate")}
-            timeline={countdownTimeline(wedding.dateStart, today)}
-          />
+  const tiles = bentoTiles({
+    budget: showBudget && totals !== null,
+    planning: progress !== null,
+    guests: rsvpSummary !== null,
+    date: daysLeft !== null && wedding.dateStart !== null,
+  });
+  const base = `/app/w/${weddingId}`;
+  const nextPayment = due[0];
+  const left = totals ? totals.totalBudget - totals.committed : 0;
+  const usedPercent =
+    totals && totals.totalBudget > 0
+      ? Math.min(100, Math.round((totals.committed * 100) / totals.totalBudget))
+      : 0;
+  const BIG = "font-heading leading-none font-extrabold tabular-nums";
+
+  const tileBody: Record<
+    TileKey,
+    { label: string; href: string; tone: BentoTone; icon: LucideIcon; body: ReactNode }
+  > = {
+    budget: {
+      label: t("bento.budgetLeft"),
+      href: `${base}/anggaran`,
+      tone: "brand",
+      icon: Wallet,
+      body:
+        totals === null ? null : totals.totalBudget === 0 ? (
+          <p className="font-semibold text-pretty">{t("bento.budgetUnset")}</p>
         ) : (
-          <p className="text-muted-foreground">{t("countdown.unset")}</p>
-        )}
+          <>
+            <p className={`${BIG} text-4xl md:text-5xl`}>{formatRupiah(Math.max(left, 0))}</p>
+            <ProgressBar
+              onBrand
+              percent={usedPercent}
+              label={t("bento.budgetUsed", {
+                used: formatRupiah(totals.committed),
+                total: formatRupiah(totals.totalBudget),
+              })}
+            />
+            <p className="font-semibold">
+              {t("bento.budgetUsed", {
+                used: formatRupiah(totals.committed),
+                total: formatRupiah(totals.totalBudget),
+              })}
+            </p>
+            {totals.over ? (
+              <p role="alert" className="font-bold">
+                {t("budget.over", { amount: formatRupiah(totals.overBy) })}
+              </p>
+            ) : null}
+            {totals.planOverBy > 0 ? (
+              <p role="alert" className="font-bold">
+                {t("budget.planOver", { amount: formatRupiah(totals.planOverBy) })}
+              </p>
+            ) : null}
+          </>
+        ),
+    },
+    payments: {
+      label: t("bento.paymentsLabel"),
+      href: `${base}/anggaran/pembayaran`,
+      tone: "yellow",
+      icon: CreditCard,
+      body: nextPayment ? (
+        <>
+          <p className="text-lg leading-snug font-bold text-pretty">
+            {paymentLabels.get(nextPayment.id)}
+          </p>
+          <p className={`${BIG} text-3xl`}>{formatRupiah(nextPayment.amount)}</p>
+          <p className={nextPayment.overdue ? "font-bold text-late" : "font-semibold"}>
+            {nextPayment.dueDate
+              ? nextPayment.overdue
+                ? t("bento.paymentsLate", { days: daysBetween(nextPayment.dueDate, today) })
+                : t("bento.paymentsDue", { date: formatShort(nextPayment.dueDate) })
+              : t("payments.noDue")}
+          </p>
+        </>
+      ) : (
+        <p className="font-semibold">{t("bento.paymentsEmpty")}</p>
+      ),
+    },
+    countdown: {
+      label: t("countdown.label"),
+      href: `${base}/checklist`,
+      tone: "peach",
+      icon: CalendarHeart,
+      body:
+        daysLeft === null || !wedding.dateStart ? null : (
+          <>
+            <p className={`${BIG} text-6xl`}>{Math.max(daysLeft, 0)}</p>
+            <p className="font-bold">
+              {daysLeft < 0
+                ? t("bento.daysPast")
+                : daysLeft === 0
+                  ? t("bento.daysToday")
+                  : t("bento.daysLeft")}
+            </p>
+            <p className="text-muted-foreground">{formatDate(wedding.dateStart)}</p>
+            {wedding.dateIsFinal ? null : (
+              <p className="text-muted-foreground">{t("countdown.estimate")}</p>
+            )}
+            <CountdownTimeline timeline={countdownTimeline(wedding.dateStart, today)} />
+          </>
+        ),
+    },
+    checklist: {
+      label: t("bento.checklistLabel"),
+      href: `${base}/checklist`,
+      tone: "purple",
+      icon: ListChecks,
+      body:
+        progress === null ? null : progress.total === 0 ? (
+          <p className="font-semibold">{t("bento.checklistEmpty")}</p>
+        ) : (
+          <>
+            <p className="flex items-baseline gap-1">
+              <span className={`${BIG} text-5xl`}>{progress.done}</span>
+              <span className="text-xl font-bold">/{progress.total}</span>
+            </p>
+            <p className="font-bold">{t("bento.checklistDone")}</p>
+            <ProgressBar
+              percent={progress.percent}
+              label={t("checklist.value", { done: progress.done, total: progress.total })}
+            />
+          </>
+        ),
+    },
+    rsvp: {
+      label: t("bento.rsvpLabel"),
+      href: `${base}/tamu`,
+      tone: "white",
+      icon: UserCheck,
+      body:
+        rsvpSummary === null ? null : rsvpSummary.totalGuests === 0 ? (
+          <p className="font-semibold">{t("bento.rsvpEmpty")}</p>
+        ) : (
+          <>
+            <p className={`${BIG} text-5xl`}>{rsvpSummary.attendingPax}</p>
+            <p className="font-bold">{t("bento.rsvpAttending")}</p>
+            <p className="text-muted-foreground">
+              {t("bento.rsvpPending", { count: rsvpSummary.pendingGuests })}
+            </p>
+          </>
+        ),
+    },
+  };
+
+  const canAdd = context.status !== "archived";
+  const PILL =
+    "flex min-h-14 items-center justify-center rounded-full border-2 border-edge bg-card px-4 text-center font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header>
+        <h1 className="font-heading text-[2.75rem] leading-none font-extrabold tracking-[-0.03em] md:text-6xl">
+          {t("greeting")}
+        </h1>
+        <p className="mt-2 font-semibold text-muted-foreground">{context.displayName}</p>
+        {context.status === "archived" ? (
+          <p className="mt-1 text-muted-foreground">{t("archived")}</p>
+        ) : null}
+        {daysLeft === null ? (
+          <p className="mt-1 text-muted-foreground">{t("countdown.unset")}</p>
+        ) : null}
       </header>
 
-      <div className="flex flex-wrap items-start gap-5">
-        <div className="flex min-w-0 flex-[7_1_30rem] flex-col gap-5">
-          {focus ? (
-            <Card className="px-4 md:px-6">
-              <h2 className="font-heading text-lg leading-snug font-extrabold">
-                {t("focus.label")}
-              </h2>
-              {focus.length === 0 ? (
-                <p className="text-muted-foreground">{t("focus.empty")}</p>
-              ) : (
-                <ul>
-                  {focus.map((item, index) => (
-                    <li
-                      key={item.id}
-                      className={`flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 ${
-                        index > 0 ? "border-t border-line-2" : ""
-                      }`}
-                    >
-                      <span className="min-w-0 flex-1 font-semibold text-pretty">{item.title}</span>
-                      {dueMeta(item.dueDate, item.overdue)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-          ) : null}
-
-          {totals ? (
-            <Card className="px-4 md:px-6">
-              <CardTitleLink
-                href={`/app/w/${weddingId}/anggaran/pembayaran`}
-                label={t("payments.open")}
+      {tiles.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {tiles.map((tile) => {
+            const { label, href, tone, icon, body } = tileBody[tile.key];
+            return (
+              <BentoTile
+                key={tile.key}
+                label={label}
+                href={href}
+                tone={tone}
+                wide={tile.wide}
+                icon={icon}
               >
-                {t("payments.label")}
-              </CardTitleLink>
-              {due.length === 0 ? (
-                <p className="text-muted-foreground">{t("payments.empty")}</p>
-              ) : (
-                <ul>
-                  {due.map((payment, index) => (
-                    <li
-                      key={payment.id}
-                      className={`flex min-h-16 flex-col gap-0.5 py-3 ${
-                        index > 0 ? "border-t border-line-2" : ""
-                      }`}
-                    >
-                      <span className="flex justify-between gap-3 font-semibold">
-                        <span>{paymentLabels.get(payment.id)}</span>
-                        <span className="whitespace-nowrap tabular-nums">
-                          {formatRupiah(payment.amount)}
-                        </span>
-                      </span>
-                      <span className="text-muted-foreground">
-                        {payment.dueDate
-                          ? dueMeta(payment.dueDate, payment.overdue)
-                          : t("payments.noDue")}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
+                {body}
+              </BentoTile>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {canAdd && (showBudget || showGuests) ? (
+        <div className="grid grid-cols-2 gap-3">
+          {showBudget ? (
+            <Link href={`${base}/anggaran`} className={PILL}>
+              {t("bento.addBudget")}
+            </Link>
+          ) : null}
+          {showGuests ? (
+            <Link href={`${base}/tamu`} className={PILL}>
+              {t("bento.addGuest")}
+            </Link>
           ) : null}
         </div>
+      ) : null}
 
-        <div className="flex min-w-0 flex-[4_1_18rem] flex-col gap-5">
-          {progress ? (
-            <Card className="px-4 md:px-6">
-              <CardTitleLink href={`/app/w/${weddingId}/checklist`} label={t("checklist.open")}>
-                {t("checklist.label")}
-              </CardTitleLink>
-              {progress.total === 0 ? (
-                <p>{t("checklist.empty")}</p>
-              ) : (
-                <>
-                  <p className="flex items-baseline gap-2">
-                    <span className="font-heading text-[2.5rem] leading-none font-extrabold">
-                      {progress.done}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {t("checklist.ofTotal", { total: progress.total })}
-                    </span>
-                  </p>
-                  <ProgressBar
-                    percent={progress.percent}
-                    label={t("checklist.value", { done: progress.done, total: progress.total })}
-                  />
-                  <p className="text-muted-foreground">
-                    {t("checklist.remaining", { count: progress.total - progress.done })}
-                  </p>
-                </>
-              )}
-            </Card>
-          ) : null}
-
-          {totals ? (
-            <Card className="px-4 md:px-6">
-              <CardTitleLink href={`/app/w/${weddingId}/anggaran`} label={t("budget.open")}>
-                {t("budget.label")}
-              </CardTitleLink>
-              {totals.totalBudget === 0 && totals.estimate === 0 && totals.committed === 0 ? (
-                <p>{t("budget.unset")}</p>
-              ) : (
-                <dl className="flex flex-col gap-3">
-                  {[
-                    ...(totals.totalBudget > 0
-                      ? [{ label: t("budget.total"), value: totals.totalBudget }]
-                      : []),
-                    { label: t("budget.allocated"), value: totals.estimate },
-                    { label: t("budget.committed"), value: totals.committed },
-                    { label: t("budget.realized"), value: totals.realized },
-                    ...(totals.totalBudget > 0 && !totals.over
-                      ? [
-                          {
-                            label: t("budget.remaining"),
-                            value: totals.totalBudget - totals.committed,
-                          },
-                        ]
-                      : []),
-                  ].map((stat) => (
-                    <div key={stat.label} className="flex items-baseline justify-between gap-3">
-                      <dt className="text-muted-foreground">{stat.label}</dt>
-                      <dd className="font-semibold tabular-nums">{formatRupiah(stat.value)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {totals.over ? (
-                <p role="alert">
-                  <LateLabel>{t("budget.over", { amount: formatRupiah(totals.overBy) })}</LateLabel>
-                </p>
-              ) : null}
-              {totals.planOverBy > 0 ? (
-                <p role="alert">
-                  <LateLabel>
-                    {t("budget.planOver", { amount: formatRupiah(totals.planOverBy) })}
-                  </LateLabel>
-                </p>
-              ) : null}
-            </Card>
-          ) : null}
-
-          {rsvpSummary ? (
-            <Card className="px-4 md:px-6">
-              <CardTitleLink href={`/app/w/${weddingId}/tamu`} label={t("rsvp.open")}>
-                {t("rsvp.label")}
-              </CardTitleLink>
-              {rsvpSummary.totalGuests === 0 ? (
-                <p className="text-muted-foreground">{t("rsvp.empty")}</p>
-              ) : (
-                <dl className="flex flex-col gap-3">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-muted-foreground">{t("rsvp.attending")}</dt>
-                    <dd className="font-semibold tabular-nums">
-                      {t("rsvp.attendingValue", {
-                        guests: rsvpSummary.attendingGuests,
-                        pax: rsvpSummary.attendingPax,
-                      })}
-                    </dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-muted-foreground">{t("rsvp.declined")}</dt>
-                    <dd className="font-semibold tabular-nums">{rsvpSummary.declinedGuests}</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-muted-foreground">{t("rsvp.pending")}</dt>
-                    <dd className="font-semibold tabular-nums">{rsvpSummary.pendingGuests}</dd>
-                  </div>
-                </dl>
-              )}
-            </Card>
-          ) : null}
-        </div>
-      </div>
+      {focus ? (
+        <Card className="px-4 md:px-6">
+          <h2 className="font-heading text-xl leading-snug font-extrabold">
+            {t("bento.focusLabel")}
+          </h2>
+          {focus.length === 0 ? (
+            <p className="text-muted-foreground">{t("focus.empty")}</p>
+          ) : (
+            <ul>
+              {focus.map((item, index) => (
+                <li
+                  key={item.id}
+                  className={`flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 ${
+                    index > 0 ? "border-t border-line-2" : ""
+                  }`}
+                >
+                  <span className="min-w-0 flex-1 font-semibold text-pretty">{item.title}</span>
+                  {dueMeta(item.dueDate, item.overdue)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      ) : null}
     </div>
   );
 }

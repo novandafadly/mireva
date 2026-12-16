@@ -246,7 +246,7 @@
     }
   },
   "nav": {
-    "dashboard": "Dasbor",
+    "dashboard": "Beranda",
     "settings": "Pengaturan",
     "members": "Anggota",
     "weddings": "Semua wedding",
@@ -276,7 +276,7 @@
     "assistant": "Asisten AI"
   },
   "dashboard": {
-    "title": "Dasbor",
+    "title": "Beranda",
     "countdown": {
       "label": "Hitung mundur",
       "past": "Acara sudah lewat",
@@ -333,6 +333,30 @@
       "attendingValue": "{guests} tamu ({pax} pax)",
       "declined": "Berhalangan",
       "pending": "Belum merespons"
+    },
+    "greeting": "Menuju sah",
+    "bento": {
+      "budgetLeft": "Sisa budget kita",
+      "budgetUsed": "Kepakai {used} dari {total}",
+      "budgetUnset": "Total budget belum diisi. Isi dulu biar sisanya kelihatan.",
+      "budgetOpen": "Buka budget",
+      "paymentsLabel": "Bayar berikutnya",
+      "paymentsEmpty": "Belum ada pembayaran terjadwal.",
+      "paymentsDue": "Sebelum {date}",
+      "paymentsLate": "Telat {days, plural, other {# hari}}",
+      "daysLeft": "hari lagi",
+      "daysToday": "hari ini",
+      "daysPast": "acaranya sudah lewat",
+      "checklistLabel": "Tugas",
+      "checklistDone": "tugas beres",
+      "checklistEmpty": "Belum ada tugas.",
+      "rsvpLabel": "Tamu",
+      "rsvpAttending": "orang fix dateng",
+      "rsvpPending": "{count} belum jawab",
+      "rsvpEmpty": "Belum ada tamu.",
+      "addBudget": "Tambah budget",
+      "addGuest": "Tambah tamu",
+      "focusLabel": "Minggu ini"
     }
   },
   "checklist": {

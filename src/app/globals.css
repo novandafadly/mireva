@@ -17,6 +17,9 @@
   --color-btn-soft: var(--btn-soft);
   --color-brand-text: var(--brand-text);
   --color-rose: var(--rose);
+  --color-tile-peach: var(--tile-peach);
+  --color-tile-purple: var(--tile-purple);
+  --color-tile-yellow: var(--tile-yellow);
   --color-late: var(--late);
   --color-late-wash: var(--late-wash);
   --color-soon: var(--soon);
@@ -82,6 +85,9 @@
   --btn: #d3166b;
   --btn-soft: #ffb0cf;
   --brand-text: #a80f55;
+  --tile-peach: #ffd9cc;
+  --tile-purple: #ecd5f8;
+  --tile-yellow: #ffedc2;
   --rose: #a80f55;
   --late: #a3122c;
   --late-wash: #ffe1e4;
