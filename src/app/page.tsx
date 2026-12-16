@@ -22,8 +22,8 @@ export default async function HomePage() {
   ];
   return (
     <>
-      <header className="flex h-16 items-center justify-between bg-green pr-4 pl-4 md:pr-8 md:pl-10">
-        <span className="font-heading text-[1.375rem] leading-none font-medium text-white">
+      <header className="flex h-16 items-center justify-between bg-nav pr-4 pl-4 md:pr-8 md:pl-10">
+        <span className="font-heading text-[1.375rem] leading-none font-extrabold text-white">
           {brand.name}
         </span>
         <nav className="flex items-center gap-1">
@@ -39,7 +39,7 @@ export default async function HomePage() {
       <main>
         <section className="mx-auto flex w-full max-w-290 flex-wrap items-center justify-between gap-x-16 gap-y-12 px-4 pt-12 pb-16 md:px-10 md:pt-16 md:pb-20">
           <div className="max-w-140 min-w-0 flex-[1_1_28rem]">
-            <h1 className="font-heading text-[2.5rem] leading-[1.04] font-medium tracking-[-0.02em] text-balance md:text-6xl">
+            <h1 className="font-heading text-[2.5rem] leading-[1.04] font-extrabold tracking-[-0.02em] text-balance md:text-6xl">
               {t("headline")}
             </h1>
             <p className="mt-6 max-w-110 text-base leading-normal text-pretty text-muted-foreground md:text-lg">
@@ -68,7 +68,9 @@ export default async function HomePage() {
                 className="w-full px-8 py-6"
               />
               <section className="w-full rounded-2xl border bg-card px-6 py-4 shadow-card md:w-110 md:self-end">
-                <p className="font-heading text-lg leading-snug font-medium">{t("sample.focus")}</p>
+                <p className="font-heading text-lg leading-snug font-extrabold">
+                  {t("sample.focus")}
+                </p>
                 <ul className="mt-1">
                   <li className="flex min-h-13 items-center gap-3 py-2">
                     <span className="flex-1 font-semibold">{t("sample.items.a")}</span>
@@ -102,7 +104,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-290 px-4 py-16 md:px-10 md:py-24">
             <h2
               id="langkah"
-              className="mb-12 font-heading text-3xl leading-[1.1] font-medium tracking-[-0.01em] text-balance md:text-[2.75rem]"
+              className="mb-12 font-heading text-3xl leading-[1.1] font-extrabold tracking-[-0.01em] text-balance md:text-[2.75rem]"
             >
               {t("steps.title")}
             </h2>
@@ -111,11 +113,11 @@ export default async function HomePage() {
                 <li key={step.title} className="min-w-0 flex-1 border-t border-input pt-6">
                   <span
                     aria-hidden="true"
-                    className="block font-heading text-7xl leading-none font-medium text-primary"
+                    className="block font-heading text-7xl leading-none font-extrabold text-brand-text"
                   >
                     {index + 1}
                   </span>
-                  <h3 className="mt-4 font-heading text-2xl leading-tight font-medium">
+                  <h3 className="mt-4 font-heading text-2xl leading-tight font-extrabold">
                     {step.title}
                   </h3>
                   <p className="mt-2 text-base leading-normal text-pretty text-muted-foreground">
@@ -127,9 +129,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="bg-green">
+        <section className="bg-nav">
           <div className="mx-auto flex max-w-290 flex-col items-start justify-between gap-8 px-4 py-16 md:flex-row md:items-center md:gap-12 md:px-10 md:py-20">
-            <h2 className="font-heading text-3xl leading-[1.1] font-medium tracking-[-0.01em] text-balance text-white md:text-[2.75rem]">
+            <h2 className="font-heading text-3xl leading-[1.1] font-extrabold tracking-[-0.01em] text-balance text-white md:text-[2.75rem]">
               {t("closing")}
             </h2>
             <Link

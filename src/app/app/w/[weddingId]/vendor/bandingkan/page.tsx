@@ -42,11 +42,11 @@ export default async function CompareVendorsPage({
       <div className="flex flex-col gap-2">
         <Link
           href={`/app/w/${weddingId}/vendor`}
-          className="text-sm font-medium text-primary underline underline-offset-4"
+          className="text-sm font-medium text-brand-text underline underline-offset-4"
         >
           ← {t("backToList")}
         </Link>
-        <h1 className="font-heading text-2xl font-semibold">{t("compare.title")}</h1>
+        <h1 className="font-heading text-2xl font-extrabold">{t("compare.title")}</h1>
         <p className="text-sm text-muted-foreground">{t("compare.lead")}</p>
       </div>
 
@@ -104,7 +104,7 @@ export default async function CompareVendorsPage({
                       <td className="px-4 py-3 align-top">
                         <Link
                           href={`/app/w/${weddingId}/vendor/${vendor.id}`}
-                          className="font-semibold text-primary underline-offset-4 hover:underline"
+                          className="font-semibold text-brand-text underline-offset-4 hover:underline"
                         >
                           {vendor.name}
                         </Link>
@@ -131,7 +131,7 @@ export default async function CompareVendorsPage({
                         <>
                           <Link
                             href={`/app/w/${weddingId}/vendor/${vendor.id}`}
-                            className="font-semibold text-primary underline-offset-4 hover:underline"
+                            className="font-semibold text-brand-text underline-offset-4 hover:underline"
                           >
                             {vendor.name}
                           </Link>
@@ -154,7 +154,7 @@ export default async function CompareVendorsPage({
                     <td className="px-4 py-3 align-top">
                       <div className="font-medium">{offer.packageName}</div>
                       {offer.isSelected ? (
-                        <span className="mt-1 inline-block rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
+                        <span className="mt-1 inline-block rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-brand-text">
                           {t("selectedOffer")}
                         </span>
                       ) : null}

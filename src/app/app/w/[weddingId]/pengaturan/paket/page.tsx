@@ -40,15 +40,15 @@ export default async function BillingPage({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <Link href={`/app/w/${weddingId}/pengaturan`} className="text-sm text-primary">
+        <Link href={`/app/w/${weddingId}/pengaturan`} className="text-sm text-brand-text">
           {t("back")}
         </Link>
-        <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+        <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
 
       <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-        <h2 className="font-heading text-lg font-medium">{t("current")}</h2>
+        <h2 className="font-heading text-lg font-extrabold">{t("current")}</h2>
         <p className="font-semibold">{hasPaidFeatures ? t("planPaid") : t("planFree")}</p>
         {!hasPaidFeatures ? (
           available && planPrice ? (
@@ -71,7 +71,7 @@ export default async function BillingPage({
 
       {hasPaidFeatures && available ? (
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-          <h2 className="font-heading text-lg font-medium">{t("addons")}</h2>
+          <h2 className="font-heading text-lg font-extrabold">{t("addons")}</h2>
           <ul className="flex flex-col gap-4">
             {addons.map((addon) => (
               <li key={addon.key} className="flex flex-col gap-1">
@@ -89,7 +89,7 @@ export default async function BillingPage({
       ) : null}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-lg font-medium">{t("history")}</h2>
+        <h2 className="font-heading text-lg font-extrabold">{t("history")}</h2>
         {orders.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noOrders")}</p>
         ) : (

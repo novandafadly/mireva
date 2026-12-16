@@ -184,7 +184,7 @@ export function AddVendorForm({
           </p>
         ) : null}
         {state.saved ? (
-          <p role="status" className="text-sm font-medium text-primary">
+          <p role="status" className="text-sm font-medium text-brand-text">
             {t("form.saved")}
           </p>
         ) : null}
@@ -219,7 +219,7 @@ export function EditVendorForm({
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-heading text-lg font-semibold">{t("form.editTitle")}</h2>
+      <h2 className="font-heading text-lg font-extrabold">{t("form.editTitle")}</h2>
       <form action={action} className="flex flex-col gap-4">
         <VendorFields categories={categories} vendor={vendor} idPrefix={`vendor-${vendor.id}`} />
         {state.error ? (
@@ -228,7 +228,7 @@ export function EditVendorForm({
           </p>
         ) : null}
         {state.saved ? (
-          <p role="status" className="text-sm font-medium text-primary">
+          <p role="status" className="text-sm font-medium text-brand-text">
             {t("form.saved")}
           </p>
         ) : null}
@@ -290,7 +290,7 @@ function OfferRow({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold">{offer.packageName}</h3>
             {offer.isSelected ? (
-              <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-brand-text">
                 {t("selectedOffer")}
               </span>
             ) : null}
@@ -408,7 +408,7 @@ export function VendorOffersSection({
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-heading text-lg font-semibold">{t("offers.title")}</h2>
+      <h2 className="font-heading text-lg font-extrabold">{t("offers.title")}</h2>
       {offers.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("offers.empty")}</p>
       ) : (
@@ -587,7 +587,7 @@ export function LinkOfferToBudgetForm({
         </p>
       ) : null}
       {state.saved ? (
-        <p role="status" className="text-sm font-medium text-primary">
+        <p role="status" className="text-sm font-medium text-brand-text">
           {t("budgetLink.saved")}
         </p>
       ) : null}

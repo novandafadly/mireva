@@ -114,7 +114,7 @@ export function PublicRegistryClient({
           className={
             feedback.kind === "err"
               ? "rounded-xl border border-late/40 bg-late/10 p-3 text-sm font-semibold text-late"
-              : "rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-medium text-primary"
+              : "rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-medium text-brand-text"
           }
         >
           {feedback.text}
@@ -131,7 +131,7 @@ export function PublicRegistryClient({
               className="flex flex-col justify-between gap-3 rounded-2xl border bg-card p-5 shadow-card"
             >
               <div className="flex flex-col gap-1.5">
-                <h2 className="font-heading text-lg font-medium">{item.title}</h2>
+                <h2 className="font-heading text-lg font-extrabold">{item.title}</h2>
                 {item.description ? (
                   <p className="text-sm text-muted-foreground">{item.description}</p>
                 ) : null}
@@ -148,7 +148,7 @@ export function PublicRegistryClient({
                     href={item.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-semibold text-primary underline"
+                    className="text-xs font-semibold text-brand-text underline"
                   >
                     Lihat referensi produk
                   </a>
@@ -181,7 +181,7 @@ export function PublicRegistryClient({
           onSubmit={handleClaim}
           className="flex flex-col gap-4 rounded-2xl border border-primary/40 bg-card p-5 shadow-card"
         >
-          <h3 className="font-heading text-lg font-medium">Klaim: {selected.title}</h3>
+          <h3 className="font-heading text-lg font-extrabold">Klaim: {selected.title}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="claim-name">Nama Anda</Label>

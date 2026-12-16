@@ -36,14 +36,14 @@ export async function CountdownCard({
       <div className="flex items-center gap-4">
         <span
           className={cn(
-            "font-heading leading-none font-medium text-rose",
+            "font-heading leading-none font-extrabold text-rose",
             size === "lg" ? "text-[4.5rem] md:text-[6rem]" : "text-5xl md:text-[3.5rem]",
           )}
         >
           {Math.max(days, 0)}
         </span>
         <span className="flex flex-col">
-          <span className="font-heading text-lg leading-snug font-medium md:text-2xl">
+          <span className="font-heading text-lg leading-snug font-extrabold md:text-2xl">
             {days < 0 ? t("past") : days === 0 ? t("today") : t("unit")}
           </span>
           <span className="text-muted-foreground">{dateLabel}</span>

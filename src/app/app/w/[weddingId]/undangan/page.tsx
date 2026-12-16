@@ -40,7 +40,7 @@ export default async function InvitationPage({ params }: PageProps<"/app/w/[wedd
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="font-heading text-2xl font-extrabold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("lead")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -66,7 +66,7 @@ export default async function InvitationPage({ params }: PageProps<"/app/w/[wedd
             href={`/u/${data.slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-primary underline underline-offset-4"
+            className="font-semibold text-brand-text underline underline-offset-4"
           >
             /u/{data.slug}
           </a>
@@ -77,7 +77,7 @@ export default async function InvitationPage({ params }: PageProps<"/app/w/[wedd
       {data.exists ? <InvitationThemeForm data={data} canEdit={editable} /> : null}
 
       <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
-        <h2 className="font-heading text-lg font-semibold">{t("moderation.title")}</h2>
+        <h2 className="font-heading text-lg font-extrabold">{t("moderation.title")}</h2>
         {data.messages.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("moderation.empty")}</p>
         ) : (

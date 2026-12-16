@@ -183,7 +183,7 @@ export function GuestImportClient({
           </p>
         ) : null}
         {result?.saved ? (
-          <p role="status" className="text-sm font-semibold text-primary">
+          <p role="status" className="text-sm font-semibold text-brand-text">
             {t("import.success", { count: result.importedCount ?? 0 })}
           </p>
         ) : null}
@@ -192,7 +192,7 @@ export function GuestImportClient({
       {sheet && mapping ? (
         <>
           <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-            <h2 className="font-heading text-lg font-semibold">{t("import.mappingTitle")}</h2>
+            <h2 className="font-heading text-lg font-extrabold">{t("import.mappingTitle")}</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {MAPPING_FIELDS.map((field) => (
                 <div key={field} className="flex flex-col gap-1">
@@ -225,7 +225,7 @@ export function GuestImportClient({
 
           {sessions.length > 0 ? (
             <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
-              <h2 className="font-heading text-lg font-semibold">{t("import.sessionsTitle")}</h2>
+              <h2 className="font-heading text-lg font-extrabold">{t("import.sessionsTitle")}</h2>
               <div className="flex flex-wrap gap-4">
                 {sessions.map((session) => (
                   <label key={session.id} className="flex items-center gap-2 text-sm">
@@ -250,7 +250,7 @@ export function GuestImportClient({
           <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-heading text-lg font-semibold">{t("import.previewTitle")}</h2>
+                <h2 className="font-heading text-lg font-extrabold">{t("import.previewTitle")}</h2>
                 <p className="text-sm text-muted-foreground">{t("import.summary", counts)}</p>
               </div>
               {counts.duplicates > 0 ? (
@@ -319,7 +319,7 @@ export function GuestImportClient({
                               {t("import.duplicateFile")}
                             </span>
                           ) : (
-                            <span className="text-primary">{t("import.statusUnique")}</span>
+                            <span className="text-brand-text">{t("import.statusUnique")}</span>
                           )}
                         </td>
                       </tr>

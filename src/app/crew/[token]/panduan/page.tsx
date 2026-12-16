@@ -38,8 +38,10 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-primary uppercase">Mode Crew</p>
-          <h1 className="font-heading text-2xl font-semibold">Panduan Singkat Hari-H</h1>
+          <p className="text-xs font-semibold tracking-wider text-brand-text uppercase">
+            Mode Crew
+          </p>
+          <h1 className="font-heading text-2xl font-extrabold">Panduan Singkat Hari-H</h1>
         </div>
         <div className="flex gap-2">
           <Link href={`/crew/${token}/gladi`} className={buttonVariants({ variant: "outline" })}>
@@ -59,29 +61,29 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
           className="h-auto w-full"
           fill="none"
         >
-          <rect x="10" y="20" width="165" height="90" rx="14" stroke="#2E5A44" strokeWidth="2" />
-          <text x="92" y="58" textAnchor="middle" fill="#2E5A44" fontSize="14" fontWeight="700">
+          <rect x="10" y="20" width="165" height="90" rx="14" stroke="#D3166B" strokeWidth="2" />
+          <text x="92" y="58" textAnchor="middle" fill="#D3166B" fontSize="14" fontWeight="700">
             1. Scan QR / Cari
           </text>
           <text x="92" y="80" textAnchor="middle" fill="#555" fontSize="11">
             Kamera atau ketik nama
           </text>
 
-          <path d="M185 65 H215" stroke="#2E5A44" strokeWidth="2" />
-          <path d="M208 59 L216 65 L208 71" stroke="#2E5A44" strokeWidth="2" />
+          <path d="M185 65 H215" stroke="#D3166B" strokeWidth="2" />
+          <path d="M208 59 L216 65 L208 71" stroke="#D3166B" strokeWidth="2" />
 
-          <rect x="220" y="20" width="165" height="90" rx="14" stroke="#2E5A44" strokeWidth="2" />
-          <text x="302" y="58" textAnchor="middle" fill="#2E5A44" fontSize="14" fontWeight="700">
+          <rect x="220" y="20" width="165" height="90" rx="14" stroke="#D3166B" strokeWidth="2" />
+          <text x="302" y="58" textAnchor="middle" fill="#D3166B" fontSize="14" fontWeight="700">
             2. Antrean Lokal
           </text>
           <text x="302" y="80" textAnchor="middle" fill="#555" fontSize="11">
             Aman offline (IndexedDB)
           </text>
 
-          <path d="M395 65 H425" stroke="#2E5A44" strokeWidth="2" />
-          <path d="M418 59 L426 65 L418 71" stroke="#2E5A44" strokeWidth="2" />
+          <path d="M395 65 H425" stroke="#D3166B" strokeWidth="2" />
+          <path d="M418 59 L426 65 L418 71" stroke="#D3166B" strokeWidth="2" />
 
-          <rect x="430" y="20" width="160" height="90" rx="14" fill="#2E5A44" />
+          <rect x="430" y="20" width="160" height="90" rx="14" fill="#D3166B" />
           <text x="510" y="58" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">
             3. Dasbor Live
           </text>
@@ -97,8 +99,10 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
             key={step.num}
             className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card"
           >
-            <span className="font-mono text-xs font-semibold text-primary">LANGKAH {step.num}</span>
-            <h2 className="font-heading text-lg font-medium">{step.title}</h2>
+            <span className="font-mono text-xs font-semibold text-brand-text">
+              LANGKAH {step.num}
+            </span>
+            <h2 className="font-heading text-lg font-extrabold">{step.title}</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
           </li>
         ))}

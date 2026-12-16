@@ -72,7 +72,7 @@ export function ItemRow({
       <div className="flex items-start gap-3">
         <StatusIcon
           aria-hidden="true"
-          className={`mt-0.5 size-6 shrink-0 ${item.status === "done" ? "text-primary" : "text-muted-foreground"}`}
+          className={`mt-0.5 size-6 shrink-0 ${item.status === "done" ? "text-brand-text" : "text-muted-foreground"}`}
           strokeWidth={1.5}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -37,7 +37,7 @@ export default async function ThankYouPage({
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-3xl leading-tight font-medium">{t("title")}</h1>
+        <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
       <ThankYouWorkspace

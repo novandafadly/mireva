@@ -126,7 +126,7 @@ function BoardView({
   return (
     <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-xl font-medium">{board.title}</h2>
+        <h2 className="font-heading text-xl font-extrabold">{board.title}</h2>
         {editable ? (
           <Button
             type="button"
@@ -251,7 +251,7 @@ function BoardView({
         </p>
       ) : null}
       {message ? (
-        <p role="status" className="text-sm font-semibold text-primary">
+        <p role="status" className="text-sm font-semibold text-brand-text">
           {message}
         </p>
       ) : null}

@@ -43,7 +43,7 @@ export default async function InvitationPreviewPage({
     <div className="flex flex-col gap-4">
       <Link
         href={`/app/w/${weddingId}/undangan`}
-        className="text-sm font-medium text-primary underline underline-offset-4"
+        className="text-sm font-medium text-brand-text underline underline-offset-4"
       >
         ← {t("backToEditor")}
       </Link>
@@ -61,14 +61,14 @@ export default async function InvitationPreviewPage({
             {locked ? (
               <Link
                 href={`/app/w/${weddingId}/pengaturan/paket`}
-                className="font-medium text-primary underline underline-offset-4"
+                className="font-medium text-brand-text underline underline-offset-4"
               >
                 {t("preview.upgrade")}
               </Link>
             ) : (
               <Link
                 href={`/app/w/${weddingId}/undangan`}
-                className="font-medium text-primary underline underline-offset-4"
+                className="font-medium text-brand-text underline underline-offset-4"
               >
                 {t("preview.useInEditor")}
               </Link>

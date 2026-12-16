@@ -35,11 +35,11 @@ export default async function GuestImportPage({
       <div className="flex flex-col gap-2">
         <Link
           href={`/app/w/${weddingId}/tamu`}
-          className="text-sm font-medium text-primary underline underline-offset-4"
+          className="text-sm font-medium text-brand-text underline underline-offset-4"
         >
           ← {t("backToList")}
         </Link>
-        <h1 className="font-heading text-2xl font-semibold">{t("import.title")}</h1>
+        <h1 className="font-heading text-2xl font-extrabold">{t("import.title")}</h1>
         <p className="text-sm text-muted-foreground">{t("import.lead")}</p>
       </div>
 

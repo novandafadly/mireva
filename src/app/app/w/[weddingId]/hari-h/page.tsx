@@ -33,7 +33,7 @@ export default async function EventDayPage({ params }: PageProps<"/app/w/[weddin
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="font-heading text-2xl font-extrabold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("lead")}</p>
         </div>
         <div className="flex flex-wrap gap-2">

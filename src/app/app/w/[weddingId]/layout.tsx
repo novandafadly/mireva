@@ -7,7 +7,7 @@ import { signOut } from "@/features/auth/actions";
 import { BottomNav, SidebarNav, type NavItem } from "@/features/weddings/wedding-nav";
 
 const FOOTER_LINK =
-  "flex h-10 items-center gap-3 rounded-lg px-3 font-medium text-green-text hover:bg-green-active/60 outline-none focus-visible:ring-2 focus-visible:ring-green-label";
+  "flex h-10 items-center gap-3 rounded-lg px-3 font-medium text-nav-text hover:bg-nav-active/60 outline-none focus-visible:ring-2 focus-visible:ring-nav-label";
 
 export default async function WeddingLayout({
   children,
@@ -121,10 +121,10 @@ export default async function WeddingLayout({
 
   return (
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
-      <aside className="hidden w-62 shrink-0 flex-col gap-2 bg-green p-4 md:flex md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
+      <aside className="hidden w-62 shrink-0 flex-col gap-2 bg-nav p-4 md:flex md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
         <Link
           href="/app?daftar=1"
-          className="flex h-11 items-center px-3 font-heading text-[1.375rem] leading-none font-medium text-white"
+          className="flex h-11 items-center px-3 font-heading text-[1.375rem] leading-none font-extrabold text-white"
         >
           {brand.name}
         </Link>
@@ -148,17 +148,17 @@ export default async function WeddingLayout({
         />
       </aside>
 
-      <header className="flex h-14 shrink-0 items-center justify-between bg-green pr-2 pl-4 md:hidden">
+      <header className="flex h-14 shrink-0 items-center justify-between bg-nav pr-2 pl-4 md:hidden">
         <Link
           href="/app?daftar=1"
-          className="font-heading text-xl leading-none font-medium text-white"
+          className="font-heading text-xl leading-none font-extrabold text-white"
         >
           {brand.name}
         </Link>
         <Link
           href="/app?daftar=1"
           aria-label={t("weddings")}
-          className="ml-auto flex size-11 items-center justify-center text-green-text outline-none focus-visible:ring-2 focus-visible:ring-green-label"
+          className="ml-auto flex size-11 items-center justify-center text-nav-text outline-none focus-visible:ring-2 focus-visible:ring-nav-label"
         >
           <Users aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
@@ -166,14 +166,14 @@ export default async function WeddingLayout({
           <button
             type="submit"
             aria-label={auth("signOut")}
-            className="flex size-11 items-center justify-center text-green-text outline-none focus-visible:ring-2 focus-visible:ring-green-label"
+            className="flex size-11 items-center justify-center text-nav-text outline-none focus-visible:ring-2 focus-visible:ring-nav-label"
           >
             <LogOut aria-hidden="true" className="size-5" strokeWidth={1.5} />
           </button>
         </form>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-4 md:px-10 md:py-8">
+      <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 pt-4 pb-6 md:px-10 md:py-8">
         {children}
       </main>
       <AssistantPanel weddingId={weddingId} />

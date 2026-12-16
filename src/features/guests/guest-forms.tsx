@@ -177,7 +177,7 @@ export function AddGuestForm({
           </p>
         ) : null}
         {state.saved ? (
-          <p role="status" className="text-sm font-medium text-primary">
+          <p role="status" className="text-sm font-medium text-brand-text">
             {t("form.saved")}
           </p>
         ) : null}
@@ -238,7 +238,7 @@ export function GuestRowCard({
             <span className="rounded-full border border-line bg-background px-2 py-0.5 text-xs">
               {t(`sides.${guest.side}`)}
             </span>
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-brand-text">
               {t(`statuses.${guest.status}` as `statuses.${"not_sent"}`)}
             </span>
           </div>
@@ -290,7 +290,7 @@ export function GuestRowCard({
         </p>
       ) : null}
       {rotateState.saved ? (
-        <p role="status" className="text-xs font-medium text-primary">
+        <p role="status" className="text-xs font-medium text-brand-text">
           {t("form.saved")}
         </p>
       ) : null}
@@ -309,7 +309,7 @@ export function GuestRowCard({
             </p>
           ) : null}
           {updateState.saved ? (
-            <p role="status" className="text-sm font-medium text-primary">
+            <p role="status" className="text-sm font-medium text-brand-text">
               {t("form.saved")}
             </p>
           ) : null}

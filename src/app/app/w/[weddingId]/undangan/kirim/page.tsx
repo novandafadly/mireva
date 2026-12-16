@@ -36,11 +36,11 @@ export default async function InvitationSendPage({
       <div className="flex flex-col gap-2">
         <Link
           href={`/app/w/${weddingId}/undangan`}
-          className="text-sm font-medium text-primary underline underline-offset-4"
+          className="text-sm font-medium text-brand-text underline underline-offset-4"
         >
           ← {t("backToEditor")}
         </Link>
-        <h1 className="font-heading text-2xl font-semibold">{t("send.title")}</h1>
+        <h1 className="font-heading text-2xl font-extrabold">{t("send.title")}</h1>
         <p className="text-sm text-muted-foreground">{t("send.lead")}</p>
         <p className="rounded-lg border border-line bg-card p-3 text-xs text-muted-foreground">
           {t("send.sentDisclaimer")}

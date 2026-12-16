@@ -60,7 +60,7 @@ export function AssistantPanel({ weddingId }: { weddingId: string }) {
           className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-l bg-background p-4 shadow-xl"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-xl font-medium">{t("title")}</h2>
+            <h2 className="font-heading text-xl font-extrabold">{t("title")}</h2>
             <button
               ref={closeRef}
               type="button"

@@ -39,7 +39,7 @@ export default async function GiftRecapPage({
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold">Rekap Amplop &amp; Kado</h1>
+          <h1 className="font-heading text-2xl font-extrabold">Rekap Amplop &amp; Kado</h1>
           <p className="text-sm text-muted-foreground">
             Ringkasan amplop tunai, transfer/dana digital, kado barang (dari Hari-H &amp; Wishlist),
             dan estimasi biaya bersih pernikahan.
@@ -56,23 +56,23 @@ export default async function GiftRecapPage({
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border bg-card p-5 shadow-card">
           <p className="text-xs text-muted-foreground">Amplop Tunai</p>
-          <p className="mt-1 font-heading text-xl font-semibold">
+          <p className="mt-1 font-heading text-xl font-extrabold">
             {formatRupiah(giftRecap.cashTotal)}
           </p>
         </div>
         <div className="rounded-2xl border bg-card p-5 shadow-card">
           <p className="text-xs text-muted-foreground">Amplop Digital / Dana</p>
-          <p className="mt-1 font-heading text-xl font-semibold">
+          <p className="mt-1 font-heading text-xl font-extrabold">
             {formatRupiah(giftRecap.digitalTotal)}
           </p>
         </div>
         <div className="rounded-2xl border bg-card p-5 shadow-card">
           <p className="text-xs text-muted-foreground">Kado Barang</p>
-          <p className="mt-1 font-heading text-xl font-semibold">{giftRecap.itemCount} item</p>
+          <p className="mt-1 font-heading text-xl font-extrabold">{giftRecap.itemCount} item</p>
         </div>
         <div className="rounded-2xl border bg-card p-5 shadow-card">
           <p className="text-xs text-muted-foreground">Biaya Bersih (Realisasi - Amplop)</p>
-          <p className="mt-1 font-heading text-xl font-semibold text-primary">
+          <p className="mt-1 font-heading text-xl font-extrabold text-brand-text">
             {giftRecap.netWeddingCost >= 0
               ? formatRupiah(giftRecap.netWeddingCost)
               : `Surplus ${formatRupiah(Math.abs(giftRecap.netWeddingCost))}`}
@@ -81,7 +81,9 @@ export default async function GiftRecapPage({
       </section>
 
       <section className="rounded-2xl border bg-card p-5 shadow-card">
-        <h2 className="mb-3 font-heading text-lg font-medium">Daftar Amplop &amp; Kado Tercatat</h2>
+        <h2 className="mb-3 font-heading text-lg font-extrabold">
+          Daftar Amplop &amp; Kado Tercatat
+        </h2>
         {data.gifts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Belum ada catatan amplop atau kado dari check-in Hari-H maupun Wishlist Kado.

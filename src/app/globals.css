@@ -6,16 +6,16 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-heading: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-dm-mono), ui-monospace, monospace;
   --color-line-2: var(--line-2);
   --color-track: var(--track);
-  --color-green: var(--green);
-  --color-green-active: var(--green-active);
-  --color-green-label: var(--green-label);
-  --color-green-text: var(--green-text);
+  --color-nav: var(--nav);
+  --color-nav-active: var(--nav-active);
+  --color-nav-label: var(--nav-label);
+  --color-nav-text: var(--nav-text);
   --color-btn-soft: var(--btn-soft);
+  --color-brand-text: var(--brand-text);
   --color-rose: var(--rose);
   --color-late: var(--late);
   --color-late-wash: var(--late-wash);
@@ -27,7 +27,7 @@
   --color-cat-4: var(--cat-4);
   --color-cat-5: var(--cat-5);
   --color-cat-6: var(--cat-6);
-  --shadow-card: 0 1px 2px oklch(0.3 0.02 85 / 0.06), 0 6px 20px oklch(0.3 0.02 85 / 0.05);
+  --shadow-card: 0 1px 2px rgb(59 30 47 / 0.06), 0 8px 24px rgb(211 22 107 / 0.08);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -57,35 +57,36 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  /* Radius desain: 4 tag, 8 kontrol, 16 kartu. */
+  /* Radius desain: 4 tag, 16 kontrol, 24 kartu, tombol berbentuk pil. */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: var(--radius);
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
 }
 
 :root {
-  /* Token "Kertas & Daun" (DESIGN.md). Nama shadcn dipetakan ke token desain. */
-  --ground: oklch(0.975 0.007 85);
-  --ink: oklch(0.25 0.012 90);
-  --muted-ink: oklch(0.48 0.012 90);
-  --line: oklch(0.9 0.008 85);
-  --line-2: oklch(0.935 0.007 85);
-  --edge: oklch(0.82 0.01 85);
-  --track: oklch(0.925 0.008 85);
-  --wash: oklch(0.945 0.012 90);
-  --green: oklch(0.27 0.03 165);
-  --green-active: oklch(0.35 0.035 165);
-  --green-label: oklch(0.78 0.025 150);
-  --green-text: oklch(0.94 0.01 120);
-  --btn: oklch(0.4 0.085 163);
-  --btn-soft: oklch(0.74 0.07 160);
-  --rose: oklch(0.54 0.17 355);
-  --late: oklch(0.5 0.19 27);
-  --late-wash: oklch(0.96 0.03 27);
-  --soon: oklch(0.48 0.12 70);
-  --soon-wash: oklch(0.96 0.045 85);
+  /* Token gaya baru (D-037): pink panas, tinta plum, pastel. Nama shadcn dipetakan ke token desain. */
+  --ground: #fff2f6;
+  --ink: #3b1e2f;
+  --muted-ink: #6e4a5c;
+  --line: #f2d9da;
+  --line-2: #f8e6e8;
+  --edge: #a26c7c;
+  --track: #f6dde4;
+  --wash: #fbe7e6;
+  --nav: #3b1e2f;
+  --nav-active: #d3166b;
+  --nav-label: #f6cfd3;
+  --nav-text: #fbe7e6;
+  --btn: #d3166b;
+  --btn-soft: #ffb0cf;
+  --brand-text: #a80f55;
+  --rose: #a80f55;
+  --late: #a3122c;
+  --late-wash: #ffe1e4;
+  --soon: #704a00;
+  --soon-wash: #ffedc2;
   --cat-1: oklch(0.6 0.13 145);
   --cat-2: oklch(0.62 0.17 320);
   --cat-3: oklch(0.8 0.15 85);
@@ -95,12 +96,12 @@
 
   --background: var(--ground);
   --foreground: var(--ink);
-  --card: oklch(1 0 0);
+  --card: #ffffff;
   --card-foreground: var(--ink);
-  --popover: oklch(1 0 0);
+  --popover: #ffffff;
   --popover-foreground: var(--ink);
   --primary: var(--btn);
-  --primary-foreground: oklch(1 0 0);
+  --primary-foreground: #ffffff;
   --secondary: var(--wash);
   --secondary-foreground: var(--ink);
   --muted: var(--wash);
@@ -116,15 +117,15 @@
   --chart-3: var(--cat-3);
   --chart-4: var(--cat-4);
   --chart-5: var(--cat-5);
-  --radius: 0.5rem;
-  --sidebar: var(--green);
-  --sidebar-foreground: var(--green-text);
-  --sidebar-primary: var(--green-active);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: var(--green-active);
-  --sidebar-accent-foreground: oklch(1 0 0);
-  --sidebar-border: var(--green-active);
-  --sidebar-ring: var(--green-label);
+  --radius: 1rem;
+  --sidebar: var(--nav);
+  --sidebar-foreground: var(--nav-text);
+  --sidebar-primary: var(--nav-active);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--nav-active);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: var(--nav-active);
+  --sidebar-ring: var(--nav-label);
 }
 
 @layer base {

@@ -8,17 +8,17 @@ export default async function HubLayout({ children }: LayoutProps<"/app">) {
   const t = await getTranslations("auth");
   return (
     <>
-      <header className="flex h-14 items-center justify-between bg-green pr-2 pl-4 md:h-16 md:pr-8 md:pl-10">
+      <header className="flex h-14 items-center justify-between bg-nav pr-2 pl-4 md:h-16 md:pr-8 md:pl-10">
         <Link
           href="/app"
-          className="font-heading text-xl leading-none font-medium text-white md:text-[1.375rem]"
+          className="font-heading text-xl leading-none font-extrabold text-white md:text-[1.375rem]"
         >
           {brand.name}
         </Link>
         <form action={signOut}>
           <button
             type="submit"
-            className="flex min-h-11 items-center px-3 font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-green-label"
+            className="flex min-h-11 items-center px-3 font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-nav-label"
           >
             {t("signOut")}
           </button>
