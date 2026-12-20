@@ -4,6 +4,7 @@ export const TEMPLATE_KEYS = [
   "senja-terakota",
   "minimalis-modern",
   "adat-anggun",
+  "sinema-hangat",
 ] as const;
 
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
@@ -16,6 +17,7 @@ export const PREMIUM_TEMPLATE_KEYS = [
   "daun-botani",
   "senja-terakota",
   "adat-anggun",
+  "sinema-hangat",
 ] as const satisfies readonly TemplateKey[];
 
 export function isPremiumTemplate(key: string): boolean {
@@ -38,7 +40,7 @@ export type InvitationTemplate = {
 };
 
 /**
- * Lima template undangan orisinal Mireva (tanpa aset eksternal berat,
+ * Enam template undangan orisinal (tanpa aset eksternal berat,
  * mendukung Lighthouse mobile >= 85).
  */
 export const INVITATION_TEMPLATES: Record<TemplateKey, InvitationTemplate> = {
@@ -111,6 +113,20 @@ export const INVITATION_TEMPLATES: Record<TemplateKey, InvitationTemplate> = {
     border: "#E3CFBF",
     fontClass: "font-heading",
     ornament: "batik",
+  },
+  "sinema-hangat": {
+    key: "sinema-hangat",
+    name: "Sinema Hangat",
+    description: "Nuansa malam intim dengan foto layar penuh, tab sesi, dan tiket QR.",
+    pageBg: "#15110F",
+    cardBg: "#211B18",
+    textPrimary: "#F7F1E7",
+    textMuted: "#C7B9A8",
+    accent: "#E2BE8D",
+    accentSoft: "#2B231F",
+    border: "#3D322B",
+    fontClass: "font-heading",
+    ornament: "line",
   },
 };
 

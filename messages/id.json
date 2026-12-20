@@ -1608,7 +1608,11 @@
     "lightboxPrev": "Foto sebelumnya",
     "lightboxNext": "Foto berikutnya",
     "lightboxOpen": "Perbesar foto {n}",
-    "partnerPhotoAlt": "Foto {name}"
+    "partnerPhotoAlt": "Foto {name}",
+    "copyAddress": "Salin alamat",
+    "addressCopied": "Alamat lokasi tersalin.",
+    "addressCopyFailed": "Tidak dapat menyalin alamat. Salin secara manual.",
+    "selectSession": "Pilih sesi acara"
   },
   "eventDay": {
     "title": "Check-in Hari H",

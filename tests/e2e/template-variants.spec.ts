@@ -1,7 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const KEYS = ["kertas-klasik", "senja-terakota", "minimalis-modern", "adat-anggun"] as const;
+const KEYS = [
+  "kertas-klasik",
+  "senja-terakota",
+  "minimalis-modern",
+  "adat-anggun",
+  "sinema-hangat",
+] as const;
 
 /** Tunggu transisi waktu selesai (animasi gulir tidak ikut), supaya axe tidak membaca warna di tengah fade. */
 async function settleAnimations(page: Page) {

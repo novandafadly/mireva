@@ -282,6 +282,7 @@ export function PublicGuestRsvpSlot({
 
       {qrDataUrl ? (
         <div
+          data-rsvp-qr=""
           style={{ borderColor: template.border, backgroundColor: template.accentSoft }}
           className="flex flex-col items-center gap-2 rounded-xl border p-5 text-center"
         >

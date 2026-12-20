@@ -199,3 +199,104 @@
   right: 0;
   text-align: center;
 }
+
+/* Tautan esensial tamu (kalender, wishlist, album) — mengikuti token template lewat CSS variable */
+
+:where(.iv-essentials) {
+  background: var(--iv-ess-card, transparent);
+  border: 1px solid var(--iv-ess-border, currentColor);
+  border-radius: 1rem;
+  color: var(--iv-ess-ink, inherit);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-inline: auto;
+  margin-top: 1rem;
+  max-width: 36rem;
+  padding: 1.25rem;
+}
+
+:where(.iv-essentials-section) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+:where(.iv-essentials-title) {
+  color: var(--iv-ess-muted, inherit);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+:where(.iv-essentials-sessions) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+:where(.iv-essentials-session) {
+  align-items: center;
+  border-top: 1px solid var(--iv-ess-border, currentColor);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+}
+
+:where(.iv-essentials-session-name) {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+:where(.iv-essentials-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+:where(.iv-essentials-links) {
+  border-top: 1px solid var(--iv-ess-border, currentColor);
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0.85rem 0 0;
+}
+
+:where(.iv-essentials-pill) {
+  align-items: center;
+  border: 1px solid var(--iv-ess-border, currentColor);
+  border-radius: 999px;
+  color: var(--iv-ess-ink, inherit);
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  text-align: center;
+  text-decoration: none;
+  width: 100%;
+}
+
+:where(.iv-essentials-actions .iv-essentials-pill) {
+  width: auto;
+}
+
+:where(.iv-essentials-pill--soft) {
+  background: var(--iv-ess-soft, transparent);
+  color: var(--iv-ess-accent, inherit);
+}
+
+:where(.iv-essentials-pill:focus-visible) {
+  outline: 2px solid var(--iv-ess-accent, currentColor);
+  outline-offset: 2px;
+}

@@ -1,18 +1,23 @@
+import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import type { PublicInvitationData } from "@/features/invitation/queries";
 import { buildGoogleCalendarUrl } from "./shared/calendar";
 import { sessionCalendarEvent } from "./shared/session-event";
+import type { InvitationTemplate } from "./templates";
+import "./shared/shared.css";
 
 /**
- * Tautan esensial tamu yang tidak bergantung template: tambah ke kalender per sesi, wishlist
- * kado, dan album. Hanya struktur dan tautan; gaya mengikuti teks dan tautan biasa.
+ * Tautan esensial tamu yang menyatu dengan token warna template (termasuk override moodboard):
+ * tambah ke kalender per sesi, wishlist kado, dan album bersama.
  */
 export async function GuestEssentials({
   invitation,
   inviteToken,
+  template,
 }: {
   invitation: PublicInvitationData;
   inviteToken: string | null;
+  template: InvitationTemplate;
 }) {
   const t = await getTranslations("publicInvitation");
   const query = inviteToken ? `?to=${encodeURIComponent(inviteToken)}` : "";
@@ -23,45 +28,53 @@ export async function GuestEssentials({
     return event ? [{ session, event }] : [];
   });
 
+  const style = {
+    "--iv-ess-card": template.cardBg,
+    "--iv-ess-ink": template.textPrimary,
+    "--iv-ess-muted": template.textMuted,
+    "--iv-ess-border": template.border,
+    "--iv-ess-accent": template.accent,
+    "--iv-ess-soft": template.accentSoft,
+  } as CSSProperties;
+
   return (
-    <nav aria-label={t("essentials.label")} className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <nav aria-label={t("essentials.label")} className="iv-essentials" style={style}>
       {calendarItems.length > 0 ? (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-base font-semibold">{t("essentials.calendarTitle")}</h2>
-          <ul className="flex flex-col gap-2">
+        <section className="iv-essentials-section">
+          <h2 className="iv-essentials-title">{t("essentials.calendarTitle")}</h2>
+          <ul className="iv-essentials-sessions">
             {calendarItems.map(({ session, event }) => (
-              <li key={session.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span className="text-sm">{session.name}</span>
-                <a
-                  href={buildGoogleCalendarUrl(event)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-medium underline underline-offset-4"
-                >
-                  {t("essentials.googleCalendar")}
-                </a>
-                <a
-                  href={`${base}/kalender?sesi=${encodeURIComponent(session.id)}`}
-                  className="text-sm font-medium underline underline-offset-4"
-                >
-                  {t("essentials.icsFile")}
-                </a>
+              <li key={session.id} className="iv-essentials-session">
+                <span className="iv-essentials-session-name">{session.name}</span>
+                <div className="iv-essentials-actions">
+                  <a
+                    href={buildGoogleCalendarUrl(event)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="iv-essentials-pill"
+                  >
+                    {t("essentials.googleCalendar")}
+                  </a>
+                  <a
+                    href={`${base}/kalender?sesi=${encodeURIComponent(session.id)}`}
+                    className="iv-essentials-pill"
+                  >
+                    {t("essentials.icsFile")}
+                  </a>
+                </div>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-      <ul className="flex flex-wrap gap-x-6 gap-y-2">
+      <ul className="iv-essentials-links">
         <li>
-          <a
-            href={`${base}/kado${query}`}
-            className="text-sm font-medium underline underline-offset-4"
-          >
+          <a href={`${base}/kado${query}`} className="iv-essentials-pill iv-essentials-pill--soft">
             {t("essentials.registry")}
           </a>
         </li>
         <li>
-          <a href={`${base}/album`} className="text-sm font-medium underline underline-offset-4">
+          <a href={`${base}/album`} className="iv-essentials-pill iv-essentials-pill--soft">
             {t("essentials.album")}
           </a>
         </li>
