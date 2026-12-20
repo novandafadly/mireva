@@ -5,8 +5,8 @@ import { percentUsed, sumRupiah } from "@/lib/money";
  *
  * - Estimasi  = jumlah estimasi item; item per orang = harga satuan × jumlah orang.
  * - Realisasi = pembayaran berstatus lunas.
- * - Terikat   = pembayaran terjadwal + lunas.
- * - Over budget bila terikat > estimasi (item, kategori) atau > total anggaran.
+ * - Komitmen = pembayaran terjadwal + lunas.
+ * - Over budget bila komitmen > estimasi (item, kategori) atau > total anggaran.
  */
 
 export type BudgetItemRow = {

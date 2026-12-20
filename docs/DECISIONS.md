@@ -227,3 +227,14 @@ Format: konteks, keputusan, konsekuensi.
 **Keputusan.** Antarmuka pasangan memakai perpaduan coquette dan Gen Z: latar pink muda (`#FFF2F6`), merek pink panas (`#D3166B`), tinta plum (`#3B1E2F`), judul Plus Jakarta Sans tebal (Fraunces dihapus), kontrol berbentuk pil, kartu bersudut 24px, dan bilah navigasi bawah berbentuk pil gelap yang melayang. Token `green*` diganti menjadi `nav*`. Bahasa layar pasangan menjadi santai ("kamu"). Layar tamu dan teks hukum tetap formal.
 **Alternatif yang ditolak.** (1) Mempertahankan "Kertas & Daun": paling aman tetapi tidak cocok dengan target. (2) Coquette murni: manis, tetapi kurang cocok dengan pengguna yang terbiasa dengan antarmuka tebal dan berani.
 **Konsekuensi.** Dikerjakan dalam tiga sprint (fondasi token dan navigasi, beranda bento dan bahasa, preset kategori dan ikon). Palet baru diuji kontras WCAG AA lewat `tests/unit/design-tokens.test.ts`. Warna aksen template undangan tidak berubah karena merupakan data produk. Keputusan ini visual dan dapat dibalik tanpa migrasi. Belum divalidasi dengan pengguna nyata; wawancara perencanaan (D-036) tetap berjalan.
+
+## D-038 Nada teks aplikasi pasangan: "kamu" dan "Komitmen"
+
+**Konteks.** Setelah gaya visual baru (D-037), teks aplikasi masih memakai "Anda" dan istilah "Terikat" untuk jumlah yang sudah disepakati dengan vendor. Pemilik produk menilai keduanya terlalu formal untuk pasangan Gen Z dan meminta "Komitmen" sebagai pengganti "Terikat".
+
+**Keputusan.** Layar pasangan memakai "kamu". Teks hukum (`legal`) dan halaman untuk tamu (`publicInvitation`) tetap formal dengan "Anda". Istilah "Terikat" menjadi "Komitmen" di semua teks tampilan. Nama di kode (`committed`) tidak berubah. Tes `tests/unit/copy-tone.test.ts` menjaga aturan ini.
+
+**Alternatif yang ditolak.** Menulis ulang semua teks dengan gaya gaul penuh: berisiko membuat pesan galat dan teks hukum ambigu, dan perlu uji bahasa dengan pengguna dulu.
+
+**Konsekuensi.** Teks baru di luar daftar pengecualian wajib memakai "kamu". Kalimat yang sudah memakai "kamu" tetap perlu ditinjau satu per satu bila nadanya masih kaku.
+

@@ -19,7 +19,9 @@ export default async function WeddingCustomsPage({ params }: PageProps<"/app/w/[
   if (!context) notFound();
 
   if (!canView(context, "planning")) {
-    return <p className="text-muted-foreground">Anda tidak memiliki izin melihat panduan adat.</p>;
+    return (
+      <p className="text-muted-foreground">Kamu nggak punya izin buat melihat panduan adat.</p>
+    );
   }
 
   const data = await getWeddingCustomsData(weddingId);
@@ -30,7 +32,7 @@ export default async function WeddingCustomsPage({ params }: PageProps<"/app/w/[
       <header className="flex flex-col gap-1">
         <h1 className="font-heading text-2xl font-extrabold">Panduan &amp; Template Adat</h1>
         <p className="text-sm text-muted-foreground">
-          8 template adat Indonesia siap diimpor ke checklist persiapan Anda. Konten yang belum
+          8 template adat Indonesia siap diimpor ke checklist persiapan kamu. Konten yang belum
           ditandatangani reviewer adat ditandai sebagai draf.
         </p>
       </header>

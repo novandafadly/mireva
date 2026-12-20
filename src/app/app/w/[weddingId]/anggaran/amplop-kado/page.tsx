@@ -25,7 +25,7 @@ export default async function GiftRecapPage({
   if (!canView(context, "budget")) {
     return (
       <p className="text-muted-foreground">
-        Anda tidak memiliki izin melihat rekap amplop &amp; kado.
+        Kamu nggak punya izin buat melihat rekap amplop &amp; kado.
       </p>
     );
   }

@@ -23,7 +23,7 @@ export default async function ReceiptScannerPage({
   if (!context) notFound();
 
   if (!canView(context, "budget")) {
-    return <p className="text-muted-foreground">Anda tidak memiliki izin melihat fitur ini.</p>;
+    return <p className="text-muted-foreground">Kamu nggak punya izin buat melihat fitur ini.</p>;
   }
 
   const data = await getReceiptScannerData(weddingId);
@@ -36,7 +36,7 @@ export default async function ReceiptScannerPage({
           <h1 className="font-heading text-2xl font-extrabold">AI Pemindai Struk</h1>
           <p className="text-sm text-muted-foreground">
             Ekstrak nominal &amp; tanggal pembayaran dari foto atau teks struk. Hasil AI selalu
-            berupa usulan dan wajib Anda konfirmasi sebelum masuk ke catatan pembayaran.
+            berupa usulan dan wajib kamu konfirmasi sebelum masuk ke catatan pembayaran.
           </p>
         </div>
         <Link
