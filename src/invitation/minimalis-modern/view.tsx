@@ -74,6 +74,7 @@ async function MinimalisModernView({
   guestName,
   guestSlot,
   isPreview,
+  previewCover = false,
 }: TemplateViewProps) {
   const t = await getTranslations("publicInvitation");
   const showWatermark = hasWatermark(invitation.entitlements);
@@ -445,7 +446,7 @@ async function MinimalisModernView({
         className="mm-col"
         trackKey={trackKey}
         accent={template.accent}
-        startOpen={isPreview}
+        startOpen={isPreview && !previewCover}
         musicPlayLabel={t("musicPlay")}
         musicMuteLabel={t("musicMute")}
       >

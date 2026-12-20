@@ -76,6 +76,7 @@ async function AdatAnggunView({
   guestName,
   guestSlot,
   isPreview,
+  previewCover = false,
 }: TemplateViewProps) {
   const t = await getTranslations("publicInvitation");
   const showWatermark = hasWatermark(invitation.entitlements);
@@ -406,7 +407,7 @@ async function AdatAnggunView({
         className="aa-col"
         trackKey={trackKey}
         accent={template.accent}
-        startOpen={isPreview}
+        startOpen={isPreview && !previewCover}
         musicPlayLabel={t("musicPlay")}
         musicMuteLabel={t("musicMute")}
       >

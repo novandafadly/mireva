@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
@@ -7,6 +8,12 @@ import { DEFAULT_TIMEZONE, isWeddingTimezone, localInputToInstant } from "@/lib/
 import { createClient } from "@/lib/supabase/server";
 import { getInvitationTemplate } from "@/invitation/templates";
 import { validateCustomTheme } from "@/invitation/templates/theme";
+import {
+  INVITATION_MEDIA_BUCKET,
+  invitationImageMetaSchema,
+  invitationMediaPath,
+  type InvitationImageMeta,
+} from "./media";
 import { invitationConfigSchema, type InvitationSection } from "./schema";
 
 export type InvitationActionState = {
@@ -214,4 +221,36 @@ export async function saveInvitationTheme(
   updateTag(`invitation:${String(existing.slug).toLowerCase()}`);
   revalidateOwnerPages(weddingId);
   return { saved: true };
+}
+
+/**
+ * Langkah 1 unggah foto undangan ke bucket publik `invitation-media`.
+ * Memakai sesi RLS pengguna (tanpa service_role); kebijakan Storage yang memutus izin `invitation:edit`.
+ */
+export async function prepareInvitationImageUpload(
+  weddingId: string,
+  meta: InvitationImageMeta,
+): Promise<
+  | { path: string; token: string; publicUrl: string }
+  | { error: "invalidInput" | "forbidden" | "generic" }
+> {
+  await requireUser(invitationPath(weddingId));
+  const parsed = invitationImageMetaSchema.safeParse(meta);
+  if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const path = invitationMediaPath(weddingId, parsed.data.slot, randomUUID(), parsed.data.mimeType);
+  const { data, error } = await supabase.storage
+    .from(INVITATION_MEDIA_BUCKET)
+    .createSignedUploadUrl(path);
+  if (error || !data) {
+    return {
+      error: error && /row-level security|403/i.test(error.message) ? "forbidden" : "generic",
+    };
+  }
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(INVITATION_MEDIA_BUCKET).getPublicUrl(path);
+  return { path, token: data.token, publicUrl };
 }

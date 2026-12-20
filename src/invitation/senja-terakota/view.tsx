@@ -44,6 +44,7 @@ async function SenjaTerakotaView({
   guestName,
   guestSlot,
   isPreview,
+  previewCover = false,
 }: TemplateViewProps) {
   const t = await getTranslations("publicInvitation");
   const showWatermark = hasWatermark(invitation.entitlements);
@@ -398,7 +399,7 @@ async function SenjaTerakotaView({
         className="st-col"
         trackKey={trackKey}
         accent={template.accent}
-        startOpen={isPreview}
+        startOpen={isPreview && !previewCover}
         musicPlayLabel={t("musicPlay")}
         musicMuteLabel={t("musicMute")}
       >
