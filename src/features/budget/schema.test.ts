@@ -5,12 +5,45 @@ const ID = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
 
 describe("categorySchema", () => {
   it("merapikan nama", () => {
-    expect(categorySchema.parse({ name: "  Katering " })).toEqual({ name: "Katering" });
+    expect(categorySchema.parse({ name: "  Katering " }).name).toBe("Katering");
   });
 
   it("menolak nama kosong atau terlalu panjang", () => {
     expect(categorySchema.safeParse({ name: " " }).success).toBe(false);
     expect(categorySchema.safeParse({ name: "x".repeat(81) }).success).toBe(false);
+  });
+
+  it("ikon dan usulan item boleh tidak ada", () => {
+    expect(categorySchema.parse({ name: "Katering" })).toEqual({
+      name: "Katering",
+      icon: null,
+      items: [],
+    });
+  });
+
+  it("menerima ikon terdaftar dan mengubah ikon kosong jadi null", () => {
+    expect(categorySchema.parse({ name: "Dekor", icon: "bunga" }).icon).toBe("bunga");
+    expect(categorySchema.parse({ name: "Dekor", icon: "" }).icon).toBeNull();
+  });
+
+  it("menolak ikon yang tidak terdaftar", () => {
+    expect(categorySchema.safeParse({ name: "Dekor", icon: "tidak-ada" }).success).toBe(false);
+  });
+
+  it("merapikan usulan item: buang kosong dan kembar, batasi jumlah dan panjang", () => {
+    expect(
+      categorySchema.parse({ name: "Dekor", items: [" Pelaminan ", "", "pelaminan", "Bunga meja"] })
+        .items,
+    ).toEqual(["Pelaminan", "Bunga meja"]);
+    expect(
+      categorySchema.safeParse({
+        name: "Dekor",
+        items: Array.from({ length: 13 }, (_, index) => `Item ${index}`),
+      }).success,
+    ).toBe(false);
+    expect(categorySchema.safeParse({ name: "Dekor", items: ["x".repeat(121)] }).success).toBe(
+      false,
+    );
   });
 });
 

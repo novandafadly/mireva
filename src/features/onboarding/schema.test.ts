@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BUDGET_TEMPLATE } from "@/templates/general";
 import { wizardSchema } from "./schema";
 
 const base = {
@@ -144,5 +145,26 @@ describe("batas total anggaran", () => {
     if (ok.success) {
       expect(ok.data.displayName.length).toBeLessThanOrEqual(120);
     }
+  });
+});
+
+describe("wizardSchema: kategori anggaran", () => {
+  const allKeys = BUDGET_TEMPLATE.map((category) => category.key);
+
+  it("tanpa isian kategori, semua kategori template dipakai", () => {
+    expect(wizardSchema.parse(base).categories).toEqual(allKeys);
+  });
+
+  it("menerima pilihan sebagian, tanpa kunci kembar", () => {
+    const parsed = wizardSchema.parse({ ...base, categories: ["venue", "catering", "venue"] });
+    expect(parsed.categories).toEqual(["venue", "catering"]);
+  });
+
+  it("daftar kosong berarti tanpa kategori awal", () => {
+    expect(wizardSchema.parse({ ...base, categories: [] }).categories).toEqual([]);
+  });
+
+  it("menolak kunci yang bukan kategori template", () => {
+    expect(wizardSchema.safeParse({ ...base, categories: ["tidak-ada"] }).success).toBe(false);
   });
 });

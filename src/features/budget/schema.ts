@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isCalendarDate } from "@/lib/dates";
 import { MAX_AMOUNT, MAX_PAX, MAX_UNIT_PRICE } from "@/lib/limits";
 import { parseRupiah } from "@/lib/money";
+import { isIconKey } from "./icons";
 
 export const PRICING_MODES = ["fixed", "per_pax"] as const;
 export const PAX_BASES = ["guest_estimate", "rsvp", "manual"] as const;
@@ -29,7 +30,32 @@ const optionalDate = z
   .refine((value) => value === "" || isCalendarDate(value))
   .transform((value) => (value === "" ? null : value));
 
-export const categorySchema = z.object({ name: z.string().trim().min(1).max(80) });
+export const MAX_CATEGORY_ITEMS = 12;
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  /** Kunci ikon terdaftar; kosong berarti ikon otomatis dari template. */
+  icon: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || null)
+    .refine((value) => value === null || isIconKey(value)),
+  /** Usulan item yang ikut dibuat (estimasi Rp0). Kosong dan kembar dibuang. */
+  items: z
+    .array(z.string().trim().max(120))
+    .optional()
+    .transform((values) => {
+      const seen = new Set<string>();
+      return (values ?? []).filter((value) => {
+        const key = value.toLowerCase();
+        if (value === "" || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    })
+    .pipe(z.array(z.string()).max(MAX_CATEGORY_ITEMS)),
+});
 
 export const budgetItemSchema = z
   .object({

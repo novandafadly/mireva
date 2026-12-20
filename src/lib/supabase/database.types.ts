@@ -211,14 +211,14 @@ isOneToOne: false
                   ]
                 },"budget_categories": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"sort_order": number,"template_key": string | null,"updated_at": string,"wedding_id": string
+                    "created_at": string,"icon": string | null,"id": string,"name": string,"sort_order": number,"template_key": string | null,"updated_at": string,"wedding_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"sort_order"?: number,"template_key"?: string | null,"updated_at"?: string,"wedding_id": string
+                    "created_at"?: string,"icon"?: string | null,"id"?: string,"name": string,"sort_order"?: number,"template_key"?: string | null,"updated_at"?: string,"wedding_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"sort_order"?: number,"template_key"?: string | null,"updated_at"?: string,"wedding_id"?: string
+                    "created_at"?: string,"icon"?: string | null,"id"?: string,"name"?: string,"sort_order"?: number,"template_key"?: string | null,"updated_at"?: string,"wedding_id"?: string
                   }
                   Relationships: [
                     {

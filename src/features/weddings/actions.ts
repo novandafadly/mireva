@@ -35,6 +35,7 @@ export async function createWedding(
     ceremony: text("ceremony"),
     guestEstimate: text("guestEstimate"),
     totalBudget: text("totalBudget"),
+    categories: formData.getAll("categories"),
   });
   if (!parsed.success) return { error: "invalidInput" };
   const input = parsed.data;
@@ -45,6 +46,7 @@ export async function createWedding(
     ceremony: input.ceremony,
     timezone,
     totalBudget: input.totalBudget,
+    categories: input.categories,
     today: dateInZone(new Date(), timezone),
   });
 

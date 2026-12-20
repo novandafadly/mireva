@@ -14,6 +14,8 @@ import {
 } from "@/features/budget/budget-forms";
 import { effectivePax, summarizeBudget, type Amounts } from "@/features/budget/calc";
 import { categoryColor, compactRupiah } from "@/features/budget/category-colors";
+import { CategoryIcon } from "@/features/budget/category-icon";
+import { DEFAULT_ICON } from "@/features/budget/icons";
 import { getBudgetData } from "@/features/budget/queries";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
@@ -45,6 +47,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
   const { totals } = summary;
   const hasTotal = totals.totalBudget > 0;
   const categories = data.categories;
+  const iconById = new Map(categories.map((category) => [category.id, category.icon]));
   const itemsById = new Map(data.items.map((item) => [item.id, item]));
 
   const percentOf = (part: number, whole: number) =>
@@ -279,7 +282,12 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         {t("summary.sectionTitle")}
       </h2>
 
-      {editable ? <AddCategoryForm weddingId={weddingId} /> : null}
+      {editable ? (
+        <AddCategoryForm
+          weddingId={weddingId}
+          existingNames={categories.map((category) => category.name)}
+        />
+      ) : null}
 
       {summary.categories.length === 0 ? (
         <p className="text-muted-foreground">{t("empty")}</p>
@@ -299,9 +307,13 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
               <div className="flex items-center justify-between gap-3 border-b border-line-2 px-5 py-3">
                 <span className="flex items-center gap-2">
                   <span
-                    aria-hidden="true"
-                    className={`size-3 shrink-0 rounded-full ${categoryColor(index).bg}`}
-                  />
+                    className={`grid size-8 shrink-0 place-items-center rounded-full ${categoryColor(index).bg} ${categoryColor(index).fg}`}
+                  >
+                    <CategoryIcon
+                      name={iconById.get(category.id) ?? DEFAULT_ICON}
+                      className="size-4"
+                    />
+                  </span>
                   <h2 id={headingId} className="font-heading text-lg leading-snug font-extrabold">
                     {category.name}
                   </h2>
@@ -365,7 +377,11 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
                     />
                     <CategoryControls
                       weddingId={weddingId}
-                      category={{ id: category.id, name: category.name }}
+                      category={{
+                        id: category.id,
+                        name: category.name,
+                        icon: iconById.get(category.id) ?? DEFAULT_ICON,
+                      }}
                     />
                   </>
                 ) : null}
