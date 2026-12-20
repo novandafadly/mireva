@@ -78,7 +78,11 @@ async function PublicInvitationContent({
           ) : (
             <MissingGuestLinkNotice invalid={rawTo !== ""} template={template} />
           )}
-          <GuestEssentials invitation={invitation} inviteToken={guest ? rawTo : null} />
+          <GuestEssentials
+            invitation={invitation}
+            inviteToken={guest ? rawTo : null}
+            template={template}
+          />
         </>
       }
     />

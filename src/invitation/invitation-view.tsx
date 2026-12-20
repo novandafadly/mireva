@@ -16,6 +16,7 @@ const VIEW_LOADERS: Record<TemplateKey, () => Promise<ViewModule>> = {
   "senja-terakota": () => import("./senja-terakota/view"),
   "minimalis-modern": () => import("./minimalis-modern/view"),
   "adat-anggun": () => import("./adat-anggun/view"),
+  "sinema-hangat": () => import("./sinema-hangat/view"),
 };
 
 /**

@@ -166,7 +166,7 @@ describe("template premium", () => {
 
   it("daftar premium sama dengan trigger invitations_premium_guard di database", () => {
     const sql = readFileSync(
-      "supabase/migrations/20261203000600_invitation_premium_guard.sql",
+      "supabase/migrations/20261221000100_add_sinema_hangat_template.sql",
       "utf8",
     );
     const match = /new\.template_key in \(([^)]*)\)/.exec(sql);

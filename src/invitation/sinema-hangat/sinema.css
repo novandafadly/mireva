@@ -1,0 +1,776 @@
+/*
+ * Sinema Hangat — template malam intim bernuansa film editorial modern (D-041).
+ * Semua warna diikat lewat variabel CSS yang menerima override tema pemilik.
+ * Semua gerak berada di dalam prefers-reduced-motion: no-preference.
+ */
+
+.sh-root {
+  background: var(--sh-bg);
+  color: var(--sh-ink);
+  font-family: var(--font-sh-body), "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.65;
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sh-col {
+  margin-inline: auto;
+  max-width: 34rem;
+  min-height: 100dvh;
+  position: relative;
+}
+
+.sh-display {
+  font-family: var(--font-sh-display), "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.sh-root[data-heading="sans"] .sh-display {
+  font-family: var(--font-sh-body), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.sh-mono {
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.sh-kicker {
+  color: var(--sh-accent);
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.sh-muted {
+  color: var(--sh-muted);
+}
+
+.sh-chip {
+  align-items: center;
+  background: color-mix(in srgb, var(--sh-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sh-accent) 32%, transparent);
+  border-radius: 999px;
+  color: var(--sh-accent);
+  display: inline-flex;
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  padding: 0.38rem 0.72rem;
+  text-transform: uppercase;
+}
+
+/* ===== Cover Gate (frosted cinema ticket stub) ===== */
+
+.sh-cover {
+  background: var(--sh-bg);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: space-between;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: 1.5rem 1.25rem 2rem;
+  position: fixed;
+  z-index: 40;
+}
+
+.sh-cover[data-open="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sh-cover-media {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0.76;
+  position: absolute;
+  width: 100%;
+}
+
+.sh-cover-fallback {
+  background: radial-gradient(
+    circle at 50% 28%,
+    color-mix(in srgb, var(--sh-accent) 18%, var(--sh-card)) 0%,
+    var(--sh-bg) 72%
+  );
+  inset: 0;
+  position: absolute;
+}
+
+.sh-cover-scrim {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sh-bg) 54%, transparent) 0%,
+    color-mix(in srgb, var(--sh-bg) 18%, transparent) 42%,
+    color-mix(in srgb, var(--sh-bg) 95%, transparent) 96%
+  );
+  inset: 0;
+  position: absolute;
+}
+
+.sh-cover-top {
+  align-items: center;
+  color: var(--sh-ink);
+  display: flex;
+  font-size: 0.66rem;
+  justify-content: space-between;
+  letter-spacing: 0.14em;
+  position: relative;
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+.sh-cover-stub {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  background: color-mix(in srgb, var(--sh-card) 88%, transparent);
+  border: 1px solid var(--sh-line);
+  border-radius: 1.5rem;
+  margin-inline: auto;
+  max-width: 28rem;
+  padding: 1.5rem 1.35rem;
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+
+.sh-cover-names {
+  font-size: clamp(2.65rem, 11vw, 3.85rem);
+  line-height: 0.96;
+  margin: 0.7rem 0 0.5rem;
+}
+
+.sh-cover-guest {
+  color: var(--sh-muted);
+  font-size: 0.875rem;
+  margin: 0.85rem 0 1.25rem;
+}
+
+.sh-cover-guest strong {
+  color: var(--sh-ink);
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+.sh-cover-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* ===== Tombol bersama ===== */
+
+.sh-root .iv-btn,
+.sh-btn {
+  align-items: center;
+  background: var(--sh-accent);
+  border: 1px solid var(--sh-accent);
+  border-radius: 999px;
+  color: var(--sh-bg);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.84rem;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 2.85rem;
+  padding: 0.65rem 1.35rem;
+  text-align: center;
+  text-decoration: none;
+  width: 100%;
+}
+
+.sh-root .iv-btn:hover,
+.sh-btn:hover {
+  opacity: 0.92;
+}
+
+.sh-root .iv-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.sh-btn-ghost {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--sh-line);
+  border-radius: 999px;
+  color: var(--sh-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.8rem;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  text-decoration: none;
+}
+
+.sh-btn-accent-outline {
+  border-color: color-mix(in srgb, var(--sh-accent) 48%, transparent);
+  color: var(--sh-accent);
+}
+
+/* Tombol musik mengambang memakai background accent (champagne terang); jaga teks gelap agar AA. */
+.sh-col > button[aria-pressed] {
+  color: var(--sh-bg);
+}
+
+.sh-root button:focus-visible,
+.sh-root a:focus-visible {
+  outline: 2px solid var(--sh-accent);
+  outline-offset: 2px;
+}
+
+/* ===== Hero ===== */
+
+.sh-hero {
+  background: var(--sh-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 31rem;
+  overflow: hidden;
+  padding: 2rem 1.35rem 2.25rem;
+  position: relative;
+}
+
+.sh-hero-plain {
+  min-height: 22rem;
+  padding-top: 3.5rem;
+  text-align: center;
+}
+
+.sh-hero-monogram {
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--sh-accent) 45%, transparent);
+  border-radius: 999px;
+  color: var(--sh-accent);
+  display: inline-flex;
+  font-size: 2rem;
+  font-style: italic;
+  height: 5.5rem;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  width: 5.5rem;
+}
+
+.sh-hero-inner {
+  max-width: 28rem;
+  position: relative;
+  z-index: 2;
+}
+
+.sh-hero-plain .sh-hero-inner {
+  margin-inline: auto;
+}
+
+.sh-hero-title {
+  font-size: clamp(2.9rem, 12vw, 4.3rem);
+  line-height: 0.94;
+  margin: 0.85rem 0 0.7rem;
+}
+
+.sh-hero-sub {
+  color: var(--sh-muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* ===== Banner pratinjau ===== */
+
+.sh-preview-banner {
+  background: var(--sh-soft);
+  border-bottom: 1px solid var(--sh-line);
+  color: var(--sh-accent);
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ===== Seksi umum ===== */
+
+.sh-section {
+  padding: 2.35rem 1.25rem;
+}
+
+.sh-h2 {
+  font-size: clamp(2rem, 8vw, 2.65rem);
+  line-height: 1.02;
+  margin: 0.5rem 0 0;
+}
+
+.sh-card {
+  background: var(--sh-card);
+  border: 1px solid var(--sh-line);
+  border-radius: 1.5rem;
+  padding: 1.4rem 1.25rem;
+}
+
+/* ===== Hitung mundur ===== */
+
+.sh-count-band {
+  background: var(--sh-card);
+  border-bottom: 1px solid var(--sh-line);
+  border-top: 1px solid var(--sh-line);
+  padding: 1.25rem;
+}
+
+.sh-root .iv-count {
+  gap: 0.5rem;
+}
+
+.sh-root .iv-count-num {
+  color: var(--sh-ink);
+  font-family: var(--font-sh-display), "Instrument Serif", Georgia, serif;
+  font-size: 2.15rem;
+}
+
+.sh-root .iv-count-label {
+  color: var(--sh-muted);
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-size: 0.64rem;
+}
+
+.sh-root .iv-count-done {
+  color: var(--sh-accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ===== Kutipan Latin & Arab otomatis (D-041) ===== */
+
+.sh-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.sh-quote-ar {
+  color: var(--sh-ink);
+  direction: rtl;
+  font-family: var(--font-sh-arabic), "Amiri", serif;
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: 2.25;
+  margin: 0;
+  unicode-bidi: isolate;
+}
+
+.sh-quote-latin {
+  color: var(--sh-muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* ===== Mempelai ===== */
+
+.sh-couple-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+  margin-top: 1.35rem;
+}
+
+.sh-person {
+  align-items: center;
+  background: var(--sh-card);
+  border: 1px solid var(--sh-line);
+  border-radius: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.sh-portrait {
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--sh-line);
+  border-radius: 1rem;
+  height: auto;
+  margin-bottom: 1rem;
+  max-width: 12.5rem;
+  object-fit: cover;
+  object-position: center 20%;
+  width: 100%;
+}
+
+.sh-portrait-empty {
+  align-items: center;
+  aspect-ratio: 3 / 4;
+  background: var(--sh-soft);
+  border: 1px solid var(--sh-line);
+  border-radius: 1rem;
+  color: var(--sh-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+  max-width: 11.5rem;
+  width: 100%;
+}
+
+.sh-portrait-initial {
+  font-size: 3.1rem;
+  font-style: italic;
+  line-height: 1;
+}
+
+.sh-person-name {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  margin: 0 0 0.35rem;
+}
+
+.sh-person-parents {
+  color: var(--sh-muted);
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+/* ===== Kisah ===== */
+
+.sh-story-body {
+  color: var(--sh-muted);
+  font-size: 0.94rem;
+  line-height: 1.75;
+  margin: 0.85rem 0 0;
+  white-space: pre-line;
+}
+
+/* ===== Tab Sesi Acara ===== */
+
+.sh-session-wrap {
+  margin-top: 1.2rem;
+}
+
+.sh-tabbar {
+  background: var(--sh-card);
+  border: 1px solid var(--sh-line);
+  border-radius: 999px;
+  display: flex;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+  padding: 0.25rem;
+}
+
+.sh-tab {
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--sh-muted);
+  cursor: pointer;
+  flex: 1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.sh-tab[aria-selected="true"] {
+  background: var(--sh-accent);
+  color: var(--sh-bg);
+}
+
+.sh-session-card {
+  background: var(--sh-card);
+  border: 1px solid var(--sh-line);
+  border-radius: 1.45rem;
+  padding: 1.35rem 1.25rem;
+}
+
+.sh-session-time {
+  color: var(--sh-accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.35rem;
+}
+
+.sh-session-venue {
+  font-size: 2rem;
+  line-height: 1.08;
+  margin: 0 0 0.35rem;
+}
+
+.sh-session-addr {
+  color: var(--sh-muted);
+  font-size: 0.88rem;
+  margin: 0 0 1rem;
+}
+
+.sh-session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.sh-session-actions > * {
+  flex: 1;
+  min-width: 8.5rem;
+}
+
+.sh-copy-status {
+  color: var(--sh-accent);
+  font-size: 0.78rem;
+  margin: 0.65rem 0 0;
+}
+
+/* ===== Galeri ===== */
+
+.sh-gallery {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1.25rem;
+}
+
+.sh-gallery-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sh-gallery-img {
+  border: 1px solid var(--sh-line);
+  border-radius: 0.9rem;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.sh-gallery-tall {
+  aspect-ratio: 3 / 4;
+}
+
+.sh-gallery-square {
+  aspect-ratio: 1 / 1;
+}
+
+.sh-gallery-portrait {
+  aspect-ratio: 4 / 5;
+}
+
+/* ===== Amplop Digital ===== */
+
+.sh-root .iv-account {
+  background: var(--sh-card);
+  border: 1px solid var(--sh-line);
+  border-radius: 1.25rem;
+}
+
+.sh-root .iv-account-bank {
+  color: var(--sh-accent);
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.sh-root .iv-account-number {
+  color: var(--sh-ink);
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.sh-root .iv-account-holder {
+  color: var(--sh-muted);
+  font-size: 0.82rem;
+  margin: 0.15rem 0 0;
+}
+
+.sh-root .iv-copy-status {
+  color: var(--sh-accent);
+}
+
+/* ===== RSVP & Tiket QR Pass (override Tailwind putih agar gelap serasi) ===== */
+
+.sh-rsvp > section {
+  border-radius: 1.5rem;
+  box-shadow: none;
+  color: var(--sh-ink);
+}
+
+.sh-rsvp h2 {
+  font-family: var(--font-sh-display), "Instrument Serif", Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 400;
+}
+
+.sh-rsvp input[type="text"],
+.sh-rsvp textarea,
+.sh-rsvp select {
+  background: var(--sh-bg);
+  border-color: var(--sh-line);
+  border-radius: 0.85rem;
+  color: var(--sh-ink);
+}
+
+.sh-rsvp input[type="radio"] {
+  accent-color: var(--sh-accent);
+}
+
+.sh-rsvp button[type="submit"],
+.sh-rsvp button[type="button"] {
+  border-radius: 999px;
+  color: var(--sh-bg);
+  font-weight: 700;
+}
+
+.sh-rsvp [role="alert"] {
+  color: #f5a3a3;
+}
+
+.sh-rsvp img[src^="data:image/png"] {
+  border-radius: 0.9rem;
+}
+
+.sh-rsvp div[class*="rounded-xl border"] {
+  border-style: dashed;
+}
+
+/* ===== Buku Tamu ===== */
+
+.sh-stats {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.sh-stats > div {
+  background: var(--sh-card);
+  border: 1px solid var(--sh-line);
+  border-radius: 1rem;
+  padding: 0.85rem 0.4rem;
+}
+
+.sh-stats dt {
+  color: var(--sh-muted);
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sh-stats dd {
+  color: var(--sh-ink);
+  font-family: var(--font-sh-display), "Instrument Serif", Georgia, serif;
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  margin: 0.2rem 0 0;
+}
+
+.sh-root .iv-wish {
+  background: var(--sh-card);
+  border: 1px solid var(--sh-line);
+  border-radius: 1.15rem;
+  margin-top: 0.7rem;
+  padding: 1rem 1.1rem;
+}
+
+.sh-root .iv-wish-name {
+  color: var(--sh-accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sh-root .iv-wish-text {
+  color: var(--sh-ink);
+  font-size: 0.88rem;
+  margin: 0.35rem 0 0;
+}
+
+.sh-root .iv-empty {
+  color: var(--sh-muted);
+  font-size: 0.88rem;
+  margin-top: 1rem;
+}
+
+.sh-root .iv-pager-status {
+  color: var(--sh-muted);
+}
+
+/* ===== Penutup ===== */
+
+.sh-closing {
+  border-top: 1px solid var(--sh-line);
+  padding: 3rem 1.35rem 5.5rem;
+  text-align: center;
+}
+
+.sh-closing-names {
+  color: var(--sh-accent);
+  font-size: 2.3rem;
+  font-style: italic;
+  margin: 1.5rem 0 0;
+}
+
+.sh-watermark {
+  color: var(--sh-muted);
+  font-family: var(--font-sh-mono), "DM Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  margin: 2rem 0 0;
+  text-transform: uppercase;
+}
+
+/* ===== Gerak halus (hanya bila pengguna tidak mengurangi gerak) ===== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .sh-cover-media {
+    animation: shKenBurns 18s ease-in-out infinite alternate;
+    transform-origin: center 22%;
+  }
+
+  .sh-cover {
+    transition: opacity 380ms ease;
+  }
+
+  .sh-btn,
+  .sh-btn-ghost,
+  .sh-tab {
+    transition:
+      opacity 160ms ease,
+      transform 160ms ease,
+      background-color 160ms ease;
+  }
+
+  @keyframes shKenBurns {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.06);
+    }
+  }
+}
+
+@media (min-width: 600px) {
+  .sh-couple-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

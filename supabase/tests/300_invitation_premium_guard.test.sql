@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(9);
 
 select tests.create_user('rina@example.com') as rina \gset
 select tests.create_wedding(:'rina') as wedding \gset
@@ -19,13 +19,19 @@ select lives_ok(
 select throws_ok(
   format($$update public.invitations set template_key = 'daun-botani' where wedding_id = %L$$, :'free_wedding'),
   '42501', 'premium_template_required', 'free: memilih template premium lewat panggilan langsung ditolak');
+select throws_ok(
+  format($$update public.invitations set template_key = 'sinema-hangat' where wedding_id = %L$$, :'free_wedding'),
+  '42501', 'premium_template_required', 'free: sinema-hangat ditolak untuk paket gratis');
 select lives_ok(
   format($$update public.invitations set template_key = 'minimalis-modern' where wedding_id = %L$$, :'free_wedding'),
   'free: berganti ke template gratis lain boleh');
 
 select lives_ok(
-  format($$insert into public.invitations (wedding_id, slug, template_key) values (%L, 'beta-satu', 'senja-terakota')$$, :'wedding'),
-  'beta: template premium boleh');
+  format($$insert into public.invitations (wedding_id, slug, template_key) values (%L, 'beta-satu', 'sinema-hangat')$$, :'wedding'),
+  'beta: sinema-hangat boleh dipilih');
+select lives_ok(
+  format($$update public.invitations set template_key = 'senja-terakota' where wedding_id = %L$$, :'wedding'),
+  'beta: template premium lain tetap boleh');
 select tests.logout();
 
 -- Turun paket: undangan yang sudah memakai template premium tetap bisa diedit tanpa mengubah template.

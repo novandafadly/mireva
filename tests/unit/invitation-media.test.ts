@@ -166,6 +166,7 @@ describe("integrasi Paket 3 di kode & pesan", () => {
       "senja-terakota",
       "minimalis-modern",
       "adat-anggun",
+      "sinema-hangat",
     ]) {
       const view = readFileSync(`src/invitation/${tpl}/view.tsx`, "utf8");
       expect(view, tpl).toContain("previewCover");
