@@ -37,14 +37,14 @@
       },
       "two": {
         "title": "Dapat rencana awal",
-        "body": "{brand} menyiapkan checklist per tahap, rundown hari H, dan kerangka anggaran. Semuanya draf yang bisa Anda ubah."
+        "body": "{brand} menyiapkan checklist per tahap, rundown hari H, dan kerangka anggaran. Semuanya draf yang bisa kamu ubah."
       },
       "three": {
         "title": "Kerjakan bersama pasangan",
         "body": "Undang pasangan, keluarga, dan panitia. Setiap orang melihat tugas dan jadwal bagiannya."
       }
     },
-    "closing": "Mulai dari tanggal pernikahan Anda",
+    "closing": "Mulai dari tanggal pernikahan kamu",
     "legalNav": "Informasi hukum",
     "privacy": "Kebijakan Privasi",
     "terms": "Syarat & Ketentuan"
@@ -66,7 +66,7 @@
     },
     "forgot": {
       "title": "Lupa sandi",
-      "lead": "Masukkan email akun Anda. Kami kirim link untuk membuat sandi baru.",
+      "lead": "Masukkan email akun kamu. Nanti kami kirim link buat bikin sandi baru.",
       "submit": "Kirim link",
       "toSignIn": "Kembali ke halaman masuk"
     },
@@ -84,30 +84,30 @@
     "or": "atau",
     "signOut": "Keluar",
     "notices": {
-      "checkEmail": "Cek email Anda dan buka link konfirmasi untuk menyelesaikan pendaftaran.",
+      "checkEmail": "Cek email kamu, lalu buka link konfirmasinya buat menyelesaikan pendaftaran.",
       "resetSent": "Jika email itu terdaftar, link untuk membuat sandi baru sudah dikirim."
     },
     "errors": {
       "invalidCredentials": "Email atau sandi salah.",
       "emailTaken": "Email ini sudah terdaftar. Coba masuk.",
       "weakPassword": "Sandi terlalu lemah. Pakai minimal 8 karakter.",
-      "emailNotConfirmed": "Email belum dikonfirmasi. Buka link di email pendaftaran Anda.",
-      "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
-      "invalidInput": "Periksa lagi isian Anda.",
+      "emailNotConfirmed": "Email belum dikonfirmasi. Buka link di email pendaftaran kamu ya.",
+      "rateLimited": "Kebanyakan percobaan nih. Tunggu sebentar, lalu coba lagi.",
+      "invalidInput": "Cek lagi isian kamu ya.",
       "linkInvalid": "Link tidak berlaku atau sudah kedaluwarsa. Minta link baru.",
-      "generic": "Terjadi kesalahan. Coba lagi."
+      "generic": "Ada yang error. Coba lagi ya."
     },
     "subtitle": {
-      "signIn": "Lanjutkan rencana pernikahan Anda.",
-      "signUp": "Buat akun untuk mulai merencanakan."
+      "signIn": "Lanjutkan rencana pernikahan kamu.",
+      "signUp": "Buat akun dulu, lalu mulai atur rencananya."
     },
     "showPassword": "Tampilkan sandi",
     "hidePassword": "Sembunyikan sandi"
   },
   "weddings": {
     "list": {
-      "title": "Wedding Anda",
-      "empty": "Belum ada wedding. Buat yang pertama, atau buka link undangan dari pasangan Anda.",
+      "title": "Wedding kamu",
+      "empty": "Belum ada wedding. Buat yang pertama, atau buka link undangan dari pasangan kamu.",
       "create": "Buat wedding",
       "roleOwner": "Owner",
       "roleCollaborator": "Panitia",
@@ -148,7 +148,7 @@
         "lainnya": "Lainnya"
       },
       "customs": "Adat",
-      "customsHint": "Pilih paling banyak dua. Template per adat sedang disiapkan; pilihan Anda disimpan.",
+      "customsHint": "Pilih paling banyak dua. Template per adat sedang disiapkan; pilihan kamu disimpan.",
       "customOptions": {
         "nasional": "Nasional",
         "jawa": "Jawa",
@@ -166,7 +166,7 @@
       "categoriesHint": "Centang yang dipakai. Porsi kategori yang tidak dipilih dibagi ulang ke yang lain, dan semuanya bisa diubah nanti.",
       "submit": "Buat wedding dan susun rencana",
       "errors": {
-        "invalidInput": "Periksa lagi isian Anda: nama mempelai, tanggal, adat (maksimal dua), jumlah tamu, dan anggaran.",
+        "invalidInput": "Periksa lagi isian kamu: nama mempelai, tanggal, adat (maksimal dua), jumlah tamu, dan anggaran.",
         "generic": "Wedding belum bisa dibuat. Coba lagi."
       }
     }
@@ -174,7 +174,7 @@
   "members": {
     "title": "Anggota",
     "lead": "Orang yang ikut mengelola wedding ini.",
-    "you": "Anda",
+    "you": "Kamu",
     "roles": {
       "owner": "Owner",
       "collaborator": "Panitia"
@@ -204,7 +204,7 @@
       "title": "Undang anggota",
       "email": "Email",
       "role": "Peran",
-      "roleOwnerHint": "Pasangan Anda. Maksimal dua owner.",
+      "roleOwnerHint": "Pasangan kamu. Maksimal dua owner.",
       "roleCollaboratorHint": "Keluarga atau panitia, dengan izin per modul.",
       "permissions": "Izin per modul",
       "submit": "Buat undangan",
@@ -226,21 +226,21 @@
       "limitReached": "Jumlah panitia sudah mencapai batas paket.",
       "maxOwners": "Wedding ini sudah punya dua owner.",
       "lastOwner": "Owner terakhir tidak bisa dikeluarkan.",
-      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "forbidden": "Kamu nggak punya izin buat tindakan ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
   "join": {
     "title": "Undangan bergabung",
-    "lead": "Anda diundang untuk ikut mengelola persiapan sebuah pernikahan.",
-    "signedInAs": "Anda masuk sebagai {email}.",
+    "lead": "Kamu diundang untuk ikut mengelola persiapan sebuah pernikahan.",
+    "signedInAs": "Kamu masuk sebagai {email}.",
     "submit": "Gabung",
     "switchAccount": "Bukan akun yang benar? Keluar lalu masuk dengan email yang diundang.",
     "errors": {
       "invite_not_found": "Undangan tidak ditemukan, sudah dipakai, atau sudah dicabut.",
       "invite_expired": "Undangan sudah kedaluwarsa. Minta undangan baru.",
       "invite_email_mismatch": "Undangan ini untuk alamat email lain. Masuk dengan email yang diundang.",
-      "already_member": "Anda sudah menjadi anggota wedding ini.",
+      "already_member": "Kamu sudah menjadi anggota wedding ini.",
       "wedding_archived": "Wedding ini sudah diarsipkan.",
       "max_two_owners": "Wedding ini sudah punya dua owner.",
       "limit_exceeded": "Jumlah panitia sudah mencapai batas paket. Hubungi pengundang.",
@@ -305,7 +305,7 @@
       "remaining": "Sisa anggaran",
       "over": "Pembayaran melebihi total anggaran sebesar {amount}.",
       "unset": "Total anggaran belum diisi.",
-      "committed": "Terikat",
+      "committed": "Komitmen",
       "realized": "Sudah dibayar",
       "planOver": "Jumlah estimasi melebihi total anggaran sebesar {amount}.",
       "open": "Anggaran: buka anggaran"
@@ -364,7 +364,7 @@
   "checklist": {
     "title": "Checklist",
     "lead": "Tugas per tahap, dari sekarang sampai hari H.",
-    "noAccess": "Anda tidak punya akses ke checklist wedding ini.",
+    "noAccess": "Kamu nggak punya akses ke checklist wedding ini.",
     "empty": "Belum ada tugas.",
     "stages": {
       "m12": "12 bulan sebelum acara",
@@ -388,7 +388,7 @@
     "due": "Tenggat {date}",
     "overdue": "Terlambat",
     "assignee": "Penanggung jawab: {name}",
-    "mine": "Tugas Anda",
+    "mine": "Tugas kamu",
     "draft": "Draf, belum direviu",
     "draftNote": "Daftar berkas ini draf. Persyaratan bisa berbeda per daerah. Cek ke instansi terkait.",
     "fields": {
@@ -408,7 +408,7 @@
     "deleteConfirm": "Hapus tugas \"{title}\"?",
     "errors": {
       "invalidInput": "Periksa lagi judul, tahap, dan tenggat.",
-      "forbidden": "Anda tidak punya izin untuk mengubah tugas ini.",
+      "forbidden": "Kamu nggak punya izin buat mengubah tugas ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
     },
     "progress": "{done} dari {total} tugas selesai",
@@ -424,7 +424,7 @@
     "deleteConfirm": "Hapus lampiran \"{name}\"?",
     "errors": {
       "invalidInput": "Lampiran tidak bisa disimpan. Muat ulang halaman, lalu coba lagi.",
-      "forbidden": "Anda tidak punya izin untuk mengubah lampiran ini.",
+      "forbidden": "Kamu nggak punya izin buat mengubah lampiran ini.",
       "tooLarge": "Ukuran file lebih dari 10 MB.",
       "type": "Jenis file ini tidak didukung.",
       "empty": "File ini kosong.",
@@ -435,7 +435,7 @@
   "rundown": {
     "title": "Rundown",
     "lead": "Susunan acara hari H per sesi. Jam ditulis dalam {zone}.",
-    "noAccess": "Anda tidak punya akses ke rundown wedding ini.",
+    "noAccess": "Kamu nggak punya akses ke rundown wedding ini.",
     "noSession": "Tanpa sesi",
     "emptySession": "Belum ada acara di sesi ini.",
     "empty": "Belum ada acara.",
@@ -463,28 +463,28 @@
     "deleteConfirm": "Hapus acara \"{title}\"?",
     "errors": {
       "invalidInput": "Periksa lagi nama acara, jam, dan durasi.",
-      "forbidden": "Anda tidak punya izin untuk mengubah rundown.",
+      "forbidden": "Kamu nggak punya izin buat mengubah rundown.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
   "budget": {
     "title": "Anggaran",
     "lead": "Estimasi per kategori dibanding yang sudah dibayar dan dijadwalkan.",
-    "noAccess": "Anda tidak punya akses ke anggaran wedding ini.",
+    "noAccess": "Kamu nggak punya akses ke anggaran wedding ini.",
     "toPayments": "Jadwal pembayaran",
     "toBudget": "Kembali ke anggaran",
     "summary": {
       "total": "Total anggaran",
       "estimate": "Jumlah estimasi",
-      "committed": "Terikat",
+      "committed": "Komitmen",
       "committedHint": "Sudah dibayar dan dijadwalkan",
       "realized": "Sudah dibayar",
       "remaining": "Sisa anggaran",
       "unset": "belum diisi",
       "left": "Sisa",
-      "committedOf": "Terikat {committed} dari {total}",
-      "note": "Terikat adalah jumlah yang sudah Anda sepakati dengan vendor, termasuk yang belum dibayar.",
-      "barLabel": "Anggaran {total}, terikat {committed}, sisa {left}",
+      "committedOf": "Komitmen {committed} dari {total}",
+      "note": "Komitmen adalah jumlah yang sudah kamu sepakati dengan vendor, termasuk yang belum dibayar.",
+      "barLabel": "Anggaran {total}, komitmen {committed}, sisa {left}",
       "segmentTitle": "{name}: {amount}",
       "sectionTitle": "Kategori"
     },
@@ -499,8 +499,8 @@
     "row": {
       "estimate": "Estimasi",
       "realized": "Dibayar",
-      "committed": "Terikat",
-      "barLabel": "{name}: realisasi {realized} persen dan terikat {committed} persen dari estimasi"
+      "committed": "Komitmen",
+      "barLabel": "{name}: realisasi {realized} persen dan komitmen {committed} persen dari estimasi"
     },
     "perPax": "{price} per orang × {pax} orang",
     "emptyCategory": "Belum ada item di kategori ini.",
@@ -542,8 +542,8 @@
       "notes": "Catatan"
     },
     "errors": {
-      "invalidInput": "Periksa lagi isian Anda. Nominal ditulis tanpa koma, contoh 1.500.000.",
-      "forbidden": "Anda tidak punya izin untuk mengubah anggaran.",
+      "invalidInput": "Periksa lagi isian kamu. Nominal ditulis tanpa koma, contoh 1.500.000.",
+      "forbidden": "Kamu nggak punya izin buat mengubah anggaran.",
       "duplicate": "Nama kategori itu sudah ada.",
       "hasPayments": "Tidak bisa dihapus karena masih punya catatan pembayaran. Hapus pembayarannya dulu.",
       "generic": "Terjadi kesalahan. Coba lagi."
@@ -646,7 +646,7 @@
     "deleteConfirm": "Hapus pembayaran \"{label}\"?",
     "errors": {
       "invalidInput": "Periksa lagi nominal dan tanggal.",
-      "forbidden": "Anda tidak punya izin untuk mengubah pembayaran.",
+      "forbidden": "Kamu nggak punya izin buat mengubah pembayaran.",
       "generic": "Terjadi kesalahan. Coba lagi."
     },
     "edit": "Ubah",
@@ -665,8 +665,8 @@
     "save": "Simpan perubahan",
     "saved": "Pengaturan disimpan.",
     "errors": {
-      "invalidInput": "Periksa lagi isian Anda. Nama tampilan maksimal 120 karakter.",
-      "forbidden": "Anda tidak punya izin untuk mengubah pengaturan ini.",
+      "invalidInput": "Periksa lagi isian kamu. Nama tampilan maksimal 120 karakter.",
+      "forbidden": "Kamu nggak punya izin buat mengubah pengaturan ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
     },
     "archive": {
@@ -675,14 +675,14 @@
       "archiveButton": "Arsipkan wedding",
       "confirmArchive": "Arsipkan wedding ini? Seluruh modul akan menjadi baca-saja sampai diaktifkan lagi.",
       "archivedTitle": "Wedding diarsipkan",
-      "archivedBody": "Wedding ini sedang dalam mode baca-saja. Aktifkan kembali bila Anda perlu mengubah data.",
+      "archivedBody": "Wedding ini sedang dalam mode baca-saja. Aktifkan kembali bila kamu perlu mengubah data.",
       "unarchiveButton": "Batal arsipkan",
       "confirmUnarchive": "Aktifkan kembali wedding ini?",
       "error": "Status wedding belum bisa diubah. Coba lagi."
     },
     "export": {
       "title": "Ekspor data wedding (UU PDP)",
-      "body": "Unduh seluruh data rencana, anggaran, vendor, tamu, RSVP, dan kehadiran Anda dalam format JSON atau CSV tanpa token internal.",
+      "body": "Unduh seluruh data rencana, anggaran, vendor, tamu, RSVP, dan kehadiran kamu dalam format JSON atau CSV tanpa token internal.",
       "downloadJson": "Unduh JSON",
       "downloadCsv": "Unduh CSV"
     },
@@ -705,7 +705,7 @@
     },
     "notFound": {
       "title": "Halaman tidak ditemukan",
-      "body": "Halaman atau wedding yang Anda cari tidak ada, atau Anda tidak memiliki akses ke sana.",
+      "body": "Halaman atau wedding yang kamu cari tidak ada, atau kamu tidak memiliki akses ke sana.",
       "toApp": "Ke dasbor",
       "toHome": "Ke beranda"
     }
@@ -771,10 +771,10 @@
   "vendors": {
     "title": "Vendor",
     "lead": "Catat kandidat vendor, bandingkan penawaran paket, dan tautkan pilihan final ke anggaran.",
-    "noAccess": "Anda tidak punya izin melihat modul vendor pada wedding ini.",
+    "noAccess": "Kamu tidak punya izin melihat modul vendor pada wedding ini.",
     "compareLink": "Bandingkan penawaran",
     "backToList": "Kembali ke daftar vendor",
-    "empty": "Belum ada vendor tercatat. Tambahkan kandidat vendor pertama Anda.",
+    "empty": "Belum ada vendor tercatat. Tambahkan kandidat vendor pertama kamu.",
     "noCategories": "Tambahkan kategori anggaran terlebih dahulu sebelum mencatat vendor.",
     "count": "{count, plural, other {# vendor}}",
     "offersCount": "{count, plural, other {# penawaran}}",
@@ -833,7 +833,7 @@
     "budgetLink": {
       "title": "Pilih penawaran & tautkan ke anggaran",
       "lead": "Pilih paket final vendor ini, tautkan ke item anggaran, dan jadwalkan pembayaran jika diperlukan.",
-      "needBothPermissions": "Untuk menautkan penawaran ke anggaran dan membuat jadwal pembayaran, Anda perlu izin ubah pada modul Vendor dan Anggaran.",
+      "needBothPermissions": "Untuk menautkan penawaran ke anggaran dan membuat jadwal pembayaran, kamu perlu izin ubah pada modul Vendor dan Anggaran.",
       "noOffers": "Tambahkan minimal satu penawaran terlebih dahulu untuk ditautkan ke anggaran.",
       "offer": "Penawaran yang dipilih",
       "budgetItem": "Item anggaran tujuan",
@@ -879,8 +879,8 @@
       "inclusionsColumn": "Rincian"
     },
     "errors": {
-      "invalidInput": "Periksa kembali isian Anda. Pastikan format email, situs web (https://), harga, dan tanggal benar.",
-      "forbidden": "Anda tidak memiliki izin untuk mengubah data ini atau wedding sedang diarsipkan.",
+      "invalidInput": "Periksa kembali isian kamu. Pastikan format email, situs web (https://), harga, dan tanggal benar.",
+      "forbidden": "Kamu nggak punya izin buat mengubah data ini atau wedding sedang diarsipkan.",
       "notFound": "Vendor atau penawaran tidak ditemukan.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
@@ -888,7 +888,7 @@
   "guests": {
     "title": "Daftar tamu",
     "lead": "Kelola tamu undangan, kuota per pihak, sesi yang diundang, dan impor dari CSV atau Excel.",
-    "noAccess": "Anda tidak punya izin melihat modul tamu pada wedding ini.",
+    "noAccess": "Kamu tidak punya izin melihat modul tamu pada wedding ini.",
     "groupsLink": "Kelola grup",
     "importLink": "Impor CSV / Excel",
     "sessionsLink": "Sesi acara",
@@ -966,7 +966,7 @@
     },
     "import": {
       "title": "Impor tamu (CSV / Excel)",
-      "lead": "File CSV (.csv) atau Excel (.xlsx) dibaca langsung di browser Anda. File mentah tidak pernah diunggah ke server.",
+      "lead": "File CSV (.csv) atau Excel (.xlsx) dibaca langsung di browser kamu. File mentah tidak pernah diunggah ke server.",
       "selectFile": "Pilih file CSV atau Excel (.csv, .xlsx)",
       "parsing": "Membaca berkas di browser…",
       "parseError": "Berkas tidak dapat dibaca. Pastikan format .csv atau .xlsx valid.",
@@ -996,10 +996,10 @@
       "success": "{count} tamu berhasil diimpor."
     },
     "errors": {
-      "invalidInput": "Periksa kembali isian Anda.",
-      "forbidden": "Anda tidak memiliki izin mengubah data tamu atau wedding sedang diarsipkan.",
+      "invalidInput": "Periksa kembali isian kamu.",
+      "forbidden": "Kamu tidak memiliki izin mengubah data tamu atau wedding sedang diarsipkan.",
       "duplicate": "Nama tersebut sudah ada.",
-      "limitExceeded": "Jumlah tamu akan melampaui batas paket Anda. Seluruh batch dibatalkan secara utuh.",
+      "limitExceeded": "Jumlah tamu akan melampaui batas paket kamu. Seluruh batch dibatalkan secara utuh.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
@@ -1030,8 +1030,8 @@
     },
     "errors": {
       "invalidInput": "Periksa isian sesi. Pastikan waktu selesai tidak lebih awal dari mulai dan tautan Maps valid.",
-      "forbidden": "Anda tidak memiliki izin mengubah sesi acara atau wedding sedang diarsipkan.",
-      "limitExceeded": "Jumlah sesi acara sudah mencapai batas paket Anda.",
+      "forbidden": "Kamu tidak memiliki izin mengubah sesi acara atau wedding sedang diarsipkan.",
+      "limitExceeded": "Jumlah sesi acara sudah mencapai batas paket kamu.",
       "duplicate": "Sesi sudah ada.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
@@ -1039,17 +1039,17 @@
   "invitation": {
     "title": "Undangan digital",
     "lead": "Pilih template orisinal, atur blok konten, terbitkan tautan publik, dan bagikan ke tamu lewat WhatsApp.",
-    "noAccess": "Anda tidak punya izin melihat modul undangan pada wedding ini.",
+    "noAccess": "Kamu tidak punya izin melihat modul undangan pada wedding ini.",
     "previewLink": "Pratinjau undangan",
     "preview": {
-      "trialNotice": "Anda sedang mencoba template {template} dengan nama, foto, dan acara Anda. Pilihan ini belum disimpan.",
+      "trialNotice": "Kamu sedang mencoba template {template} dengan nama, foto, dan acara kamu. Pilihan ini belum disimpan.",
       "upgrade": "Buka dengan paket berbayar",
       "useInEditor": "Pilih template ini di editor",
       "backToSaved": "Kembali ke template tersimpan"
     },
     "sendLink": "Kirim via WhatsApp",
     "backToEditor": "Kembali ke pengaturan undangan",
-    "publishedNotice": "Undangan Anda sudah tayang di:",
+    "publishedNotice": "Undangan kamu sudah tayang di:",
     "statuses": {
       "draft": "Draf (belum publik)",
       "published": "Terbit (publik)"
@@ -1101,7 +1101,7 @@
       "partnerB": "Nama lengkap mempelai kedua",
       "partnerBParents": "Nama orang tua mempelai kedua",
       "quote": "Kutipan / doa pembuka",
-      "storyBody": "Cerita singkat perjalanan Anda berdua",
+      "storyBody": "Cerita singkat perjalanan kamu berdua",
       "galleryUrlsHint": "Masukkan 1 URL gambar (https://...) per baris, maksimal 12 foto.",
       "envelopeNote": "Hanya menampilkan nomor rekening atau gambar QRIS untuk disalin tamu. Platform tidak menyimpan atau menyalurkan dana.",
       "bankName": "Nama bank / e-wallet",
@@ -1113,7 +1113,7 @@
       "saved": "Pengaturan undangan tersimpan dan halaman publik diperbarui.",
       "premium": "Premium",
       "premiumLocked": "Premium (butuh paket berbayar)",
-      "tryTemplate": "Coba lihat {name} dengan data Anda",
+      "tryTemplate": "Coba lihat {name} dengan data kamu",
       "orderTitle": "Urutan blok",
       "orderHint": "Gunakan tombol panah untuk memindahkan blok. Blok yang tidak dicentang tidak tampil ke tamu.",
       "moveUp": "Pindahkan {name} ke atas",
@@ -1131,10 +1131,10 @@
     "send": {
       "title": "Kirim undangan via WhatsApp",
       "lead": "Setiap tamu mendapatkan tautan personal (?to=...) agar dapat mengisi RSVP dan menerima QR check-in.",
-      "noAccess": "Anda memerlukan izin melihat modul Undangan dan Tamu untuk halaman ini.",
+      "noAccess": "Kamu memerlukan izin melihat modul Undangan dan Tamu untuk halaman ini.",
       "sentDisclaimer": "Catatan: status \"Dikirim\" berarti tombol WhatsApp telah diklik. Sistem tidak dapat memastikan pesan benar-benar terkirim di aplikasi WhatsApp.",
       "notPublished": "Terbitkan undangan terlebih dahulu di halaman pengaturan undangan sebelum membagikan tautan.",
-      "emptyGuests": "Belum ada tamu di daftar tamu Anda.",
+      "emptyGuests": "Belum ada tamu di daftar tamu kamu.",
       "noPhone": "Tanpa nomor HP",
       "copyLink": "Salin tautan",
       "copied": "Tersalin",
@@ -1155,7 +1155,7 @@
     },
     "errors": {
       "invalidInput": "Periksa kembali slug (3–40 karakter, bukan kata terlarang), URL, atau isian bagian.",
-      "forbidden": "Anda tidak memiliki izin mengubah undangan atau wedding sedang diarsipkan.",
+      "forbidden": "Kamu tidak memiliki izin mengubah undangan atau wedding sedang diarsipkan.",
       "slugTaken": "Slug URL ini sudah digunakan wedding lain. Pilih slug berbeda.",
       "generic": "Terjadi kesalahan. Coba lagi.",
       "premiumRequired": "Template ini khusus paket berbayar. Pilih template lain atau tingkatkan paket.",
@@ -1243,7 +1243,7 @@
   "eventDay": {
     "title": "Check-in Hari H",
     "lead": "Pantau kehadiran tamu secara langsung (realtime) dan kelola akses perangkat kru penerima tamu.",
-    "noAccess": "Anda tidak punya izin melihat modul Hari H pada wedding ini.",
+    "noAccess": "Kamu tidak punya izin melihat modul Hari H pada wedding ini.",
     "crewLink": "Kelola link & PIN crew",
     "backToDashboard": "Kembali ke dasbor Hari H",
     "realtimeConnected": "Realtime tersambung",
@@ -1282,8 +1282,8 @@
       "revokeDevice": "Cabut perangkat"
     },
     "errors": {
-      "invalidInput": "Periksa kembali isian Anda.",
-      "forbidden": "Anda tidak memiliki izin untuk aksi ini atau wedding sedang diarsipkan.",
+      "invalidInput": "Periksa kembali isian kamu.",
+      "forbidden": "Kamu nggak punya izin buat aksi ini atau wedding sedang diarsipkan.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
@@ -1353,13 +1353,13 @@
   "billing": {
     "title": "Paket & tagihan",
     "back": "← Pengaturan wedding",
-    "lead": "Kelola paket wedding dan pembelian add-on. Pembayaran diproses oleh payment gateway; Kami tidak menyimpan data kartu atau rekening Anda.",
+    "lead": "Kelola paket wedding dan pembelian add-on. Pembayaran diproses oleh payment gateway; Kami tidak menyimpan data kartu atau rekening kamu.",
     "current": "Paket saat ini",
     "planFree": "Gratis",
     "planPaid": "Berbayar / Beta (fitur lengkap)",
     "upgradeBody": "Buka check-in Hari-H, keuangan lanjutan, template premium, undangan tanpa watermark, dan album bersama. Sekali bayar {price} per wedding.",
     "upgradeButton": "Upgrade {price}",
-    "notAvailable": "Pembelian paket belum dibuka. Silakan kembali lagi nanti.",
+    "notAvailable": "Pembelian paket belum dibuka. Balik lagi nanti ya.",
     "addons": "Add-on",
     "buy": "Beli {price}",
     "history": "Riwayat tagihan",
@@ -1378,7 +1378,7 @@
     "errors": {
       "invalidInput": "Pilihan tidak valid.",
       "forbidden": "Hanya owner yang dapat membeli.",
-      "notAvailable": "Item ini tidak tersedia untuk wedding Anda.",
+      "notAvailable": "Item ini tidak tersedia untuk wedding kamu.",
       "tooManyPending": "Terlalu banyak tagihan menunggu pembayaran. Selesaikan atau tunggu satu jam.",
       "gateway": "Layanan pembayaran sedang bermasalah. Coba lagi sebentar lagi.",
       "generic": "Terjadi kesalahan. Coba lagi."
@@ -1430,11 +1430,11 @@
     "apply": "Terapkan ke undangan",
     "applied": "Tema undangan diperbarui.",
     "pickHint": "Klik warna untuk memilih; kosong berarti semua warna papan.",
-    "viewOnly": "Anda hanya dapat melihat moodboard.",
-    "noAccess": "Anda tidak memiliki izin melihat moodboard.",
+    "viewOnly": "Kamu hanya dapat melihat moodboard.",
+    "noAccess": "Kamu tidak memiliki izin melihat moodboard.",
     "errors": {
-      "invalidInput": "Periksa lagi isian atau file Anda (batas 60 gambar per wedding).",
-      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "invalidInput": "Periksa lagi isian atau file kamu (batas 60 gambar per wedding).",
+      "forbidden": "Kamu nggak punya izin buat tindakan ini.",
       "needsInvitationEdit": "Menerapkan tema juga butuh izin edit Undangan.",
       "noInvitation": "Buat undangan lebih dulu sebelum menerapkan tema.",
       "generic": "Terjadi kesalahan. Coba lagi.",
@@ -1461,15 +1461,15 @@
     },
     "budgetLink": "Tautan anggaran",
     "noBudgetLink": "Tanpa tautan anggaran",
-    "linkedHidden": "Tertaut ke anggaran yang tidak Anda lihat",
+    "linkedHidden": "Tertaut ke anggaran yang tidak kamu lihat",
     "photo": "Unggah foto",
     "delete": "Hapus",
     "confirmDelete": "Hapus item ini?",
-    "viewOnly": "Anda hanya dapat melihat seserahan.",
-    "noAccess": "Anda tidak memiliki izin melihat seserahan.",
+    "viewOnly": "Kamu hanya dapat melihat seserahan.",
+    "noAccess": "Kamu tidak memiliki izin melihat seserahan.",
     "errors": {
-      "invalidInput": "Periksa lagi isian Anda (batas 200 item seserahan dan 300 orang seragam).",
-      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "invalidInput": "Periksa lagi isian kamu (batas 200 item seserahan dan 300 orang seragam).",
+      "forbidden": "Kamu nggak punya izin buat tindakan ini.",
       "needsBudgetEdit": "Menautkan ke anggaran juga butuh izin edit Anggaran.",
       "limitReached": "Batas jumlah data tercapai.",
       "generic": "Terjadi kesalahan. Coba lagi.",
@@ -1496,11 +1496,11 @@
     },
     "delete": "Hapus",
     "confirmDelete": "Hapus orang ini?",
-    "viewOnly": "Anda hanya dapat melihat seragam.",
-    "noAccess": "Anda tidak memiliki izin melihat seragam.",
+    "viewOnly": "Kamu hanya dapat melihat seragam.",
+    "noAccess": "Kamu tidak memiliki izin melihat seragam.",
     "errors": {
-      "invalidInput": "Periksa lagi isian Anda (batas 200 item seserahan dan 300 orang seragam).",
-      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "invalidInput": "Periksa lagi isian kamu (batas 200 item seserahan dan 300 orang seragam).",
+      "forbidden": "Kamu nggak punya izin buat tindakan ini.",
       "needsBudgetEdit": "Menautkan ke anggaran juga butuh izin edit Anggaran.",
       "limitReached": "Batas jumlah data tercapai.",
       "generic": "Terjadi kesalahan. Coba lagi.",
@@ -1511,7 +1511,7 @@
   },
   "album": {
     "title": "Album tamu",
-    "lead": "Tamu mengunggah foto lewat tautan album. Foto baru tampil publik hanya setelah Anda setujui.",
+    "lead": "Tamu mengunggah foto lewat tautan album. Foto baru tampil publik hanya setelah kamu setujui.",
     "notEnabled": "Paket wedding ini belum mencakup album tamu.",
     "shareLink": "Tautan album untuk tamu",
     "needsPublished": "Terbitkan undangan agar tamu dapat membuka album.",
@@ -1525,15 +1525,15 @@
     "reject": "Tolak",
     "delete": "Hapus",
     "confirmDelete": "Hapus foto ini permanen?",
-    "noAccess": "Anda tidak memiliki izin melihat album.",
+    "noAccess": "Kamu tidak memiliki izin melihat album.",
     "statuses": {
       "pending": "Menunggu",
       "approved": "Disetujui",
       "rejected": "Ditolak"
     },
     "errors": {
-      "invalidInput": "Periksa lagi isian Anda.",
-      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "invalidInput": "Periksa lagi isian kamu.",
+      "forbidden": "Kamu nggak punya izin buat tindakan ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
@@ -1544,7 +1544,7 @@
     "noGuest": "Tanpa tamu terdaftar",
     "recipient": "Penerima",
     "message": "Pesan",
-    "template": "Terima kasih sudah hadir dan mendoakan kami. Kehadiran Anda sangat berarti.",
+    "template": "Terima kasih sudah hadir dan mendoakan kami. Kehadiran kamu sangat berarti.",
     "add": "Simpan ucapan",
     "empty": "Belum ada ucapan.",
     "sent": "Terkirim",
@@ -1554,11 +1554,11 @@
     "markSent": "Tandai terkirim",
     "delete": "Hapus",
     "confirmDelete": "Hapus ucapan ini?",
-    "viewOnly": "Anda hanya dapat melihat ucapan.",
-    "noAccess": "Anda tidak memiliki izin melihat modul ini.",
+    "viewOnly": "Kamu hanya dapat melihat ucapan.",
+    "noAccess": "Kamu tidak memiliki izin melihat modul ini.",
     "errors": {
-      "invalidInput": "Periksa lagi isian Anda.",
-      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "invalidInput": "Periksa lagi isian kamu.",
+      "forbidden": "Kamu nggak punya izin buat tindakan ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },
@@ -1567,11 +1567,11 @@
     "panelClose": "Tutup panel asisten",
     "panelLoading": "Memuat percakapan...",
     "title": "Asisten AI",
-    "lead": "Tanyakan rencana pernikahan Anda. Asisten hanya mengusulkan perubahan; tidak ada yang berubah sebelum Anda menyetujui.",
+    "lead": "Tanyakan rencana pernikahan kamu. Asisten hanya mengusulkan perubahan; tidak ada yang berubah sebelum kamu menyetujui.",
     "notIncluded": "Paket wedding ini belum mencakup asisten AI.",
-    "noAccess": "Anda tidak memiliki izin melihat modul ini.",
+    "noAccess": "Kamu tidak memiliki izin melihat modul ini.",
     "empty": "Belum ada percakapan. Coba tanyakan apa yang perlu disiapkan bulan ini.",
-    "ask": "Pertanyaan Anda",
+    "ask": "Pertanyaan kamu",
     "placeholder": "Contoh: tambah checklist Survei katering",
     "send": "Kirim",
     "thinking": "Berpikir…",
@@ -1591,8 +1591,8 @@
     },
     "disclaimer": "Jawaban AI bisa keliru; periksa sebelum bertindak. Nama tamu tidak dikirim ke AI.",
     "errors": {
-      "invalidInput": "Periksa lagi isian Anda.",
-      "forbidden": "Anda tidak punya izin untuk tindakan ini.",
+      "invalidInput": "Periksa lagi isian kamu.",
+      "forbidden": "Kamu nggak punya izin buat tindakan ini.",
       "notPending": "Usulan ini sudah diputuskan.",
       "generic": "Terjadi kesalahan. Coba lagi.",
       "ai_not_included": "Paket wedding ini belum mencakup asisten AI.",

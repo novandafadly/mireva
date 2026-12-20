@@ -35,7 +35,7 @@ export default async function AdvancedFinancePage({
   if (!context) notFound();
 
   if (!canView(context, "budget")) {
-    return <p className="text-muted-foreground">Anda tidak memiliki izin melihat anggaran.</p>;
+    return <p className="text-muted-foreground">Kamu nggak punya izin buat melihat anggaran.</p>;
   }
 
   const data = await getAdvancedFinanceData(weddingId);

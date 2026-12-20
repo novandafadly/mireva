@@ -325,10 +325,10 @@ Rumus (diuji unit):
 
 - Estimasi kategori = jumlah estimasi item. Item `per_pax` = `unit_price × pax`.
 - Realisasi = jumlah `payments` berstatus `paid`.
-- Terikat = jumlah `payments` berstatus `scheduled` + `paid`.
+- Komitmen (dulu bernama "Terikat") = jumlah `payments` berstatus `scheduled` + `paid`.
 - Persentase terpakai = realisasi ÷ estimasi, dibulatkan ke bawah. Estimasi nol ditangani eksplisit.
-- Over budget bila terikat > estimasi (per item, kategori, dan total terhadap `total_budget`).
-- Sisa anggaran = `total_budget` − terikat. Tidak ditampilkan bila total belum diisi atau sudah terlampaui.
+- Over budget bila komitmen > estimasi (per item, kategori, dan total terhadap `total_budget`).
+- Sisa anggaran = `total_budget` − komitmen. Tidak ditampilkan bila total belum diisi atau sudah terlampaui.
 - Batas atas isian: nominal 1 triliun, harga per orang 100 juta, jumlah orang 20.000 (lihat D-030).
 
 #### Tamu

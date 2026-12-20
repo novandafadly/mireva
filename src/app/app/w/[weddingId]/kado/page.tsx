@@ -21,7 +21,9 @@ export default async function OwnerRegistryPage({ params }: PageProps<"/app/w/[w
   if (!context) notFound();
 
   if (!canView(context, "registry")) {
-    return <p className="text-muted-foreground">Anda tidak memiliki izin melihat Wishlist Kado.</p>;
+    return (
+      <p className="text-muted-foreground">Kamu nggak punya izin buat melihat Wishlist Kado.</p>
+    );
   }
 
   const data = await getOwnerRegistryData(weddingId);
