@@ -11,7 +11,7 @@
   },
   "home": {
     "title": "{brand}",
-    "headline": "Rencana pernikahan, rapi sampai Hari H",
+    "headline": "Rencana pernikahan, rapi sampai <mark>Hari H</mark>",
     "lead": "Checklist, anggaran, dan rundown dalam satu tempat, dikerjakan bersama.",
     "signIn": "Masuk",
     "signUp": "Daftar",
@@ -47,7 +47,59 @@
     "closing": "Mulai dari tanggal pernikahan kamu",
     "legalNav": "Informasi hukum",
     "privacy": "Kebijakan Privasi",
-    "terms": "Syarat & Ketentuan"
+    "terms": "Syarat & Ketentuan",
+    "modules": [
+      "Checklist",
+      "Anggaran",
+      "Rundown",
+      "Tamu dan RSVP",
+      "Undangan digital",
+      "Moodboard",
+      "Seserahan",
+      "Album tamu",
+      "Daftar kado",
+      "Hari H"
+    ],
+    "modulesLabel": "Yang ada di dalamnya",
+    "features": {
+      "title": "Dari uang muka sampai ucapan terima kasih",
+      "sampleNote": "Contoh isi, bukan data pengguna",
+      "budget": {
+        "title": "Anggaran yang kelihatan",
+        "body": "Pilih kategori dan ikonnya, lalu pantau bayar dan sisa tiap vendor.",
+        "rows": {
+          "a": "Venue",
+          "b": "Konsumsi",
+          "c": "Busana"
+        }
+      },
+      "checklist": {
+        "title": "Checklist per tahap",
+        "body": "Tugas tersusun dari setahun sebelumnya sampai Hari H.",
+        "items": {
+          "a": "Tentukan tanggal",
+          "b": "Survei venue",
+          "c": "Pilih katering"
+        }
+      },
+      "rundown": {
+        "title": "Rundown Hari H",
+        "body": "Jadwal rinci untuk keluarga dan panitia.",
+        "items": {
+          "a": "Akad nikah",
+          "b": "Resepsi",
+          "c": "Foto keluarga"
+        }
+      },
+      "guests": {
+        "title": "Tamu dan RSVP",
+        "body": "Undangan digital, konfirmasi hadir, sampai check-in QR."
+      },
+      "album": {
+        "title": "Moodboard dan album",
+        "body": "Kumpulkan inspirasi, lalu terima foto dari para tamu."
+      }
+    }
   },
   "auth": {
     "signIn": {

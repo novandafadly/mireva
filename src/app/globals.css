@@ -146,3 +146,163 @@
     @apply font-sans;
   }
 }
+
+/* === Halaman depan === */
+/* Semua warna lewat token :root. Animasi hanya transform dan opacity, dan hanya bila gerak tidak dikurangi. */
+.lp-mark {
+  position: relative;
+  z-index: 0;
+  white-space: nowrap;
+}
+.lp-mark::after {
+  content: "";
+  position: absolute;
+  inset: 56% -0.06em 0.06em;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--btn-soft);
+  transform-origin: left center;
+}
+.lp-glow {
+  background: radial-gradient(closest-side, var(--btn-soft), transparent);
+  opacity: 0.55;
+}
+.lp-marquee {
+  overflow: hidden;
+}
+.lp-marquee-track {
+  display: flex;
+  max-width: 100%;
+}
+.lp-marquee-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+}
+.lp-marquee-copy {
+  display: none;
+}
+.lp-bar {
+  transform-origin: left center;
+}
+.lp-tile {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.25s ease;
+}
+.lp-tile:hover {
+  transform: translateY(-4px);
+}
+.lp-tile:focus-within {
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lp-rise {
+    animation: lp-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  .lp-float {
+    animation: lp-float 7s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+  }
+  .lp-mark::after {
+    animation: lp-draw 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+  }
+  .lp-pop {
+    animation: lp-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  .lp-marquee {
+    mask-image: linear-gradient(90deg, transparent, var(--ink) 8%, var(--ink) 92%, transparent);
+  }
+  .lp-marquee-track {
+    width: max-content;
+    max-width: none;
+    animation: lp-marquee 48s linear infinite;
+  }
+  .lp-marquee:hover .lp-marquee-track {
+    animation-play-state: paused;
+  }
+  .lp-marquee-list {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .lp-marquee-copy {
+    display: flex;
+  }
+  @supports (animation-timeline: view()) {
+    .lp-reveal {
+      animation: lp-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    .lp-bar {
+      animation: lp-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-lift {
+  from {
+    transform: translateY(36px) scale(0.97);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lp-float {
+  from {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  to {
+    transform: translateY(-12px) rotate(calc(var(--r, 0deg) + 3deg));
+  }
+}
+@keyframes lp-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lp-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lp-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes lp-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

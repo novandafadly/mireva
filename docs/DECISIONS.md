@@ -238,3 +238,13 @@ Format: konteks, keputusan, konsekuensi.
 
 **Konsekuensi.** Teks baru di luar daftar pengecualian wajib memakai "kamu". Kalimat yang sudah memakai "kamu" tetap perlu ditinjau satu per satu bila nadanya masih kaku.
 
+
+## D-039 Halaman depan baru: panggung hero, pita modul, bento fitur
+
+**Konteks.** Halaman depan (`/`) masih berupa hero dua kolom, tiga langkah, dan penutup. Sejak D-037 hanya token yang berganti, jadi halaman pertama yang dilihat calon pengguna terasa lebih polos dari dasbor di dalamnya.
+
+**Keputusan.** Halaman depan diganti dengan kartu contoh dasbor yang miring dan stiker melayang di hero, judul dengan garis penanda pada "Hari H", pita modul yang berjalan, bento lima petak fitur dengan isi contoh, tiga langkah bernomor stiker, dan penutup berpanel gelap. Semua warna lewat token D-037. Animasi hanya `transform` dan `opacity`, hanya aktif saat `prefers-reduced-motion: no-preference`, dan konten tetap terlihat tanpa skrip. Gerak yang dipicu gulir memakai `animation-timeline: view()` sebagai peningkatan bertahap dan tanpa opacity. Isi petak adalah contoh tetap yang diberi catatan, bukan angka pengguna, testimoni, atau logo.
+
+**Alternatif yang ditolak.** Pustaka animasi JavaScript (menambah berat halaman yang diukur Lighthouse) dan hitung naik angka di hero (komponen kartu dipakai bersama dasbor).
+
+**Konsekuensi.** `tests/unit/landing.test.ts` menjaga batas kata, aturan animasi, dan tanpa warna literal. Playwright berjalan dengan gerak dikurangi supaya pembacaan kontras oleh axe tidak terjadi di tengah animasi.
