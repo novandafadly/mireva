@@ -247,4 +247,4 @@ Format: konteks, keputusan, konsekuensi.
 
 **Alternatif yang ditolak.** Pustaka animasi JavaScript (menambah berat halaman yang diukur Lighthouse) dan hitung naik angka di hero (komponen kartu dipakai bersama dasbor).
 
-**Konsekuensi.** `tests/unit/landing.test.ts` menjaga batas kata, aturan animasi, dan tanpa warna literal. Playwright berjalan dengan gerak dikurangi supaya pembacaan kontras oleh axe tidak terjadi di tengah animasi.
+**Konsekuensi.** `tests/unit/landing.test.ts` menjaga batas kata, aturan animasi, dan tanpa warna literal. Pemeriksaan axe di `tests/e2e/smoke.spec.ts` berjalan dengan gerak dikurangi supaya pembacaan kontras tidak terjadi di tengah animasi. Pengaturan itu tidak berlaku global karena tes cover undangan butuh animasi normal.

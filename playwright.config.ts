@@ -20,8 +20,5 @@ export default defineConfig({
     browserName: "chromium",
     headless: true,
     launchOptions: executablePath ? { executablePath } : undefined,
-    // Animasi halaman depan memudar lewat opacity. Axe membaca warna di tengah animasi,
-    // jadi tes berjalan dengan gerak dikurangi supaya hasilnya stabil.
-    contextOptions: { reducedMotion: "reduce" },
   },
 });
