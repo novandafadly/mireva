@@ -98,7 +98,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
     <section id="simulasi" aria-labelledby="simulasi-judul" className="py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-10">
         <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-12 md:gap-12">
-          <div className="md:col-span-5">
+          <div className="lp-reveal-left md:col-span-5">
             <div className="font-mono text-xs" style={{ color: "var(--lp-accent-ink)" }}>
               {copy.eyebrow}
             </div>
@@ -185,7 +185,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
             </p>
           </div>
 
-          <div className="md:col-span-7">
+          <div className="lp-reveal-right md:col-span-7">
             <div className="lp-panel overflow-hidden">
               <div
                 className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 md:px-7"

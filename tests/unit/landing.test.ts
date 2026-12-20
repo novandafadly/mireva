@@ -142,6 +142,7 @@ describe("berkas halaman depan (D-040)", () => {
     "src/features/landing/workspace-preview.tsx",
     "src/features/landing/connected-simulator.tsx",
     "src/features/landing/faq-list.tsx",
+    "src/features/landing/scroll-motion.tsx",
   ];
   const sources = Object.fromEntries(chromeFiles.map((f) => [f, readFileSync(f, "utf8")]));
 
@@ -153,12 +154,16 @@ describe("berkas halaman depan (D-040)", () => {
     }
   });
 
-  it("hanya satu h1, akar overflow-x-clip, dan memakai Instrument Serif + preload hero", () => {
+  it("hanya satu h1, akar overflow-x-clip, dan memakai Instrument Serif + preload hero + parallax", () => {
     const page = sources["src/app/page.tsx"];
     expect(page.match(/<h1\b/g)).toHaveLength(1);
     expect(page).toMatch(/overflow-x-clip/);
     expect(page).toMatch(/Instrument_Serif/);
     expect(page).toMatch(/preload=\{true\}/);
+    expect(page).toMatch(/\bunoptimized\b/);
+    expect(page).toMatch(/lp-hero-parallax/);
+    expect(page).toMatch(/lp-scroll-progress/);
+    expect(page).toMatch(/<ScrollMotion\s*\/>/);
   });
 
   it("memuat tautan konversi ke /daftar, transparansi /harga, dan halaman legal", () => {
