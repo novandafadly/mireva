@@ -14,6 +14,9 @@ test.describe("Alur 1: Landing, Legal UU PDP, Onboarding & Header Keamanan", () 
     page,
     request,
   }) => {
+    // Halaman depan memudar lewat opacity. Axe membaca warna di tengah animasi, jadi
+    // pemeriksaan ini berjalan dengan gerak dikurangi supaya hasilnya stabil.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const homeRes = await page.goto("/");
     expect(homeRes?.status()).toBe(200);
 
