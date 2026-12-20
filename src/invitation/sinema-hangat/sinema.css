@@ -5,6 +5,7 @@
  */
 
 .sh-root {
+  --sh-alert: color-mix(in srgb, #e86b6b 75%, var(--sh-ink));
   background: var(--sh-bg);
   color: var(--sh-ink);
   font-family: var(--font-sh-body), "Plus Jakarta Sans", system-ui, sans-serif;
@@ -250,18 +251,12 @@
   text-align: center;
 }
 
-.sh-hero-monogram {
-  align-items: center;
-  border: 1px solid color-mix(in srgb, var(--sh-accent) 45%, transparent);
-  border-radius: 999px;
-  color: var(--sh-accent);
-  display: inline-flex;
-  font-size: 2rem;
-  font-style: italic;
-  height: 5.5rem;
-  justify-content: center;
-  margin: 0 auto 1.25rem;
-  width: 5.5rem;
+.sh-hero-rule {
+  background: color-mix(in srgb, var(--sh-accent) 60%, transparent);
+  display: block;
+  height: 1px;
+  margin: 0 auto 1.35rem;
+  width: 3.5rem;
 }
 
 .sh-hero-inner {
@@ -412,26 +407,12 @@
   width: 100%;
 }
 
-.sh-portrait-empty {
-  align-items: center;
-  aspect-ratio: 3 / 4;
-  background: var(--sh-soft);
-  border: 1px solid var(--sh-line);
-  border-radius: 1rem;
-  color: var(--sh-accent);
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  justify-content: center;
-  margin-bottom: 1rem;
-  max-width: 11.5rem;
-  width: 100%;
-}
-
-.sh-portrait-initial {
-  font-size: 3.1rem;
-  font-style: italic;
-  line-height: 1;
+.sh-person-rule {
+  background: color-mix(in srgb, var(--sh-accent) 55%, transparent);
+  display: block;
+  height: 1px;
+  margin: 0.4rem auto 0.9rem;
+  width: 2.5rem;
 }
 
 .sh-person-name {
@@ -481,7 +462,7 @@
   flex: 1;
   font-size: 0.78rem;
   font-weight: 600;
-  min-height: 2.6rem;
+  min-height: 2.75rem;
   padding: 0.45rem 0.75rem;
 }
 
@@ -638,14 +619,14 @@
 }
 
 .sh-rsvp [role="alert"] {
-  color: #f5a3a3;
+  color: var(--sh-alert);
 }
 
 .sh-rsvp img[src^="data:image/png"] {
   border-radius: 0.9rem;
 }
 
-.sh-rsvp div[class*="rounded-xl border"] {
+.sh-rsvp [data-rsvp-qr] {
   border-style: dashed;
 }
 

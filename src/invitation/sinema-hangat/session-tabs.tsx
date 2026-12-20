@@ -14,6 +14,7 @@ export type SessionCardItem = {
 };
 
 export type SessionTabsLabels = {
+  tablistLabel: string;
   openMaps: string;
   copyAddress: string;
   addressCopied: string;
@@ -44,10 +45,18 @@ export function SinemaSessionTabs({
     setCopyState({ id: session.id, ok });
   }
 
+  function moveTab(nextIndex: number) {
+    const wrapped = (nextIndex + sessions.length) % sessions.length;
+    setActiveIndex(wrapped);
+    setCopyState(null);
+    const target = sessions[wrapped];
+    if (target) document.getElementById(`sh-tab-${target.id}`)?.focus();
+  }
+
   return (
     <div className="sh-session-wrap">
       {sessions.length > 1 ? (
-        <div className="sh-tabbar" role="tablist" aria-label="Pilih sesi acara">
+        <div className="sh-tabbar" role="tablist" aria-label={labels.tablistLabel}>
           {sessions.map((session, idx) => (
             <button
               key={session.id}
@@ -56,10 +65,20 @@ export function SinemaSessionTabs({
               id={`sh-tab-${session.id}`}
               aria-selected={idx === safeIndex}
               aria-controls={`sh-panel-${session.id}`}
+              tabIndex={idx === safeIndex ? 0 : -1}
               className="sh-tab"
               onClick={() => {
                 setActiveIndex(idx);
                 setCopyState(null);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight") {
+                  event.preventDefault();
+                  moveTab(idx + 1);
+                } else if (event.key === "ArrowLeft") {
+                  event.preventDefault();
+                  moveTab(idx - 1);
+                }
               }}
             >
               {session.name}

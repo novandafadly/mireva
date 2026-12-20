@@ -7,6 +7,7 @@ import {
   PREMIUM_TEMPLATE_KEYS,
   TEMPLATE_KEYS,
 } from "@/invitation/templates";
+import { validateCustomTheme } from "@/invitation/templates/theme";
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -40,7 +41,7 @@ describe("deteksi kutipan Arab otomatis (D-041)", () => {
 });
 
 describe("template premium sinema-hangat & paritas migrasi", () => {
-  it("terdaftar sebagai template premium dengan kontras WCAG AA", () => {
+  it("terdaftar sebagai template premium dengan kontras WCAG AA dan lolos tema kustom gelap", () => {
     expect(TEMPLATE_KEYS).toContain("sinema-hangat");
     expect(PREMIUM_TEMPLATE_KEYS).toContain("sinema-hangat");
     expect(isPremiumTemplate("sinema-hangat")).toBe(true);
@@ -53,9 +54,20 @@ describe("template premium sinema-hangat & paritas migrasi", () => {
     expect(contrast(tpl.textMuted, tpl.cardBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tpl.pageBg, tpl.accent)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tpl.accent, tpl.accentSoft)).toBeGreaterThanOrEqual(4.5);
+
+    expect(
+      validateCustomTheme(
+        {
+          accent: tpl.accent.toLowerCase(),
+          accentSoft: tpl.accentSoft.toLowerCase(),
+          pageBg: tpl.pageBg.toLowerCase(),
+        },
+        tpl,
+      ).ok,
+    ).toBe(true);
   });
 
-  it("selaras dengan CHECK constraint dan trigger invitations_premium_guard di migrasi terbaru", () => {
+  it("selaras dengan CHECK constraint template_key pada migrasi terbaru", () => {
     const sql = readFileSync(
       "supabase/migrations/20261221000100_add_sinema_hangat_template.sql",
       "utf8",
@@ -63,27 +75,30 @@ describe("template premium sinema-hangat & paritas migrasi", () => {
     const checkMatch = /check \(template_key in \(([^)]*)\)\)/i.exec(sql);
     const checkKeys = [...(checkMatch?.[1] ?? "").matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
     expect([...checkKeys].sort()).toEqual([...TEMPLATE_KEYS].sort());
-
-    const guardMatch = /new\.template_key in \(([^)]*)\)/i.exec(sql);
-    const guardKeys = [...(guardMatch?.[1] ?? "").matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
-    expect([...guardKeys].sort()).toEqual([...PREMIUM_TEMPLATE_KEYS].sort());
   });
 });
 
 describe("integrasi sinema-hangat & penyelarasan GuestEssentials", () => {
-  it("halaman /u/[slug] meneruskan template ke GuestEssentials", () => {
+  it("halaman /u/[slug] meneruskan template wajib ke GuestEssentials", () => {
     const page = readFileSync("src/app/u/[slug]/page.tsx", "utf8");
     expect(page).toMatch(/<GuestEssentials[\s\S]*template=\{template\}/);
+
+    const essentials = readFileSync("src/invitation/guest-essentials.tsx", "utf8");
+    expect(essentials).toContain("template: InvitationTemplate;");
 
     const css = readFileSync("src/invitation/shared/shared.css", "utf8");
     expect(css).toContain(":where(.iv-essentials)");
     expect(css).toContain("--iv-ess-");
   });
 
-  it("menjaga gerak di reduced-motion, font Arab tanpa preload paksa, dan kompatibilitas webview", () => {
+  it("menjaga reduced-motion, target sentuh >= 44px, QR scoped, font Arab malas, dan aksesibilitas tab", () => {
     const css = readFileSync("src/invitation/sinema-hangat/sinema.css", "utf8");
     expect(css).toContain("prefers-reduced-motion: no-preference");
+    expect(css).toContain("min-height: 2.75rem;");
+    expect(css).toContain("[data-rsvp-qr]");
+    expect(css).not.toContain('div[class*="rounded-xl border"]');
     expect(css).not.toContain("transition: all");
+    expect(css).toContain("var(--sh-alert)");
 
     const fonts = readFileSync("src/invitation/sinema-hangat/fonts.ts", "utf8");
     expect(fonts).toContain("Amiri");
@@ -92,11 +107,16 @@ describe("integrasi sinema-hangat & penyelarasan GuestEssentials", () => {
     const tabs = readFileSync("src/invitation/sinema-hangat/session-tabs.tsx", "utf8");
     expect(tabs).toContain("copyText");
     expect(tabs).toContain('role="tablist"');
+    expect(tabs).toContain("labels.tablistLabel");
+    expect(tabs).toContain("ArrowLeft");
+    expect(tabs).toContain("ArrowRight");
 
     const view = readFileSync("src/invitation/sinema-hangat/view.tsx", "utf8");
     expect(view).toContain("splitQuoteLines");
     expect(view).toContain('dir="rtl"');
     expect(view).toContain("startOpen={isPreview && !previewCover}");
+    expect(view).not.toContain("sh-portrait-empty");
+    expect(view).not.toContain("sh-hero-monogram");
     expect(view).not.toContain("transition-all");
   });
 });

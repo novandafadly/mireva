@@ -22,8 +22,8 @@ export type CustomThemeResult =
   { ok: true; theme: InvitationTheme } | { ok: false; error: "invalidInput" | "lowContrast" };
 
 /**
- * Aturan kontras untuk tema yang diketik manual: aksen terbaca di kartu putih (4.5:1) dan
- * di atas aksen lembut (3:1), serta teks template terbaca di latar halaman (4.5:1).
+ * Aturan kontras untuk tema yang diketik manual: aksen terbaca di permukaan kartu template (4.5:1)
+ * dan di atas aksen lembut (3:1), serta teks template terbaca di latar halaman (4.5:1).
  */
 export function validateCustomTheme(
   input: unknown,
@@ -33,7 +33,7 @@ export function validateCustomTheme(
   if (!parsed.success) return { ok: false, error: "invalidInput" };
   const theme = parsed.data;
   const readable =
-    contrastRatio(theme.accent, "#ffffff") >= 4.5 &&
+    contrastRatio(theme.accent, template.cardBg) >= 4.5 &&
     contrastRatio(theme.accent, theme.accentSoft) >= 3 &&
     contrastRatio(template.textPrimary, theme.pageBg) >= 4.5;
   return readable ? { ok: true, theme } : { ok: false, error: "lowContrast" };

@@ -196,7 +196,13 @@ const BOTANI_CUSTOM_INVITATION = {
 };
 
 /** Satu undangan lengkap per template lain, slug `rina-dimas-<template>`, untuk e2e dan Lighthouse. */
-const OTHER_TEMPLATE_KEYS = ["kertas-klasik", "senja-terakota", "minimalis-modern", "adat-anggun"];
+const OTHER_TEMPLATE_KEYS = [
+  "kertas-klasik",
+  "senja-terakota",
+  "minimalis-modern",
+  "adat-anggun",
+  "sinema-hangat",
+];
 const TEMPLATE_INVITATIONS = Object.fromEntries(
   OTHER_TEMPLATE_KEYS.map((key) => [
     `rina-dimas-${key}`,

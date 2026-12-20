@@ -40,7 +40,7 @@ export type InvitationTemplate = {
 };
 
 /**
- * Lima template undangan orisinal Mireva (tanpa aset eksternal berat,
+ * Enam template undangan orisinal (tanpa aset eksternal berat,
  * mendukung Lighthouse mobile >= 85).
  */
 export const INVITATION_TEMPLATES: Record<TemplateKey, InvitationTemplate> = {

@@ -14,7 +14,6 @@ import {
   firstSessionStart,
   formatLongDate,
   galleryColumns,
-  initialOf,
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
@@ -23,25 +22,32 @@ import { sinemaArabic, sinemaBody, sinemaDisplay, sinemaMono } from "./fonts";
 import { SinemaSessionTabs } from "./session-tabs";
 import "./sinema.css";
 
-function Portrait({
-  initial,
-  name,
-  photoUrl,
-  alt,
+function Backdrop({
+  coverImageUrl,
+  priority = false,
 }: {
-  initial: string;
-  name: string;
-  photoUrl: string;
-  alt: string;
+  coverImageUrl: string;
+  priority?: boolean;
 }) {
-  if (!photoUrl) {
-    return (
-      <div className="sh-portrait-empty" aria-hidden="true">
-        <span className="sh-display sh-portrait-initial">{initial}</span>
-        <span className="sh-kicker">{name.split(" ")[0] ?? ""}</span>
-      </div>
-    );
-  }
+  if (!coverImageUrl) return <div className="sh-cover-fallback" aria-hidden="true" />;
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- URL foto sampul dinamis dari storage atau tautan manual */}
+      <img
+        src={coverImageUrl}
+        alt=""
+        width={1200}
+        height={1600}
+        fetchPriority={priority ? "high" : undefined}
+        className="sh-cover-media"
+      />
+      <div className="sh-cover-scrim" aria-hidden="true" />
+    </>
+  );
+}
+
+function Portrait({ photoUrl, alt }: { photoUrl: string; alt: string }) {
+  if (!photoUrl) return <span className="sh-person-rule" aria-hidden="true" />;
   return (
     /* eslint-disable-next-line @next/next/no-img-element -- URL foto mempelai dinamis dari storage atau tautan manual */
     <img src={photoUrl} alt={alt} width={480} height={640} loading="lazy" className="sh-portrait" />
@@ -110,27 +116,10 @@ async function SinemaHangatView({
           key={section.id}
           className={`sh-hero ${section.data.coverImageUrl ? "" : "sh-hero-plain"}`}
         >
-          {section.data.coverImageUrl ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element -- URL foto sampul dinamis dari storage atau tautan manual */}
-              <img
-                src={section.data.coverImageUrl}
-                alt=""
-                width={1200}
-                height={1600}
-                fetchPriority="high"
-                className="sh-cover-media"
-              />
-              <div className="sh-cover-scrim" aria-hidden="true" />
-            </>
-          ) : (
-            <div className="sh-cover-fallback" aria-hidden="true" />
-          )}
+          <Backdrop coverImageUrl={section.data.coverImageUrl} priority />
           <div className="sh-hero-inner">
             {!section.data.coverImageUrl ? (
-              <div className="sh-hero-monogram sh-display" aria-hidden="true">
-                {initialOf(invitation.partnerAName)}&amp;{initialOf(invitation.partnerBName)}
-              </div>
+              <span className="sh-hero-rule" aria-hidden="true" />
             ) : null}
             <p className="sh-kicker">{dateLabel ?? t("weddingOf")}</p>
             <h1 className="sh-display sh-hero-title">{section.data.headline || names}</h1>
@@ -161,6 +150,9 @@ async function SinemaHangatView({
 
     if (section.type === "couple") {
       const quoteLines = splitQuoteLines(section.data.quote);
+      const partnerAName = section.data.partnerAFullName || invitation.partnerAName;
+      const partnerBName = section.data.partnerBFullName || invitation.partnerBName;
+
       nodes.push(
         <section key={section.id} className="sh-section">
           {quoteLines.length > 0 ? (
@@ -184,32 +176,20 @@ async function SinemaHangatView({
           <div className="sh-couple-grid">
             <article className="sh-person">
               <Portrait
-                initial={initialOf(section.data.partnerAFullName || invitation.partnerAName)}
-                name={section.data.partnerAFullName || invitation.partnerAName}
                 photoUrl={section.data.partnerAPhotoUrl}
-                alt={t("partnerPhotoAlt", {
-                  name: section.data.partnerAFullName || invitation.partnerAName,
-                })}
+                alt={t("partnerPhotoAlt", { name: partnerAName })}
               />
-              <h2 className="sh-display sh-person-name">
-                {section.data.partnerAFullName || invitation.partnerAName}
-              </h2>
+              <h2 className="sh-display sh-person-name">{partnerAName}</h2>
               {section.data.partnerAParents ? (
                 <p className="sh-person-parents">{section.data.partnerAParents}</p>
               ) : null}
             </article>
             <article className="sh-person">
               <Portrait
-                initial={initialOf(section.data.partnerBFullName || invitation.partnerBName)}
-                name={section.data.partnerBFullName || invitation.partnerBName}
                 photoUrl={section.data.partnerBPhotoUrl}
-                alt={t("partnerPhotoAlt", {
-                  name: section.data.partnerBFullName || invitation.partnerBName,
-                })}
+                alt={t("partnerPhotoAlt", { name: partnerBName })}
               />
-              <h2 className="sh-display sh-person-name">
-                {section.data.partnerBFullName || invitation.partnerBName}
-              </h2>
+              <h2 className="sh-display sh-person-name">{partnerBName}</h2>
               {section.data.partnerBParents ? (
                 <p className="sh-person-parents">{section.data.partnerBParents}</p>
               ) : null}
@@ -259,6 +239,7 @@ async function SinemaHangatView({
           <SinemaSessionTabs
             sessions={tabItems}
             labels={{
+              tablistLabel: t("selectSession"),
               openMaps: t("openMaps"),
               copyAddress: t("copyAddress"),
               addressCopied: t("addressCopied"),
@@ -408,22 +389,7 @@ async function SinemaHangatView({
         musicMuteLabel={t("musicMute")}
       >
         <GateCover className="sh-cover" ariaLabel={t("weddingOf")}>
-          {coverImageUrl ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element -- URL foto sampul dinamis */}
-              <img
-                src={coverImageUrl}
-                alt=""
-                width={1200}
-                height={1600}
-                fetchPriority="high"
-                className="sh-cover-media"
-              />
-              <div className="sh-cover-scrim" aria-hidden="true" />
-            </>
-          ) : (
-            <div className="sh-cover-fallback" aria-hidden="true" />
-          )}
+          <Backdrop coverImageUrl={coverImageUrl} priority={!isPreview || previewCover} />
 
           <div className="sh-cover-top sh-mono">
             <span>{dateLabel ?? t("weddingOf")}</span>

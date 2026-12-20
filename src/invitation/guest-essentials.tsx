@@ -17,7 +17,7 @@ export async function GuestEssentials({
 }: {
   invitation: PublicInvitationData;
   inviteToken: string | null;
-  template?: InvitationTemplate;
+  template: InvitationTemplate;
 }) {
   const t = await getTranslations("publicInvitation");
   const query = inviteToken ? `?to=${encodeURIComponent(inviteToken)}` : "";
@@ -28,16 +28,14 @@ export async function GuestEssentials({
     return event ? [{ session, event }] : [];
   });
 
-  const style = template
-    ? ({
-        "--iv-ess-card": template.cardBg,
-        "--iv-ess-ink": template.textPrimary,
-        "--iv-ess-muted": template.textMuted,
-        "--iv-ess-border": template.border,
-        "--iv-ess-accent": template.accent,
-        "--iv-ess-soft": template.accentSoft,
-      } as CSSProperties)
-    : undefined;
+  const style = {
+    "--iv-ess-card": template.cardBg,
+    "--iv-ess-ink": template.textPrimary,
+    "--iv-ess-muted": template.textMuted,
+    "--iv-ess-border": template.border,
+    "--iv-ess-accent": template.accent,
+    "--iv-ess-soft": template.accentSoft,
+  } as CSSProperties;
 
   return (
     <nav aria-label={t("essentials.label")} className="iv-essentials" style={style}>
