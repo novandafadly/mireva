@@ -1,81 +1,143 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CheckCircle2, ShieldCheck, Radio } from "lucide-react";
+import { CheckCircle2, Radio, ShieldCheck } from "lucide-react";
 import { brand } from "@/config/brand";
+import { EditorialPageShell } from "@/features/landing/editorial-shell";
 
 export const metadata: Metadata = {
   title: "Status Layanan & Protokol Hari-H",
 };
 
+const STATUS_CARDS = [
+  {
+    icon: CheckCircle2,
+    title: "Aplikasi Web",
+    body: "Endpoint kesehatan tersedia di /api/health.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Basis Data & Auth",
+    body: "Cek kesiapan langsung di /api/health/ready.",
+  },
+  {
+    icon: Radio,
+    title: "Mode Crew Offline",
+    body: "Check-in tetap berjalan lokal di perangkat walau jaringan venue terputus.",
+  },
+] as const;
+
 export default function ServiceStatusPage() {
   return (
-    <>
-      <header className="flex h-16 items-center justify-between bg-nav px-4 md:px-10">
-        <Link
-          href="/"
-          className="font-heading text-[1.375rem] leading-none font-extrabold text-white"
-        >
-          {brand.name}
-        </Link>
-        <Link href="/masuk" className="flex min-h-11 items-center px-3 font-semibold text-white">
-          Masuk
-        </Link>
-      </header>
-
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-12 md:px-8">
-        <header className="flex flex-col gap-2">
-          <h1 className="font-heading text-3xl font-extrabold">Status Layanan &amp; Hari-H</h1>
-          <p className="text-muted-foreground">
+    <EditorialPageShell>
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-10 px-5 py-14 md:px-8 md:py-20">
+        <header className="max-w-xl">
+          <div className="font-mono text-xs" style={{ color: "var(--lp-accent-ink)" }}>
+            Kesiapan sistem
+          </div>
+          <h1
+            className="lp-display mt-3 text-[2.25rem] leading-[1.08] font-normal text-balance md:text-[3rem]"
+            style={{ color: "var(--lp-ink)" }}
+          >
+            Status Layanan &amp; Hari-H
+          </h1>
+          <p
+            className="mt-4 text-[0.9375rem] leading-relaxed text-pretty"
+            style={{ color: "var(--lp-ink-2)" }}
+          >
             Informasi kesiapan sistem {brand.name} serta panduan darurat untuk acara yang sedang
             berlangsung.
           </p>
         </header>
 
         <section className="grid gap-4 sm:grid-cols-3">
-          <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
-            <CheckCircle2 className="size-5 text-brand-text" aria-hidden="true" />
-            <h2 className="font-heading text-base font-extrabold">Aplikasi Web</h2>
-            <p className="text-sm text-muted-foreground">
-              Endpoint kesehatan tersedia di /api/health.
-            </p>
-          </div>
-          <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
-            <ShieldCheck className="size-5 text-brand-text" aria-hidden="true" />
-            <h2 className="font-heading text-base font-extrabold">Basis Data &amp; Auth</h2>
-            <p className="text-sm text-muted-foreground">
-              Cek kesiapan langsung di /api/health/ready.
-            </p>
-          </div>
-          <div className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card">
-            <Radio className="size-5 text-brand-text" aria-hidden="true" />
-            <h2 className="font-heading text-base font-extrabold">Mode Crew Offline</h2>
-            <p className="text-sm text-muted-foreground">
-              Check-in tetap berjalan lokal di perangkat walau jaringan venue terputus.
-            </p>
-          </div>
+          {STATUS_CARDS.map(({ icon: Icon, title, body }) => (
+            <div key={title} className="lp-card flex flex-col gap-2.5 p-5">
+              <Icon
+                className="size-5"
+                strokeWidth={1.6}
+                style={{ color: "var(--lp-accent-ink)" }}
+                aria-hidden="true"
+              />
+              <h2 className="text-base font-medium" style={{ color: "var(--lp-ink)" }}>
+                {title}
+              </h2>
+              <p className="text-sm leading-relaxed" style={{ color: "var(--lp-ink-2)" }}>
+                {body}
+              </p>
+            </div>
+          ))}
         </section>
 
-        <section className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-card">
-          <h2 className="font-heading text-xl font-extrabold">Kanal Darurat Hari-H</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+        <section
+          className="flex flex-col gap-4 p-6 md:p-8"
+          style={{
+            backgroundColor: "var(--lp-dark-panel)",
+            color: "var(--lp-dark-ink)",
+            borderRadius: "var(--lp-radius-panel)",
+          }}
+        >
+          <div className="font-mono text-xs" style={{ color: "var(--lp-dark-muted)" }}>
+            Protokol darurat
+          </div>
+          <h2
+            className="lp-display text-[1.75rem] leading-tight font-normal md:text-[2.125rem]"
+            style={{ color: "var(--lp-dark-ink)" }}
+          >
+            Kanal Darurat Hari-H
+          </h2>
+          <p className="text-sm leading-relaxed" style={{ color: "var(--lp-dark-muted)" }}>
             Bila panitia mengalami kendala jaringan saat acara berlangsung:
           </p>
-          <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-            <li>
-              <strong>Jangan refresh/hapus cache browser crew</strong> — antrean check-in tetap aman
-              di penyimpanan lokal ponsel dan akan tersinkron otomatis saat sinyal pulih.
+          <ol
+            className="divide-y text-sm leading-relaxed"
+            style={{ borderColor: "var(--lp-dark-line)", color: "var(--lp-dark-muted)" }}
+          >
+            <li className="flex gap-3 py-3.5">
+              <span
+                className="font-mono text-xs tabular-nums"
+                style={{ color: "var(--lp-dark-ink)" }}
+              >
+                01
+              </span>
+              <span>
+                <strong className="font-medium" style={{ color: "var(--lp-dark-ink)" }}>
+                  Jangan refresh atau hapus cache browser crew
+                </strong>{" "}
+                — antrean check-in tetap aman di penyimpanan lokal ponsel dan akan tersinkron
+                otomatis saat sinyal pulih.
+              </span>
             </li>
-            <li>
-              <strong>Gunakan cadangan PDF Daftar Tamu Alfabetis</strong> yang dicetak dari menu
-              Hari-H &rarr; Kesiapan H-1 sebagai pencatatan sementara.
+            <li className="flex gap-3 py-3.5" style={{ borderColor: "var(--lp-dark-line)" }}>
+              <span
+                className="font-mono text-xs tabular-nums"
+                style={{ color: "var(--lp-dark-ink)" }}
+              >
+                02
+              </span>
+              <span>
+                <strong className="font-medium" style={{ color: "var(--lp-dark-ink)" }}>
+                  Gunakan cadangan PDF Daftar Tamu Alfabetis
+                </strong>{" "}
+                yang dicetak dari menu Hari-H &rarr; Kesiapan H-1 sebagai pencatatan sementara.
+              </span>
             </li>
-            <li>
-              <strong>Freeze deploy H-1:</strong> pembaruan sistem ditahan pada akhir pekan acara
-              utama agar sesi check-in tetap stabil.
+            <li className="flex gap-3 py-3.5" style={{ borderColor: "var(--lp-dark-line)" }}>
+              <span
+                className="font-mono text-xs tabular-nums"
+                style={{ color: "var(--lp-dark-ink)" }}
+              >
+                03
+              </span>
+              <span>
+                <strong className="font-medium" style={{ color: "var(--lp-dark-ink)" }}>
+                  Freeze deploy H-1:
+                </strong>{" "}
+                pembaruan sistem ditahan pada akhir pekan acara utama agar sesi check-in tetap
+                stabil.
+              </span>
             </li>
           </ol>
         </section>
       </main>
-    </>
+    </EditorialPageShell>
   );
 }

@@ -139,6 +139,8 @@ describe("berkas halaman depan (D-040)", () => {
   const chromeFiles = [
     "src/app/page.tsx",
     "src/features/landing/brand-mark.tsx",
+    "src/features/landing/editorial-shell.tsx",
+    "src/features/landing/mobile-nav.tsx",
     "src/features/landing/workspace-preview.tsx",
     "src/features/landing/connected-simulator.tsx",
     "src/features/landing/faq-list.tsx",
@@ -156,22 +158,23 @@ describe("berkas halaman depan (D-040)", () => {
 
   it("hanya satu h1, akar overflow-x-clip, dan memakai Instrument Serif + preload hero + parallax", () => {
     const page = sources["src/app/page.tsx"];
+    const shell = sources["src/features/landing/editorial-shell.tsx"];
     expect(page.match(/<h1\b/g)).toHaveLength(1);
     expect(page).toMatch(/overflow-x-clip/);
-    expect(page).toMatch(/Instrument_Serif/);
+    expect(shell).toMatch(/Instrument_Serif/);
     expect(page).toMatch(/preload=\{true\}/);
     expect(page).toMatch(/\bunoptimized\b/);
     expect(page).toMatch(/lp-hero-parallax/);
-    expect(page).toMatch(/lp-scroll-progress/);
+    expect(shell).toMatch(/lp-scroll-progress/);
     expect(page).toMatch(/<ScrollMotion\s*\/>/);
   });
 
   it("memuat tautan konversi ke /daftar, transparansi /harga, dan halaman legal", () => {
-    const page = sources["src/app/page.tsx"];
-    expect(page.match(/href="\/daftar"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
-    expect(page.match(/href="\/harga"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
-    expect(page).toMatch(/href="\/privasi"/);
-    expect(page).toMatch(/href="\/syarat"/);
-    expect(page).toMatch(/href="\/status"/);
+    const combined = `${sources["src/app/page.tsx"]}\n${sources["src/features/landing/editorial-shell.tsx"]}`;
+    expect(combined.match(/href="\/daftar"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(combined.match(/href="\/harga"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(combined).toMatch(/href="\/privasi"/);
+    expect(combined).toMatch(/href="\/syarat"/);
+    expect(combined).toMatch(/href="\/status"/);
   });
 });

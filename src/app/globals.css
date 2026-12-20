@@ -210,6 +210,37 @@
   letter-spacing: -0.025em;
 }
 
+.lp-editorial .lp-auth-surface [data-slot="input"] {
+  border-color: var(--lp-line);
+  border-radius: var(--lp-radius-btn);
+  background-color: var(--lp-surface-raised);
+  color: var(--lp-ink);
+}
+.lp-editorial .lp-auth-surface [data-slot="input"]:focus-visible {
+  border-color: var(--lp-ink);
+  box-shadow: 0 0 0 3px var(--lp-accent-soft);
+}
+.lp-editorial .lp-auth-surface [data-slot="button"] {
+  border-radius: var(--lp-radius-btn);
+  font-weight: 500;
+}
+.lp-editorial .lp-auth-surface [data-slot="button"][type="submit"] {
+  background-color: var(--lp-cta-bg);
+  color: var(--lp-cta-fg);
+}
+.lp-editorial .lp-auth-surface [data-slot="button"][type="submit"]:hover {
+  background-color: var(--lp-cta-hover);
+}
+.lp-editorial .lp-auth-surface form + p + form [data-slot="button"][type="submit"] {
+  border-color: var(--lp-line);
+  background-color: var(--lp-surface);
+  color: var(--lp-ink);
+}
+.lp-editorial .lp-auth-surface form + p + form [data-slot="button"][type="submit"]:hover {
+  border-color: var(--lp-ink-muted);
+  background-color: var(--lp-surface-raised);
+}
+
 .lp-btn-primary {
   background-color: var(--lp-cta-bg);
   color: var(--lp-cta-fg);
