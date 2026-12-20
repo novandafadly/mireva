@@ -8,6 +8,7 @@ import { brand } from "@/config/brand";
 import { BrandMark } from "@/features/landing/brand-mark";
 import { ConnectedSimulator } from "@/features/landing/connected-simulator";
 import { FaqList } from "@/features/landing/faq-list";
+import { ScrollMotion } from "@/features/landing/scroll-motion";
 import { TemplateShowcase } from "@/features/landing/template-showcase";
 import { WorkspacePreview } from "@/features/landing/workspace-preview";
 import { formatRupiah } from "@/lib/money";
@@ -56,6 +57,7 @@ export default async function HomePage() {
       id="top"
       className={cn("lp-editorial flex flex-1 flex-col overflow-x-clip", instrumentSerif.variable)}
     >
+      <ScrollMotion />
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
@@ -128,6 +130,7 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
+        <div className="lp-scroll-progress" aria-hidden="true" />
       </header>
 
       <main>
@@ -136,14 +139,17 @@ export default async function HomePage() {
           style={{ borderColor: "var(--lp-line-soft)" }}
         >
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <Image
-              src="/images/landing/hero-meja.webp"
-              alt=""
-              fill
-              preload={true}
-              sizes="100vw"
-              className="object-cover object-right-top opacity-30 sm:opacity-70 md:opacity-100"
-            />
+            <div className="lp-hero-parallax absolute inset-0">
+              <Image
+                src="/images/landing/hero-meja.webp"
+                alt=""
+                fill
+                preload={true}
+                unoptimized
+                sizes="100vw"
+                className="object-cover object-right-top opacity-30 sm:opacity-70 md:opacity-100"
+              />
+            </div>
             <div className="absolute inset-0" style={{ background: "var(--lp-hero-fade)" }} />
             <div
               className="absolute inset-x-0 bottom-0 h-32"
@@ -152,7 +158,7 @@ export default async function HomePage() {
           </div>
 
           <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-0 md:px-10 md:pt-24">
-            <div className="max-w-[38rem]">
+            <div className="lp-hero-copy-parallax max-w-[38rem]">
               <h1
                 className="lp-enter lp-display text-[2.6rem] leading-[1.06] font-normal text-balance sm:text-[3.5rem] md:text-[4.25rem]"
                 style={{ ...enterDelay(0), color: "var(--lp-ink)" }}
@@ -252,7 +258,7 @@ export default async function HomePage() {
               {steps.map((step, index) => (
                 <li
                   key={step.num}
-                  className="border-t pt-5"
+                  className="lp-reveal border-t pt-5"
                   style={{ borderColor: index === 0 ? "var(--lp-ink)" : "var(--lp-line)" }}
                 >
                   <span
@@ -279,7 +285,7 @@ export default async function HomePage() {
         <section id="keuangan" aria-labelledby="keuangan-judul" className="py-20 md:py-28">
           <div className="mx-auto max-w-6xl px-5 md:px-10">
             <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-12">
-              <div className="md:col-span-6">
+              <div className="lp-reveal-left md:col-span-6">
                 <div className="lp-panel overflow-hidden">
                   <div
                     className="flex items-center justify-between border-b px-5 py-3.5"
@@ -349,7 +355,7 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="md:col-span-6">
+              <div className="lp-reveal-right md:col-span-6">
                 <div className="font-mono text-xs" style={{ color: "var(--lp-accent-ink)" }}>
                   {t("finance.eyebrow")}
                 </div>
@@ -389,7 +395,7 @@ export default async function HomePage() {
         <section id="hari-h" aria-labelledby="hari-h-judul" className="py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-5 md:px-10">
             <div
-              className="overflow-hidden p-6 md:p-12"
+              className="lp-reveal-scale overflow-hidden p-6 md:p-12"
               style={{
                 backgroundColor: "var(--lp-dark-panel)",
                 color: "var(--lp-dark-ink)",
@@ -572,7 +578,7 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div className="lp-card flex flex-col p-6 md:p-8">
+              <div className="lp-reveal lp-card flex flex-col p-6 md:p-8">
                 <div className="text-sm font-medium" style={{ color: "var(--lp-ink-2)" }}>
                   {t("pricing.free.name")}
                 </div>
@@ -606,7 +612,7 @@ export default async function HomePage() {
               </div>
 
               <div
-                className="lp-card flex flex-col p-6 md:p-8"
+                className="lp-reveal lp-card flex flex-col p-6 md:p-8"
                 style={{
                   borderColor: "var(--lp-ink)",
                   backgroundColor: "var(--lp-surface-raised)",

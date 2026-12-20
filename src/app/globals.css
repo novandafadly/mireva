@@ -327,10 +327,91 @@
   transform: rotate(45deg);
 }
 
+.lp-scroll-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--lp-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.lp-bar-draw {
+  transform-origin: left center;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .lp-enter {
     animation: lp-fade-up 460ms var(--lp-ease) both;
     animation-delay: var(--d, 0ms);
+  }
+  .lp-swap {
+    animation: lp-swap-in 260ms var(--lp-ease) both;
+  }
+  .lp-bar-draw {
+    animation: lp-bar-in 700ms var(--lp-ease) both;
+    animation-delay: var(--d, 180ms);
+  }
+
+  /* Fallback JS untuk peramban tanpa animation-timeline: scroll() */
+  .lp-editorial[data-lp-js-scroll="true"] .lp-scroll-progress {
+    transform: scaleX(var(--lp-page-p, 0));
+  }
+  .lp-editorial[data-lp-js-scroll="true"] .lp-hero-parallax {
+    transform: translate3d(0, calc(var(--lp-hero-p, 0) * 68px), 0)
+      scale(calc(1 + var(--lp-hero-p, 0) * 0.06));
+  }
+  .lp-editorial[data-lp-js-scroll="true"] .lp-hero-copy-parallax {
+    transform: translate3d(0, calc(var(--lp-hero-p, 0) * -18px), 0);
+  }
+
+  /* Compositor-thread scroll parallax & reveals */
+  @supports (animation-timeline: scroll()) {
+    .lp-scroll-progress {
+      animation: lp-progress-grow linear both;
+      animation-timeline: scroll(root);
+    }
+    .lp-hero-parallax {
+      animation: lp-hero-depth linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 760px;
+      will-change: transform;
+    }
+    .lp-hero-copy-parallax {
+      animation: lp-copy-lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 560px;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .lp-workspace-depth {
+      animation: lp-depth-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    .lp-reveal {
+      animation: lp-reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+    .lp-reveal-left {
+      animation: lp-reveal-from-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .lp-reveal-right {
+      animation: lp-reveal-from-right linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .lp-reveal-scale {
+      animation: lp-depth-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 48%;
+    }
   }
 }
 
@@ -342,5 +423,88 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes lp-swap-in {
+  from {
+    opacity: 0.68;
+    transform: translate3d(0, 6px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lp-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lp-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lp-hero-depth {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, 72px, 0) scale(1.06);
+  }
+}
+
+@keyframes lp-copy-lift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -18px, 0);
+  }
+}
+
+@keyframes lp-depth-settle {
+  from {
+    transform: translate3d(0, 26px, 0) scale(0.97);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lp-reveal-up {
+  from {
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lp-reveal-from-left {
+  from {
+    transform: translate3d(-20px, 12px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lp-reveal-from-right {
+  from {
+    transform: translate3d(20px, 12px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
   }
 }

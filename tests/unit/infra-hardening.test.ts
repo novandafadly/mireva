@@ -215,4 +215,9 @@ describe("hardening infrastruktur infra/supabase dan infra/app (#13)", () => {
     expect(ci).toContain("StrictHostKeyChecking yes");
     expect(ci.replace(/^\s*#.*$/gm, "")).not.toMatch(/ssh\s+-J\b/);
   });
+
+  it("Dockerfile menyalin folder public ke image standalone agar aset statis tidak 404", () => {
+    const dockerfile = read("Dockerfile");
+    expect(dockerfile).toContain("COPY --from=build /app/public ./public");
+  });
 });

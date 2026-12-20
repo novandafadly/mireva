@@ -106,6 +106,7 @@ export type TemplateShowcaseCopy = {
 
 export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
   const [active, setActive] = useState<TemplateKey>("daun-botani");
+  const [tilt, setTilt] = useState("perspective(960px) rotateX(0deg) rotateY(0deg)");
   const style = TEMPLATE_STYLES[active];
   const info = copy.templates[active];
 
@@ -121,7 +122,7 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
     >
       <div className="mx-auto max-w-6xl px-5 md:px-10">
         <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-12">
-          <div className="order-2 md:order-1 md:col-span-6">
+          <div className="lp-reveal-left order-2 md:order-1 md:col-span-6">
             <div className="font-mono text-xs" style={{ color: "var(--lp-accent-ink)" }}>
               {copy.eyebrow}
             </div>
@@ -185,71 +186,90 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
             </p>
           </div>
 
-          <div className="order-1 flex justify-center md:order-2 md:col-span-6">
+          <div className="lp-reveal-right order-1 flex justify-center md:order-2 md:col-span-6">
             <div
-              className="w-full max-w-[310px] overflow-hidden rounded-[28px] border-[6px] transition-colors duration-300"
+              className="w-full max-w-[310px] overflow-hidden rounded-[28px] border-[6px] transition-[transform,background-color,color] duration-300"
               style={{
                 borderColor: "var(--lp-dark-panel)",
                 backgroundColor: style.bg,
                 color: style.fg,
                 boxShadow: "var(--lp-shadow-frame)",
+                transform: tilt,
               }}
+              onPointerMove={(event) => {
+                if (
+                  event.pointerType !== "mouse" ||
+                  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ) {
+                  return;
+                }
+                const rect = event.currentTarget.getBoundingClientRect();
+                const px = (event.clientX - rect.left) / rect.width - 0.5;
+                const py = (event.clientY - rect.top) / rect.height - 0.5;
+                setTilt(
+                  `perspective(960px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg)`,
+                );
+              }}
+              onPointerLeave={() => setTilt("perspective(960px) rotateX(0deg) rotateY(0deg)")}
             >
-              <div className="relative h-56 overflow-hidden">
-                <Image
-                  src="/images/landing/undangan-buket.webp"
-                  alt={copy.photoAlt}
-                  width={640}
-                  height={853}
-                  sizes="310px"
-                  className="size-full object-cover object-center"
-                />
-                <div
-                  className="absolute inset-0"
-                  style={{ background: style.scrim }}
-                  aria-hidden="true"
-                />
-                <div className="absolute inset-x-0 bottom-3 px-6 text-center">
-                  <div className="text-[0.6875rem] tracking-[0.14em] uppercase opacity-90">
-                    {copy.previewEyebrow}
-                  </div>
+              <div key={active} className="lp-swap">
+                <div className="relative h-56 overflow-hidden">
+                  <Image
+                    src="/images/landing/undangan-buket.webp"
+                    alt={copy.photoAlt}
+                    width={640}
+                    height={853}
+                    sizes="310px"
+                    unoptimized
+                    className="size-full object-cover object-center"
+                  />
                   <div
-                    className={
-                      style.useSansHeading
-                        ? "mt-1 font-sans text-[1.9rem] leading-tight font-medium tracking-[-0.02em]"
-                        : "lp-display mt-1 text-[2.15rem] leading-tight font-normal"
-                    }
-                  >
-                    {copy.previewCouple}
+                    className="absolute inset-0"
+                    style={{ background: style.scrim }}
+                    aria-hidden="true"
+                  />
+                  <div className="absolute inset-x-0 bottom-3 px-6 text-center">
+                    <div className="text-[0.6875rem] tracking-[0.14em] uppercase opacity-90">
+                      {copy.previewEyebrow}
+                    </div>
+                    <div
+                      className={
+                        style.useSansHeading
+                          ? "mt-1 font-sans text-[1.9rem] leading-tight font-medium tracking-[-0.02em]"
+                          : "lp-display mt-1 text-[2.15rem] leading-tight font-normal"
+                      }
+                    >
+                      {copy.previewCouple}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="px-6 pt-3 pb-6 text-center">
-                <div className="text-xs opacity-85">{info.date}</div>
-                <div
-                  className="mx-auto my-4 h-px w-16"
-                  style={{ backgroundColor: style.divider }}
-                  aria-hidden="true"
-                />
-                <div className="text-xs opacity-80">{copy.previewToLabel}</div>
-                <div className="mt-0.5 text-base font-medium">{copy.previewGuest}</div>
-                <div className="mt-1 text-xs opacity-75">{copy.previewSession}</div>
+                <div className="px-6 pt-3 pb-6 text-center">
+                  <div className="text-xs opacity-85">{info.date}</div>
+                  <div
+                    className="mx-auto my-4 h-px w-16"
+                    style={{ backgroundColor: style.divider }}
+                    aria-hidden="true"
+                  />
+                  <div className="text-xs opacity-80">{copy.previewToLabel}</div>
+                  <div className="mt-0.5 text-base font-medium">{copy.previewGuest}</div>
+                  <div className="mt-1 text-xs opacity-75">{copy.previewSession}</div>
 
-                <div
-                  className="mt-5 flex w-full items-center justify-center py-2.5 text-xs font-medium tracking-wide"
-                  style={{
-                    borderRadius: style.btnRadius,
-                    backgroundColor: style.btnBg,
-                    color: style.btnFg,
-                  }}
-                >
-                  {copy.previewCta}
-                </div>
-                <div className="mt-3 flex items-center justify-center gap-3 text-xs opacity-80">
-                  <span>{copy.previewCalendar}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{copy.previewGift}</span>
+                  <div
+                    className="mt-5 flex w-full items-center justify-center py-2.5 text-xs font-medium tracking-wide"
+                    style={{
+                      borderRadius: style.btnRadius,
+                      backgroundColor: style.btnBg,
+                      color: style.btnFg,
+                    }}
+                  >
+                    {copy.previewCta}
+                  </div>
+                  <div className="mt-3 flex items-center justify-center gap-3 text-xs opacity-80">
+                    <span>{copy.previewCalendar}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{copy.previewGift}</span>
+                  </div>
                 </div>
               </div>
             </div>

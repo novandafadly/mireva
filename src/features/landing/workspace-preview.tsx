@@ -17,10 +17,7 @@ const CATEGORY_ROWS = [
 export async function WorkspacePreview() {
   const t = await getTranslations("home.workspace");
   return (
-    <div
-      className="lp-enter relative mt-12 md:mt-16"
-      style={{ "--d": "180ms" } as React.CSSProperties}
-    >
+    <div className="lp-workspace-depth relative mt-12 md:mt-16">
       <div className="lp-panel overflow-hidden rounded-b-none border-b-0">
         <div
           className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-6"
@@ -169,7 +166,7 @@ export async function WorkspacePreview() {
                     </span>
                   </div>
                   <div
-                    className="flex h-2 w-full overflow-hidden rounded-xs"
+                    className="lp-bar-draw flex h-2 w-full overflow-hidden rounded-xs"
                     style={{ backgroundColor: "var(--lp-bg-alt)" }}
                     aria-hidden="true"
                   >
