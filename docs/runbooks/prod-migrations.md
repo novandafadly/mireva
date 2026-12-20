@@ -14,8 +14,6 @@ Catatan: nama service `db`, role `supabase_admin`, dan folder `/opt/mireva/prod/
 8. Gagal: berkas yang gagal tidak meninggalkan apa pun (`-1`). Laporkan teks error persisnya; jangan mengubah SQL langsung di server. Pulihkan dari backup hanya dengan persetujuan pemilik.
 9. Bersihkan `/tmp/*.sql` dan dump mentah.
 
-## Daftar migrasi yang menunggu (13 Desember 2026)
+## Daftar migrasi yang menunggu
 
-- `20261204000100_public_rsvp_stats.sql`: fungsi `rpc_public_rsvp_stats` (hanya `service_role`). Rollback: `drop function public.rpc_public_rsvp_stats(text), private.public_rsvp_stats(text);`.
-- `20261204000200_planning_activity.sql`: tabel `planning_activity`, 6 trigger, `rpc_planning_activation_report`. Verifikasi: 6 trigger berawalan `planning_activity_`. Rollback: `drop table public.planning_activity cascade; drop function public.rpc_planning_activation_report(date), private.planning_activation_report(date), private.record_planning_activity() cascade;`.
-- `20261220000100_budget_category_icon.sql`: kolom `budget_categories.icon` (nullable, dengan check bentuk kunci). Terapkan sebelum merge PR Sprint 3. Verifikasi: `select column_name from information_schema.columns where table_name = 'budget_categories' and column_name = 'icon';`. Rollback: `alter table public.budget_categories drop column icon;`.
+Tidak ada per 20 Desember 2026: produksi sudah di `20261220000100_budget_category_icon.sql` (28 migrasi tercatat). Sebelum merge PR yang menambah migrasi, tambahkan berkasnya ke daftar ini beserta verifikasi dan rollback-nya, lalu hapus saat sudah terpasang. Cek juga `schema_migrations` di produksi, bukan hanya daftar ini: pada 20 Desember 2026 daftar ini tertinggal 12 migrasi dari kenyataan.
