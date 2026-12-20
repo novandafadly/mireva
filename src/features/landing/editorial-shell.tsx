@@ -62,7 +62,7 @@ export async function EditorialHeader({
               <Link
                 key={item.href}
                 href={item.href}
-                className="transition-opacity hover:opacity-70"
+                className="lp-nav-link transition-opacity hover:opacity-70"
                 style={{ color: "var(--lp-ink-2)" }}
               >
                 {item.label}
@@ -71,7 +71,8 @@ export async function EditorialHeader({
               <a
                 key={item.href}
                 href={item.href}
-                className="transition-opacity hover:opacity-70"
+                data-nav-section={isHome ? item.href.slice(1) : undefined}
+                className="lp-nav-link transition-colors hover:opacity-75"
                 style={{ color: "var(--lp-ink-2)" }}
               >
                 {item.label}

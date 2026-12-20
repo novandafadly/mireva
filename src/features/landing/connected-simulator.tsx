@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { allocateByBasisPoints, formatRupiah } from "@/lib/money";
 
 type SplitMode = "even" | "three" | "couple";
@@ -10,6 +10,45 @@ const CATERING_PER_GUEST = 225_000;
 const SOUVENIR_PER_GUEST = 50_000;
 const BUDGET_CAP = 185_000_000;
 const WARN_BUFFER = 15_000_000;
+
+function useTweenedNumber(target: number, durationMs = 200): number {
+  const [displayed, setDisplayed] = useState(target);
+  const currentRef = useRef(target);
+
+  useEffect(() => {
+    const startValue = currentRef.current;
+    if (startValue === target) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const startTime = performance.now();
+    let frame = 0;
+
+    const tick = (now: number) => {
+      if (reduced) {
+        currentRef.current = target;
+        setDisplayed(target);
+        return;
+      }
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / durationMs, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next = Math.round(startValue + (target - startValue) * eased);
+      currentRef.current = next;
+      setDisplayed(next);
+      if (t < 1) {
+        frame = window.requestAnimationFrame(tick);
+      } else {
+        currentRef.current = target;
+        setDisplayed(target);
+      }
+    };
+
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [target, durationMs]);
+
+  return displayed;
+}
 
 export type SimulatorCopy = {
   eyebrow: string;
@@ -58,6 +97,9 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
   const catering = guests * CATERING_PER_GUEST;
   const souvenir = guests * SOUVENIR_PER_GUEST;
   const total = FIXED_COST + catering + souvenir;
+  const displayCatering = useTweenedNumber(catering);
+  const displaySouvenir = useTweenedNumber(souvenir);
+  const displayTotal = useTweenedNumber(total);
   const diff = BUDGET_CAP - total;
   const pct = Math.round((total / BUDGET_CAP) * 100);
 
@@ -202,7 +244,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                     className="mt-0.5 font-mono text-2xl font-medium tabular-nums md:text-[1.75rem]"
                     style={{ color: "var(--lp-ink)" }}
                   >
-                    {formatRupiah(total)}
+                    {formatRupiah(displayTotal)}
                   </div>
                 </div>
                 <span
@@ -277,7 +319,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                       className="shrink-0 font-mono tabular-nums"
                       style={{ color: "var(--lp-accent-ink)" }}
                     >
-                      {formatRupiah(catering)}
+                      {formatRupiah(displayCatering)}
                     </span>
                   </div>
                   <div
@@ -302,7 +344,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                       className="shrink-0 font-mono tabular-nums"
                       style={{ color: "var(--lp-accent-ink)" }}
                     >
-                      {formatRupiah(souvenir)}
+                      {formatRupiah(displaySouvenir)}
                     </span>
                   </div>
                 </div>

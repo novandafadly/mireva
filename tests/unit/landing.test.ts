@@ -143,6 +143,8 @@ describe("berkas halaman depan (D-040)", () => {
     "src/features/landing/mobile-nav.tsx",
     "src/features/landing/workspace-preview.tsx",
     "src/features/landing/connected-simulator.tsx",
+    "src/features/landing/date-hook.tsx",
+    "src/features/landing/date-hook-logic.ts",
     "src/features/landing/faq-list.tsx",
     "src/features/landing/scroll-motion.tsx",
   ];
