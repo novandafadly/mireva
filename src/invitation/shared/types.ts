@@ -12,4 +12,6 @@ export type TemplateViewProps = {
   /** Form RSVP personal tamu; hanya ada bila `?to=` valid. */
   guestSlot?: ReactNode;
   isPreview: boolean;
+  /** Menampilkan sampul pembuka saat mode pratinjau tanpa mengubah landmark <main>. */
+  previewCover?: boolean;
 };

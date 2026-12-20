@@ -76,6 +76,7 @@ async function KertasKlasikView({
   guestName,
   guestSlot,
   isPreview,
+  previewCover = false,
 }: TemplateViewProps) {
   const t = await getTranslations("publicInvitation");
   const showWatermark = hasWatermark(invitation.entitlements);
@@ -410,7 +411,7 @@ async function KertasKlasikView({
         className="kk-col"
         trackKey={trackKey}
         accent={template.accent}
-        startOpen={isPreview}
+        startOpen={isPreview && !previewCover}
         musicPlayLabel={t("musicPlay")}
         musicMuteLabel={t("musicMute")}
       >

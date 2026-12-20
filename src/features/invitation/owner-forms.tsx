@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ import {
   toggleMessageHidden,
   type InvitationActionState,
 } from "./actions";
+import { InvitationGalleryUploadField, InvitationImageUploadField } from "./media-upload";
 import type { InvitationSendGuest, OwnerInvitationData } from "./queries";
 import { SEND_FILTERS, filterSendGuests, summarizeSend, type SendFilter } from "./send-filter";
 import {
@@ -158,15 +160,27 @@ export function InvitationEditorForm({
   const music = sections.find((s) => s.type === "music")!;
   const messages = sections.find((s) => s.type === "messages")!;
 
-  const primaryBank = envelope.data.bankAccounts[0] ?? {
-    bankName: "",
-    accountNumber: "",
-    accountHolder: "",
-  };
+  const bankAccounts = envelope.data.bankAccounts;
+  const serializedSections = JSON.stringify(
+    sections.map((section) =>
+      section.type === "envelope"
+        ? {
+            ...section,
+            data: {
+              ...section.data,
+              bankAccounts: section.data.bankAccounts.filter(
+                (row) =>
+                  row.bankName.trim() || row.accountNumber.trim() || row.accountHolder.trim(),
+              ),
+            },
+          }
+        : section,
+    ),
+  );
 
   return (
     <form action={action} className="flex flex-col gap-6">
-      <input type="hidden" name="sectionsJson" value={JSON.stringify(sections)} />
+      <input type="hidden" name="sectionsJson" value={serializedSections} />
       <input type="hidden" name="templateKey" value={templateKey} />
 
       <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
@@ -262,14 +276,24 @@ export function InvitationEditorForm({
                     {tpl.description}
                   </p>
                 </button>
-                <a
-                  href={`/app/w/${data.weddingId}/undangan/pratinjau?template=${tpl.key}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-medium text-brand-text underline underline-offset-4"
-                >
-                  {t("editor.tryTemplate", { name: tpl.name })}
-                </a>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={`/app/w/${data.weddingId}/undangan/pratinjau?template=${tpl.key}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-medium text-brand-text underline underline-offset-4"
+                  >
+                    {t("editor.tryTemplate", { name: tpl.name })}
+                  </a>
+                  {locked ? (
+                    <Link
+                      href={`/app/w/${data.weddingId}/pengaturan/paket`}
+                      className="text-xs font-semibold text-brand-text underline underline-offset-4"
+                    >
+                      {t("editor.upgradeTemplate")}
+                    </Link>
+                  ) : null}
+                </div>
               </div>
             );
           })}
@@ -373,16 +397,17 @@ export function InvitationEditorForm({
               }))
             }
           />
-          <Input
-            type="url"
-            value={hero.data.coverImageUrl}
-            disabled={!canEdit}
-            placeholder={t("editor.coverImageUrl")}
-            aria-label={t("editor.coverImageUrl")}
-            onChange={(e) =>
+          <InvitationImageUploadField
+            weddingId={data.weddingId}
+            slot="cover"
+            label={t("editor.coverImageLabel")}
+            urlValue={hero.data.coverImageUrl}
+            urlPlaceholder={t("editor.coverImageUrl")}
+            canEdit={canEdit}
+            onChange={(url) =>
               updateSection("hero", (s) => ({
                 ...s,
-                data: { ...s.data, coverImageUrl: e.target.value },
+                data: { ...s.data, coverImageUrl: url },
               }))
             }
           />
@@ -453,29 +478,31 @@ export function InvitationEditorForm({
                 }))
               }
             />
-            <Input
-              type="url"
-              value={couple.data.partnerAPhotoUrl}
-              disabled={!canEdit}
-              placeholder={t("editor.partnerAPhotoUrl")}
-              aria-label={t("editor.partnerAPhotoUrl")}
-              onChange={(e) =>
+            <InvitationImageUploadField
+              weddingId={data.weddingId}
+              slot="partner-a"
+              label={t("editor.partnerAPhotoLabel")}
+              urlValue={couple.data.partnerAPhotoUrl}
+              urlPlaceholder={t("editor.partnerAPhotoUrl")}
+              canEdit={canEdit}
+              onChange={(url) =>
                 updateSection("couple", (s) => ({
                   ...s,
-                  data: { ...s.data, partnerAPhotoUrl: e.target.value },
+                  data: { ...s.data, partnerAPhotoUrl: url },
                 }))
               }
             />
-            <Input
-              type="url"
-              value={couple.data.partnerBPhotoUrl}
-              disabled={!canEdit}
-              placeholder={t("editor.partnerBPhotoUrl")}
-              aria-label={t("editor.partnerBPhotoUrl")}
-              onChange={(e) =>
+            <InvitationImageUploadField
+              weddingId={data.weddingId}
+              slot="partner-b"
+              label={t("editor.partnerBPhotoLabel")}
+              urlValue={couple.data.partnerBPhotoUrl}
+              urlPlaceholder={t("editor.partnerBPhotoUrl")}
+              canEdit={canEdit}
+              onChange={(url) =>
                 updateSection("couple", (s) => ({
                   ...s,
-                  data: { ...s.data, partnerBPhotoUrl: e.target.value },
+                  data: { ...s.data, partnerBPhotoUrl: url },
                 }))
               }
             />
@@ -511,6 +538,19 @@ export function InvitationEditorForm({
               {t("editor.visible")}
             </label>
           </div>
+          <Input
+            value={story.data.title}
+            disabled={!canEdit}
+            maxLength={120}
+            placeholder={t("editor.storyTitle")}
+            aria-label={t("editor.storyTitle")}
+            onChange={(e) =>
+              updateSection("story", (s) => ({
+                ...s,
+                data: { ...s.data, title: e.target.value },
+              }))
+            }
+          />
           <textarea
             value={story.data.body}
             disabled={!canEdit}
@@ -526,31 +566,49 @@ export function InvitationEditorForm({
           />
         </fieldset>
 
-        {/* Schedule & Messages toggles */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex items-center justify-between rounded-lg border border-line bg-background p-4 text-sm font-medium">
-            <span>{t("sections.schedule")}</span>
-            <input
-              type="checkbox"
-              checked={schedule.visible}
-              disabled={!canEdit}
-              onChange={(e) =>
-                updateSection("schedule", (s) => ({ ...s, visible: e.target.checked }))
-              }
-            />
-          </label>
-          <label className="flex items-center justify-between rounded-lg border border-line bg-background p-4 text-sm font-medium">
-            <span>{t("sections.messages")}</span>
-            <input
-              type="checkbox"
-              checked={messages.visible}
-              disabled={!canEdit}
-              onChange={(e) =>
-                updateSection("messages", (s) => ({ ...s, visible: e.target.checked }))
-              }
-            />
-          </label>
-        </div>
+        {/* Schedule */}
+        <fieldset className="flex flex-col gap-3 rounded-lg border border-line bg-background p-4">
+          <div className="flex items-center justify-between">
+            <legend className="text-sm font-semibold">{t("sections.schedule")}</legend>
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={schedule.visible}
+                disabled={!canEdit}
+                onChange={(e) =>
+                  updateSection("schedule", (s) => ({ ...s, visible: e.target.checked }))
+                }
+              />
+              {t("editor.visible")}
+            </label>
+          </div>
+          <Input
+            value={schedule.data.intro}
+            disabled={!canEdit}
+            maxLength={400}
+            placeholder={t("editor.scheduleIntro")}
+            aria-label={t("editor.scheduleIntro")}
+            onChange={(e) =>
+              updateSection("schedule", (s) => ({
+                ...s,
+                data: { ...s.data, intro: e.target.value },
+              }))
+            }
+          />
+        </fieldset>
+
+        {/* Messages toggle */}
+        <label className="flex items-center justify-between rounded-lg border border-line bg-background p-4 text-sm font-medium">
+          <span>{t("sections.messages")}</span>
+          <input
+            type="checkbox"
+            checked={messages.visible}
+            disabled={!canEdit}
+            onChange={(e) =>
+              updateSection("messages", (s) => ({ ...s, visible: e.target.checked }))
+            }
+          />
+        </label>
 
         {/* Gallery */}
         <fieldset className="flex flex-col gap-3 rounded-lg border border-line bg-background p-4">
@@ -568,23 +626,16 @@ export function InvitationEditorForm({
               {t("editor.visible")}
             </label>
           </div>
-          <textarea
-            value={gallery.data.imageUrls.join("\n")}
-            disabled={!canEdit}
-            placeholder={t("editor.galleryUrlsHint")}
-            aria-label={t("editor.galleryUrlsHint")}
-            className={textareaClass}
-            onChange={(e) => {
-              const urls = e.target.value
-                .split("\n")
-                .map((line) => line.trim())
-                .filter(Boolean)
-                .slice(0, 12);
+          <InvitationGalleryUploadField
+            weddingId={data.weddingId}
+            urls={gallery.data.imageUrls}
+            canEdit={canEdit}
+            onChange={(urls) =>
               updateSection("gallery", (s) => ({
                 ...s,
                 data: { ...s.data, imageUrls: urls },
-              }));
-            }}
+              }))
+            }
           />
         </fieldset>
 
@@ -605,63 +656,141 @@ export function InvitationEditorForm({
             </label>
           </div>
           <p className="text-xs text-muted-foreground">{t("editor.envelopeNote")}</p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Input
-              value={primaryBank.bankName}
-              disabled={!canEdit}
-              placeholder={t("editor.bankName")}
-              aria-label={t("editor.bankName")}
-              onChange={(e) => {
-                const next = { ...primaryBank, bankName: e.target.value };
-                const list =
-                  next.bankName || next.accountNumber || next.accountHolder ? [next] : [];
-                updateSection("envelope", (s) => ({
-                  ...s,
-                  data: { ...s.data, bankAccounts: list },
-                }));
-              }}
-            />
-            <Input
-              value={primaryBank.accountNumber}
-              disabled={!canEdit}
-              placeholder={t("editor.accountNumber")}
-              aria-label={t("editor.accountNumber")}
-              onChange={(e) => {
-                const next = { ...primaryBank, accountNumber: e.target.value };
-                const list =
-                  next.bankName || next.accountNumber || next.accountHolder ? [next] : [];
-                updateSection("envelope", (s) => ({
-                  ...s,
-                  data: { ...s.data, bankAccounts: list },
-                }));
-              }}
-            />
-            <Input
-              value={primaryBank.accountHolder}
-              disabled={!canEdit}
-              placeholder={t("editor.accountHolder")}
-              aria-label={t("editor.accountHolder")}
-              onChange={(e) => {
-                const next = { ...primaryBank, accountHolder: e.target.value };
-                const list =
-                  next.bankName || next.accountNumber || next.accountHolder ? [next] : [];
-                updateSection("envelope", (s) => ({
-                  ...s,
-                  data: { ...s.data, bankAccounts: list },
-                }));
-              }}
-            />
-          </div>
-          <Input
-            type="url"
-            value={envelope.data.qrisImageUrl}
+          <textarea
+            value={envelope.data.note}
             disabled={!canEdit}
-            placeholder={t("editor.qrisImageUrl")}
-            aria-label={t("editor.qrisImageUrl")}
+            maxLength={400}
+            placeholder={t("editor.envelopeCustomNote")}
+            aria-label={t("editor.envelopeCustomNote")}
+            className={textareaClass}
             onChange={(e) =>
               updateSection("envelope", (s) => ({
                 ...s,
-                data: { ...s.data, qrisImageUrl: e.target.value },
+                data: { ...s.data, note: e.target.value },
+              }))
+            }
+          />
+          <div className="flex flex-col gap-3">
+            {bankAccounts.map((account, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col gap-2 rounded-lg border border-line bg-card p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">
+                    {t("editor.bankAccountLabel", { n: idx + 1 })}
+                  </span>
+                  {canEdit ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={t("editor.removeBankAccount", { n: idx + 1 })}
+                      onClick={() =>
+                        updateSection("envelope", (s) => ({
+                          ...s,
+                          data: {
+                            ...s.data,
+                            bankAccounts: s.data.bankAccounts.filter((_, i) => i !== idx),
+                          },
+                        }))
+                      }
+                    >
+                      {t("editor.removeBankAccount", { n: idx + 1 })}
+                    </Button>
+                  ) : null}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Input
+                    value={account.bankName}
+                    disabled={!canEdit}
+                    placeholder={t("editor.bankName")}
+                    aria-label={t("editor.bankName")}
+                    onChange={(e) =>
+                      updateSection("envelope", (s) => ({
+                        ...s,
+                        data: {
+                          ...s.data,
+                          bankAccounts: s.data.bankAccounts.map((row, i) =>
+                            i === idx ? { ...row, bankName: e.target.value } : row,
+                          ),
+                        },
+                      }))
+                    }
+                  />
+                  <Input
+                    value={account.accountNumber}
+                    disabled={!canEdit}
+                    placeholder={t("editor.accountNumber")}
+                    aria-label={t("editor.accountNumber")}
+                    onChange={(e) =>
+                      updateSection("envelope", (s) => ({
+                        ...s,
+                        data: {
+                          ...s.data,
+                          bankAccounts: s.data.bankAccounts.map((row, i) =>
+                            i === idx ? { ...row, accountNumber: e.target.value } : row,
+                          ),
+                        },
+                      }))
+                    }
+                  />
+                  <Input
+                    value={account.accountHolder}
+                    disabled={!canEdit}
+                    placeholder={t("editor.accountHolder")}
+                    aria-label={t("editor.accountHolder")}
+                    onChange={(e) =>
+                      updateSection("envelope", (s) => ({
+                        ...s,
+                        data: {
+                          ...s.data,
+                          bankAccounts: s.data.bankAccounts.map((row, i) =>
+                            i === idx ? { ...row, accountHolder: e.target.value } : row,
+                          ),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+            ))}
+            {canEdit && bankAccounts.length < 5 ? (
+              <div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    updateSection("envelope", (s) => ({
+                      ...s,
+                      data: {
+                        ...s.data,
+                        bankAccounts: [
+                          ...s.data.bankAccounts,
+                          { bankName: "", accountNumber: "", accountHolder: "" },
+                        ],
+                      },
+                    }))
+                  }
+                >
+                  {t("editor.addBankAccount")}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+          <InvitationImageUploadField
+            weddingId={data.weddingId}
+            slot="qris"
+            label={t("editor.qrisImageLabel")}
+            urlValue={envelope.data.qrisImageUrl}
+            urlPlaceholder={t("editor.qrisImageUrl")}
+            canEdit={canEdit}
+            contain
+            onChange={(url) =>
+              updateSection("envelope", (s) => ({
+                ...s,
+                data: { ...s.data, qrisImageUrl: url },
               }))
             }
           />

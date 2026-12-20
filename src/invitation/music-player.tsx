@@ -1,31 +1,15 @@
 "use client";
-import { resolveAudioContext } from "./shared/compat";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import type { MusicTrackKey } from "@/features/invitation/schema";
-
-const TRACK_PATTERNS: Record<
-  Exclude<MusicTrackKey, "none">,
-  { notes: number[]; tempoMs: number }
-> = {
-  "melodi-senja": {
-    notes: [261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66],
-    tempoMs: 900,
-  },
-  "harmoni-pagi": {
-    notes: [293.66, 369.99, 440.0, 587.33, 493.88, 440.0, 369.99, 329.63],
-    tempoMs: 800,
-  },
-  "gamelan-lembut": {
-    notes: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0],
-    tempoMs: 1100,
-  },
-};
+import { MUSIC_ARRANGEMENTS, resolveTrackArrangement } from "./music-arrangements";
+import { resolveAudioContext } from "./shared/compat";
 
 /**
  * Pemutar musik bawaan royalty-free berbasis Web Audio API (DG-10).
- * Selalu opt-in: tidak pernah autoplay (D-014).
+ * Selalu opt-in: tidak pernah diputar otomatis saat halaman dimuat (D-014).
+ * Memakai akor polifonik hangat berfilter rendah (0 KB jaringan).
  */
 export function InvitationMusicToggle({
   trackKey,
@@ -40,7 +24,7 @@ export function InvitationMusicToggle({
   muteLabel: string;
   /**
    * Naik dari 0 saat tamu memilih "buka dengan musik" di cover. Tetap tindakan eksplisit
-   * tamu (D-014), bukan autoplay saat halaman dimuat.
+   * tamu (D-014), bukan pemutaran otomatis.
    */
   startSignal?: number;
 }) {
@@ -48,42 +32,91 @@ export function InvitationMusicToggle({
   const ctxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
-      if (ctxRef.current) void ctxRef.current.close();
-    };
+  const stop = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (ctxRef.current) {
+      void ctxRef.current.close();
+      ctxRef.current = null;
+    }
+    setPlaying(false);
   }, []);
 
+  useEffect(() => stop, [stop]);
+
   const start = useCallback(() => {
-    if (typeof window === "undefined" || trackKey === "none") return;
+    if (typeof window === "undefined") return;
+    const arrangement = resolveTrackArrangement(trackKey);
+    if (!arrangement || ctxRef.current) return;
+
     const AudioCtx = resolveAudioContext(window);
     if (!AudioCtx) return;
-    const pattern = TRACK_PATTERNS[trackKey];
-    if (ctxRef.current) return;
+
     const ctx = new AudioCtx();
     ctxRef.current = ctx;
     void ctx.resume();
-    let step = 0;
 
-    const playNote = () => {
-      const now = ctx.currentTime;
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.55, ctx.currentTime);
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.setValueAtTime(arrangement.filterHz, ctx.currentTime);
+    lowpass.Q.setValueAtTime(0.7, ctx.currentTime);
+
+    lowpass.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    const scheduleVoice = (
+      frequency: number,
+      startAt: number,
+      durationSec: number,
+      peak: number,
+      type: OscillatorType,
+      detuneCents = 0,
+    ) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(pattern.notes[step % pattern.notes.length]!, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + pattern.tempoMs / 1000);
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, startAt);
+      if (detuneCents !== 0) osc.detune.setValueAtTime(detuneCents, startAt);
+
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(peak, startAt + 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + durationSec);
+
       osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + pattern.tempoMs / 1000 + 0.05);
-      step += 1;
+      gain.connect(lowpass);
+      osc.start(startAt);
+      osc.stop(startAt + durationSec + 0.08);
     };
 
-    playNote();
-    timerRef.current = window.setInterval(playNote, pattern.tempoMs);
+    const chords = arrangement.chords ?? MUSIC_ARRANGEMENTS["melodi-senja"].chords;
+    let chordIndex = 0;
+
+    const playBar = () => {
+      const chord = chords[chordIndex % chords.length]!;
+      const barSec = arrangement.tempoMs / 1000;
+      const now = ctx.currentTime + 0.02;
+
+      // Nada bas lembut sebagai fondasi akor.
+      scheduleVoice(chord.bass, now, barSec * 1.4, 0.045, "sine");
+
+      // Arpeggio lambat dengan sedikit detune agar terdengar hangat, bukan nada tunggal kaku.
+      const stepSec = barSec / chord.tones.length;
+      chord.tones.forEach((freq, idx) => {
+        const at = now + idx * stepSec * 0.85;
+        scheduleVoice(freq, at, barSec * 1.15, 0.028, "triangle", -3);
+        scheduleVoice(freq * 2, at + 0.01, barSec * 0.65, 0.007, "sine", 4);
+      });
+
+      chordIndex += 1;
+    };
+
+    playBar();
+    timerRef.current = window.setInterval(playBar, arrangement.tempoMs);
     setPlaying(true);
   }, [trackKey]);
 
@@ -96,18 +129,6 @@ export function InvitationMusicToggle({
   }, [startSignal, start]);
 
   if (trackKey === "none") return null;
-
-  function stop() {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (ctxRef.current) {
-      void ctxRef.current.close();
-      ctxRef.current = null;
-    }
-    setPlaying(false);
-  }
 
   return (
     <button

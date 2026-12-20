@@ -36,17 +36,37 @@ export default async function InvitationPreviewPage({
   if (!data) notFound();
 
   const preview = resolvePreviewTemplate(query.template, data.templateKey);
+  const previewCover = query.cover === "1";
   const locked =
     isPremiumTemplate(preview.key) && !can(data.entitlements, "invitation.premium_templates");
+  const basePreviewUrl = `/app/w/${weddingId}/undangan/pratinjau`;
+  const makePreviewHref = (opts: { template?: string; cover?: boolean }) => {
+    const params = new URLSearchParams();
+    if (opts.template) params.set("template", opts.template);
+    if (opts.cover) params.set("cover", "1");
+    const qs = params.toString();
+    return qs ? `${basePreviewUrl}?${qs}` : basePreviewUrl;
+  };
 
   return (
     <div className="flex flex-col gap-4">
-      <Link
-        href={`/app/w/${weddingId}/undangan`}
-        className="text-sm font-medium text-brand-text underline underline-offset-4"
-      >
-        ← {t("backToEditor")}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href={`/app/w/${weddingId}/undangan`}
+          className="text-sm font-medium text-brand-text underline underline-offset-4"
+        >
+          ← {t("backToEditor")}
+        </Link>
+        <Link
+          href={makePreviewHref({
+            template: preview.isTrial ? preview.key : undefined,
+            cover: !previewCover,
+          })}
+          className="text-sm font-medium text-brand-text underline underline-offset-4"
+        >
+          {previewCover ? t("preview.hideCover") : t("preview.testCover")}
+        </Link>
+      </div>
       {preview.isTrial ? (
         <div
           role="status"
@@ -74,7 +94,7 @@ export default async function InvitationPreviewPage({
               </Link>
             )}
             <Link
-              href={`/app/w/${weddingId}/undangan/pratinjau`}
+              href={makePreviewHref({ cover: previewCover })}
               className="font-medium underline underline-offset-4"
             >
               {t("preview.backToSaved")}
@@ -85,6 +105,8 @@ export default async function InvitationPreviewPage({
       <div className="overflow-hidden rounded-2xl border border-line">
         <InvitationView
           isPreview
+          previewCover={previewCover}
+          guestName={previewCover ? t("preview.sampleGuestName") : null}
           invitation={{
             weddingId: data.weddingId,
             slug: data.slug,

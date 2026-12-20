@@ -27,11 +27,13 @@ export async function InvitationView({
   guestSlot,
   guestName = null,
   isPreview = false,
+  previewCover = false,
 }: {
   invitation: PublicInvitationData;
   guestSlot?: ReactNode;
   guestName?: string | null;
   isPreview?: boolean;
+  previewCover?: boolean;
 }) {
   const template = applyThemeOverride(
     getInvitationTemplate(invitation.templateKey),
@@ -45,6 +47,7 @@ export async function InvitationView({
       guestName={guestName}
       guestSlot={guestSlot}
       isPreview={isPreview}
+      previewCover={previewCover}
     />
   );
 }
