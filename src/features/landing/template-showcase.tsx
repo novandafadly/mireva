@@ -1,0 +1,261 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+
+type TemplateKey =
+  "daun-botani" | "kertas-klasik" | "senja-terakota" | "minimalis-modern" | "nusantara";
+
+type TemplateStyle = {
+  bg: string;
+  fg: string;
+  scrim: string;
+  divider: string;
+  btnBg: string;
+  btnFg: string;
+  btnRadius: string;
+  swatchBg: string;
+  swatchBorder: string;
+  useSansHeading?: boolean;
+};
+
+/** Palet pratinjau template undangan (data produk, bukan warna chrome aplikasi). */
+const TEMPLATE_STYLES: Record<TemplateKey, TemplateStyle> = {
+  "daun-botani": {
+    bg: "#1f3027",
+    fg: "#f6f3ec",
+    scrim: "linear-gradient(180deg, rgb(31 48 39 / 0.08) 0%, rgb(31 48 39 / 0.96) 100%)",
+    divider: "rgb(246 243 236 / 0.28)",
+    btnBg: "#f6f3ec",
+    btnFg: "#1f3027",
+    btnRadius: "6px",
+    swatchBg: "#1f3027",
+    swatchBorder: "rgb(0 0 0 / 0.14)",
+  },
+  "kertas-klasik": {
+    bg: "#f5f1e8",
+    fg: "#253d33",
+    scrim: "linear-gradient(180deg, rgb(245 241 232 / 0.06) 0%, rgb(245 241 232 / 0.97) 100%)",
+    divider: "rgb(37 61 51 / 0.25)",
+    btnBg: "#2c493d",
+    btnFg: "#f5f1e8",
+    btnRadius: "4px",
+    swatchBg: "#f3efe6",
+    swatchBorder: "#2c493d",
+  },
+  "senja-terakota": {
+    bg: "#f4e9e1",
+    fg: "#5c2e1c",
+    scrim: "linear-gradient(180deg, rgb(244 233 225 / 0.08) 0%, rgb(244 233 225 / 0.97) 100%)",
+    divider: "rgb(143 74 46 / 0.28)",
+    btnBg: "#8f4a2e",
+    btnFg: "#fdf7f2",
+    btnRadius: "999px",
+    swatchBg: "#8f4a2e",
+    swatchBorder: "rgb(0 0 0 / 0.14)",
+  },
+  "minimalis-modern": {
+    bg: "#fafafa",
+    fg: "#161616",
+    scrim: "linear-gradient(180deg, rgb(250 250 250 / 0.05) 0%, rgb(250 250 250 / 0.98) 100%)",
+    divider: "rgb(22 22 22 / 0.18)",
+    btnBg: "#161616",
+    btnFg: "#ffffff",
+    btnRadius: "2px",
+    swatchBg: "#1c1c1c",
+    swatchBorder: "rgb(0 0 0 / 0.14)",
+    useSansHeading: true,
+  },
+  nusantara: {
+    bg: "#5b1d27",
+    fg: "#f7ece2",
+    scrim: "linear-gradient(180deg, rgb(91 29 39 / 0.12) 0%, rgb(91 29 39 / 0.96) 100%)",
+    divider: "rgb(201 164 107 / 0.55)",
+    btnBg: "#f7ece2",
+    btnFg: "#5b1d27",
+    btnRadius: "4px",
+    swatchBg: "#5b1d27",
+    swatchBorder: "#c9a46b",
+  },
+};
+
+const TEMPLATE_KEYS: readonly TemplateKey[] = [
+  "daun-botani",
+  "kertas-klasik",
+  "senja-terakota",
+  "minimalis-modern",
+  "nusantara",
+];
+
+export type TemplateShowcaseCopy = {
+  eyebrow: string;
+  title: string;
+  body: string;
+  selectorLabel: string;
+  photoAlt: string;
+  previewEyebrow: string;
+  previewCouple: string;
+  previewToLabel: string;
+  previewGuest: string;
+  previewSession: string;
+  previewCta: string;
+  previewCalendar: string;
+  previewGift: string;
+  templates: Record<TemplateKey, { name: string; tag: string; date: string; note: string }>;
+};
+
+export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
+  const [active, setActive] = useState<TemplateKey>("daun-botani");
+  const style = TEMPLATE_STYLES[active];
+  const info = copy.templates[active];
+
+  return (
+    <section
+      id="undangan"
+      aria-labelledby="undangan-judul"
+      className="border-t py-20 md:py-28"
+      style={{
+        borderColor: "var(--lp-line-soft)",
+        backgroundColor: "var(--lp-surface-raised)",
+      }}
+    >
+      <div className="mx-auto max-w-6xl px-5 md:px-10">
+        <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-12">
+          <div className="order-2 md:order-1 md:col-span-6">
+            <div className="font-mono text-xs" style={{ color: "var(--lp-accent-ink)" }}>
+              {copy.eyebrow}
+            </div>
+            <h2
+              id="undangan-judul"
+              className="lp-display mt-3 text-[2rem] leading-[1.12] font-normal text-balance md:text-[2.5rem]"
+              style={{ color: "var(--lp-ink)" }}
+            >
+              {copy.title}
+            </h2>
+            <p
+              className="mt-4 text-[0.9375rem] leading-relaxed text-pretty"
+              style={{ color: "var(--lp-ink-2)" }}
+            >
+              {copy.body}
+            </p>
+
+            <div
+              className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+              role="group"
+              aria-label={copy.selectorLabel}
+            >
+              {TEMPLATE_KEYS.map((key) => {
+                const tplStyle = TEMPLATE_STYLES[key];
+                const tplCopy = copy.templates[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={active === key}
+                    onClick={() => setActive(key)}
+                    className={
+                      key === "nusantara"
+                        ? "lp-tpl-btn flex min-h-11 items-center gap-2.5 px-3 py-2.5 text-left sm:col-span-2"
+                        : "lp-tpl-btn flex min-h-11 items-center gap-2.5 px-3 py-2.5 text-left"
+                    }
+                  >
+                    <span
+                      className="size-4 shrink-0 rounded-full border"
+                      style={{
+                        backgroundColor: tplStyle.swatchBg,
+                        borderColor: tplStyle.swatchBorder,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span className="text-xs font-medium" style={{ color: "var(--lp-ink)" }}>
+                      {tplCopy.name}
+                      {tplCopy.tag ? (
+                        <span className="ml-1 font-normal" style={{ color: "var(--lp-ink-muted)" }}>
+                          · {tplCopy.tag}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-4 text-xs leading-relaxed" style={{ color: "var(--lp-ink-muted)" }}>
+              {info.note}
+            </p>
+          </div>
+
+          <div className="order-1 flex justify-center md:order-2 md:col-span-6">
+            <div
+              className="w-full max-w-[310px] overflow-hidden rounded-[28px] border-[6px] transition-colors duration-300"
+              style={{
+                borderColor: "var(--lp-dark-panel)",
+                backgroundColor: style.bg,
+                color: style.fg,
+                boxShadow: "var(--lp-shadow-frame)",
+              }}
+            >
+              <div className="relative h-56 overflow-hidden">
+                <Image
+                  src="/images/landing/undangan-buket.webp"
+                  alt={copy.photoAlt}
+                  width={640}
+                  height={853}
+                  sizes="310px"
+                  className="size-full object-cover object-center"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{ background: style.scrim }}
+                  aria-hidden="true"
+                />
+                <div className="absolute inset-x-0 bottom-3 px-6 text-center">
+                  <div className="text-[0.6875rem] tracking-[0.14em] uppercase opacity-90">
+                    {copy.previewEyebrow}
+                  </div>
+                  <div
+                    className={
+                      style.useSansHeading
+                        ? "mt-1 font-sans text-[1.9rem] leading-tight font-medium tracking-[-0.02em]"
+                        : "lp-display mt-1 text-[2.15rem] leading-tight font-normal"
+                    }
+                  >
+                    {copy.previewCouple}
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-6 pt-3 pb-6 text-center">
+                <div className="text-xs opacity-85">{info.date}</div>
+                <div
+                  className="mx-auto my-4 h-px w-16"
+                  style={{ backgroundColor: style.divider }}
+                  aria-hidden="true"
+                />
+                <div className="text-xs opacity-80">{copy.previewToLabel}</div>
+                <div className="mt-0.5 text-base font-medium">{copy.previewGuest}</div>
+                <div className="mt-1 text-xs opacity-75">{copy.previewSession}</div>
+
+                <div
+                  className="mt-5 flex w-full items-center justify-center py-2.5 text-xs font-medium tracking-wide"
+                  style={{
+                    borderRadius: style.btnRadius,
+                    backgroundColor: style.btnBg,
+                    color: style.btnFg,
+                  }}
+                >
+                  {copy.previewCta}
+                </div>
+                <div className="mt-3 flex items-center justify-center gap-3 text-xs opacity-80">
+                  <span>{copy.previewCalendar}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{copy.previewGift}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

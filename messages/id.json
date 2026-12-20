@@ -11,94 +11,301 @@
   },
   "home": {
     "title": "{brand}",
-    "headline": "Rencana pernikahan, rapi sampai <mark>Hari H</mark>",
-    "lead": "Checklist, anggaran, dan rundown dalam satu tempat, dikerjakan bersama.",
+    "navLabel": "Navigasi utama",
+    "nav": {
+      "howItWorks": "Cara kerja",
+      "finance": "Keuangan",
+      "invitation": "Undangan",
+      "dayH": "Hari H",
+      "pricing": "Harga"
+    },
+    "menuLabel": "Buka menu navigasi",
+    "headlineLine1": "Rencana pernikahan,",
+    "headlineLine2": "nyambung sampai Hari H",
+    "headline": "Rencana pernikahan, nyambung sampai Hari H",
+    "lead": "Checklist, anggaran, vendor, RSVP, dan check-in. Ubah satu angka, sisanya ikut menyesuaikan.",
     "signIn": "Masuk",
-    "signUp": "Daftar",
-    "sample": {
-      "label": "Contoh tampilan Dasbor",
-      "daysLeft": "hari lagi",
-      "date": "14 Maret 2027",
-      "focus": "Fokus minggu ini",
-      "items": {
-        "a": "Bayar uang muka katering",
-        "b": "Konfirmasi fitting kebaya",
-        "c": "Pilih desain undangan cetak"
+    "signUp": "Mulai gratis",
+    "seeSimulator": "Lihat simulasi langsung",
+    "heroReassurance": "Rp0 untuk mulai · Tanpa kartu kredit · Tidak pernah menampung dana kado",
+    "trust": {
+      "rupiah": "Nominal Rupiah bulat, tanpa selisih koma",
+      "whatsapp": "Tautan WhatsApp resmi wa.me, tanpa bot",
+      "privacy": "Prinsip UU PDP, ekspor dan hapus data penuh",
+      "noCustody": "Tidak pernah menahan dana amplop tamu"
+    },
+    "workspace": {
+      "couple": "Anindya & Raffasya",
+      "meta": "14 Mar 2027 · Jakarta",
+      "sampleNote": "Contoh tampilan ruang kerja",
+      "daysBadge": "H-90",
+      "totalBudget": "Total anggaran",
+      "threeParties": "3 pihak keluarga",
+      "committed": "Komitmen vendor",
+      "paidNote": "Sudah dibayar {amount}",
+      "remaining": "Sisa anggaran",
+      "remainingNote": "Belum masuk komitmen",
+      "rsvpLabel": "Konfirmasi tamu",
+      "rsvpNote": "Katering ikut terhitung",
+      "absorptionTitle": "Serapan anggaran per kategori",
+      "absorptionLegend": "Lunas vs belum bayar",
+      "rows": {
+        "venue": "Venue dan katering",
+        "decor": "Dekorasi",
+        "attire": "Busana dan rias"
       },
-      "late": "Terlambat 4 hari",
-      "dateA": "24 November",
-      "dateB": "26 November"
+      "legendPaid": "Sudah dibayar",
+      "legendPlanned": "Akan dibayar",
+      "legendUnused": "Belum dipakai",
+      "focusTitle": "Perlu perhatian minggu ini",
+      "focusCount": "3 tugas",
+      "focusItems": {
+        "aTitle": "Uang muka katering",
+        "aStatus": "Telat 2 hari",
+        "bTitle": "Konfirmasi fitting kebaya",
+        "bMeta": "PIC: Anindya",
+        "cTitle": "Kunci kuota sesi akad",
+        "cMeta": "Sinkron ke RSVP"
+      }
+    },
+    "simulator": {
+      "eyebrow": "Coba sendiri",
+      "title": "Mengapa satu tempat mengalahkan lima file terpisah",
+      "lead": "Saat jumlah tamu di spreadsheet berubah, anggaran katering dan suvenir sering tertinggal. Geser simulasi di samping untuk melihat bagaimana semua angka ikut bergerak bersama.",
+      "guestsLabel": "Perkiraan tamu hadir",
+      "guestsUnit": "{count} orang",
+      "splitTitle": "Skema pembagian biaya",
+      "splits": {
+        "even": "50 / 50",
+        "three": "40 / 40 / 20",
+        "couple": "Berdua"
+      },
+      "splitDescriptions": {
+        "even": "Patungan rata dua keluarga",
+        "three": "Dua keluarga dan pasangan",
+        "couple": "Mandiri bersama pasangan"
+      },
+      "partyLabels": {
+        "groom": "Pihak Pria ({pct}%)",
+        "bride": "Pihak Wanita ({pct}%)",
+        "couple": "Pasangan ({pct}%)",
+        "shared": "Tabungan bersama ({pct}%)"
+      },
+      "note": "Contoh simulasi. Di aplikasi, angka tamu bisa langsung memakai data RSVP aktual.",
+      "totalLabel": "Total proyeksi vs batas anggaran",
+      "capLabel": "Batas anggaran {amount}",
+      "statusOk": "Aman · sisa {amount}",
+      "statusWarn": "Ketat · sisa {amount}",
+      "statusOver": "Melebihi {amount}",
+      "fixedTitle": "Biaya tetap",
+      "fixedDesc": "Venue, dekorasi, foto, busana, MC",
+      "cateringTitle": "Katering",
+      "cateringDesc": "Berubah otomatis mengikuti RSVP hadir",
+      "souvenirTitle": "Suvenir dan undangan cetak",
+      "souvenirDesc": "Dihitung per tamu konfirmasi",
+      "splitBreakdownLabel": "Porsi tanggungan per pihak"
     },
     "steps": {
-      "title": "Tiga langkah menuju rencana siap",
-      "one": {
-        "title": "Jawab beberapa pertanyaan",
-        "body": "Nama mempelai, tanggal, kota, adat, jumlah tamu, dan anggaran, dalam lima langkah singkat."
-      },
-      "two": {
-        "title": "Dapat rencana awal",
-        "body": "{brand} menyiapkan checklist per tahap, rundown hari H, dan kerangka anggaran. Semuanya draf yang bisa kamu ubah."
-      },
-      "three": {
-        "title": "Kerjakan bersama pasangan",
-        "body": "Undang pasangan, keluarga, dan panitia. Setiap orang melihat tugas dan jadwal bagiannya."
+      "eyebrow": "Alur end-to-end",
+      "title": "Dari baru lamaran sampai laporan akhir",
+      "items": [
+        {
+          "num": "01",
+          "title": "Susun kerangka awal",
+          "body": "Masukkan tanggal atau rentang bila belum pasti, kota, adat, dan estimasi tamu. {brand} menyiapkan draf checklist, rundown, dan kategori anggaran."
+        },
+        {
+          "num": "02",
+          "title": "Kunci vendor dan dana",
+          "body": "Bandingkan penawaran berdampingan, catat jadwal DP hingga pelunasan, dan atur pembagian biaya bersama pasangan maupun orang tua."
+        },
+        {
+          "num": "03",
+          "title": "Sebar undangan dan RSVP",
+          "body": "Bagikan tautan personal per tamu lewat wa.me. Setiap konfirmasi hadir per sesi langsung terhubung ke jumlah katering."
+        },
+        {
+          "num": "04",
+          "title": "Hari H dan tutup buku",
+          "body": "Check-in QR oleh panitia meski sinyal lemah, catat amplop dan kado, lalu ekspor laporan biaya bersih dalam PDF dan Excel."
+        }
+      ]
+    },
+    "finance": {
+      "eyebrow": "Keuangan pernikahan",
+      "title": "Jelas di angka, tenang di dua keluarga",
+      "body": "Membicarakan uang pernikahan tidak perlu canggung. Catat komitmen vendor, jadwal DP hingga pelunasan, tabungan nikah, dan siapa menanggung pos yang mana dengan hak akses terpisah untuk pasangan, orang tua, dan panitia.",
+      "cardTitle": "Jadwal pembayaran vendor",
+      "cardMeta": "3 termin aktif",
+      "rows": [
+        {
+          "title": "Gedung Pendopo — Pelunasan",
+          "meta": "Jatuh tempo 2 Feb 2027 · Ditanggung Pihak Pria",
+          "status": "H-40",
+          "tone": "warn"
+        },
+        {
+          "title": "Katering Sari Rasa — Uang muka",
+          "meta": "Jatuh tempo 12 Des 2026 · Patungan dua pihak",
+          "status": "Telat 2 hari",
+          "tone": "late"
+        },
+        {
+          "title": "Dokumentasi Ruang — DP awal",
+          "meta": "Dibayar 14 Nov 2026 · Pasangan",
+          "status": "Lunas",
+          "tone": "ok"
+        }
+      ],
+      "footerLabel": "Total rekap amplop dan kado masuk",
+      "footerValue": "Tercatat rapi setelah acara",
+      "bullets": [
+        "Perbandingan penawaran vendor berdampingan dalam satu kategori",
+        "Catatan amplop fisik, transfer, dan wishlist kado tanpa memotong dana",
+        "Laporan biaya bersih siap unduh dalam format PDF dan Excel"
+      ]
+    },
+    "invitation": {
+      "eyebrow": "Undangan digital terhubung",
+      "title": "Wajah yang pantas dikirim ke keluarga besar",
+      "body": "Pilih dari lima tata letak orisinal yang rapi di layar ponsel kecil maupun peramban WhatsApp. Setiap tamu hanya melihat sesi yang sesuai, lengkap dengan tombol tambah ke kalender dan QR check-in setelah konfirmasi hadir.",
+      "selectorLabel": "Pilih contoh tampilan undangan",
+      "photoAlt": "Ilustrasi buket melati dan anggrek putih berlatar dinding batu kapur hangat",
+      "previewEyebrow": "Undangan Pernikahan",
+      "previewCouple": "Rina & Dimas",
+      "previewToLabel": "Kepada Yth.",
+      "previewGuest": "Bapak Hendra Wijaya",
+      "previewSession": "Sesi Akad & Resepsi · Maks. 2 orang",
+      "previewCta": "Konfirmasi kehadiran",
+      "previewCalendar": "Simpan kalender",
+      "previewGift": "Tanda kasih",
+      "templates": {
+        "daun-botani": {
+          "name": "Daun Botani",
+          "tag": "",
+          "date": "Sabtu, 12 Juni 2027 · Bandung",
+          "note": "Daun Botani — Kontras hijau tua dan kertas gading untuk suasana taman atau pendopo. Musik latar tidak pernah diputar otomatis."
+        },
+        "kertas-klasik": {
+          "name": "Kertas Klasik",
+          "tag": "",
+          "date": "12 JUNI 2027 · BANDUNG",
+          "note": "Kertas Klasik — Terinspirasi surat undangan cetak tradisional dengan garis ganda rapi dan hierarki huruf serif yang tenang."
+        },
+        "senja-terakota": {
+          "name": "Senja Terakota",
+          "tag": "",
+          "date": "Sabtu, 12 Juni 2027 · Yogyakarta",
+          "note": "Senja Terakota — Nuansa tanah liat hangat dan lengkung arsitektur lembut. Cocok untuk acara sore atau resepsi luar ruang."
+        },
+        "minimalis-modern": {
+          "name": "Minimalis Modern",
+          "tag": "",
+          "date": "12 / 06 / 2027 · JAKARTA",
+          "note": "Minimalis Modern — Tata letak grid arsitektural hitam-putih tanpa ornamen berlebih, memfokuskan perhatian pada foto dan jadwal."
+        },
+        "nusantara": {
+          "name": "Nusantara Klasik",
+          "tag": "ornamen netral",
+          "date": "Sabtu, 12 Juni 2027 · Surakarta",
+          "note": "Nusantara Klasik — Nama netral untuk tata letak ornamen geometri orisinal berlabel draf sampai ditinjau penutur adat."
+        }
       }
     },
-    "closing": "Mulai dari tanggal pernikahan kamu",
-    "legalNav": "Informasi hukum",
-    "privacy": "Kebijakan Privasi",
-    "terms": "Syarat & Ketentuan",
-    "modules": [
-      "Checklist",
-      "Anggaran",
-      "Rundown",
-      "Tamu dan RSVP",
-      "Undangan digital",
-      "Moodboard",
-      "Seserahan",
-      "Album tamu",
-      "Daftar kado",
-      "Hari H"
-    ],
-    "modulesLabel": "Yang ada di dalamnya",
-    "features": {
-      "title": "Dari uang muka sampai ucapan terima kasih",
-      "sampleNote": "Contoh isi, bukan data pengguna",
-      "budget": {
-        "title": "Anggaran yang kelihatan",
-        "body": "Pilih kategori dan ikonnya, lalu pantau bayar dan sisa tiap vendor.",
-        "rows": {
-          "a": "Venue",
-          "b": "Konsumsi",
-          "c": "Busana"
+    "dayH": {
+      "eyebrow": "Mode kru Hari H · PWA",
+      "title": "Meja penerima tamu tetap jalan, walau sinyal gedung hilang",
+      "body": "Tidak perlu tim luar datang ke venue. Bagikan tautan kru dan PIN yang otomatis kedaluwarsa sehari setelah acara. Latihan dulu dengan Mode Gladi, lalu pindai QR atau cari nama secara luring.",
+      "backupTitle": "Cadangan cetak PDF",
+      "backupBody": "Daftar tamu urut abjad per sesi untuk kondisi darurat.",
+      "readinessTitle": "Kesiapan H-1",
+      "readinessBody": "Checklist jumlah HP, baterai, izin kamera, dan PIN kru.",
+      "cardGate": "Meja Pintu Utama",
+      "offlineBadge": "Luring · tersimpan lokal",
+      "recentLabel": "Baru masuk · Resepsi",
+      "recentName": "Raka Pradipta & istri",
+      "recentMeta": "Grup Keluarga · Kuota 2 orang · Amplop tercatat",
+      "statCheckedIn": "Hadir",
+      "statQueued": "Antre sinkron",
+      "statDuplicates": "Check-in ganda"
+    },
+    "pricing": {
+      "eyebrow": "Harga transparan",
+      "title": "Mulai gratis. Bayar sekali kalau memang perlu",
+      "lead": "Tanpa langganan bulanan. Seluruh fitur inti perencanaan bisa kamu pakai dari hari pertama.",
+      "free": {
+        "name": "Gratis",
+        "price": "Rp0",
+        "caption": "Cukup untuk menyusun rencana awal",
+        "features": [
+          "Hingga 100 tamu dan 2 sesi acara",
+          "Checklist, rundown, anggaran inti, dan vendor",
+          "Moodboard dan seserahan",
+          "Undangan digital dengan penanda platform"
+        ],
+        "cta": "Buat rencana gratis"
+      },
+      "paid": {
+        "name": "Paket Lengkap",
+        "badge": "Sekali bayar per pernikahan",
+        "priceLabel": "Sekali bayar",
+        "caption": "Cek harga terbaru dan add-on di halaman Harga",
+        "features": [
+          "Hingga 500 tamu dan 4 sesi acara",
+          "Pembagian biaya, arus kas, rekap amplop, laporan PDF",
+          "Check-in Hari H dengan kru dan QR luring",
+          "Album bersama tamu dan tanpa penanda platform"
+        ],
+        "cta": "Lihat detail harga"
+      },
+      "note": "Pembayaran resmi lewat QRIS, GoPay, dan Virtual Account. {brand} tidak pernah menampung atau memotong uang amplop dan kado tamu. Fitur asisten AI dan pemindai struk disiapkan sebagai pendukung opsional."
+    },
+    "faq": {
+      "title": "Pertanyaan yang sering muncul",
+      "items": [
+        {
+          "q": "Apakah {brand} memotong atau menampung uang amplop tamu?",
+          "a": "Tidak pernah. Undangan hanya menampilkan nomor rekening atau gambar QRIS yang kamu unggah sendiri. Semua dana masuk langsung ke rekeningmu; {brand} hanya mencatat rekapnya agar laporan biaya bersihmu rapi."
+        },
+        {
+          "q": "Apa bedanya dengan pakai Google Sheets plus jasa undangan murah?",
+          "a": "Dengan alat terpisah, kamu harus menyalin ulang angka RSVP ke hitungan katering, mengirim revisi jam acara ke penjual undangan, lalu merekap amplop sendiri. Di {brand}, semua modul memakai satu sumber data."
+        },
+        {
+          "q": "Bagaimana bila pasangan atau orang tua ikut mengatur persiapan?",
+          "a": "Dua akun pasangan bisa berbagi akses penuh pada satu pernikahan. Keluarga atau panitia bisa diundang dengan izin per modul seperti lihat, edit, atau tanpa akses sehingga rincian sensitif tetap terkendali."
+        },
+        {
+          "q": "Bagaimana bila sinyal ponsel buruk di lokasi acara?",
+          "a": "Mode kru menyimpan daftar tamu di perangkat dan mencatat check-in ke antrean lokal saat luring, lalu menyinkronkan otomatis begitu koneksi pulih. Kamu juga selalu bisa mencetak daftar tamu PDF sebagai cadangan."
+        },
+        {
+          "q": "Apakah data tamu dan dokumen kontrak kami aman?",
+          "a": "Setiap pernikahan terisolasi di tingkat basis data, tautan tamu dan kru memakai token acak yang bisa dicabut kapan saja, dan kamu dapat mengekspor atau menghapus seluruh data pernikahan sesuai prinsip UU PDP."
         }
+      ]
+    },
+    "closing": {
+      "title": "Mulai dari tanggal pernikahanmu",
+      "body": "Rencana awal, daftar tugas, dan kerangka anggaran siap dalam lima menit. Semua bisa diubah kapan saja.",
+      "primary": "Daftar gratis sekarang",
+      "secondary": "Bandingkan paket"
+    },
+    "footer": {
+      "tagline": "Platform persiapan pernikahan dari lamaran sampai laporan akhir untuk pasangan di Indonesia. Contoh angka di halaman ini bersifat ilustrasi.",
+      "productHeading": "Produk",
+      "productLinks": {
+        "simulator": "Simulasi terhubung",
+        "finance": "Keuangan dan vendor",
+        "invitation": "Undangan digital",
+        "pricing": "Harga"
       },
-      "checklist": {
-        "title": "Checklist per tahap",
-        "body": "Tugas tersusun dari setahun sebelumnya sampai Hari H.",
-        "items": {
-          "a": "Tentukan tanggal",
-          "b": "Survei venue",
-          "c": "Pilih katering"
-        }
-      },
-      "rundown": {
-        "title": "Rundown Hari H",
-        "body": "Jadwal rinci untuk keluarga dan panitia.",
-        "items": {
-          "a": "Akad nikah",
-          "b": "Resepsi",
-          "c": "Foto keluarga"
-        }
-      },
-      "guests": {
-        "title": "Tamu dan RSVP",
-        "body": "Undangan digital, konfirmasi hadir, sampai check-in QR."
-      },
-      "album": {
-        "title": "Moodboard dan album",
-        "body": "Kumpulkan inspirasi, lalu terima foto dari para tamu."
-      }
+      "infoHeading": "Informasi",
+      "legalNav": "Informasi hukum",
+      "privacy": "Kebijakan Privasi",
+      "terms": "Syarat & Ketentuan",
+      "status": "Status layanan",
+      "note": "Seluruh angka contoh bersifat ilustrasi"
     }
   },
   "auth": {
