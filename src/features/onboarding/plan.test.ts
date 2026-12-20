@@ -140,4 +140,40 @@ describe("buildPlan: anggaran", () => {
     const largest = budget.reduce((a, b) => (b.amount > a.amount ? b : a));
     expect(largest.templateKey).toBe("catering");
   });
+
+  it("hanya membuat kategori yang dipilih dan membagi ulang porsinya", () => {
+    const picked = ["catering", "venue", "reserve"];
+    const plan = buildPlan({ ...base, totalBudget: 100_000_000, categories: picked });
+    expect(plan.budget.map((c) => c.templateKey)).toEqual(picked);
+    expect(plan.budget.map((c) => c.sortOrder)).toEqual([0, 1, 2]);
+    expect(plan.budget.reduce((sum, c) => sum + c.amount, 0)).toBe(100_000_000);
+    // 4000 : 1500 : 400 dari 5900 basis poin
+    const [catering, venue, reserve] = plan.budget.map((c) => c.amount);
+    expect(catering! / 100_000_000).toBeCloseTo(4000 / 5900, 3);
+    expect(venue! / 100_000_000).toBeCloseTo(1500 / 5900, 3);
+    expect(reserve! / 100_000_000).toBeCloseTo(400 / 5900, 3);
+  });
+
+  it("urutan mengikuti template, bukan urutan pilihan", () => {
+    const plan = buildPlan({ ...base, categories: ["reserve", "catering"] });
+    expect(plan.budget.map((c) => c.templateKey)).toEqual(["catering", "reserve"]);
+  });
+
+  it("jumlah tetap sama dengan total untuk pilihan apa pun", () => {
+    for (const total of [99_999_999, 1, 7]) {
+      for (const picked of [["admin"], ["catering", "admin"], BUDGET_TEMPLATE.map((c) => c.key)]) {
+        const plan = buildPlan({ ...base, totalBudget: total, categories: picked });
+        expect(plan.budget.reduce((sum, c) => sum + c.amount, 0)).toBe(total);
+      }
+    }
+  });
+
+  it("tanpa pilihan sama sekali, tidak ada kategori", () => {
+    expect(buildPlan({ ...base, categories: [] }).budget).toEqual([]);
+  });
+
+  it("mengabaikan kunci yang tidak dikenal", () => {
+    const plan = buildPlan({ ...base, categories: ["catering", "tidak-ada"] });
+    expect(plan.budget.map((c) => c.templateKey)).toEqual(["catering"]);
+  });
 });

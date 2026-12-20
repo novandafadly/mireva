@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,9 @@ import {
   updateBudgetItem,
   type BudgetActionState,
 } from "./actions";
+import { CategoryIcon } from "./category-icon";
+import { ICON_GROUPS } from "./icons";
+import { availablePresets, type CategoryPreset } from "./presets";
 import type { BudgetCategory, BudgetItem } from "./queries";
 
 function ActionError({ state }: { state: BudgetActionState }) {
@@ -34,24 +37,158 @@ function confirmSubmit(message: string) {
   };
 }
 
-export function AddCategoryForm({ weddingId }: { weddingId: string }) {
+type CategoryDraft = { name: string; icon: string; presetKey: string | null; items: string[] };
+const EMPTY_DRAFT: CategoryDraft = { name: "", icon: "", presetKey: null, items: [] };
+
+const chipClass =
+  "inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 outline-none";
+
+export function AddCategoryForm({
+  weddingId,
+  existingNames,
+}: {
+  weddingId: string;
+  existingNames: readonly string[];
+}) {
   const t = useTranslations("budget.category");
+  const tIcon = useTranslations("budget.icon");
+  const tGroup = useTranslations("budget.iconGroup");
+  const [draft, setDraft] = useState<CategoryDraft>(EMPTY_DRAFT);
   const [state, action, pending] = useActionState<BudgetActionState, FormData>(
-    addCategory.bind(null, weddingId),
+    async (previous, formData) => {
+      const next = await addCategory(weddingId, previous, formData);
+      if (!next.error) setDraft(EMPTY_DRAFT);
+      return next;
+    },
     {},
   );
+  const presets = availablePresets(existingNames);
+  const preset = presets.find((candidate) => candidate.key === draft.presetKey) ?? null;
+
+  const choosePreset = (next: CategoryPreset | null) =>
+    setDraft(
+      next
+        ? { name: next.name, icon: next.icon, presetKey: next.key, items: [...next.items] }
+        : EMPTY_DRAFT,
+    );
+
   return (
     <form
       action={action}
-      className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-card"
+      className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card"
     >
+      {presets.length > 0 ? (
+        <div className="flex flex-col gap-2" role="group" aria-labelledby="preset-label">
+          <span id="preset-label" className="text-sm font-medium">
+            {t("preset")}
+          </span>
+          <p className="text-sm text-muted-foreground">{t("presetHint")}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={draft.presetKey === null && draft.name === ""}
+              className={chipClass}
+              onClick={() => choosePreset(null)}
+            >
+              {t("presetCustom")}
+            </button>
+            {presets.map((candidate) => (
+              <button
+                key={candidate.key}
+                type="button"
+                aria-pressed={draft.presetKey === candidate.key}
+                className={chipClass}
+                onClick={() => choosePreset(candidate)}
+              >
+                <CategoryIcon name={candidate.icon} className="size-4" />
+                {candidate.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <Label htmlFor="new-category">{t("name")}</Label>
-      <div className="flex gap-2">
-        <Input id="new-category" name="name" required maxLength={80} />
-        <Button type="submit" variant="outline" disabled={pending}>
-          {t("addSubmit")}
-        </Button>
-      </div>
+      <Input
+        id="new-category"
+        name="name"
+        required
+        maxLength={80}
+        value={draft.name}
+        onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+      />
+
+      <details>
+        <summary className={summaryClass}>{t("iconLegend")}</summary>
+        <div className="flex max-h-72 flex-col gap-3 overflow-y-auto py-2">
+          <label className={`${chipClass} w-fit has-checked:border-primary has-checked:bg-muted`}>
+            <input
+              type="radio"
+              name="icon"
+              value=""
+              className="sr-only"
+              checked={draft.icon === ""}
+              onChange={() => setDraft({ ...draft, icon: "" })}
+            />
+            {t("iconAuto")}
+          </label>
+          {ICON_GROUPS.map((group) => (
+            <fieldset key={group.key} className="flex flex-col gap-1.5">
+              <legend className="mb-1 text-sm font-medium text-muted-foreground">
+                {tGroup(group.key)}
+              </legend>
+              <div className="flex flex-wrap gap-1.5">
+                {group.icons.map((icon) => (
+                  <label
+                    key={icon}
+                    className="grid size-11 cursor-pointer place-items-center rounded-full border has-checked:border-primary has-checked:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                  >
+                    <input
+                      type="radio"
+                      name="icon"
+                      value={icon}
+                      className="sr-only"
+                      checked={draft.icon === icon}
+                      onChange={() => setDraft({ ...draft, icon })}
+                    />
+                    <CategoryIcon name={icon} className="size-5" />
+                    <span className="sr-only">{tIcon(icon)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </div>
+      </details>
+
+      {preset ? (
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1 text-sm font-medium">{t("itemsLegend")}</legend>
+          {preset.items.map((item) => (
+            <label key={item} className="flex min-h-11 items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                name="items"
+                value={item}
+                checked={draft.items.includes(item)}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    items: event.target.checked
+                      ? [...draft.items, item]
+                      : draft.items.filter((value) => value !== item),
+                  })
+                }
+              />
+              {item}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+
+      <Button type="submit" variant="outline" disabled={pending} className="self-start">
+        {t("addSubmit")}
+      </Button>
       <ActionError state={state} />
     </form>
   );

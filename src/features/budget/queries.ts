@@ -1,8 +1,9 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { BudgetItemRow, PaymentRow } from "./calc";
+import { resolveCategoryIcon } from "./icons";
 
-export type BudgetCategory = { id: string; name: string };
+export type BudgetCategory = { id: string; name: string; icon: string };
 export type BudgetItem = BudgetItemRow & { notes: string };
 
 export type Payment = PaymentRow & {
@@ -35,7 +36,7 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
       .maybeSingle(),
     supabase
       .from("budget_categories")
-      .select("id, name")
+      .select("id, name, icon, template_key")
       .eq("wedding_id", weddingId)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
@@ -74,6 +75,7 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
     categories: (categories.data ?? []).map((row) => ({
       id: row.id as string,
       name: row.name as string,
+      icon: resolveCategoryIcon({ icon: row.icon, templateKey: row.template_key }),
     })),
     items: (items.data ?? []).map((row) => ({
       id: row.id as string,

@@ -23,6 +23,11 @@ export type PlanInput = {
   ceremony: Ceremony | null;
   timezone: WeddingTimezone;
   totalBudget: number;
+  /**
+   * Kunci kategori anggaran template yang dipakai. Tanpa isian, semuanya dipakai;
+   * daftar kosong berarti tanpa kategori awal.
+   */
+  categories?: readonly string[];
   /** Tanggal hari ini di zona wedding. */
   today: string;
 };
@@ -136,12 +141,42 @@ function buildSessionsAndRundown(input: PlanInput): Pick<Plan, "sessions" | "run
   return { sessions, rundown };
 }
 
+const TOTAL_BP = 10_000;
+
+/**
+ * Porsi basis poin yang dibagi ulang ke pilihan saja, jumlahnya tetap 10.000.
+ * Hitungannya bilangan bulat; sisa pembulatan diberikan ke pecahan terbesar,
+ * lalu ke indeks terkecil.
+ */
+function renormalizeShares(shares: readonly number[]): number[] {
+  const sum = shares.reduce((a, b) => a + b, 0);
+  const parts = shares.map((share) => ({
+    whole: Math.floor((share * TOTAL_BP) / sum),
+    rest: (share * TOTAL_BP) % sum,
+  }));
+  let remainder = TOTAL_BP - parts.reduce((total, part) => total + part.whole, 0);
+  const byRest = parts
+    .map((part, index) => ({ index, rest: part.rest }))
+    .sort((a, b) => b.rest - a.rest || a.index - b.index);
+  const result = parts.map((part) => part.whole);
+  for (const { index } of byRest) {
+    if (remainder === 0) break;
+    result[index]! += 1;
+    remainder -= 1;
+  }
+  return result;
+}
+
 function buildBudget(input: PlanInput): PlanBudgetCategory[] {
-  const amounts = allocateByBasisPoints(
-    input.totalBudget,
-    BUDGET_TEMPLATE.map((category) => category.shareBp),
-  );
-  return BUDGET_TEMPLATE.map((category, sortOrder) => ({
+  const picked = input.categories ? new Set(input.categories) : null;
+  const chosen = BUDGET_TEMPLATE.filter((category) => picked === null || picked.has(category.key));
+  if (chosen.length === 0) return [];
+  const shares =
+    chosen.length === BUDGET_TEMPLATE.length
+      ? chosen.map((category) => category.shareBp)
+      : renormalizeShares(chosen.map((category) => category.shareBp));
+  const amounts = allocateByBasisPoints(input.totalBudget, shares);
+  return chosen.map((category, sortOrder) => ({
     name: category.name,
     templateKey: category.key,
     amount: amounts[sortOrder]!,

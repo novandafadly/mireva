@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CEREMONY_KEYS, CUSTOM_KEYS, DATE_MODES } from "@/features/onboarding/schema";
 import { timezoneLabel, WEDDING_TIMEZONES } from "@/lib/dates";
+import { BUDGET_TEMPLATE } from "@/templates/general";
 import { createWedding } from "./actions";
 
 const selectClass =
@@ -185,6 +186,20 @@ export function CreateWeddingForm() {
               {t("totalBudgetHint")}
             </p>
           </div>
+        </div>
+        <div className="flex flex-col gap-2" role="group" aria-labelledby="budget-categories-label">
+          <span id="budget-categories-label" className="text-sm font-medium">
+            {t("categories")}
+          </span>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {BUDGET_TEMPLATE.map((category) => (
+              <label key={category.key} className={choiceClass}>
+                <input type="checkbox" name="categories" value={category.key} defaultChecked />
+                {category.name}
+              </label>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">{t("categoriesHint")}</p>
         </div>
       </fieldset>
 

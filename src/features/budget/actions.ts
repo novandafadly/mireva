@@ -78,7 +78,11 @@ export async function addCategory(
   formData: FormData,
 ): Promise<BudgetActionState> {
   await requireUser(budgetPath(weddingId));
-  const parsed = categorySchema.safeParse({ name: text(formData, "name") });
+  const parsed = categorySchema.safeParse({
+    name: text(formData, "name"),
+    icon: text(formData, "icon"),
+    items: formData.getAll("items").filter((value) => typeof value === "string"),
+  });
   if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
 
   const supabase = await createClient();
@@ -89,17 +93,29 @@ export async function addCategory(
     .order("sort_order", { ascending: false })
     .limit(1)
     .maybeSingle();
-  return result(
-    weddingId,
-    await supabase
-      .from("budget_categories")
-      .insert({
-        wedding_id: weddingId,
-        name: parsed.data.name,
-        sort_order: ((last?.sort_order as number | undefined) ?? -1) + 1,
-      })
-      .select("id"),
+  const created = await supabase
+    .from("budget_categories")
+    .insert({
+      wedding_id: weddingId,
+      name: parsed.data.name,
+      icon: parsed.data.icon,
+      sort_order: ((last?.sort_order as number | undefined) ?? -1) + 1,
+    })
+    .select("id");
+  const categoryId = created.data?.[0]?.id as string | undefined;
+  if (!categoryId || parsed.data.items.length === 0) return result(weddingId, created);
+
+  const items = await supabase.from("budget_items").insert(
+    parsed.data.items.map((name, sortOrder) => ({
+      wedding_id: weddingId,
+      category_id: categoryId,
+      name,
+      sort_order: sortOrder,
+    })),
   );
+  // Kategori sudah ada; tampilkan juga walau usulan itemnya gagal masuk.
+  revalidate(weddingId);
+  return items.error ? { error: errorKey(items.error) } : {};
 }
 
 export async function renameCategory(
