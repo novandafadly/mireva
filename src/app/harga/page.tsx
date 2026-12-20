@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { brand } from "@/config/brand";
+import { EditorialPageShell } from "@/features/landing/editorial-shell";
 import { formatRupiah } from "@/lib/money";
 import { createServiceClient } from "@/lib/supabase/service";
 
@@ -22,65 +22,149 @@ async function PaidPrice() {
     .eq("key", "paid")
     .maybeSingle();
   const price = data?.price_idr;
-  return <p className="text-3xl font-semibold">{price ? formatRupiah(price) : t("soon")}</p>;
+  return (
+    <p className="font-mono text-4xl font-medium tabular-nums" style={{ color: "var(--lp-ink)" }}>
+      {price ? formatRupiah(price) : t("soon")}
+    </p>
+  );
 }
 
 export default async function PricingPage() {
-  const t = await getTranslations("pricing");
+  const [t, tHome] = await Promise.all([
+    getTranslations("pricing"),
+    getTranslations("home.pricing"),
+  ]);
   const freeFeatures = t.raw("free.features") as string[];
   const paidFeatures = t.raw("paid.features") as string[];
 
   return (
-    <>
-      <header className="flex h-16 items-center justify-between bg-nav px-4 md:px-10">
-        <Link
-          href="/"
-          className="font-heading text-[1.375rem] leading-none font-extrabold text-white"
-        >
-          {brand.name}
-        </Link>
-        <Link href="/masuk" className="flex min-h-11 items-center px-3 font-semibold text-white">
-          {t("signIn")}
-        </Link>
-      </header>
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-12 md:px-8">
-        <header className="flex flex-col gap-2">
-          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
-          <p className="text-muted-foreground">{t("lead")}</p>
+    <EditorialPageShell>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-5 py-14 md:px-10 md:py-20">
+        <header className="max-w-xl">
+          <div className="font-mono text-xs" style={{ color: "var(--lp-accent-ink)" }}>
+            {tHome("eyebrow")}
+          </div>
+          <h1
+            className="lp-display mt-3 text-[2.25rem] leading-[1.08] font-normal text-balance md:text-[3.25rem]"
+            style={{ color: "var(--lp-ink)" }}
+          >
+            {t("title")}
+          </h1>
+          <p
+            className="mt-4 text-[0.9375rem] leading-relaxed text-pretty md:text-base"
+            style={{ color: "var(--lp-ink-2)" }}
+          >
+            {t("lead")}
+          </p>
         </header>
-        <div className="grid gap-4 md:grid-cols-2">
-          <section className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-card">
-            <h2 className="font-heading text-xl font-extrabold">{t("free.name")}</h2>
-            <p className="text-3xl font-semibold">{t("free.price")}</p>
-            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <section className="lp-card flex flex-col p-6 md:p-8">
+            <h2 className="text-sm font-medium" style={{ color: "var(--lp-ink-2)" }}>
+              {t("free.name")}
+            </h2>
+            <p
+              className="mt-2 font-mono text-4xl font-medium tabular-nums"
+              style={{ color: "var(--lp-ink)" }}
+            >
+              {t("free.price")}
+            </p>
+            <p className="mt-1 text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+              {tHome("free.caption")}
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm" style={{ color: "var(--lp-ink)" }}>
               {freeFeatures.map((feature) => (
-                <li key={feature}>{feature}</li>
+                <li key={feature} className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 size-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: "var(--lp-ink-muted)" }}
+                  />
+                  <span>{feature}</span>
+                </li>
               ))}
             </ul>
+            <Link
+              href="/daftar"
+              className="lp-btn-secondary mt-8 inline-flex h-11 items-center justify-center text-sm font-medium"
+            >
+              {tHome("free.cta")}
+            </Link>
           </section>
-          <section className="flex flex-col gap-3 rounded-2xl border-2 border-primary bg-card p-6 shadow-card">
-            <h2 className="font-heading text-xl font-extrabold">{t("paid.name")}</h2>
-            <Suspense fallback={<p className="text-3xl font-semibold">…</p>}>
-              <PaidPrice />
-            </Suspense>
-            <p className="text-sm text-muted-foreground">{t("paid.once")}</p>
-            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+
+          <section
+            className="lp-card flex flex-col p-6 md:p-8"
+            style={{
+              borderColor: "var(--lp-ink)",
+              backgroundColor: "var(--lp-surface-raised)",
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-medium" style={{ color: "var(--lp-ink)" }}>
+                {t("paid.name")}
+              </h2>
+              <span className="text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+                {tHome("paid.badge")}
+              </span>
+            </div>
+            <div className="mt-2">
+              <Suspense
+                fallback={
+                  <p
+                    className="font-mono text-4xl font-medium tabular-nums"
+                    style={{ color: "var(--lp-ink)" }}
+                  >
+                    …
+                  </p>
+                }
+              >
+                <PaidPrice />
+              </Suspense>
+            </div>
+            <p className="mt-1 text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+              {t("paid.once")}
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm" style={{ color: "var(--lp-ink)" }}>
               {paidFeatures.map((feature) => (
-                <li key={feature}>{feature}</li>
+                <li key={feature} className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 size-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: "var(--lp-accent)" }}
+                  />
+                  <span>{feature}</span>
+                </li>
               ))}
             </ul>
+            <Link
+              href="/daftar"
+              className="lp-btn-primary mt-8 inline-flex h-11 items-center justify-center text-sm font-medium"
+            >
+              {tHome("free.cta")}
+            </Link>
           </section>
         </div>
-        <p className="text-sm text-muted-foreground">{t("note")}</p>
-        <p className="flex gap-4 text-sm">
-          <Link href="/syarat" className="text-brand-text underline">
+
+        <p className="max-w-3xl text-xs leading-relaxed" style={{ color: "var(--lp-ink-muted)" }}>
+          {t("note")}
+        </p>
+        <p className="flex flex-wrap gap-5 text-sm">
+          <Link
+            href="/syarat"
+            className="underline underline-offset-4 transition-opacity hover:opacity-70"
+            style={{ color: "var(--lp-accent-ink)" }}
+          >
             {t("terms")}
           </Link>
-          <Link href="/privasi" className="text-brand-text underline">
+          <Link
+            href="/privasi"
+            className="underline underline-offset-4 transition-opacity hover:opacity-70"
+            style={{ color: "var(--lp-accent-ink)" }}
+          >
             {t("privacy")}
           </Link>
         </p>
       </main>
-    </>
+    </EditorialPageShell>
   );
 }

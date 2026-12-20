@@ -9,12 +9,36 @@ import "./globals.css";
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 const dmMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-dm-mono" });
 
+function resolveMetadataBase(): URL | undefined {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!raw) return undefined;
+  try {
+    return new URL(raw);
+  } catch {
+    return undefined;
+  }
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
+  const description = t("description");
   return {
+    metadataBase: resolveMetadataBase(),
     title: { default: brand.name, template: `%s | ${brand.name}` },
-    description: t("description"),
+    description,
     applicationName: brand.name,
+    openGraph: {
+      type: "website",
+      locale: "id_ID",
+      siteName: brand.name,
+      title: brand.name,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: brand.name,
+      description,
+    },
   };
 }
 

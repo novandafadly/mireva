@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
+import { EditorialPageShell } from "@/features/landing/editorial-shell";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("legal.terms");
@@ -25,33 +25,51 @@ export default async function TermsPage() {
   ];
 
   return (
-    <>
-      <header className="flex h-16 items-center justify-between bg-nav px-4 md:px-10">
-        <Link
-          href="/"
-          className="font-heading text-[1.375rem] leading-none font-extrabold text-white"
-        >
-          {brand.name}
-        </Link>
-        <Link href="/masuk" className="flex min-h-11 items-center px-3 font-semibold text-white">
-          {t("signIn")}
-        </Link>
-      </header>
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-12 md:px-8">
-        <header className="flex flex-col gap-2">
-          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("updated")}</p>
-          <p className="text-muted-foreground">{t("lead", { brand: brand.name })}</p>
+    <EditorialPageShell>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-5 py-14 md:px-8 md:py-20">
+        <header className="flex flex-col gap-3">
+          <div className="font-mono text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+            {t("updated")}
+          </div>
+          <h1
+            className="lp-display text-[2.25rem] leading-[1.08] font-normal text-balance md:text-[3rem]"
+            style={{ color: "var(--lp-ink)" }}
+          >
+            {t("title")}
+          </h1>
+          <p className="text-[0.9375rem] leading-relaxed" style={{ color: "var(--lp-ink-2)" }}>
+            {t("lead", { brand: brand.name })}
+          </p>
         </header>
-        <div className="flex flex-col gap-6">
-          {sections.map((section) => (
-            <section key={section.title} className="flex flex-col gap-2">
-              <h2 className="font-heading text-xl leading-snug font-extrabold">{section.title}</h2>
-              <p className="leading-relaxed text-muted-foreground">{section.body}</p>
+
+        <div className="border-y" style={{ borderColor: "var(--lp-line)" }}>
+          {sections.map((section, index) => (
+            <section
+              key={section.title}
+              className="flex flex-col gap-2 py-7"
+              style={index > 0 ? { borderTop: "1px solid var(--lp-line-soft)" } : undefined}
+            >
+              <div className="flex items-baseline gap-3">
+                <span
+                  className="font-mono text-xs tabular-nums"
+                  style={{ color: "var(--lp-accent-ink)" }}
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h2 className="text-lg font-medium" style={{ color: "var(--lp-ink)" }}>
+                  {section.title}
+                </h2>
+              </div>
+              <p
+                className="pl-7 text-sm leading-relaxed text-pretty md:text-[0.9375rem]"
+                style={{ color: "var(--lp-ink-2)" }}
+              >
+                {section.body}
+              </p>
             </section>
           ))}
         </div>
       </main>
-    </>
+    </EditorialPageShell>
   );
 }
