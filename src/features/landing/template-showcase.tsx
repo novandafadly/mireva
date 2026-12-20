@@ -6,6 +6,8 @@ import { useState } from "react";
 type TemplateKey =
   "daun-botani" | "kertas-klasik" | "senja-terakota" | "minimalis-modern" | "nusantara";
 
+type FrameVariant = "botani" | "klasik" | "terakota" | "minimalis" | "nusantara";
+
 type TemplateStyle = {
   bg: string;
   fg: string;
@@ -16,10 +18,11 @@ type TemplateStyle = {
   btnRadius: string;
   swatchBg: string;
   swatchBorder: string;
+  frameVariant: FrameVariant;
   useSansHeading?: boolean;
 };
 
-/** Palet pratinjau template undangan (data produk, bukan warna chrome aplikasi). */
+/** Palet dan karakter bingkai pratinjau template undangan (data produk, bukan warna chrome aplikasi). */
 const TEMPLATE_STYLES: Record<TemplateKey, TemplateStyle> = {
   "daun-botani": {
     bg: "#1f3027",
@@ -31,51 +34,56 @@ const TEMPLATE_STYLES: Record<TemplateKey, TemplateStyle> = {
     btnRadius: "6px",
     swatchBg: "#1f3027",
     swatchBorder: "rgb(0 0 0 / 0.14)",
+    frameVariant: "botani",
   },
   "kertas-klasik": {
     bg: "#f5f1e8",
     fg: "#253d33",
-    scrim: "linear-gradient(180deg, rgb(245 241 232 / 0.06) 0%, rgb(245 241 232 / 0.97) 100%)",
-    divider: "rgb(37 61 51 / 0.25)",
+    scrim: "linear-gradient(180deg, rgb(245 241 232 / 0.05) 0%, rgb(245 241 232 / 0.85) 100%)",
+    divider: "rgb(37 61 51 / 0.3)",
     btnBg: "#2c493d",
     btnFg: "#f5f1e8",
     btnRadius: "4px",
     swatchBg: "#f3efe6",
     swatchBorder: "#2c493d",
+    frameVariant: "klasik",
   },
   "senja-terakota": {
     bg: "#f4e9e1",
     fg: "#5c2e1c",
-    scrim: "linear-gradient(180deg, rgb(244 233 225 / 0.08) 0%, rgb(244 233 225 / 0.97) 100%)",
-    divider: "rgb(143 74 46 / 0.28)",
+    scrim: "linear-gradient(180deg, rgb(244 233 225 / 0.04) 0%, rgb(244 233 225 / 0.55) 100%)",
+    divider: "rgb(143 74 46 / 0.32)",
     btnBg: "#8f4a2e",
     btnFg: "#fdf7f2",
     btnRadius: "999px",
     swatchBg: "#8f4a2e",
     swatchBorder: "rgb(0 0 0 / 0.14)",
+    frameVariant: "terakota",
   },
   "minimalis-modern": {
     bg: "#fafafa",
     fg: "#161616",
-    scrim: "linear-gradient(180deg, rgb(250 250 250 / 0.05) 0%, rgb(250 250 250 / 0.98) 100%)",
-    divider: "rgb(22 22 22 / 0.18)",
+    scrim: "linear-gradient(180deg, rgb(250 250 250 / 0) 0%, rgb(250 250 250 / 0.25) 100%)",
+    divider: "rgb(22 22 22 / 0.2)",
     btnBg: "#161616",
     btnFg: "#ffffff",
     btnRadius: "2px",
     swatchBg: "#1c1c1c",
     swatchBorder: "rgb(0 0 0 / 0.14)",
+    frameVariant: "minimalis",
     useSansHeading: true,
   },
   nusantara: {
     bg: "#5b1d27",
     fg: "#f7ece2",
-    scrim: "linear-gradient(180deg, rgb(91 29 39 / 0.12) 0%, rgb(91 29 39 / 0.96) 100%)",
-    divider: "rgb(201 164 107 / 0.55)",
+    scrim: "linear-gradient(180deg, rgb(91 29 39 / 0.12) 0%, rgb(91 29 39 / 0.9) 100%)",
+    divider: "rgb(201 164 107 / 0.65)",
     btnBg: "#f7ece2",
     btnFg: "#5b1d27",
     btnRadius: "4px",
     swatchBg: "#5b1d27",
     swatchBorder: "#c9a46b",
+    frameVariant: "nusantara",
   },
 };
 
@@ -109,6 +117,7 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
   const [tilt, setTilt] = useState("perspective(960px) rotateX(0deg) rotateY(0deg)");
   const style = TEMPLATE_STYLES[active];
   const info = copy.templates[active];
+  const isLeftAligned = style.frameVariant === "minimalis";
 
   return (
     <section
@@ -212,63 +221,172 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
               }}
               onPointerLeave={() => setTilt("perspective(960px) rotateX(0deg) rotateY(0deg)")}
             >
-              <div key={active} className="lp-swap">
-                <div className="relative h-56 overflow-hidden">
-                  <Image
-                    src="/images/landing/undangan-buket.webp"
-                    alt={copy.photoAlt}
-                    width={640}
-                    height={853}
-                    sizes="310px"
-                    unoptimized
-                    className="size-full object-cover object-center"
-                  />
+              <div
+                key={active}
+                className="lp-swap relative"
+                style={
+                  style.frameVariant === "klasik" || style.frameVariant === "nusantara"
+                    ? { padding: 12 }
+                    : undefined
+                }
+              >
+                <div
+                  style={
+                    style.frameVariant === "klasik"
+                      ? {
+                          borderColor: style.divider,
+                          borderStyle: "double",
+                          borderWidth: 3,
+                          overflow: "hidden",
+                        }
+                      : style.frameVariant === "nusantara"
+                        ? {
+                            borderColor: style.divider,
+                            borderStyle: "double",
+                            borderWidth: 3,
+                            borderRadius: 6,
+                            overflow: "hidden",
+                          }
+                        : undefined
+                  }
+                >
+                  {/* Variasi bingkai foto agar tiap template menampilkan karakter tata letak aslinya */}
+                  {style.frameVariant === "terakota" ? (
+                    <div className="px-6 pt-5">
+                      <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-t-full border border-black/10">
+                        <Image
+                          src="/images/landing/undangan-buket.webp"
+                          alt={copy.photoAlt}
+                          width={640}
+                          height={853}
+                          sizes="176px"
+                          unoptimized
+                          className="size-full object-cover object-center"
+                        />
+                        <div
+                          className="absolute inset-0"
+                          style={{ background: style.scrim }}
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <div className="mt-4 text-center">
+                        <div className="text-[0.6875rem] tracking-[0.14em] uppercase opacity-80">
+                          {copy.previewEyebrow}
+                        </div>
+                        <div className="lp-display mt-1 text-[2rem] leading-tight font-normal">
+                          {copy.previewCouple}
+                        </div>
+                      </div>
+                    </div>
+                  ) : style.frameVariant === "minimalis" ? (
+                    <div className="px-5 pt-5">
+                      <div
+                        className="flex items-center justify-between border-b pb-2.5 text-[0.6875rem] tracking-[0.1em] uppercase opacity-75"
+                        style={{ borderColor: style.divider }}
+                      >
+                        <span>{copy.previewEyebrow}</span>
+                        <span className="font-mono">01</span>
+                      </div>
+                      <div className="relative mt-3 h-40 overflow-hidden">
+                        <Image
+                          src="/images/landing/undangan-buket.webp"
+                          alt={copy.photoAlt}
+                          width={640}
+                          height={853}
+                          sizes="270px"
+                          unoptimized
+                          className="size-full object-cover object-center grayscale contrast-105"
+                        />
+                      </div>
+                      <div className="mt-3 text-left font-sans text-[1.85rem] leading-tight font-medium tracking-[-0.025em]">
+                        {copy.previewCouple}
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      className={
+                        style.frameVariant === "klasik"
+                          ? "relative h-48 overflow-hidden"
+                          : "relative h-56 overflow-hidden"
+                      }
+                    >
+                      <Image
+                        src="/images/landing/undangan-buket.webp"
+                        alt={copy.photoAlt}
+                        width={640}
+                        height={853}
+                        sizes="310px"
+                        unoptimized
+                        className="size-full object-cover object-center"
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{ background: style.scrim }}
+                        aria-hidden="true"
+                      />
+                      <div className="absolute inset-x-0 bottom-3 px-5 text-center">
+                        <div className="text-[0.6875rem] tracking-[0.14em] uppercase opacity-90">
+                          {copy.previewEyebrow}
+                        </div>
+                        <div className="lp-display mt-1 text-[2.05rem] leading-tight font-normal">
+                          {copy.previewCouple}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div
-                    className="absolute inset-0"
-                    style={{ background: style.scrim }}
-                    aria-hidden="true"
-                  />
-                  <div className="absolute inset-x-0 bottom-3 px-6 text-center">
-                    <div className="text-[0.6875rem] tracking-[0.14em] uppercase opacity-90">
-                      {copy.previewEyebrow}
+                    className={
+                      isLeftAligned ? "px-5 pt-2 pb-5 text-left" : "px-5 pt-3 pb-5 text-center"
+                    }
+                  >
+                    <div className="text-xs opacity-85">{info.date}</div>
+
+                    {style.frameVariant === "nusantara" ? (
+                      <div
+                        className="my-3.5 flex items-center justify-center gap-2"
+                        aria-hidden="true"
+                      >
+                        <span className="h-px w-10" style={{ backgroundColor: style.divider }} />
+                        <span
+                          className="size-2 rotate-45"
+                          style={{ backgroundColor: style.divider }}
+                        />
+                        <span className="h-px w-10" style={{ backgroundColor: style.divider }} />
+                      </div>
+                    ) : (
+                      <div
+                        className={isLeftAligned ? "my-3 h-px w-12" : "mx-auto my-3.5 h-px w-16"}
+                        style={{ backgroundColor: style.divider }}
+                        aria-hidden="true"
+                      />
+                    )}
+
+                    <div className="text-xs opacity-80">{copy.previewToLabel}</div>
+                    <div className="mt-0.5 text-base font-medium">{copy.previewGuest}</div>
+                    <div className="mt-1 text-xs opacity-75">{copy.previewSession}</div>
+
+                    <div
+                      className="mt-5 flex w-full items-center justify-center py-2.5 text-xs font-medium tracking-wide"
+                      style={{
+                        borderRadius: style.btnRadius,
+                        backgroundColor: style.btnBg,
+                        color: style.btnFg,
+                      }}
+                    >
+                      {copy.previewCta}
                     </div>
                     <div
                       className={
-                        style.useSansHeading
-                          ? "mt-1 font-sans text-[1.9rem] leading-tight font-medium tracking-[-0.02em]"
-                          : "lp-display mt-1 text-[2.15rem] leading-tight font-normal"
+                        isLeftAligned
+                          ? "mt-3 flex items-center gap-3 text-xs opacity-80"
+                          : "mt-3 flex items-center justify-center gap-3 text-xs opacity-80"
                       }
                     >
-                      {copy.previewCouple}
+                      <span>{copy.previewCalendar}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{copy.previewGift}</span>
                     </div>
-                  </div>
-                </div>
-
-                <div className="px-6 pt-3 pb-6 text-center">
-                  <div className="text-xs opacity-85">{info.date}</div>
-                  <div
-                    className="mx-auto my-4 h-px w-16"
-                    style={{ backgroundColor: style.divider }}
-                    aria-hidden="true"
-                  />
-                  <div className="text-xs opacity-80">{copy.previewToLabel}</div>
-                  <div className="mt-0.5 text-base font-medium">{copy.previewGuest}</div>
-                  <div className="mt-1 text-xs opacity-75">{copy.previewSession}</div>
-
-                  <div
-                    className="mt-5 flex w-full items-center justify-center py-2.5 text-xs font-medium tracking-wide"
-                    style={{
-                      borderRadius: style.btnRadius,
-                      backgroundColor: style.btnBg,
-                      color: style.btnFg,
-                    }}
-                  >
-                    {copy.previewCta}
-                  </div>
-                  <div className="mt-3 flex items-center justify-center gap-3 text-xs opacity-80">
-                    <span>{copy.previewCalendar}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{copy.previewGift}</span>
                   </div>
                 </div>
               </div>

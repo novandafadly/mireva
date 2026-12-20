@@ -5,6 +5,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { brand } from "@/config/brand";
 import { ConnectedSimulator } from "@/features/landing/connected-simulator";
+import { DateHook } from "@/features/landing/date-hook";
 import {
   EditorialFooter,
   EditorialHeader,
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 type StepItem = { num: string; title: string; body: string };
 type FinanceRow = { title: string; meta: string; status: string; tone: "warn" | "late" | "ok" };
+type ComparisonRow = { topic: string; old: string; next: string };
 
 const FINANCE_AMOUNTS = [32_000_000, 12_500_000, 4_000_000] as const;
 
@@ -37,10 +39,12 @@ export default async function HomePage() {
   const steps = t.raw("steps.items") as StepItem[];
   const financeRows = t.raw("finance.rows") as FinanceRow[];
   const financeBullets = t.raw("finance.bullets") as string[];
+  const comparisonRows = t.raw("comparison.rows") as ComparisonRow[];
   const freeFeatures = t.raw("pricing.free.features") as string[];
   const paidFeatures = t.raw("pricing.paid.features") as string[];
   const simulatorCopy = messages.home.simulator;
   const invitationCopy = messages.home.invitation;
+  const dateHookCopy = messages.home.dateHook;
 
   const trustItems = [
     t("trust.rupiah"),
@@ -129,7 +133,7 @@ export default async function HomePage() {
         </section>
 
         <section
-          aria-label={t("nav.howItWorks")}
+          aria-label={t("trustLabel")}
           className="border-b py-6"
           style={{
             borderColor: "var(--lp-line-soft)",
@@ -203,6 +207,78 @@ export default async function HomePage() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section
+          id="perbandingan"
+          aria-labelledby="perbandingan-judul"
+          className="border-b py-16 md:py-24"
+          style={{ borderColor: "var(--lp-line-soft)" }}
+        >
+          <div className="mx-auto max-w-5xl px-5 md:px-10">
+            <div className="max-w-xl">
+              <div className="font-mono text-xs" style={{ color: "var(--lp-accent-ink)" }}>
+                {t("comparison.eyebrow")}
+              </div>
+              <h2
+                id="perbandingan-judul"
+                className="lp-display mt-3 text-[2rem] leading-[1.12] font-normal text-balance md:text-[2.5rem]"
+                style={{ color: "var(--lp-ink)" }}
+              >
+                {t("comparison.title")}
+              </h2>
+            </div>
+
+            <div className="lp-reveal lp-panel mt-10 overflow-hidden">
+              <div
+                className="hidden grid-cols-12 border-b px-6 py-3 text-xs font-medium md:grid"
+                style={{
+                  borderColor: "var(--lp-line-soft)",
+                  backgroundColor: "var(--lp-surface-raised)",
+                  color: "var(--lp-ink-muted)",
+                }}
+              >
+                <span className="col-span-3">{t("comparison.colTopic")}</span>
+                <span className="col-span-4">{t("comparison.colOld")}</span>
+                <span className="col-span-5" style={{ color: "var(--lp-ink)" }}>
+                  {interpolate(t("comparison.colProduct"))}
+                </span>
+              </div>
+
+              <div>
+                {comparisonRows.map((row, index) => (
+                  <div
+                    key={row.topic}
+                    className="grid grid-cols-1 gap-2 px-5 py-4 text-sm md:grid-cols-12 md:items-baseline md:gap-4 md:px-6 md:py-5"
+                    style={index > 0 ? { borderTop: "1px solid var(--lp-line-soft)" } : undefined}
+                  >
+                    <div className="font-medium md:col-span-3" style={{ color: "var(--lp-ink)" }}>
+                      {row.topic}
+                    </div>
+                    <div
+                      className="text-xs leading-relaxed md:col-span-4 md:text-sm"
+                      style={{ color: "var(--lp-ink-muted)" }}
+                    >
+                      <span className="font-medium md:hidden">{t("comparison.colOld")}: </span>
+                      {row.old}
+                    </div>
+                    <div
+                      className="flex items-start gap-2 leading-relaxed md:col-span-5"
+                      style={{ color: "var(--lp-ink)" }}
+                    >
+                      <Check
+                        className="mt-0.5 size-4 shrink-0"
+                        strokeWidth={1.8}
+                        style={{ color: "var(--lp-accent-ink)" }}
+                        aria-hidden="true"
+                      />
+                      <span>{row.next}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -602,20 +678,7 @@ export default async function HomePage() {
             >
               {t("closing.body")}
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/daftar"
-                className="lp-btn-primary inline-flex h-12 items-center px-7 text-[0.9375rem] font-medium"
-              >
-                {t("closing.primary")}
-              </Link>
-              <Link
-                href="/harga"
-                className="lp-btn-secondary inline-flex h-12 items-center px-6 text-[0.9375rem] font-medium"
-              >
-                {t("closing.secondary")}
-              </Link>
-            </div>
+            <DateHook copy={dateHookCopy} />
           </div>
         </section>
       </main>

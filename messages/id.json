@@ -307,6 +307,89 @@
       "terms": "Syarat & Ketentuan",
       "status": "Status layanan",
       "note": "Seluruh angka contoh bersifat ilustrasi"
+    },
+    "trustLabel": "Prinsip platform",
+    "comparison": {
+      "eyebrow": "Mengapa beralih",
+      "title": "Alat terpisah vs satu meja",
+      "colTopic": "Hal yang diurus",
+      "colOld": "Spreadsheet dan chat terpisah",
+      "colProduct": "Dengan {brand}",
+      "rows": [
+        {
+          "topic": "RSVP dan jumlah katering",
+          "old": "Salin angka hadir manual dari chat ke tabel biaya",
+          "next": "Konfirmasi hadir per sesi langsung memperbarui proyeksi katering"
+        },
+        {
+          "topic": "DP dan pembagian biaya",
+          "old": "Rekap transfer tercecer antar grup keluarga",
+          "next": "Jadwal DP, termin, dan porsi tiap pihak tertulis jelas"
+        },
+        {
+          "topic": "Revisi jadwal acara",
+          "old": "Kirim ulang perubahan ke penjual undangan dan panitia satu per satu",
+          "next": "Satu perubahan langsung tampil di rundown dan undangan digital"
+        },
+        {
+          "topic": "Check-in dan rekap amplop",
+          "old": "Catatan kertas rawan tercecer saat antrean ramai",
+          "next": "QR luring tahan sinyal lemah dan rekap rapi ke laporan akhir"
+        }
+      ]
+    },
+    "dateHook": {
+      "label": "Kapan rencana hari H kamu?",
+      "unknownToggle": "Belum pasti",
+      "badgeUnknown": "Fleksibel",
+      "badgeToday": "Hari ini",
+      "badgePast": "Sudah lewat",
+      "badgeDays": "H-{days}",
+      "prioritiesLabel": "Tiga prioritas awal untuk tahapmu",
+      "ctaPrimary": "Daftar dan simpan rencana",
+      "ctaSecondary": "Lihat detail harga",
+      "stages": {
+        "flexible": {
+          "heading": "Mulai dari rentang perkiraan",
+          "items": [
+            "Tentukan perkiraan jumlah tamu dan kota acara",
+            "Sepakati batas anggaran serta skema pembagian biaya keluarga",
+            "Susun daftar pendek venue dan tanggal alternatif"
+          ]
+        },
+        "longTerm": {
+          "heading": "Masih panjang — kunci fondasi utama",
+          "items": [
+            "Kunci batas anggaran dan tabungan nikah bulanan",
+            "Survei dan bandingkan penawaran venue serta katering",
+            "Susun draf daftar tamu awal dari kedua keluarga"
+          ]
+        },
+        "sixMonths": {
+          "heading": "Tahap vendor dan busana",
+          "items": [
+            "Selesaikan DP venue, katering, dekorasi, dan dokumentasi",
+            "Jadwalkan fitting busana serta rias kedua mempelai",
+            "Mulai siapkan berkas administrasi KUA atau catatan sipil"
+          ]
+        },
+        "threeMonths": {
+          "heading": "Saatnya mengunci tamu dan undangan",
+          "items": [
+            "Finalisasi daftar tamu per sesi dan siapkan tautan undangan",
+            "Konfirmasi termin pembayaran vendor yang jatuh tempo",
+            "Susun draf rundown acara serta daftar penanggung jawab keluarga"
+          ]
+        },
+        "finalMonth": {
+          "heading": "Fokus eksekusi dan kesiapan Hari H",
+          "items": [
+            "Tutup RSVP untuk mengunci jumlah porsi katering dan suvenir",
+            "Cetak cadangan daftar tamu PDF dan lakukan gladi mode kru",
+            "Lakukan cek kesiapan H-1: perangkat, baterai, izin kamera, dan PIN"
+          ]
+        }
+      }
     }
   },
   "auth": {
