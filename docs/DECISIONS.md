@@ -248,3 +248,14 @@ Format: konteks, keputusan, konsekuensi.
 **Alternatif yang ditolak.** Pustaka animasi JavaScript (menambah berat halaman yang diukur Lighthouse) dan hitung naik angka di hero (komponen kartu dipakai bersama dasbor).
 
 **Konsekuensi.** `tests/unit/landing.test.ts` menjaga batas kata, aturan animasi, dan tanpa warna literal. Pemeriksaan axe di `tests/e2e/smoke.spec.ts` berjalan dengan gerak dikurangi supaya pembacaan kontras tidak terjadi di tengah animasi. Pengaturan itu tidak berlaku global karena tes cover undangan butuh animasi normal.
+
+## D-040 Revamp editorial halaman depan (`/`) terpisah dari token `/app`
+
+**Konteks.** Setelah D-039 diterapkan, pemilik menilai halaman depan (`/`) masih terlalu terasa seperti template generik (stiker melayang, kartu miring, *radial glow*, stabilo judul, marquee pil pastel, dan ikon hati dekoratif). Proposal revamp editorial (`mireva-homepage-revamp.html`) disetujui pemilik pada 20 Desember 2026 sebagai pintu utama Mireva.
+
+**Keputusan.** Halaman depan `/` memakai arah visual editorial "Meja Rencana" lewat *scope* token lokal `.lp-editorial` di `src/app/globals.css`: latar kertas katun gading (`#F4F1EA`), tinta plum gelap (`#2B1622`), aksen berry hemat (`#B8135B` / `#9D0E4D`), judul `Instrument Serif` yang dimuat khusus di `src/app/page.tsx`, monogram geometris `M` dari `src/app/icon.svg`, foto editorial WebP (`public/images/landing/`), jendela ruang kerja nyata, simulator interaktif tamu→katering→pembagian biaya (memakai `formatRupiah` dan `allocateByBasisPoints`), alur 4 tahap, ledger keuangan, etalase 5 template (dengan label netral `Nusantara Klasik`), panel gelap mode kru Hari H luring, pratinjau harga tanpa angka hardcoded (menaut ke `/harga`), FAQ semantik `<details>`, dan penutup tenang. Token `:root` `D-037` untuk aplikasi `/app` **tidak diubah**.
+
+**Alternatif yang ditolak.** (1) Mengubah `:root` seluruh aplikasi `/app` sekaligus: melebihi cakupan persetujuan halaman depan dan mengubah puluhan layar yang sudah lulus verifikasi `D-037`. (2) Menampilkan harga placeholder hardcoded di `/`: berisiko berbeda dari `plans.price_idr` saat harga final ditetapkan.
+
+**Konsekuensi.** `tests/unit/design-tokens.test.ts` tetap hijau tanpa perubahan. `tests/unit/landing.test.ts` diperbarui untuk memverifikasi kontras WCAG AA seluruh pasangan token `.lp-editorial`, gerak terbatas di `prefers-reduced-motion: no-preference`, tanpa ikon hati/marquee/glow, dan tautan `/daftar` + `/harga` + legal. Harga di `/` menaut ke `/harga` yang membaca nilai langsung dari database.
+

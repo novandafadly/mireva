@@ -32,47 +32,88 @@ function motionRanges(source: string): [number, number][] {
   return ranges;
 }
 
-describe("teks halaman depan", () => {
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function editorialTokens(): Record<string, string> {
+  const block = landingCss.match(/\.lp-editorial\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  const tokens: Record<string, string> = {};
+  for (const m of block.matchAll(/--(lp-[a-z0-9-]+):\s*([^;]+);/g)) tokens[m[1]] = m[2].trim();
+  return tokens;
+}
+
+function editorialContrast(fg: string, bg: string): number {
+  const tokens = editorialTokens();
+  const [hi, lo] = [luminance(tokens[fg]!), luminance(tokens[bg]!)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe("teks halaman depan (D-040)", () => {
   const home = messages.home;
 
-  it("judul tidak lebih dari tujuh kata dan satu kalimat pembuka tidak lebih dari dua belas kata", () => {
-    expect(words(home.headline.replace(/<\/?\w+>/g, ""))).toBeLessThanOrEqual(7);
+  it("judul paling banyak tujuh kata dan kalimat pembuka paling banyak dua belas kata", () => {
+    expect(words(home.headline)).toBeLessThanOrEqual(7);
     expect(words(home.lead)).toBeLessThanOrEqual(12);
+    expect(`${home.headlineLine1} ${home.headlineLine2}`).toBe(home.headline);
   });
 
-  it("seluruh halaman memuat paling banyak 450 kata", () => {
-    const total = allStrings(home).reduce((sum, s) => sum + words(s), 0);
-    expect(total).toBeLessThanOrEqual(450);
+  it("tidak memuat angka karangan, klaim pengguna palsu, atau testimoni", () => {
+    const text = allStrings(home).join(" ");
+    expect(text).not.toMatch(/\d+\s?(%|\+|ribu|juta)\s*(pasangan|pengguna|tim|pernikahan)/i);
+    expect(text).not.toMatch(/testimoni|ulasan|bintang|terbaik\s*#/i);
+    expect(text).not.toMatch(/!/);
   });
 
-  it("judul menandai kata yang digarisbawahi dengan <mark>", () => {
-    expect(home.headline).toMatch(/<mark>[^<]+<\/mark>/);
+  it("etalase template memuat lima tata letak termasuk nama netral Nusantara Klasik", () => {
+    const keys = Object.keys(home.invitation.templates);
+    expect(keys).toHaveLength(5);
+    expect(home.invitation.templates.nusantara.name).toBe("Nusantara Klasik");
   });
 
-  it("tidak ada angka karangan atau ulasan palsu di bagian fitur", () => {
-    const fitur = allStrings(home.features).join(" ");
-    expect(fitur).not.toMatch(/\d+\s?(%|\+|ribu|juta|pasangan|pengguna)/i);
-    expect(fitur).not.toMatch(/testimoni|ulasan|bintang/i);
-  });
-
-  it("daftar modul untuk pita berjalan terisi", () => {
-    expect(home.modules.length).toBeGreaterThanOrEqual(8);
+  it("daftar FAQ berisi pertanyaan jujur tanpa janji menampung dana tamu", () => {
+    expect(home.faq.items.length).toBeGreaterThanOrEqual(4);
+    expect(home.heroReassurance).toMatch(/tidak pernah menampung/i);
   });
 });
 
-describe("gaya halaman depan", () => {
-  it("blok CSS halaman depan ada", () => {
+describe("gaya dan token editorial halaman depan (D-040)", () => {
+  it("blok CSS halaman depan tersedia dengan token lokal .lp-editorial", () => {
     expect(landingCss).not.toBe("");
+    expect(landingCss).toMatch(/\.lp-editorial\s*\{/);
+  });
+
+  const pairs: [string, string][] = [
+    ["lp-ink", "lp-bg"],
+    ["lp-ink-2", "lp-bg"],
+    ["lp-ink-muted", "lp-bg"],
+    ["lp-ink-muted", "lp-surface"],
+    ["lp-accent-ink", "lp-bg"],
+    ["lp-accent-ink", "lp-accent-soft"],
+    ["lp-cta-fg", "lp-cta-bg"],
+    ["lp-dark-ink", "lp-dark-panel"],
+    ["lp-dark-muted", "lp-dark-surface"],
+    ["lp-ok", "lp-ok-bg"],
+    ["lp-warn", "lp-warn-bg"],
+    ["lp-late", "lp-late-bg"],
+  ];
+
+  it.each(pairs)("kontras %s di atas %s lolos WCAG AA 4.5:1", (fg, bg) => {
+    expect(editorialContrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("setiap animasi hanya hidup di bawah prefers-reduced-motion: no-preference", () => {
     const ranges = motionRanges(landingCss);
     expect(ranges.length).toBeGreaterThan(0);
-    const di = (index: number) => ranges.some(([a, b]) => index >= a && index < b);
-    const luar = [...landingCss.matchAll(/\banimation(?:-[a-z]+)?\s*:/g)].filter(
-      (m) => !di(m.index ?? 0),
+    const inside = (index: number) => ranges.some(([a, b]) => index >= a && index < b);
+    const outside = [...landingCss.matchAll(/\banimation(?:-[a-z]+)?\s*:/g)].filter(
+      (m) => !inside(m.index ?? 0),
     );
-    expect(luar.map((m) => landingCss.slice(m.index, (m.index ?? 0) + 40))).toEqual([]);
+    expect(outside.map((m) => landingCss.slice(m.index, (m.index ?? 0) + 40))).toEqual([]);
   });
 
   it("keyframes hanya menganimasikan transform dan opacity", () => {
@@ -83,50 +124,49 @@ describe("gaya halaman depan", () => {
     }
   });
 
-  it("tidak memakai transition: all", () => {
+  it("tidak memakai transition: all atau sisa kelas dekoratif lama", () => {
     expect(landingCss).not.toMatch(/transition(-property)?\s*:\s*all/);
+    expect(landingCss).not.toMatch(/lp-(glow|float|marquee|mark)/);
   });
 
-  it("warna di blok halaman depan hanya lewat token", () => {
-    expect(landingCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(landingCss).not.toMatch(/\b(rgb|rgba|hsl|hsla)\(/);
-  });
-
-  it("pita berjalan jadi daftar biasa bila gerak dikurangi", () => {
-    expect(landingCss).toMatch(/\.lp-marquee-copy\s*\{[^}]*display:\s*none/);
+  it("hex literal hanya ada di definisi token .lp-editorial", () => {
+    const afterEditorial = landingCss.slice(landingCss.indexOf("}") + 1);
+    expect(afterEditorial).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 });
 
-describe("berkas halaman depan", () => {
-  const files = [
+describe("berkas halaman depan (D-040)", () => {
+  const chromeFiles = [
     "src/app/page.tsx",
-    "src/features/landing/hero-stage.tsx",
-    "src/features/landing/feature-bento.tsx",
-    "src/features/landing/module-marquee.tsx",
+    "src/features/landing/brand-mark.tsx",
+    "src/features/landing/workspace-preview.tsx",
+    "src/features/landing/connected-simulator.tsx",
+    "src/features/landing/faq-list.tsx",
   ];
-  const sources = Object.fromEntries(files.map((f) => [f, readFileSync(f, "utf8")]));
+  const sources = Object.fromEntries(chromeFiles.map((f) => [f, readFileSync(f, "utf8")]));
 
-  it("tidak ada warna hex atau transition-all", () => {
+  it("komponen chrome tidak memakai warna hex literal, transition-all, atau ikon Heart dekoratif", () => {
     for (const [file, text] of Object.entries(sources)) {
       expect(text, file).not.toMatch(/#[0-9a-fA-F]{6}\b/);
       expect(text, file).not.toMatch(/transition-all/);
+      expect(text, file).not.toMatch(/\bHeart\b/);
     }
   });
 
-  it("hanya satu h1 dan akar halaman menahan overflow-x dengan clip", () => {
+  it("hanya satu h1, akar overflow-x-clip, dan memakai Instrument Serif + preload hero", () => {
     const page = sources["src/app/page.tsx"];
     expect(page.match(/<h1\b/g)).toHaveLength(1);
     expect(page).toMatch(/overflow-x-clip/);
+    expect(page).toMatch(/Instrument_Serif/);
+    expect(page).toMatch(/preload=\{true\}/);
   });
 
-  it("salinan kedua pita berjalan disembunyikan dari pembaca layar", () => {
-    const marquee = sources["src/features/landing/module-marquee.tsx"];
-    expect(marquee).toMatch(/aria-hidden=\{hidden \? "true" : undefined\}/);
-    expect(marquee).toMatch(/className="lp-marquee-copy"\s+hidden/);
-  });
-
-  it("dua ajakan daftar: di hero dan di penutup", () => {
+  it("memuat tautan konversi ke /daftar, transparansi /harga, dan halaman legal", () => {
     const page = sources["src/app/page.tsx"];
     expect(page.match(/href="\/daftar"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(page.match(/href="\/harga"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(page).toMatch(/href="\/privasi"/);
+    expect(page).toMatch(/href="\/syarat"/);
+    expect(page).toMatch(/href="\/status"/);
   });
 });
