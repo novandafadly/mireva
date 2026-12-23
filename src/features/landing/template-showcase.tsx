@@ -1,12 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import { Check } from "lucide-react";
 import { useState } from "react";
 
 type TemplateKey =
-  "daun-botani" | "kertas-klasik" | "senja-terakota" | "minimalis-modern" | "nusantara";
+  | "daun-botani"
+  | "kertas-klasik"
+  | "senja-terakota"
+  | "minimalis-modern"
+  | "nusantara"
+  | "sinema-hangat";
 
-type FrameVariant = "botani" | "klasik" | "terakota" | "minimalis" | "nusantara";
+type FrameVariant = "botani" | "klasik" | "terakota" | "minimalis" | "nusantara" | "sinema";
 
 type TemplateStyle = {
   bg: string;
@@ -31,7 +37,7 @@ const TEMPLATE_STYLES: Record<TemplateKey, TemplateStyle> = {
     divider: "rgb(246 243 236 / 0.28)",
     btnBg: "#f6f3ec",
     btnFg: "#1f3027",
-    btnRadius: "6px",
+    btnRadius: "999px",
     swatchBg: "#1f3027",
     swatchBorder: "rgb(0 0 0 / 0.14)",
     frameVariant: "botani",
@@ -85,6 +91,18 @@ const TEMPLATE_STYLES: Record<TemplateKey, TemplateStyle> = {
     swatchBorder: "#c9a46b",
     frameVariant: "nusantara",
   },
+  "sinema-hangat": {
+    bg: "#171311",
+    fg: "#f4eee4",
+    scrim: "linear-gradient(180deg, rgb(23 19 17 / 0.18) 0%, rgb(23 19 17 / 0.96) 100%)",
+    divider: "rgb(228 207 169 / 0.42)",
+    btnBg: "#e4cfa9",
+    btnFg: "#171311",
+    btnRadius: "999px",
+    swatchBg: "#171311",
+    swatchBorder: "#e4cfa9",
+    frameVariant: "sinema",
+  },
 };
 
 const TEMPLATE_KEYS: readonly TemplateKey[] = [
@@ -93,6 +111,7 @@ const TEMPLATE_KEYS: readonly TemplateKey[] = [
   "senja-terakota",
   "minimalis-modern",
   "nusantara",
+  "sinema-hangat",
 ];
 
 export type TemplateShowcaseCopy = {
@@ -113,7 +132,7 @@ export type TemplateShowcaseCopy = {
 };
 
 export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
-  const [active, setActive] = useState<TemplateKey>("daun-botani");
+  const [active, setActive] = useState<TemplateKey>("sinema-hangat");
   const [tilt, setTilt] = useState("perspective(960px) rotateX(0deg) rotateY(0deg)");
   const style = TEMPLATE_STYLES[active];
   const info = copy.templates[active];
@@ -157,31 +176,48 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
               {TEMPLATE_KEYS.map((key) => {
                 const tplStyle = TEMPLATE_STYLES[key];
                 const tplCopy = copy.templates[key];
+                const isSelected = active === key;
                 return (
                   <button
                     key={key}
                     type="button"
-                    aria-pressed={active === key}
+                    aria-pressed={isSelected}
                     onClick={() => setActive(key)}
-                    className={
-                      key === "nusantara"
-                        ? "lp-tpl-btn flex min-h-11 items-center gap-2.5 px-3 py-2.5 text-left sm:col-span-2"
-                        : "lp-tpl-btn flex min-h-11 items-center gap-2.5 px-3 py-2.5 text-left"
-                    }
+                    className="lp-tpl-btn relative flex h-full min-h-[4.75rem] flex-col items-start justify-between gap-2 px-3.5 py-2.5 text-left"
                   >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span
+                        className="size-4 shrink-0 rounded-full border"
+                        style={{
+                          backgroundColor: tplStyle.swatchBg,
+                          borderColor: tplStyle.swatchBorder,
+                        }}
+                        aria-hidden="true"
+                      />
+                      {isSelected ? (
+                        <span
+                          className="flex size-5 shrink-0 items-center justify-center rounded-full"
+                          style={{
+                            backgroundColor: "var(--lp-lime)",
+                            color: "var(--lp-lime-ink)",
+                          }}
+                          aria-hidden="true"
+                        >
+                          <Check className="size-3" strokeWidth={2.4} />
+                        </span>
+                      ) : null}
+                    </div>
                     <span
-                      className="size-4 shrink-0 rounded-full border"
-                      style={{
-                        backgroundColor: tplStyle.swatchBg,
-                        borderColor: tplStyle.swatchBorder,
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span className="text-xs font-medium" style={{ color: "var(--lp-ink)" }}>
+                      className="text-xs leading-snug font-medium"
+                      style={{ color: "var(--lp-ink)" }}
+                    >
                       {tplCopy.name}
                       {tplCopy.tag ? (
-                        <span className="ml-1 font-normal" style={{ color: "var(--lp-ink-muted)" }}>
-                          · {tplCopy.tag}
+                        <span
+                          className="block text-[11px] font-normal"
+                          style={{ color: "var(--lp-ink-muted)" }}
+                        >
+                          {tplCopy.tag}
                         </span>
                       ) : null}
                     </span>
@@ -197,7 +233,7 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
 
           <div className="lp-reveal-right order-1 flex justify-center md:order-2 md:col-span-6">
             <div
-              className="w-full max-w-[310px] overflow-hidden rounded-[28px] border-[6px] transition-[transform,background-color,color] duration-300"
+              className="w-full max-w-[310px] overflow-hidden rounded-[32px] border-[6px] transition-[transform,background-color,color] duration-300"
               style={{
                 borderColor: "var(--lp-dark-panel)",
                 backgroundColor: style.bg,
@@ -251,7 +287,38 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
                   }
                 >
                   {/* Variasi bingkai foto agar tiap template menampilkan karakter tata letak aslinya */}
-                  {style.frameVariant === "terakota" ? (
+                  {style.frameVariant === "sinema" ? (
+                    <div className="relative h-60 overflow-hidden">
+                      <Image
+                        src="/images/landing/studio-padang.webp"
+                        alt={copy.photoAlt}
+                        width={900}
+                        height={675}
+                        sizes="310px"
+                        unoptimized
+                        className="size-full object-cover object-[72%_24%]"
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{ background: style.scrim }}
+                        aria-hidden="true"
+                      />
+                      <div
+                        className="absolute inset-x-4 bottom-3 rounded-2xl border px-4 py-3 text-center backdrop-blur-md"
+                        style={{
+                          backgroundColor: "rgb(23 19 17 / 0.58)",
+                          borderColor: "rgb(244 238 228 / 0.24)",
+                        }}
+                      >
+                        <div className="text-[0.6875rem] tracking-[0.14em] uppercase opacity-90">
+                          {copy.previewEyebrow}
+                        </div>
+                        <div className="lp-display mt-1 text-[2rem] leading-tight font-normal">
+                          {copy.previewCouple}
+                        </div>
+                      </div>
+                    </div>
+                  ) : style.frameVariant === "terakota" ? (
                     <div className="px-6 pt-5">
                       <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-t-full border border-black/10">
                         <Image

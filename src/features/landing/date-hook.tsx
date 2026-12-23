@@ -46,7 +46,7 @@ export function DateHook({ copy }: { copy: DateHookCopy }) {
           : copy.badgeUnknown;
 
   return (
-    <div className="lp-panel mx-auto mt-10 max-w-2xl p-5 text-left md:p-7">
+    <div className="lp-panel mx-auto mt-10 max-w-2xl rounded-3xl p-5 text-left md:p-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex-1">
           <label
@@ -61,7 +61,7 @@ export function DateHook({ copy }: { copy: DateHookCopy }) {
             type="date"
             value={dateValue}
             onChange={(event) => setSelection({ date: event.target.value, today: localTodayIso() })}
-            className="mt-2 h-11 w-full rounded-[var(--lp-radius-btn)] border px-3 font-mono text-sm tabular-nums"
+            className="mt-2 h-11 w-full rounded-[var(--lp-radius-btn)] border px-4 font-mono text-sm tabular-nums"
             style={{
               borderColor: "var(--lp-line)",
               backgroundColor: "var(--lp-surface-raised)",
@@ -73,11 +73,11 @@ export function DateHook({ copy }: { copy: DateHookCopy }) {
           type="button"
           onClick={() => setSelection({ date: "", today: "" })}
           aria-pressed={!dateValue}
-          className="lp-seg-btn h-11 shrink-0 border px-4 text-xs font-medium whitespace-nowrap"
+          className="lp-seg-btn h-11 shrink-0 rounded-full border px-5 text-xs font-medium whitespace-nowrap"
           style={{
-            borderColor: !dateValue ? "var(--lp-ink)" : "var(--lp-line)",
-            backgroundColor: !dateValue ? "var(--lp-surface)" : "transparent",
-            color: !dateValue ? "var(--lp-ink)" : "var(--lp-ink-2)",
+            borderColor: !dateValue ? "var(--lp-cta-bg)" : "var(--lp-line)",
+            backgroundColor: !dateValue ? "var(--lp-cta-bg)" : "transparent",
+            color: !dateValue ? "var(--lp-cta-fg)" : "var(--lp-ink-2)",
           }}
         >
           {copy.unknownToggle}
@@ -86,7 +86,7 @@ export function DateHook({ copy }: { copy: DateHookCopy }) {
 
       <div
         key={plan.stageKey + (plan.daysLeft ?? "u")}
-        className="lp-swap mt-5 rounded-xl border p-4"
+        className="lp-swap mt-5 rounded-2xl border p-5"
         style={{
           borderColor: "var(--lp-line-soft)",
           backgroundColor: "var(--lp-surface-raised)",
@@ -94,28 +94,34 @@ export function DateHook({ copy }: { copy: DateHookCopy }) {
         aria-live="polite"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm font-medium" style={{ color: "var(--lp-ink)" }}>
+          <span
+            className="lp-display text-xl leading-tight font-normal"
+            style={{ color: "var(--lp-ink)" }}
+          >
             {stage.heading}
           </span>
           <span
-            className="rounded px-2 py-0.5 font-mono text-xs font-medium tabular-nums"
+            className="rounded-full px-3 py-1 font-mono text-xs font-semibold tabular-nums"
             style={{
-              backgroundColor: "var(--lp-accent-soft)",
-              color: "var(--lp-accent-ink)",
+              backgroundColor: "var(--lp-lime)",
+              color: "var(--lp-lime-ink)",
             }}
           >
             {badge}
           </span>
         </div>
-        <div className="mt-1 text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+        <div className="mt-1.5 text-xs" style={{ color: "var(--lp-ink-muted)" }}>
           {copy.prioritiesLabel}
         </div>
-        <ol className="mt-3 space-y-2 text-sm" style={{ color: "var(--lp-ink-2)" }}>
+        <ol className="mt-3.5 space-y-2.5 text-sm" style={{ color: "var(--lp-ink-2)" }}>
           {stage.items.map((item, idx) => (
-            <li key={item} className="flex items-baseline gap-2.5">
+            <li key={item} className="flex items-center gap-3">
               <span
-                className="font-mono text-xs tabular-nums"
-                style={{ color: "var(--lp-accent-ink)" }}
+                className="flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-medium tabular-nums"
+                style={{
+                  backgroundColor: "var(--lp-bg-alt)",
+                  color: "var(--lp-ink)",
+                }}
               >
                 0{idx + 1}
               </span>

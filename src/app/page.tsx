@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check, QrCode } from "lucide-react";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { brand } from "@/config/brand";
 import { ConnectedSimulator } from "@/features/landing/connected-simulator";
 import { DateHook } from "@/features/landing/date-hook";
@@ -24,10 +25,10 @@ type ComparisonRow = { topic: string; old: string; next: string };
 
 const FINANCE_AMOUNTS = [32_000_000, 12_500_000, 4_000_000] as const;
 
-const FINANCE_TONE_COLOR: Record<FinanceRow["tone"], string> = {
-  warn: "var(--lp-warn)",
-  late: "var(--lp-late)",
-  ok: "var(--lp-ok)",
+const FINANCE_TONE_STYLE: Record<FinanceRow["tone"], { bg: string; fg: string }> = {
+  warn: { bg: "var(--lp-warn-bg)", fg: "var(--lp-warn)" },
+  late: { bg: "var(--lp-late-bg)", fg: "var(--lp-late)" },
+  ok: { bg: "var(--lp-ok-bg)", fg: "var(--lp-ok)" },
 };
 
 const enterDelay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -134,7 +135,7 @@ export default async function HomePage() {
               </div>
               <p
                 className="lp-enter mt-4 text-xs"
-                style={{ ...enterDelay(160), color: "var(--lp-dark-muted)" }}
+                style={{ ...enterDelay(160), color: "var(--lp-dark-ink)" }}
               >
                 {t("heroReassurance")}
               </p>
@@ -171,24 +172,30 @@ export default async function HomePage() {
                   H-84
                 </span>
               </div>
-              <dl className="mt-3.5 grid grid-cols-3 gap-3">
+              <dl className="mt-3.5 grid grid-cols-3 gap-2.5 sm:gap-3">
                 <div>
                   <dt className="text-[11px]" style={{ color: "var(--lp-ink-muted)" }}>
                     Anggaran
                   </dt>
-                  <dd className="mt-0.5 text-base font-bold tabular-nums">Rp240 jt</dd>
+                  <dd className="mt-0.5 text-sm font-bold whitespace-nowrap tabular-nums sm:text-base">
+                    Rp240 jt
+                  </dd>
                 </div>
-                <div className="border-l pl-3" style={{ borderColor: "var(--lp-line)" }}>
+                <div className="border-l pl-2.5 sm:pl-3" style={{ borderColor: "var(--lp-line)" }}>
                   <dt className="text-[11px]" style={{ color: "var(--lp-ink-muted)" }}>
                     Komitmen
                   </dt>
-                  <dd className="mt-0.5 text-base font-bold tabular-nums">Rp220,5 jt</dd>
+                  <dd className="mt-0.5 text-sm font-bold whitespace-nowrap tabular-nums sm:text-base">
+                    Rp220,5 jt
+                  </dd>
                 </div>
-                <div className="border-l pl-3" style={{ borderColor: "var(--lp-line)" }}>
+                <div className="border-l pl-2.5 sm:pl-3" style={{ borderColor: "var(--lp-line)" }}>
                   <dt className="text-[11px]" style={{ color: "var(--lp-ink-muted)" }}>
                     Sisa aman
                   </dt>
-                  <dd className="mt-0.5 text-base font-bold tabular-nums">Rp19,5 jt</dd>
+                  <dd className="mt-0.5 text-sm font-bold whitespace-nowrap tabular-nums sm:text-base">
+                    Rp19,5 jt
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -220,11 +227,11 @@ export default async function HomePage() {
             style={{ color: "var(--lp-ink-2)" }}
           >
             {trustItems.map((label) => (
-              <div key={label} className="flex items-center gap-2">
+              <div key={label} className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
                   className="size-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: "var(--lp-accent)" }}
+                  style={{ backgroundColor: "var(--lp-ink)" }}
                 />
                 <span>{label}</span>
               </div>
@@ -257,24 +264,27 @@ export default async function HomePage() {
               </h2>
             </div>
 
-            <ol className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-4 md:gap-7">
+            <ol className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-4">
               {steps.map((step, index) => (
-                <li
-                  key={step.num}
-                  className="lp-reveal border-t pt-5"
-                  style={{ borderColor: index === 0 ? "var(--lp-ink)" : "var(--lp-line)" }}
-                >
+                <li key={step.num} className="lp-reveal lp-card rounded-3xl p-6">
                   <span
-                    className="font-mono text-xs tabular-nums"
-                    style={{ color: index === 0 ? "var(--lp-accent-ink)" : "var(--lp-ink-muted)" }}
+                    className="inline-flex size-8 items-center justify-center rounded-full font-mono text-xs font-semibold tabular-nums"
+                    style={
+                      index === 0
+                        ? { backgroundColor: "var(--lp-lime)", color: "var(--lp-lime-ink)" }
+                        : { backgroundColor: "var(--lp-bg-alt)", color: "var(--lp-ink)" }
+                    }
                   >
                     {step.num}
                   </span>
-                  <h3 className="mt-3 text-lg font-medium" style={{ color: "var(--lp-ink)" }}>
+                  <h3
+                    className="lp-display mt-4 text-2xl leading-tight font-normal"
+                    style={{ color: "var(--lp-ink)" }}
+                  >
                     {step.title}
                   </h3>
                   <p
-                    className="mt-2 text-sm leading-relaxed text-pretty"
+                    className="mt-2.5 text-sm leading-relaxed text-pretty"
                     style={{ color: "var(--lp-ink-2)" }}
                   >
                     {interpolate(step.body)}
@@ -305,18 +315,17 @@ export default async function HomePage() {
               </h2>
             </div>
 
-            <div className="lp-reveal lp-panel mt-10 overflow-hidden">
+            <div className="lp-reveal lp-panel mt-10 overflow-hidden rounded-3xl">
               <div
-                className="hidden grid-cols-12 border-b px-6 py-3 text-xs font-medium md:grid"
+                className="hidden grid-cols-12 px-6 py-4 text-xs font-medium md:grid"
                 style={{
-                  borderColor: "var(--lp-line-soft)",
-                  backgroundColor: "var(--lp-surface-raised)",
-                  color: "var(--lp-ink-muted)",
+                  backgroundColor: "var(--lp-dark-panel)",
+                  color: "var(--lp-dark-muted)",
                 }}
               >
                 <span className="col-span-3">{t("comparison.colTopic")}</span>
                 <span className="col-span-4">{t("comparison.colOld")}</span>
-                <span className="col-span-5" style={{ color: "var(--lp-ink)" }}>
+                <span className="col-span-5 font-semibold" style={{ color: "var(--lp-lime)" }}>
                   {interpolate(t("comparison.colProduct"))}
                 </span>
               </div>
@@ -339,15 +348,16 @@ export default async function HomePage() {
                       {row.old}
                     </div>
                     <div
-                      className="flex items-start gap-2 leading-relaxed md:col-span-5"
+                      className="flex items-start gap-2.5 leading-relaxed md:col-span-5"
                       style={{ color: "var(--lp-ink)" }}
                     >
-                      <Check
-                        className="mt-0.5 size-4 shrink-0"
-                        strokeWidth={1.8}
-                        style={{ color: "var(--lp-accent-ink)" }}
+                      <span
+                        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full"
+                        style={{ backgroundColor: "var(--lp-ok-bg)", color: "var(--lp-ok)" }}
                         aria-hidden="true"
-                      />
+                      >
+                        <Check className="size-3.5" strokeWidth={2.2} />
+                      </span>
                       <span>{row.next}</span>
                     </div>
                   </div>
@@ -361,20 +371,24 @@ export default async function HomePage() {
           <div className="mx-auto max-w-6xl px-5 md:px-10">
             <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-12">
               <div className="lp-reveal-left md:col-span-6">
-                <div className="lp-panel overflow-hidden">
+                <div className="lp-panel overflow-hidden rounded-3xl">
                   <div
-                    className="flex items-center justify-between border-b px-5 py-3.5"
+                    className="relative flex items-center justify-between gap-3 overflow-hidden px-5 py-5"
                     style={{
-                      borderColor: "var(--lp-line-soft)",
-                      backgroundColor: "var(--lp-surface-raised)",
+                      backgroundColor: "var(--lp-dark-panel)",
+                      color: "var(--lp-dark-ink)",
                     }}
                   >
-                    <span className="text-xs font-medium" style={{ color: "var(--lp-ink)" }}>
+                    <BotanicalFlourish className="absolute -right-6 -bottom-10 w-36 opacity-75" />
+                    <span className="relative lp-display text-xl font-normal">
                       {t("finance.cardTitle")}
                     </span>
                     <span
-                      className="font-mono text-xs tabular-nums"
-                      style={{ color: "var(--lp-ink-muted)" }}
+                      className="relative rounded-full px-3 py-1 font-mono text-xs font-semibold tabular-nums"
+                      style={{
+                        backgroundColor: "var(--lp-lime)",
+                        color: "var(--lp-lime-ink)",
+                      }}
                     >
                       {t("finance.cardMeta")}
                     </span>
@@ -405,18 +419,21 @@ export default async function HomePage() {
                           >
                             {formatRupiah(FINANCE_AMOUNTS[index]!)}
                           </div>
-                          <div
-                            className="mt-0.5 text-xs font-medium"
-                            style={{ color: FINANCE_TONE_COLOR[row.tone] }}
+                          <span
+                            className="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium"
+                            style={{
+                              backgroundColor: FINANCE_TONE_STYLE[row.tone].bg,
+                              color: FINANCE_TONE_STYLE[row.tone].fg,
+                            }}
                           >
                             {row.status}
-                          </div>
+                          </span>
                         </div>
                       </div>
                     ))}
                   </div>
                   <div
-                    className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-4 text-xs"
                     style={{
                       borderColor: "var(--lp-line-soft)",
                       backgroundColor: "var(--lp-surface-raised)",
@@ -450,12 +467,13 @@ export default async function HomePage() {
                 <ul className="mt-6 space-y-3 text-sm" style={{ color: "var(--lp-ink)" }}>
                   {financeBullets.map((item) => (
                     <li key={item} className="flex items-start gap-3">
-                      <Check
-                        className="mt-0.5 size-4 shrink-0"
-                        strokeWidth={1.8}
-                        style={{ color: "var(--lp-accent-ink)" }}
+                      <span
+                        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full"
+                        style={{ backgroundColor: "var(--lp-ok-bg)", color: "var(--lp-ok)" }}
                         aria-hidden="true"
-                      />
+                      >
+                        <Check className="size-3.5" strokeWidth={2.2} />
+                      </span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -470,16 +488,17 @@ export default async function HomePage() {
         <section id="hari-h" aria-labelledby="hari-h-judul" className="py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-5 md:px-10">
             <div
-              className="lp-reveal-scale overflow-hidden p-6 md:p-12"
+              className="lp-reveal-scale relative overflow-hidden rounded-3xl p-6 md:p-12"
               style={{
                 backgroundColor: "var(--lp-dark-panel)",
                 color: "var(--lp-dark-ink)",
-                borderRadius: "var(--lp-radius-panel)",
+                boxShadow: "var(--lp-shadow-frame)",
               }}
             >
-              <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12">
+              <BotanicalFlourish className="absolute -right-8 -bottom-10 w-64 opacity-70" />
+              <div className="relative grid grid-cols-1 items-center gap-10 md:grid-cols-12">
                 <div className="md:col-span-6">
-                  <div className="font-mono text-xs" style={{ color: "var(--lp-dark-muted)" }}>
+                  <div className="font-mono text-xs" style={{ color: "var(--lp-lime)" }}>
                     {t("dayH.eyebrow")}
                   </div>
                   <h2
@@ -526,11 +545,10 @@ export default async function HomePage() {
 
                 <div className="md:col-span-6">
                   <div
-                    className="mx-auto max-w-md overflow-hidden border p-5 md:p-6"
+                    className="mx-auto max-w-md overflow-hidden rounded-3xl border p-5 md:p-6"
                     style={{
                       backgroundColor: "var(--lp-dark-surface)",
                       borderColor: "var(--lp-dark-line)",
-                      borderRadius: "var(--lp-radius-card)",
                     }}
                   >
                     <div
@@ -541,7 +559,7 @@ export default async function HomePage() {
                         {t("dayH.cardGate")}
                       </span>
                       <span
-                        className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono"
+                        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono"
                         style={{
                           backgroundColor: "var(--lp-warn-bg)",
                           color: "var(--lp-warn)",
@@ -556,31 +574,80 @@ export default async function HomePage() {
                       </span>
                     </div>
 
+                    <div className="mt-4">
+                      <div
+                        className="flex items-baseline justify-between text-xs"
+                        style={{ color: "var(--lp-dark-muted)" }}
+                      >
+                        <span>{t("dayH.statCheckedIn")}</span>
+                        <span
+                          className="font-mono font-medium tabular-nums"
+                          style={{ color: "var(--lp-dark-ink)" }}
+                        >
+                          114 / 230
+                        </span>
+                      </div>
+                      <div
+                        className="mt-2 h-2 w-full overflow-hidden rounded-full"
+                        style={{ backgroundColor: "var(--lp-dark-panel)" }}
+                        aria-hidden="true"
+                      >
+                        <div
+                          className="h-full w-1/2 rounded-full"
+                          style={{ backgroundColor: "var(--lp-lime)" }}
+                        />
+                      </div>
+                    </div>
+
                     <div className="mt-5 flex items-center gap-4">
                       <div
-                        className="flex size-16 shrink-0 items-center justify-center rounded-lg border"
+                        className="relative flex size-20 shrink-0 items-center justify-center rounded-2xl"
                         style={{
                           backgroundColor: "var(--lp-surface)",
-                          borderColor: "var(--lp-dark-line)",
                           color: "var(--lp-dark-panel)",
                         }}
                         aria-hidden="true"
                       >
-                        <QrCode className="size-10" strokeWidth={1.5} />
+                        <span
+                          className="absolute top-1.5 left-1.5 size-3 rounded-tl-md border-t-2 border-l-2"
+                          style={{ borderColor: "var(--lp-lime)" }}
+                        />
+                        <span
+                          className="absolute top-1.5 right-1.5 size-3 rounded-tr-md border-t-2 border-r-2"
+                          style={{ borderColor: "var(--lp-lime)" }}
+                        />
+                        <span
+                          className="absolute bottom-1.5 left-1.5 size-3 rounded-bl-md border-b-2 border-l-2"
+                          style={{ borderColor: "var(--lp-lime)" }}
+                        />
+                        <span
+                          className="absolute right-1.5 bottom-1.5 size-3 rounded-br-md border-r-2 border-b-2"
+                          style={{ borderColor: "var(--lp-lime)" }}
+                        />
+                        <QrCode className="size-10" strokeWidth={1.6} />
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs" style={{ color: "var(--lp-dark-muted)" }}>
-                          {t("dayH.recentLabel")}
+
+                      <div
+                        className="min-w-0 flex-1 rounded-2xl p-3.5"
+                        style={{
+                          backgroundColor: "var(--lp-ok-bg)",
+                          color: "var(--lp-ok)",
+                        }}
+                      >
+                        <div className="flex items-center gap-1.5 text-xs font-medium">
+                          <span
+                            className="flex size-4 shrink-0 items-center justify-center rounded-full"
+                            style={{ backgroundColor: "var(--lp-ok)", color: "var(--lp-surface)" }}
+                            aria-hidden="true"
+                          >
+                            <Check className="size-2.5" strokeWidth={2.8} />
+                          </span>
+                          <span className="truncate">{t("dayH.recentLabel")}</span>
                         </div>
-                        <div
-                          className="mt-0.5 truncate text-lg font-medium"
-                          style={{ color: "var(--lp-dark-ink)" }}
-                        >
+                        <div className="mt-1 truncate text-base font-semibold">
                           {t("dayH.recentName")}
                         </div>
-                        <div className="mt-0.5 text-xs" style={{ color: "var(--lp-dark-muted)" }}>
-                          {t("dayH.recentMeta")}
-                        </div>
+                        <div className="mt-0.5 text-xs opacity-90">{t("dayH.recentMeta")}</div>
                       </div>
                     </div>
 
@@ -591,7 +658,7 @@ export default async function HomePage() {
                       <div>
                         <div
                           className="font-mono text-lg font-medium tabular-nums"
-                          style={{ color: "var(--lp-dark-ink)" }}
+                          style={{ color: "var(--lp-lime)" }}
                         >
                           114
                         </div>
@@ -653,7 +720,7 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div className="lp-reveal lp-card flex flex-col p-6 md:p-8">
+              <div className="lp-reveal lp-card flex flex-col rounded-3xl p-7 md:p-8">
                 <div className="text-sm font-medium" style={{ color: "var(--lp-ink-2)" }}>
                   {t("pricing.free.name")}
                 </div>
@@ -687,36 +754,47 @@ export default async function HomePage() {
               </div>
 
               <div
-                className="lp-reveal lp-card flex flex-col p-6 md:p-8"
+                className="lp-reveal relative flex flex-col overflow-hidden rounded-3xl p-7 md:p-8"
                 style={{
-                  borderColor: "var(--lp-ink)",
-                  backgroundColor: "var(--lp-surface-raised)",
+                  backgroundColor: "var(--lp-dark-panel)",
+                  color: "var(--lp-dark-ink)",
+                  boxShadow: "var(--lp-shadow-frame)",
                 }}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-medium" style={{ color: "var(--lp-ink)" }}>
+                <BotanicalFlourish className="absolute -right-8 -bottom-8 w-52 opacity-80" />
+                <div className="relative flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-medium" style={{ color: "var(--lp-dark-ink)" }}>
                     {t("pricing.paid.name")}
                   </span>
-                  <span className="text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+                  <span
+                    className="rounded-full px-3 py-1 text-xs font-semibold"
+                    style={{
+                      backgroundColor: "var(--lp-lime)",
+                      color: "var(--lp-lime-ink)",
+                    }}
+                  >
                     {t("pricing.paid.badge")}
                   </span>
                 </div>
                 <div
-                  className="mt-2 font-mono text-4xl font-medium tabular-nums"
-                  style={{ color: "var(--lp-ink)" }}
+                  className="relative mt-2 font-mono text-4xl font-medium tabular-nums"
+                  style={{ color: "var(--lp-dark-ink)" }}
                 >
                   {t("pricing.paid.priceLabel")}
                 </div>
-                <div className="mt-1 text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+                <div className="relative mt-1 text-xs" style={{ color: "var(--lp-dark-muted)" }}>
                   {t("pricing.paid.caption")}
                 </div>
-                <ul className="mt-6 flex-1 space-y-3 text-sm" style={{ color: "var(--lp-ink)" }}>
+                <ul
+                  className="relative mt-6 flex-1 space-y-3 text-sm"
+                  style={{ color: "var(--lp-dark-ink)" }}
+                >
                   {paidFeatures.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <span
                         aria-hidden="true"
                         className="mt-1.5 size-1.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: "var(--lp-accent)" }}
+                        style={{ backgroundColor: "var(--lp-lime)" }}
                       />
                       <span>{item}</span>
                     </li>
@@ -724,7 +802,7 @@ export default async function HomePage() {
                 </ul>
                 <Link
                   href="/harga"
-                  className="lp-btn-primary mt-8 inline-flex h-11 items-center justify-center text-sm font-medium"
+                  className="lp-btn-lime relative mt-8 inline-flex h-11 items-center justify-center text-sm font-semibold"
                 >
                   {t("pricing.paid.cta")}
                 </Link>

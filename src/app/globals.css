@@ -192,6 +192,8 @@
   --lp-warn-bg: #fff2b8;
   --lp-late: #9b142c;
   --lp-late-bg: #fde2e6;
+  --lp-komitmen: #4a2347;
+  --lp-komitmen-bg: #eadcf0;
   --lp-radius-btn: 999px;
   --lp-radius-card: 20px;
   --lp-radius-panel: 24px;
@@ -285,6 +287,21 @@
   transform: scale(0.98);
 }
 
+.lp-btn-lime {
+  background-color: var(--lp-lime);
+  color: var(--lp-lime-ink);
+  border-radius: var(--lp-radius-btn);
+  transition:
+    opacity 160ms var(--lp-ease),
+    transform 120ms var(--lp-ease);
+}
+.lp-btn-lime:hover {
+  opacity: 0.92;
+}
+.lp-btn-lime:active {
+  transform: scale(0.98);
+}
+
 .lp-card {
   background-color: var(--lp-surface);
   border: 1px solid var(--lp-line);
@@ -301,30 +318,31 @@
 
 .lp-seg-btn {
   color: var(--lp-ink-2);
-  border-radius: calc(var(--lp-radius-btn) - 2px);
+  border-radius: var(--lp-radius-btn);
   transition:
     background-color 150ms var(--lp-ease),
     color 150ms var(--lp-ease),
     box-shadow 150ms var(--lp-ease);
 }
 .lp-seg-btn[aria-pressed="true"] {
-  background-color: var(--lp-surface);
-  color: var(--lp-ink);
+  background-color: var(--lp-cta-bg);
+  color: var(--lp-cta-fg);
   box-shadow: var(--lp-shadow-sm);
 }
 
 .lp-tpl-btn {
   border: 1px solid var(--lp-line);
   background-color: transparent;
-  border-radius: var(--lp-radius-btn);
+  border-radius: 16px;
   transition:
     border-color 150ms var(--lp-ease),
-    background-color 150ms var(--lp-ease);
+    background-color 150ms var(--lp-ease),
+    box-shadow 150ms var(--lp-ease);
 }
 .lp-tpl-btn[aria-pressed="true"] {
   border-color: var(--lp-ink);
   background-color: var(--lp-surface);
-  box-shadow: var(--lp-shadow-sm);
+  box-shadow: 0 0 0 2px var(--lp-lime);
 }
 
 .lp-range {

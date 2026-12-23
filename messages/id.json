@@ -36,10 +36,10 @@
       "noCustody": "Tidak pernah menahan dana amplop tamu"
     },
     "workspace": {
-      "couple": "Anindya & Raffasya",
-      "meta": "14 Mar 2027 · Jakarta",
+      "couple": "Nadia & Raka",
+      "meta": "18 Sep 2027 · Yogyakarta",
       "sampleNote": "Contoh tampilan ruang kerja",
-      "daysBadge": "H-90",
+      "daysBadge": "H-84",
       "totalBudget": "Total anggaran",
       "threeParties": "3 pihak keluarga",
       "committed": "Komitmen vendor",
@@ -64,9 +64,19 @@
         "aTitle": "Uang muka katering",
         "aStatus": "Telat 2 hari",
         "bTitle": "Konfirmasi fitting kebaya",
-        "bMeta": "PIC: Anindya",
+        "bMeta": "PIC: Nadia",
         "cTitle": "Kunci kuota sesi akad",
         "cMeta": "Sinkron ke RSVP"
+      },
+      "upcomingLabel": "Pembayaran terdekat",
+      "upcomingVendor": "Laras Dekor · DP tahap 2",
+      "upcomingDue": "Jatuh tempo 28 Des · H-5",
+      "navTabs": {
+        "home": "Beranda",
+        "agenda": "Agenda",
+        "budget": "Anggaran",
+        "vendor": "Vendor",
+        "guest": "Tamu"
       }
     },
     "simulator": {
@@ -169,7 +179,7 @@
     "invitation": {
       "eyebrow": "Undangan digital terhubung",
       "title": "Wajah yang pantas dikirim ke keluarga besar",
-      "body": "Pilih dari lima tata letak orisinal yang rapi di layar ponsel kecil maupun peramban WhatsApp. Setiap tamu hanya melihat sesi yang sesuai, lengkap dengan tombol tambah ke kalender dan QR check-in setelah konfirmasi hadir.",
+      "body": "Pilih dari enam tata letak orisinal yang rapi di layar ponsel kecil maupun peramban WhatsApp. Setiap tamu hanya melihat sesi yang sesuai, lengkap dengan tombol tambah ke kalender dan QR check-in setelah konfirmasi hadir.",
       "selectorLabel": "Pilih contoh tampilan undangan",
       "photoAlt": "Ilustrasi buket melati dan anggrek putih berlatar dinding batu kapur hangat",
       "previewEyebrow": "Undangan Pernikahan",
@@ -210,6 +220,12 @@
           "tag": "ornamen netral",
           "date": "Sabtu, 12 Juni 2027 · Surakarta",
           "note": "Nusantara Klasik — Nama netral untuk tata letak ornamen geometri orisinal berlabel draf sampai ditinjau penutur adat."
+        },
+        "sinema-hangat": {
+          "name": "Sinema Hangat",
+          "tag": "malam editorial",
+          "date": "Sabtu, 18 September 2027 · Yogyakarta",
+          "note": "Sinema Hangat — Latar malam sinematik berpadu sampul kaca buram, tab sesi interaktif, dan dukungan kutipan Arab RTL otomatis."
         }
       }
     },

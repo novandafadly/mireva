@@ -26,23 +26,26 @@ export async function FaqList() {
         >
           {t("title")}
         </h2>
-        <div className="mt-8 border-y" style={{ borderColor: "var(--lp-line)" }}>
+        <div className="lp-panel mt-8 rounded-3xl px-6 md:px-8">
           {rawItems.map((item, index) => (
             <details
               key={item.q}
               open={index === 0}
               className="lp-faq-item py-5"
-              style={index > 0 ? { borderTop: "1px solid var(--lp-line)" } : undefined}
+              style={index > 0 ? { borderTop: "1px solid var(--lp-line-soft)" } : undefined}
             >
               <summary
-                className="flex min-h-8 items-center justify-between gap-4 text-[0.9375rem] font-medium"
+                className="flex min-h-9 items-center justify-between gap-4 text-[0.9375rem] font-medium"
                 style={{ color: "var(--lp-ink)" }}
               >
                 <span>{interpolate(item.q)}</span>
                 <span
                   aria-hidden="true"
-                  className="lp-faq-plus shrink-0 font-mono text-xl leading-none"
-                  style={{ color: "var(--lp-ink-muted)" }}
+                  className="lp-faq-plus flex size-8 shrink-0 items-center justify-center rounded-full font-mono text-lg leading-none"
+                  style={{
+                    backgroundColor: "var(--lp-bg-alt)",
+                    color: "var(--lp-ink)",
+                  }}
                 >
                   +
                 </span>

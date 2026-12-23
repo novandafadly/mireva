@@ -39,17 +39,20 @@ export default async function PrivacyPage() {
           </p>
         </header>
 
-        <div className="border-y" style={{ borderColor: "var(--lp-line)" }}>
+        <div className="lp-panel rounded-3xl px-6 py-2 md:px-9">
           {sections.map((section, index) => (
             <section
               key={section.title}
-              className="flex flex-col gap-2 py-7"
+              className="flex flex-col gap-2.5 py-7"
               style={index > 0 ? { borderTop: "1px solid var(--lp-line-soft)" } : undefined}
             >
-              <div className="flex items-baseline gap-3">
+              <div className="flex items-center gap-3">
                 <span
-                  className="font-mono text-xs tabular-nums"
-                  style={{ color: "var(--lp-accent-ink)" }}
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold tabular-nums"
+                  style={{
+                    backgroundColor: "var(--lp-lime)",
+                    color: "var(--lp-lime-ink)",
+                  }}
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -58,7 +61,7 @@ export default async function PrivacyPage() {
                 </h2>
               </div>
               <p
-                className="pl-7 text-sm leading-relaxed text-pretty md:text-[0.9375rem]"
+                className="pl-10 text-sm leading-relaxed text-pretty md:text-[0.9375rem]"
                 style={{ color: "var(--lp-ink-2)" }}
               >
                 {section.body}

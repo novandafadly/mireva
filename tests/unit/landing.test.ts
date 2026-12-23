@@ -69,10 +69,11 @@ describe("teks halaman depan (D-040)", () => {
     expect(text).not.toMatch(/!/);
   });
 
-  it("etalase template memuat lima tata letak termasuk nama netral Nusantara Klasik", () => {
+  it("etalase template memuat enam tata letak termasuk Sinema Hangat dan nama netral Nusantara Klasik", () => {
     const keys = Object.keys(home.invitation.templates);
-    expect(keys).toHaveLength(5);
+    expect(keys).toHaveLength(6);
     expect(home.invitation.templates.nusantara.name).toBe("Nusantara Klasik");
+    expect(home.invitation.templates["sinema-hangat"].name).toBe("Sinema Hangat");
   });
 
   it("daftar FAQ berisi pertanyaan jujur tanpa janji menampung dana tamu", () => {
@@ -95,11 +96,14 @@ describe("gaya dan token editorial halaman depan (D-040)", () => {
     ["lp-accent-ink", "lp-bg"],
     ["lp-accent-ink", "lp-accent-soft"],
     ["lp-cta-fg", "lp-cta-bg"],
+    ["lp-lime-ink", "lp-lime"],
+    ["lp-lime", "lp-dark-panel"],
     ["lp-dark-ink", "lp-dark-panel"],
     ["lp-dark-muted", "lp-dark-surface"],
     ["lp-ok", "lp-ok-bg"],
     ["lp-warn", "lp-warn-bg"],
     ["lp-late", "lp-late-bg"],
+    ["lp-komitmen", "lp-komitmen-bg"],
   ];
 
   it.each(pairs)("kontras %s di atas %s lolos WCAG AA 4.5:1", (fg, bg) => {
