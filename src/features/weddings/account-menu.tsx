@@ -59,13 +59,16 @@ export function AccountMenu({
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={menuLabel}
         onClick={() => setOpen((prev) => !prev)}
         className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card pr-2.5 pl-1 text-foreground outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-nav font-heading text-sm text-nav-text">
+        <span
+          aria-hidden="true"
+          className="flex size-8 items-center justify-center rounded-full bg-nav font-heading text-sm text-nav-text"
+        >
           {initials}
         </span>
+        <span className="sr-only">{menuLabel}</span>
         <ChevronDown
           aria-hidden="true"
           className={`size-4 text-muted-foreground transition-transform duration-150 ${open ? "rotate-180" : ""}`}

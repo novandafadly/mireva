@@ -75,12 +75,14 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
           setQuery("");
           setOpen(true);
         }}
-        aria-label="Cari halaman atau fitur"
         className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3 text-xs font-medium text-muted-foreground outline-none hover:border-input hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Search aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.6} />
-        <span className="hidden lg:inline">Cari</span>
-        <kbd className="hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground lg:inline">
+        <span className="sr-only lg:not-sr-only">Cari</span>
+        <kbd
+          aria-hidden="true"
+          className="hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground lg:inline"
+        >
           ⌘K
         </kbd>
       </button>
