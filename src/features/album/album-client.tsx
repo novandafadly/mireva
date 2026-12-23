@@ -7,6 +7,12 @@ import { deletePhoto, moderatePhoto, type AlbumActionState, type AlbumError } fr
 import type { AlbumPhoto } from "./queries";
 import type { AlbumStatus } from "./schema";
 
+const photoStatusTone: Record<AlbumStatus, string> = {
+  pending: "bg-soon-wash text-soon",
+  approved: "bg-ok-wash text-ok",
+  rejected: "bg-late-wash text-late",
+};
+
 function PhotoCard({
   weddingId,
   photo,
@@ -29,26 +35,31 @@ function PhotoCard({
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border p-3">
+    <li className="flex flex-col gap-2.5 rounded-3xl border border-border bg-card p-3.5 shadow-card">
       {photo.url ? (
         // eslint-disable-next-line @next/next/no-img-element -- URL bertanda tangan dari Storage
         <img
           src={photo.url}
           alt={t("photoBy", { name: photo.uploaderName || t("anonymous") })}
-          className="aspect-square w-full rounded-lg border object-cover"
+          className="aspect-square w-full rounded-2xl border border-border object-cover"
         />
       ) : (
-        <div className="grid aspect-square w-full place-items-center rounded-lg border text-xs text-muted-foreground">
+        <div className="grid aspect-square w-full place-items-center rounded-2xl border border-dashed border-border bg-muted/40 text-xs text-muted-foreground">
           {t("notUploaded")}
         </div>
       )}
       <p className="text-sm font-semibold">{photo.uploaderName || t("anonymous")}</p>
-      <p className="text-xs text-muted-foreground">{t(`statuses.${photo.status}`)}</p>
+      <span
+        className={`self-start rounded-full px-2.5 py-0.5 text-xs font-semibold ${photoStatusTone[photo.status]}`}
+      >
+        {t(`statuses.${photo.status}`)}
+      </span>
       {editable ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 pt-1">
           {photo.status !== "approved" ? (
             <Button
               type="button"
+              size="sm"
               disabled={pending}
               onClick={() => run(() => moderatePhoto(weddingId, photo.id, "approved"))}
             >
@@ -59,6 +70,7 @@ function PhotoCard({
             <Button
               type="button"
               variant="outline"
+              size="sm"
               disabled={pending}
               onClick={() => run(() => moderatePhoto(weddingId, photo.id, "rejected"))}
             >
@@ -67,7 +79,8 @@ function PhotoCard({
           ) : null}
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
+            size="sm"
             disabled={pending}
             onClick={() => {
               if (window.confirm(t("confirmDelete"))) run(() => deletePhoto(weddingId, photo.id));

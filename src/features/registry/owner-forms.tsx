@@ -31,9 +31,11 @@ export function RegistryAddForm({ weddingId, disabled }: { weddingId: string; di
   return (
     <form
       action={action}
-      className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card"
+      className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card"
     >
-      <h2 className="font-heading text-lg font-extrabold">Tambah item wishlist</h2>
+      <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+        Tambah item wishlist
+      </h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <Label htmlFor="reg-title">Nama kado / dana</Label>
@@ -51,7 +53,7 @@ export function RegistryAddForm({ weddingId, disabled }: { weddingId: string; di
           <select
             id="reg-mode"
             name="mode"
-            className={`${fieldClass} h-11`}
+            className={`${fieldClass} h-12`}
             value={mode}
             onChange={(e) => setMode(e.target.value as "whole" | "group" | "fund")}
             disabled={disabled || pending}
@@ -126,7 +128,7 @@ export function RegistryOwnerList({
 }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
+      <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
         Belum ada item wishlist kado. Tambahkan item pertama di formulir di atas.
       </p>
     );
@@ -137,20 +139,22 @@ export function RegistryOwnerList({
       {items.map((item) => (
         <li
           key={item.id}
-          className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card"
+          className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-heading text-lg font-extrabold">{item.title}</h3>
-                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+                <h3 className="font-heading text-2xl leading-tight font-normal tracking-[-0.015em]">
+                  {item.title}
+                </h3>
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
                   {MODE_LABELS[item.mode]}
                 </span>
               </div>
               {item.description ? (
                 <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>
               ) : null}
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                 {item.targetAmount !== null ? `Target: ${formatRupiah(item.targetAmount)} · ` : ""}
                 Terklaim aktif: {item.activeClaimCount} klaim
                 {item.claimedAmount > 0 ? ` (${formatRupiah(item.claimedAmount)})` : ""}
@@ -166,29 +170,37 @@ export function RegistryOwnerList({
           </div>
 
           {item.claims.length > 0 ? (
-            <div className="border-t pt-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Riwayat klaim tamu
-              </p>
+            <div className="border-t border-line-2 pt-3">
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">Riwayat klaim tamu</p>
               <ul className="flex flex-col gap-2">
                 {item.claims.map((claim) => (
                   <li
                     key={claim.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-background px-3.5 py-2.5 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-background px-4 py-3 text-sm"
                   >
                     <div>
-                      <p className="font-medium">
+                      <p className="font-medium tabular-nums">
                         {claim.claimerName}
                         {claim.isAnonymous ? " (tampil anonim di publik)" : ""}
                         {claim.amount ? ` — ${formatRupiah(claim.amount)}` : ""}
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        Status: <strong>{claim.status}</strong>
-                        {claim.note ? ` · "${claim.note}"` : ""}
+                      <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-semibold ${
+                            claim.status === "confirmed"
+                              ? "bg-ok-wash text-ok"
+                              : claim.status === "pending"
+                                ? "bg-soon-wash text-soon"
+                                : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {claim.status}
+                        </span>
+                        {claim.note ? <span>· &ldquo;{claim.note}&rdquo;</span> : null}
                       </p>
                     </div>
                     {canEdit && claim.status === "pending" ? (
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <form action={confirmRegistryClaim.bind(null, weddingId, claim.id)}>
                           <Button type="submit" size="sm">
                             Konfirmasi &rarr; Catat Kado

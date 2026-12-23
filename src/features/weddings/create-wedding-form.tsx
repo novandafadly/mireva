@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { fieldClass } from "@/components/form-styles";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,10 +12,11 @@ import { timezoneLabel, WEDDING_TIMEZONES } from "@/lib/dates";
 import { BUDGET_TEMPLATE } from "@/templates/general";
 import { createWedding } from "./actions";
 
-const selectClass =
-  "h-12 rounded-lg border border-input bg-card px-3 text-base outline-none md:text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+const selectClass = `${fieldClass} h-12`;
 const choiceClass =
-  "flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-muted";
+  "flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-border bg-background px-3.5 py-2.5 text-sm transition-colors has-checked:border-primary has-checked:bg-lime/25";
+const fieldsetClass =
+  "flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card";
 
 type DateMode = (typeof DATE_MODES)[number];
 
@@ -29,9 +31,9 @@ export function CreateWeddingForm() {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-8">
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
+    <form action={formAction} className="flex flex-col gap-6">
+      <fieldset className={fieldsetClass}>
+        <legend className="mb-3 font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
           {t("sections.couple")}
         </legend>
         <div className="flex flex-col gap-1.5">
@@ -44,8 +46,8 @@ export function CreateWeddingForm() {
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
+      <fieldset className={fieldsetClass}>
+        <legend className="mb-3 font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
           {t("sections.date")}
         </legend>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -57,6 +59,7 @@ export function CreateWeddingForm() {
                 value={mode}
                 checked={dateMode === mode}
                 onChange={() => setDateMode(mode)}
+                className="size-4 accent-primary"
               />
               {t(`dateMode.${mode}`)}
             </label>
@@ -88,8 +91,8 @@ export function CreateWeddingForm() {
         ) : null}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
+      <fieldset className={fieldsetClass}>
+        <legend className="mb-3 font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
           {t("sections.place")}
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -115,8 +118,8 @@ export function CreateWeddingForm() {
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
+      <fieldset className={fieldsetClass}>
+        <legend className="mb-3 font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
           {t("sections.ceremony")}
         </legend>
         <div className="flex flex-col gap-1.5">
@@ -155,6 +158,7 @@ export function CreateWeddingForm() {
                     checked={checked}
                     disabled={!checked && customs.length >= 2}
                     onChange={(event) => toggleCustom(key, event.target.checked)}
+                    className="size-4 accent-primary"
                   />
                   {t(`customOptions.${key}`)}
                 </label>
@@ -165,8 +169,8 @@ export function CreateWeddingForm() {
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 font-heading text-lg leading-snug font-extrabold">
+      <fieldset className={fieldsetClass}>
+        <legend className="mb-3 font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
           {t("sections.scale")}
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -194,7 +198,13 @@ export function CreateWeddingForm() {
           <div className="grid gap-2 sm:grid-cols-2">
             {BUDGET_TEMPLATE.map((category) => (
               <label key={category.key} className={choiceClass}>
-                <input type="checkbox" name="categories" value={category.key} defaultChecked />
+                <input
+                  type="checkbox"
+                  name="categories"
+                  value={category.key}
+                  defaultChecked
+                  className="size-4 accent-primary"
+                />
                 {category.name}
               </label>
             ))}

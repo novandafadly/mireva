@@ -33,7 +33,9 @@ export default async function ReceiptScannerPage({
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-extrabold">AI Pemindai Struk</h1>
+          <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+            AI Pemindai Struk
+          </h1>
           <p className="text-sm text-muted-foreground">
             Ekstrak nominal &amp; tanggal pembayaran dari foto atau teks struk. Hasil AI selalu
             berupa usulan dan wajib kamu konfirmasi sebelum masuk ke catatan pembayaran.

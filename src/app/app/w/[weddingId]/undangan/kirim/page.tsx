@@ -40,19 +40,21 @@ export default async function InvitationSendPage({
         >
           ← {t("backToEditor")}
         </Link>
-        <h1 className="font-heading text-2xl font-extrabold">{t("send.title")}</h1>
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+          {t("send.title")}
+        </h1>
         <p className="text-sm text-muted-foreground">{t("send.lead")}</p>
-        <p className="rounded-lg border border-line bg-card p-3 text-xs text-muted-foreground">
+        <p className="rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
           {t("send.sentDisclaimer")}
         </p>
       </div>
 
       {!data.slug || data.status !== "published" ? (
-        <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-muted-foreground">
           {t("send.notPublished")}
         </p>
       ) : data.guests.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-muted-foreground">
           {t("send.emptyGuests")}
         </p>
       ) : (

@@ -33,7 +33,9 @@ export default async function OwnerRegistryPage({ params }: PageProps<"/app/w/[w
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-extrabold">Wishlist Kado</h1>
+          <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+            Wishlist Kado
+          </h1>
           <p className="text-sm text-muted-foreground">
             Catat daftar kado atau dana bersama tanpa memproses pembayaran di platform. Konfirmasi
             klaim tamu akan otomatis dicatat ke daftar kado Hari-H.

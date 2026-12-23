@@ -43,8 +43,10 @@ export default async function AdvancedFinancePage({
 
   if (!data.hasAdvancedFinance) {
     return (
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-card">
-        <h1 className="font-heading text-2xl font-extrabold">Keuangan Lanjutan</h1>
+      <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em]">
+          Keuangan Lanjutan
+        </h1>
         <p className="text-sm text-muted-foreground">
           Fitur patungan pihak (basis poin), arus kas bulanan, simulasi RSVP, target tabungan, dan
           ekspor laporan Excel/PDF tidak tersedia pada paket wedding ini.
@@ -65,7 +67,9 @@ export default async function AdvancedFinancePage({
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-extrabold">Keuangan Lanjutan</h1>
+          <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+            Keuangan Lanjutan
+          </h1>
           <p className="text-sm text-muted-foreground">
             Patungan pihak (100% / 10.000 basis poin), arus kas bulanan, simulasi jumlah tamu RSVP (
             {data.rsvpAttendingPax} pax hadir), dan target tabungan.
@@ -96,28 +100,32 @@ export default async function AdvancedFinancePage({
       </header>
 
       {/* 1. Pihak & Kontribusi */}
-      <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card">
-        <h2 className="font-heading text-lg font-extrabold">Pihak Patungan &amp; Saldo</h2>
+      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
+        <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+          Pihak Patungan &amp; Saldo
+        </h2>
         {data.partyBalances.length > 0 ? (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-border">
             <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b text-xs text-muted-foreground">
-                  <th className="py-2 pr-3">Pihak</th>
-                  <th className="py-2 pr-3">Porsi Estimasi</th>
-                  <th className="py-2 pr-3">Bayar Langsung</th>
-                  <th className="py-2 pr-3">Kontribusi</th>
-                  <th className="py-2">Selisih Bersih</th>
+              <thead className="bg-nav text-nav-text">
+                <tr className="text-xs font-semibold">
+                  <th className="px-4 py-3">Pihak</th>
+                  <th className="px-4 py-3">Porsi Estimasi</th>
+                  <th className="px-4 py-3">Bayar Langsung</th>
+                  <th className="px-4 py-3">Kontribusi</th>
+                  <th className="px-4 py-3">Selisih Bersih</th>
                 </tr>
               </thead>
               <tbody>
                 {data.partyBalances.map((p) => (
-                  <tr key={p.partyId} className="border-b last:border-0">
-                    <td className="py-2.5 pr-3 font-medium">{p.name}</td>
-                    <td className="py-2.5 pr-3">{formatRupiah(p.allocatedEstimate)}</td>
-                    <td className="py-2.5 pr-3">{formatRupiah(p.paidDirectly)}</td>
-                    <td className="py-2.5 pr-3">{formatRupiah(p.contributed)}</td>
-                    <td className="py-2.5 font-semibold">
+                  <tr key={p.partyId} className="border-b border-line-2 last:border-0">
+                    <td className="px-4 py-3 font-medium">{p.name}</td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {formatRupiah(p.allocatedEstimate)}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">{formatRupiah(p.paidDirectly)}</td>
+                    <td className="px-4 py-3 tabular-nums">{formatRupiah(p.contributed)}</td>
+                    <td className="px-4 py-3 font-semibold tabular-nums">
                       {p.netBalance >= 0
                         ? `+${formatRupiah(p.netBalance)}`
                         : `-${formatRupiah(Math.abs(p.netBalance))}`}
@@ -135,12 +143,12 @@ export default async function AdvancedFinancePage({
         )}
 
         {editable ? (
-          <div className="grid gap-4 border-t pt-4 md:grid-cols-2">
+          <div className="grid gap-4 border-t border-line-2 pt-4 md:grid-cols-2">
             <form action={createParty.bind(null, weddingId)} className="flex flex-col gap-3">
               <p className="text-sm font-semibold">Tambah pihak</p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2 sm:flex-nowrap">
                 <Input name="name" required maxLength={100} placeholder="Nama pihak" />
-                <select name="role" className={`${fieldClass} h-11 w-40`}>
+                <select name="role" className={`${fieldClass} h-12 sm:w-44`}>
                   <option value="couple">Pasangan</option>
                   <option value="bride_family">Keluarga Wanita</option>
                   <option value="groom_family">Keluarga Pria</option>
@@ -159,8 +167,8 @@ export default async function AdvancedFinancePage({
                 className="flex flex-col gap-3"
               >
                 <p className="text-sm font-semibold">Catat kontribusi dana</p>
-                <div className="flex gap-2">
-                  <select name="partyId" className={`${fieldClass} h-11 flex-1`}>
+                <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+                  <select name="partyId" className={`${fieldClass} h-12 flex-1`}>
                     {data.parties.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}
@@ -172,7 +180,7 @@ export default async function AdvancedFinancePage({
                     required
                     inputMode="numeric"
                     placeholder="Nominal (Rp)"
-                    className="w-40"
+                    className="sm:w-40"
                   />
                 </div>
                 <Button type="submit" size="sm" variant="outline" className="self-start">
@@ -186,19 +194,19 @@ export default async function AdvancedFinancePage({
 
       {/* 2. Pembagian Porsi Item (10.000 basis poin = 100%) */}
       {editable && data.parties.length >= 2 && data.items.length > 0 ? (
-        <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card">
+        <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
           <div>
-            <h2 className="font-heading text-lg font-extrabold">
+            <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
               Pembagian Porsi Item (Total = 100%)
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               Total persentase seluruh pihak pada satu item wajib tepat 100% (10.000 basis poin).
             </p>
           </div>
           <form action={saveBudgetItemShares.bind(null, weddingId)} className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="share-item">Pilih item anggaran</Label>
-              <select id="share-item" name="budgetItemId" className={`${fieldClass} h-11`}>
+              <select id="share-item" name="budgetItemId" className={`${fieldClass} h-12`}>
                 {data.items.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.categoryName} — {item.name}
@@ -231,8 +239,10 @@ export default async function AdvancedFinancePage({
 
       {/* 3. Arus Kas Bulanan & Simulasi Tamu */}
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-          <h2 className="font-heading text-lg font-extrabold">Arus Kas Bulanan</h2>
+        <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
+          <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+            Arus Kas Bulanan
+          </h2>
           {data.cashflow.length === 0 ? (
             <p className="text-sm text-muted-foreground">Belum ada jadwal pembayaran.</p>
           ) : (
@@ -240,10 +250,10 @@ export default async function AdvancedFinancePage({
               {data.cashflow.map((row) => (
                 <li
                   key={row.month}
-                  className="flex items-center justify-between rounded-xl border bg-background px-3.5 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-background px-4 py-3"
                 >
                   <span className="font-mono font-semibold">{row.month}</span>
-                  <span>
+                  <span className="tabular-nums">
                     Terbayar: <strong>{formatRupiah(row.paidAmount)}</strong> · Terjadwal:{" "}
                     {formatRupiah(row.scheduledAmount)}
                   </span>
@@ -253,8 +263,10 @@ export default async function AdvancedFinancePage({
           )}
         </section>
 
-        <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-          <h2 className="font-heading text-lg font-extrabold">Simulasi Jumlah Tamu</h2>
+        <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
+          <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+            Simulasi Jumlah Tamu
+          </h2>
           <p className="text-xs text-muted-foreground">
             Estimasi saat ini: {data.guestEstimate} pax · RSVP hadir: {data.rsvpAttendingPax} pax.
           </p>
@@ -262,12 +274,12 @@ export default async function AdvancedFinancePage({
             {data.simulations.map((s) => (
               <li
                 key={s.id}
-                className="flex items-center justify-between rounded-xl border bg-background px-3.5 py-2.5"
+                className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-background px-4 py-3"
               >
                 <span>
                   <strong>{s.label}</strong> ({s.simulatedPax} pax)
                 </span>
-                <span className="font-semibold text-brand-text">
+                <span className="font-semibold text-brand-text tabular-nums">
                   {formatRupiah(s.projectedTotal)}
                 </span>
               </li>
@@ -294,8 +306,10 @@ export default async function AdvancedFinancePage({
       </div>
 
       {/* 4. Target Tabungan */}
-      <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card">
-        <h2 className="font-heading text-lg font-extrabold">Target Tabungan</h2>
+      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
+        <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+          Target Tabungan
+        </h2>
         {data.savingsGoals.length > 0 ? (
           <ul className="grid gap-3 sm:grid-cols-2">
             {data.savingsGoals.map((goal) => {
@@ -306,13 +320,15 @@ export default async function AdvancedFinancePage({
               return (
                 <li
                   key={goal.id}
-                  className="flex flex-col gap-2 rounded-xl border bg-background p-4"
+                  className="flex flex-col gap-2 rounded-2xl border border-border bg-background p-4"
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="font-semibold">{goal.title}</p>
-                    <span className="text-xs font-semibold text-brand-text">{pct}%</span>
+                    <span className="text-xs font-semibold text-brand-text tabular-nums">
+                      {pct}%
+                    </span>
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground tabular-nums">
                     {formatRupiah(goal.depositedTotal)} / {formatRupiah(goal.targetAmount)}
                     {goal.targetDate ? ` · Target ${goal.targetDate}` : ""}
                   </p>
@@ -339,7 +355,7 @@ export default async function AdvancedFinancePage({
         {editable ? (
           <form
             action={createSavingsGoal.bind(null, weddingId)}
-            className="flex flex-wrap gap-2 border-t pt-4"
+            className="flex flex-wrap gap-2 border-t border-line-2 pt-4"
           >
             <Input
               name="title"
