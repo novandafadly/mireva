@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PwaProvider } from "@/components/pwa-provider";
@@ -7,6 +7,12 @@ import { brand } from "@/config/brand";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+});
 const dmMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-dm-mono" });
 
 function resolveMetadataBase(): URL | undefined {
@@ -45,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#3B1E2F",
+  themeColor: "#2E0B22",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -53,7 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`h-full font-sans antialiased ${jakarta.variable} ${dmMono.variable}`}
+      className={`h-full font-sans antialiased ${jakarta.variable} ${instrumentSerif.variable} ${dmMono.variable}`}
     >
       <body className="flex min-h-full flex-col">
         <PwaProvider>

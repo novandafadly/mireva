@@ -124,13 +124,24 @@ export function InvitationThemeForm({
 export function InvitationEditorForm({
   data,
   canEdit,
+  controlledTemplateKey,
+  onTemplateKeyChange,
+  onSectionsChange,
 }: {
   data: OwnerInvitationData;
   canEdit: boolean;
+  controlledTemplateKey?: TemplateKey;
+  onTemplateKeyChange?: (key: TemplateKey) => void;
+  onSectionsChange?: (sections: InvitationSection[]) => void;
 }) {
   const t = useTranslations("invitation");
   const [sections, setSections] = useState<InvitationSection[]>(data.sections);
-  const [templateKey, setTemplateKey] = useState<TemplateKey>(data.templateKey);
+  const [internalTemplateKey, setInternalTemplateKey] = useState<TemplateKey>(data.templateKey);
+  const templateKey = controlledTemplateKey ?? internalTemplateKey;
+  const setTemplateKey = (key: TemplateKey) => {
+    setInternalTemplateKey(key);
+    onTemplateKeyChange?.(key);
+  };
   const [state, action, pending] = useActionState<InvitationActionState, FormData>(
     saveInvitation.bind(null, data.weddingId),
     {},
@@ -142,11 +153,13 @@ export function InvitationEditorForm({
       section: Extract<InvitationSection, { type: T }>,
     ) => Extract<InvitationSection, { type: T }>,
   ) {
-    setSections((prev) =>
-      prev.map((sec) =>
+    setSections((prev) => {
+      const next = prev.map((sec) =>
         sec.type === type ? updater(sec as Extract<InvitationSection, { type: T }>) : sec,
-      ),
-    );
+      );
+      onSectionsChange?.(next);
+      return next;
+    });
   }
 
   const premiumAllowed = can(data.entitlements, "invitation.premium_templates");

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Info } from "lucide-react";
+import { ArrowUpRight, Check, ChevronRight, Info, ReceiptText, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { LateLabel } from "@/components/status-label";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
+import { BudgetDonut } from "@/features/budget/budget-donut";
 import {
   AddCategoryForm,
   AddItemForm,
@@ -15,6 +17,7 @@ import {
 import { effectivePax, summarizeBudget, type Amounts } from "@/features/budget/calc";
 import { categoryColor, compactRupiah } from "@/features/budget/category-colors";
 import { CategoryIcon } from "@/features/budget/category-icon";
+import { GuestSimulator } from "@/features/budget/guest-simulator";
 import { DEFAULT_ICON } from "@/features/budget/icons";
 import { getBudgetData } from "@/features/budget/queries";
 import { canEdit, canView } from "@/features/members/access";
@@ -27,6 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatCompactMoney(amount: number): string {
+  if (amount === 0) return "Rp0";
+  if (amount >= 1_000_000) return `Rp${compactRupiah(amount)}`;
+  return formatRupiah(amount);
+}
 
 export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingId]/anggaran">) {
   const { weddingId } = await params;
@@ -49,11 +58,12 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
   const categories = data.categories;
   const iconById = new Map(categories.map((category) => [category.id, category.icon]));
   const itemsById = new Map(data.items.map((item) => [item.id, item]));
+  const base = `/app/w/${weddingId}`;
 
   const percentOf = (part: number, whole: number) =>
     whole === 0 ? 0 : Math.round((part * 100) / whole);
 
-  /** Estimasi, realisasi, terikat dengan penanda warna, lalu bar dan persen terpakai. */
+  /** Estimasi, realisasi, dan komitmen per kartu kategori/item. */
   const figures = (amounts: Amounts, name: string) => {
     const scale = Math.max(amounts.estimate, amounts.committed, 1);
     return (
@@ -90,7 +100,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
           })}
           className="relative py-1"
         >
-          <div className="relative h-3.5 overflow-hidden rounded-sm bg-track">
+          <div className="relative h-3 overflow-hidden rounded-full bg-track">
             <div
               className="absolute inset-y-0 left-0 bg-btn-soft"
               style={{ width: `${(amounts.committed / scale) * 100}%` }}
@@ -108,7 +118,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
             />
           ) : null}
         </div>
-        <p className="text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {amounts.percentUsed === null
             ? t("usedUnknown")
             : t("used", { percent: amounts.percentUsed })}
@@ -117,170 +127,235 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
     );
   };
 
-  const left = hasTotal ? Math.max(0, totals.totalBudget - totals.committed) : null;
-  const segments = summary.categories
-    .map((category, index) => ({ category, color: categoryColor(index) }))
-    .filter(({ category }) => category.committed > 0);
-  const barTotal = hasTotal ? Math.max(totals.totalBudget, totals.committed) : totals.committed;
+  const remaining = hasTotal ? totals.totalBudget - totals.committed : null;
+  const donutSegments = summary.categories.map((category) => ({
+    id: category.id,
+    name: category.name,
+    amount: category.committed > 0 ? category.committed : category.estimate,
+  }));
+
+  const simItems = data.items.map((item) => ({
+    id: item.id,
+    pricingMode: item.pricingMode,
+    unitPrice: item.unitPrice,
+    estimate:
+      item.pricingMode === "per_pax"
+        ? (item.unitPrice ?? 0) * effectivePax(item, data.guestEstimate, data.rsvpAttendingPax)
+        : item.estimatedAmount,
+  }));
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
-          <p className="mt-1 text-muted-foreground">{t("lead")}</p>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+            {t("title")}
+          </h1>
+          <span className="hidden h-5 w-px bg-border sm:inline-block" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">{context.displayName}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/app/w/${weddingId}/anggaran/lanjutan`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Keuangan Lanjutan
-          </Link>
-          <Link
-            href={`/app/w/${weddingId}/anggaran/amplop-kado`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Amplop &amp; Kado
-          </Link>
-          <Link
-            href={`/app/w/${weddingId}/anggaran/pindai-struk`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Pindai Struk AI
-          </Link>
-          <Link
-            href={`/app/w/${weddingId}/anggaran/pembayaran`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {t("toPayments")}
+          <GuestSimulator
+            items={simItems}
+            initialGuests={data.guestEstimate}
+            totalBudget={totals.totalBudget}
+          />
+          <Link href={`${base}/anggaran/pindai-struk`} className={buttonVariants()}>
+            <ReceiptText aria-hidden="true" className="size-4" strokeWidth={1.6} />
+            Pindai struk
           </Link>
         </div>
       </header>
 
+      {/* Banner ringkasan plum gelap botani (D-042) */}
       <section
         aria-label={t("summary.total")}
-        className="rounded-2xl border bg-card p-4 shadow-card md:p-6"
+        className="relative overflow-hidden rounded-3xl bg-nav p-6 text-nav-text shadow-card md:p-7"
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            {left !== null ? (
-              <div className="flex items-baseline gap-3">
-                <span className="font-semibold">{t("summary.left")}</span>
-                <span className="font-heading text-3xl leading-tight font-extrabold tabular-nums md:text-[2.5rem]">
-                  {formatRupiah(left)}
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-baseline gap-3">
-                <span className="font-semibold">{t("summary.committed")}</span>
-                <span className="font-heading text-3xl leading-tight font-extrabold tabular-nums md:text-[2.5rem]">
-                  {formatRupiah(totals.committed)}
-                </span>
-              </div>
-            )}
-            <span className="whitespace-nowrap text-muted-foreground tabular-nums">
-              {hasTotal
-                ? t("summary.committedOf", {
-                    committed: formatRupiah(totals.committed),
-                    total: formatRupiah(totals.totalBudget),
-                  })
-                : t("summary.total") + ": " + t("summary.unset")}
-            </span>
+        <BotanicalFlourish className="absolute -right-8 -bottom-6 h-44 w-60 text-nav-label/60" />
+        <dl className="relative grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-0">
+          <div className="md:pr-6">
+            <dt className="text-xs text-nav-label">Pagu</dt>
+            <dd className="mt-1 text-2xl leading-none font-bold text-white tabular-nums md:text-3xl">
+              {hasTotal ? formatCompactMoney(totals.totalBudget) : t("summary.unset")}
+            </dd>
           </div>
-
-          {barTotal > 0 ? (
-            <div
-              role="img"
-              aria-label={t("summary.barLabel", {
-                total: hasTotal ? formatRupiah(totals.totalBudget) : t("summary.unset"),
-                committed: formatRupiah(totals.committed),
-                left: formatRupiah(left ?? 0),
-              })}
-              className="flex gap-0.5"
+          <div className="md:border-l md:border-nav-text/15 md:px-6">
+            <dt className="text-xs text-nav-label">{t("summary.committed")}</dt>
+            <dd className="mt-1 text-2xl leading-none font-bold text-white tabular-nums md:text-3xl">
+              {formatCompactMoney(totals.committed)}
+            </dd>
+          </div>
+          <div className="md:border-l md:border-nav-text/15 md:px-6">
+            <dt className="text-xs text-nav-label">Sudah dibayar</dt>
+            <dd className="mt-1 text-2xl leading-none font-bold text-white tabular-nums md:text-3xl">
+              {formatCompactMoney(totals.realized)}
+            </dd>
+          </div>
+          <div className="md:border-l md:border-nav-text/15 md:pl-6">
+            <dt className="flex items-center gap-1.5 text-xs text-nav-label">
+              <ShieldCheck aria-hidden="true" className="size-4 text-lime" strokeWidth={1.6} />
+              {remaining !== null && remaining < 0 ? "Melewati pagu" : "Sisa aman"}
+            </dt>
+            <dd
+              className={`mt-1 text-2xl leading-none font-bold tabular-nums md:text-3xl ${
+                remaining !== null && remaining < 0 ? "text-late-wash" : "text-lime"
+              }`}
             >
-              {segments.map(({ category, color }) => (
-                <span
-                  key={category.id}
-                  title={t("summary.segmentTitle", {
-                    name: category.name,
-                    amount: formatRupiah(category.committed),
-                  })}
-                  className={`h-7 min-w-0 overflow-hidden rounded-sm pl-2 text-xs leading-7 font-semibold whitespace-nowrap ${color.bg} ${color.fg}`}
-                  style={{ flex: `${category.committed} 1 0%` }}
-                >
-                  {percentOf(category.committed, barTotal) >= 8
-                    ? compactRupiah(category.committed)
-                    : null}
-                </span>
-              ))}
-              {left ? (
-                <span
-                  title={t("summary.segmentTitle", {
-                    name: t("summary.left"),
-                    amount: formatRupiah(left),
-                  })}
-                  className="h-7 min-w-0 overflow-hidden rounded-sm bg-track pl-2 text-xs leading-7 font-semibold whitespace-nowrap text-muted-foreground"
-                  style={{ flex: `${left} 1 0%` }}
-                >
-                  {compactRupiah(left)}
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-
-          <ul className="flex flex-wrap gap-x-4 gap-y-2">
-            {segments.map(({ category, color }) => (
-              <li key={category.id} className="inline-flex items-center gap-2">
-                <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${color.bg}`} />
-                {category.name}
-              </li>
-            ))}
-            {left ? (
-              <li className="inline-flex items-center gap-2 text-muted-foreground">
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-sm border border-line bg-track"
-                />
-                {t("summary.left")}
-              </li>
-            ) : null}
-          </ul>
-
-          <dl className="flex flex-wrap gap-x-6 gap-y-2">
-            {[
-              [t("summary.estimate"), totals.estimate],
-              [t("summary.realized"), totals.realized],
-            ].map(([label, value]) => (
-              <div key={label as string} className="flex items-baseline gap-2">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="font-semibold tabular-nums">{formatRupiah(value as number)}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {totals.over ? (
-            <p role="alert">
-              <LateLabel>{t("alerts.over", { amount: formatRupiah(totals.overBy) })}</LateLabel>
-            </p>
-          ) : null}
-          {totals.planOverBy > 0 ? (
-            <p role="alert">
-              <LateLabel>
-                {t("alerts.planOver", { amount: formatRupiah(totals.planOverBy) })}
-              </LateLabel>
-            </p>
-          ) : null}
-          <p className="flex gap-2 text-pretty text-muted-foreground">
-            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />
-            {t("summary.note")}
-          </p>
-        </div>
+              {remaining === null
+                ? "—"
+                : remaining < 0
+                  ? `-${formatCompactMoney(Math.abs(remaining))}`
+                  : formatCompactMoney(remaining)}
+            </dd>
+          </div>
+        </dl>
       </section>
 
-      <h2 className="font-heading text-lg leading-snug font-extrabold">
-        {t("summary.sectionTitle")}
-      </h2>
+      {totals.over ? (
+        <p role="alert">
+          <LateLabel>{t("alerts.over", { amount: formatRupiah(totals.overBy) })}</LateLabel>
+        </p>
+      ) : null}
+      {totals.planOverBy > 0 ? (
+        <p role="alert">
+          <LateLabel>{t("alerts.planOver", { amount: formatRupiah(totals.planOverBy) })}</LateLabel>
+        </p>
+      ) : null}
+
+      {/* Grid utama: Alokasi donat (kiri) + Pembayaran vendor (kanan) */}
+      <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.45fr]">
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-card">
+          <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+            Alokasi anggaran
+          </h2>
+          <div className="mt-5">
+            {donutSegments.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("empty")}</p>
+            ) : (
+              <BudgetDonut
+                segments={donutSegments}
+                total={totals.committed > 0 ? totals.committed : totals.estimate}
+                centerLabel={totals.committed > 0 ? t("summary.committed") : t("summary.estimate")}
+              />
+            )}
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-card">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+              Pembayaran vendor
+            </h2>
+            <Link
+              href={`${base}/anggaran/pembayaran`}
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand-text hover:underline"
+            >
+              Lihat semua
+              <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.6} />
+            </Link>
+          </div>
+
+          {summary.categories.length === 0 ? (
+            <p className="mt-4 text-sm text-muted-foreground">{t("empty")}</p>
+          ) : (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[30rem] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
+                    <th className="py-2.5 pr-3">Pos</th>
+                    <th className="py-2.5 px-3">Nilai kontrak</th>
+                    <th className="py-2.5 px-3">Dibayar</th>
+                    <th className="py-2.5 pl-3">Status</th>
+                    <th className="py-2.5 pl-2" aria-label="Buka" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/80">
+                  {summary.categories.map((cat, index) => {
+                    const status =
+                      cat.committed > 0 && cat.realized >= cat.committed
+                        ? { label: "Lunas", cls: "bg-ok-wash text-ok", done: true }
+                        : cat.realized > 0
+                          ? { label: "Cicilan", cls: "bg-soon-wash text-soon", done: false }
+                          : {
+                              label: t("summary.committed"),
+                              cls: "bg-komitmen-wash text-komitmen",
+                              done: false,
+                            };
+                    return (
+                      <tr key={cat.id}>
+                        <td className="py-3 pr-3">
+                          <span className="flex items-center gap-3">
+                            <span
+                              className={`grid size-9 shrink-0 place-items-center rounded-xl ${categoryColor(index).bg} ${categoryColor(index).fg}`}
+                            >
+                              <CategoryIcon
+                                name={iconById.get(cat.id) ?? DEFAULT_ICON}
+                                className="size-4"
+                              />
+                            </span>
+                            <span className="font-semibold text-foreground">{cat.name}</span>
+                          </span>
+                        </td>
+                        <td className="px-3 font-medium whitespace-nowrap tabular-nums">
+                          {formatCompactMoney(cat.committed)}
+                        </td>
+                        <td className="px-3 font-medium whitespace-nowrap tabular-nums">
+                          {formatCompactMoney(cat.realized)}
+                        </td>
+                        <td className="pl-3">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${status.cls}`}
+                          >
+                            {status.done ? (
+                              <Check aria-hidden="true" className="size-3.5" strokeWidth={2} />
+                            ) : null}
+                            {status.label}
+                          </span>
+                        </td>
+                        <td className="pl-2 text-right">
+                          <a
+                            href={`#category-${cat.id}`}
+                            aria-label={`Lihat detail ${cat.name}`}
+                            className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                          >
+                            <ChevronRight aria-hidden="true" className="size-4" />
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <p className="flex gap-2 text-sm text-pretty text-muted-foreground">
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />
+        {t("summary.note")}
+      </p>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+          {t("summary.sectionTitle")}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`${base}/anggaran/amplop-kado`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Amplop &amp; Kado
+          </Link>
+          <Link
+            href={`${base}/anggaran/lanjutan`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Keuangan Lanjutan
+          </Link>
+        </div>
+      </div>
 
       {editable ? (
         <AddCategoryForm
@@ -289,34 +364,34 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         />
       ) : null}
 
-      {summary.categories.length === 0 ? (
-        <p className="text-muted-foreground">{t("empty")}</p>
-      ) : null}
-
       <div className="grid items-start gap-5 md:grid-cols-[repeat(auto-fit,minmax(min(26rem,100%),1fr))]">
         {summary.categories.map((category, index) => {
           const headingId = `category-${category.id}`;
           return (
             <section
               key={category.id}
-              className={`overflow-hidden rounded-2xl border bg-card shadow-card ${
-                category.over ? "border-late" : ""
+              id={headingId}
+              className={`scroll-mt-24 overflow-hidden rounded-3xl border bg-card shadow-card ${
+                category.over ? "border-late" : "border-border"
               }`}
-              aria-labelledby={headingId}
+              aria-labelledby={`${headingId}-title`}
             >
-              <div className="flex items-center justify-between gap-3 border-b border-line-2 px-5 py-3">
-                <span className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-3 border-b border-line-2 px-5 py-4">
+                <span className="flex items-center gap-2.5">
                   <span
-                    className={`grid size-8 shrink-0 place-items-center rounded-full ${categoryColor(index).bg} ${categoryColor(index).fg}`}
+                    className={`grid size-9 shrink-0 place-items-center rounded-xl ${categoryColor(index).bg} ${categoryColor(index).fg}`}
                   >
                     <CategoryIcon
                       name={iconById.get(category.id) ?? DEFAULT_ICON}
                       className="size-4"
                     />
                   </span>
-                  <h2 id={headingId} className="font-heading text-lg leading-snug font-extrabold">
+                  <h3
+                    id={`${headingId}-title`}
+                    className="font-heading text-2xl leading-none font-normal"
+                  >
                     {category.name}
-                  </h2>
+                  </h3>
                 </span>
                 {category.over ? (
                   <LateLabel>
@@ -324,7 +399,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
                   </LateLabel>
                 ) : null}
               </div>
-              <div className="flex flex-col gap-2 px-5 py-3">
+              <div className="flex flex-col gap-3 px-5 py-4">
                 {figures(category, category.name)}
 
                 {category.items.length === 0 ? (
@@ -335,9 +410,9 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
                       const item = itemsById.get(line.id)!;
                       return (
                         <li key={item.id} className="flex flex-col gap-2 py-3">
-                          <h3 className="font-semibold">{item.name}</h3>
+                          <h4 className="font-semibold">{item.name}</h4>
                           {item.pricingMode === "per_pax" ? (
-                            <p className="text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               {t("perPax", {
                                 price: formatRupiah(item.unitPrice ?? 0),
                                 pax: effectivePax(item, data.guestEstimate, data.rsvpAttendingPax),
@@ -352,7 +427,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
                               </LateLabel>
                             </p>
                           ) : null}
-                          {item.notes ? <p>{item.notes}</p> : null}
+                          {item.notes ? <p className="text-sm">{item.notes}</p> : null}
                           {editable ? (
                             <ItemControls
                               weddingId={weddingId}

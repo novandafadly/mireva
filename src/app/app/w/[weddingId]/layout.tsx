@@ -1,183 +1,277 @@
 import Link from "next/link";
-import { LogOut, Users } from "lucide-react";
+import { Bell } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { BrandMark } from "@/components/brand-mark";
 import { brand } from "@/config/brand";
 import { AssistantPanel } from "@/features/assistant/assistant-panel";
 import { signOut } from "@/features/auth/actions";
-import { BottomNav, SidebarNav, type NavItem } from "@/features/weddings/wedding-nav";
+import { getUser } from "@/features/auth/session";
+import { AccountMenu } from "@/features/weddings/account-menu";
+import { CommandPalette, type CommandEntry } from "@/features/weddings/command-palette";
+import { getWeddingContext } from "@/features/weddings/queries";
+import {
+  BottomNav,
+  SubNav,
+  TopNav,
+  type SubNavGroup,
+  type TopNavItem,
+} from "@/features/weddings/wedding-nav";
 
-const FOOTER_LINK =
-  "flex h-10 items-center gap-3 rounded-lg px-3 font-medium text-nav-text hover:bg-nav-active/60 outline-none focus-visible:ring-2 focus-visible:ring-nav-label";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function WeddingLayout({
   children,
   params,
 }: LayoutProps<"/app/w/[weddingId]">) {
-  const [{ weddingId }, t, auth] = await Promise.all([
+  const [{ weddingId }, t, auth, user] = await Promise.all([
     params,
     getTranslations("nav"),
     getTranslations("auth"),
+    getUser(),
   ]);
+  const context = user && UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
+  const displayName = context?.displayName ?? brand.name;
   const base = `/app/w/${weddingId}`;
-  const sidebarItems: NavItem[] = [
-    { key: "dashboard", href: `${base}/dasbor`, label: t("dashboard") },
-    { key: "checklist", href: `${base}/checklist`, label: t("checklist"), group: t("groups.plan") },
-    { key: "customs", href: `${base}/adat`, label: "Panduan Adat", group: t("groups.plan") },
-    { key: "budget", href: `${base}/anggaran`, label: t("budget"), group: t("groups.money") },
+
+  const topItems: TopNavItem[] = [
     {
-      key: "payments",
-      href: `${base}/anggaran/pembayaran`,
-      label: t("payments"),
-      group: t("groups.money"),
+      key: "dashboard",
+      href: `${base}/dasbor`,
+      label: t("dashboard"),
+      matchPrefixes: [`${base}/dasbor`],
+    },
+    {
+      key: "checklist",
+      href: `${base}/checklist`,
+      label: "Agenda",
+      matchPrefixes: [
+        `${base}/checklist`,
+        `${base}/acara`,
+        `${base}/rundown`,
+        `${base}/adat`,
+        `${base}/moodboard`,
+        `${base}/seserahan`,
+        `${base}/seragam`,
+      ],
+    },
+    {
+      key: "budget",
+      href: `${base}/anggaran`,
+      label: t("budget"),
+      matchPrefixes: [`${base}/anggaran`],
     },
     {
       key: "vendors",
       href: `${base}/vendor`,
       label: t("vendors"),
-      group: t("groups.money"),
+      matchPrefixes: [`${base}/vendor`],
     },
     {
       key: "guests",
       href: `${base}/tamu`,
       label: t("guests"),
-      group: t("groups.day"),
-    },
-    {
-      key: "sessions",
-      href: `${base}/acara`,
-      label: t("sessions"),
-      group: t("groups.day"),
-    },
-    {
-      key: "invitation",
-      href: `${base}/undangan`,
-      label: t("invitation"),
-      group: t("groups.day"),
-    },
-    {
-      key: "registry",
-      href: `${base}/kado`,
-      label: "Wishlist Kado",
-      group: t("groups.day"),
-    },
-    {
-      key: "moodboard",
-      href: `${base}/moodboard`,
-      label: t("moodboard"),
-      group: t("groups.plan"),
-    },
-    {
-      key: "seserahan",
-      href: `${base}/seserahan`,
-      label: t("seserahan"),
-      group: t("groups.plan"),
-    },
-    {
-      key: "uniforms",
-      href: `${base}/seragam`,
-      label: t("uniforms"),
-      group: t("groups.plan"),
-    },
-    {
-      key: "album",
-      href: `${base}/album`,
-      label: t("album"),
-      group: t("groups.day"),
-    },
-    {
-      key: "thankYou",
-      href: `${base}/terima-kasih`,
-      label: t("thankYou"),
-      group: t("groups.day"),
-    },
-    {
-      key: "assistant",
-      href: `${base}/asisten`,
-      label: t("assistant"),
-      group: t("groups.plan"),
-    },
-    {
-      key: "eventDay",
-      href: `${base}/hari-h`,
-      label: t("eventDay"),
-      group: t("groups.day"),
-    },
-    { key: "rundown", href: `${base}/rundown`, label: t("rundown"), group: t("groups.day") },
-    {
-      key: "settings",
-      href: `${base}/pengaturan`,
-      label: t("settings"),
-      group: t("groups.settings"),
-    },
-    {
-      key: "members",
-      href: `${base}/pengaturan/anggota`,
-      label: t("members"),
-      group: t("groups.settings"),
+      matchPrefixes: [
+        `${base}/tamu`,
+        `${base}/undangan`,
+        `${base}/kado`,
+        `${base}/hari-h`,
+        `${base}/album`,
+        `${base}/terima-kasih`,
+      ],
     },
   ];
-  const bottomKeys = ["dashboard", "checklist", "rundown", "budget", "settings"];
-  const bottomItems = bottomKeys.map((key) => sidebarItems.find((item) => item.key === key)!);
+
+  const subGroups: SubNavGroup[] = [
+    {
+      key: "agenda",
+      label: "Submenu Agenda",
+      matchPrefixes: topItems[1]!.matchPrefixes!,
+      links: [
+        { href: `${base}/checklist`, label: t("checklist") },
+        { href: `${base}/acara`, label: t("sessions") },
+        { href: `${base}/rundown`, label: t("rundown") },
+        { href: `${base}/adat`, label: "Panduan Adat" },
+        { href: `${base}/moodboard`, label: t("moodboard") },
+        { href: `${base}/seserahan`, label: t("seserahan") },
+        { href: `${base}/seragam`, label: t("uniforms") },
+      ],
+    },
+    {
+      key: "budget",
+      label: "Submenu Anggaran",
+      matchPrefixes: [`${base}/anggaran`],
+      links: [
+        { href: `${base}/anggaran`, label: "Ringkasan", exact: true },
+        { href: `${base}/anggaran/pembayaran`, label: t("payments") },
+        { href: `${base}/anggaran/pindai-struk`, label: "Pindai Struk" },
+        { href: `${base}/anggaran/amplop-kado`, label: "Amplop & Kado" },
+        { href: `${base}/anggaran/lanjutan`, label: "Keuangan Lanjutan" },
+      ],
+    },
+    {
+      key: "vendors",
+      label: "Submenu Vendor",
+      matchPrefixes: [`${base}/vendor`],
+      links: [
+        { href: `${base}/vendor`, label: "Daftar Vendor", exact: true },
+        { href: `${base}/vendor/bandingkan`, label: "Bandingkan" },
+      ],
+    },
+    {
+      key: "guests",
+      label: "Submenu Tamu & Hari H",
+      matchPrefixes: topItems[4]!.matchPrefixes!,
+      links: [
+        { href: `${base}/tamu`, label: "Daftar Tamu", exact: true },
+        { href: `${base}/tamu/grup`, label: "Grup" },
+        { href: `${base}/tamu/impor`, label: "Impor" },
+        { href: `${base}/undangan`, label: "Studio Undangan", exact: true },
+        { href: `${base}/undangan/kirim`, label: "Kirim WA" },
+        { href: `${base}/kado`, label: "Wishlist Kado" },
+        { href: `${base}/hari-h`, label: t("eventDay") },
+        { href: `${base}/album`, label: t("album") },
+        { href: `${base}/terima-kasih`, label: t("thankYou") },
+      ],
+    },
+    {
+      key: "settings",
+      label: "Submenu Pengaturan",
+      matchPrefixes: [`${base}/pengaturan`, `${base}/asisten`],
+      links: [
+        { href: `${base}/pengaturan`, label: t("settings"), exact: true },
+        { href: `${base}/pengaturan/anggota`, label: t("members") },
+        { href: `${base}/pengaturan/paket`, label: "Paket" },
+        { href: `${base}/asisten`, label: t("assistant") },
+      ],
+    },
+  ];
+
+  const commandEntries: CommandEntry[] = [
+    { href: `${base}/dasbor`, label: t("dashboard"), group: "Utama", keywords: "home ringkasan" },
+    { href: `${base}/asisten`, label: t("assistant"), group: "Utama", keywords: "ai chat saran" },
+    { href: `${base}/checklist`, label: t("checklist"), group: "Agenda", keywords: "tugas" },
+    { href: `${base}/acara`, label: t("sessions"), group: "Agenda", keywords: "akad resepsi" },
+    { href: `${base}/rundown`, label: t("rundown"), group: "Agenda", keywords: "jadwal waktu" },
+    { href: `${base}/adat`, label: "Panduan Adat", group: "Agenda", keywords: "jawa sunda minang" },
+    { href: `${base}/moodboard`, label: t("moodboard"), group: "Agenda", keywords: "palet warna" },
+    { href: `${base}/seserahan`, label: t("seserahan"), group: "Agenda", keywords: "hantaran" },
+    { href: `${base}/seragam`, label: t("uniforms"), group: "Agenda", keywords: "keluarga" },
+    { href: `${base}/anggaran`, label: t("budget"), group: "Keuangan", keywords: "pagu biaya" },
+    {
+      href: `${base}/anggaran/pembayaran`,
+      label: t("payments"),
+      group: "Keuangan",
+      keywords: "termin cicilan",
+    },
+    {
+      href: `${base}/anggaran/pindai-struk`,
+      label: "Pindai Struk",
+      group: "Keuangan",
+      keywords: "ocr nota",
+    },
+    {
+      href: `${base}/anggaran/amplop-kado`,
+      label: "Amplop & Kado",
+      group: "Keuangan",
+      keywords: "rekap hadiah",
+    },
+    {
+      href: `${base}/anggaran/lanjutan`,
+      label: "Keuangan Lanjutan",
+      group: "Keuangan",
+      keywords: "split biaya laporan",
+    },
+    { href: `${base}/vendor`, label: t("vendors"), group: "Vendor", keywords: "kontrak" },
+    {
+      href: `${base}/vendor/bandingkan`,
+      label: "Bandingkan Vendor",
+      group: "Vendor",
+      keywords: "komparasi",
+    },
+    { href: `${base}/tamu`, label: "Daftar Tamu", group: "Tamu & Undangan", keywords: "rsvp" },
+    { href: `${base}/tamu/grup`, label: "Grup Tamu", group: "Tamu & Undangan" },
+    { href: `${base}/tamu/impor`, label: "Impor Tamu", group: "Tamu & Undangan", keywords: "csv" },
+    {
+      href: `${base}/undangan`,
+      label: "Studio Undangan",
+      group: "Tamu & Undangan",
+      keywords: "template desain",
+    },
+    {
+      href: `${base}/undangan/pratinjau`,
+      label: "Pratinjau Undangan",
+      group: "Tamu & Undangan",
+    },
+    {
+      href: `${base}/undangan/kirim`,
+      label: "Kirim Undangan WA",
+      group: "Tamu & Undangan",
+      keywords: "whatsapp broadcast",
+    },
+    { href: `${base}/kado`, label: "Wishlist Kado", group: "Tamu & Undangan" },
+    { href: `${base}/hari-h`, label: t("eventDay"), group: "Hari H", keywords: "qr check-in" },
+    { href: `${base}/hari-h/crew`, label: "Link Kru", group: "Hari H" },
+    { href: `${base}/hari-h/kesiapan`, label: "Kesiapan Hari H", group: "Hari H" },
+    { href: `${base}/album`, label: t("album"), group: "Hari H", keywords: "foto moderasi" },
+    { href: `${base}/terima-kasih`, label: t("thankYou"), group: "Hari H" },
+    { href: `${base}/pengaturan`, label: t("settings"), group: "Pengaturan" },
+    { href: `${base}/pengaturan/anggota`, label: t("members"), group: "Pengaturan" },
+    { href: `${base}/pengaturan/paket`, label: "Paket & Kuota", group: "Pengaturan" },
+  ];
+
+  const accountLinks = [
+    { href: `${base}/undangan`, label: "Studio Undangan" },
+    { href: `${base}/hari-h`, label: t("eventDay") },
+    { href: `${base}/asisten`, label: t("assistant") },
+    { href: `${base}/pengaturan`, label: t("settings") },
+    { href: `${base}/pengaturan/anggota`, label: t("members") },
+    { href: `${base}/pengaturan/paket`, label: "Paket & Kuota" },
+  ];
 
   return (
-    <div className="flex min-h-full flex-1 flex-col md:flex-row">
-      <aside className="hidden w-62 shrink-0 flex-col gap-2 bg-nav p-4 md:flex md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
-        <Link
-          href="/app?daftar=1"
-          className="flex h-11 items-center px-3 font-heading text-[1.375rem] leading-none font-extrabold text-white"
-        >
-          {brand.name}
-        </Link>
-        <SidebarNav
-          items={sidebarItems}
-          label={t("menu")}
-          footer={
-            <>
-              <Link href="/app?daftar=1" className={FOOTER_LINK}>
-                <Users aria-hidden="true" className="size-5" strokeWidth={1.5} />
-                {t("weddings")}
-              </Link>
-              <form action={signOut}>
-                <button type="submit" className={`${FOOTER_LINK} w-full text-left`}>
-                  <LogOut aria-hidden="true" className="size-5" strokeWidth={1.5} />
-                  {auth("signOut")}
-                </button>
-              </form>
-            </>
-          }
-        />
-      </aside>
-
-      <header className="flex h-14 shrink-0 items-center justify-between bg-nav pr-2 pl-4 md:hidden">
-        <Link
-          href="/app?daftar=1"
-          className="font-heading text-xl leading-none font-extrabold text-white"
-        >
-          {brand.name}
-        </Link>
-        <Link
-          href="/app?daftar=1"
-          aria-label={t("weddings")}
-          className="ml-auto flex size-11 items-center justify-center text-nav-text outline-none focus-visible:ring-2 focus-visible:ring-nav-label"
-        >
-          <Users aria-hidden="true" className="size-5" strokeWidth={1.5} />
-        </Link>
-        <form action={signOut}>
-          <button
-            type="submit"
-            aria-label={auth("signOut")}
-            className="flex size-11 items-center justify-center text-nav-text outline-none focus-visible:ring-2 focus-visible:ring-nav-label"
+    <div className="flex min-h-full flex-1 flex-col bg-background">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
+          <Link
+            href={`${base}/dasbor`}
+            className="flex shrink-0 items-center gap-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <LogOut aria-hidden="true" className="size-5" strokeWidth={1.5} />
-          </button>
-        </form>
+            <BrandMark size={26} />
+            <span className="font-heading text-2xl leading-none tracking-[-0.02em]">
+              {brand.name}
+            </span>
+          </Link>
+
+          <TopNav items={topItems} label={t("menu")} />
+
+          <div className="flex items-center gap-2">
+            <CommandPalette entries={commandEntries} />
+            <Link
+              href={`${base}/anggaran/pembayaran`}
+              aria-label={t("payments")}
+              className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Bell aria-hidden="true" className="size-4" strokeWidth={1.6} />
+            </Link>
+            <AccountMenu
+              displayName={displayName}
+              links={accountLinks}
+              weddingsLabel={t("weddings")}
+              signOutLabel={auth("signOut")}
+              menuLabel={t("account")}
+              signOutAction={signOut}
+            />
+          </div>
+        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 pt-4 pb-6 md:px-10 md:py-8">
+      <SubNav groups={subGroups} />
+
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pt-5 pb-10 md:px-8 md:py-8">
         {children}
       </main>
       <AssistantPanel weddingId={weddingId} />
-      <BottomNav items={bottomItems} label={t("label")} />
+      <BottomNav items={topItems} label={t("label")} />
     </div>
   );
 }

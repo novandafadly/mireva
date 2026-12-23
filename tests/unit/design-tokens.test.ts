@@ -42,30 +42,35 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe("token warna gaya baru", () => {
+describe("token warna terpadu Plum, Cream & Lime (D-042)", () => {
   const teks: [string, string][] = [
     ["foreground", "background"],
     ["foreground", "card"],
+    ["foreground", "muted"],
+    ["foreground", "lime"],
     ["muted-foreground", "background"],
     ["muted-foreground", "card"],
     ["muted-foreground", "muted"],
     ["primary-foreground", "primary"],
+    ["primary-foreground", "nav"],
     ["brand-text", "background"],
     ["brand-text", "card"],
     ["brand-text", "muted"],
     ["nav-text", "nav"],
     ["nav-label", "nav"],
-    ["primary-foreground", "nav"],
-    ["primary-foreground", "nav-active"],
+    ["lime", "nav"],
+    ["nav-active-foreground", "nav-active"],
     ["foreground", "tile-peach"],
     ["foreground", "tile-purple"],
     ["foreground", "tile-yellow"],
     ["muted-foreground", "tile-peach"],
     ["muted-foreground", "tile-purple"],
     ["muted-foreground", "tile-yellow"],
+    ["ok", "ok-wash"],
     ["late", "late-wash"],
     ["late", "tile-yellow"],
     ["soon", "soon-wash"],
+    ["komitmen", "komitmen-wash"],
   ];
   it.each(teks)("teks %s di atas %s lolos AA 4.5:1", (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
@@ -103,15 +108,17 @@ describe("token warna gaya baru", () => {
     expect(sisa).toEqual([]);
   });
 
-  it("merek memakai pink panas", () => {
-    expect(resolve("primary")).toBe("#d3166b");
-    expect(resolve("background")).toBe("#fff2f6");
+  it("merek memakai plum gelap, latar cream, dan aksen lime", () => {
+    expect(resolve("primary")).toBe("#2e0b22");
+    expect(resolve("background")).toBe("#fcf8f2");
+    expect(resolve("lime")).toBe("#e4f56b");
   });
 });
 
 describe("tipografi dan sisa tema lama", () => {
-  it("judul memakai Plus Jakarta Sans, bukan Fraunces", () => {
-    expect(css).toMatch(/--font-heading:\s*var\(--font-jakarta\)/);
+  it("judul memakai Instrument Serif, bukan Fraunces", () => {
+    expect(css).toMatch(/--font-heading:\s*var\(--font-instrument-serif\)/);
+    expect(readFileSync("src/app/layout.tsx", "utf8")).toMatch(/Instrument_Serif/);
     expect(readFileSync("src/app/layout.tsx", "utf8")).not.toMatch(/Fraunces/);
   });
 

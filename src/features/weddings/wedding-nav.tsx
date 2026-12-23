@@ -74,6 +74,23 @@ const ICONS: Record<NavKey, LucideIcon> = {
 
 export type NavItem = { key: NavKey; href: string; label: string; group?: string };
 
+export type TopNavItem = NavItem & {
+  matchPrefixes?: string[];
+};
+
+export type SubNavLink = {
+  href: string;
+  label: string;
+  exact?: boolean;
+};
+
+export type SubNavGroup = {
+  key: string;
+  label: string;
+  matchPrefixes: string[];
+  links: SubNavLink[];
+};
+
 /** Anggaran & Pengaturan aktif hanya di halamannya sendiri (sub-rute punya item sendiri). */
 export function isActive(item: NavItem, pathname: string) {
   if (item.key === "budget" || item.key === "settings") {
@@ -82,85 +99,107 @@ export function isActive(item: NavItem, pathname: string) {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-/** Sidebar hijau (laptop). Grup: Rencana, Uang, Hari H, lalu Pengaturan di bawah. */
-export function SidebarNav({
-  items,
-  label,
-  footer,
-}: {
-  items: NavItem[];
-  label: string;
-  footer: React.ReactNode;
-}) {
-  const pathname = usePathname();
-  const groups: { name?: string; items: NavItem[] }[] = [];
-  for (const item of items) {
-    const last = groups.at(-1);
-    if (last && last.name === item.group) last.items.push(item);
-    else groups.push({ name: item.group, items: [item] });
-  }
-  return (
-    <nav aria-label={label} className="flex min-h-0 flex-1 flex-col">
-      <ul className="flex flex-col">
-        {groups.map((group, index) => (
-          <li key={group.name ?? index}>
-            {group.name ? (
-              <p className="px-3 pt-3 pb-1 text-sm font-semibold text-nav-label">{group.name}</p>
-            ) : null}
-            <ul className="flex flex-col">
-              {group.items.map((item) => {
-                const Icon = ICONS[item.key];
-                const active = isActive(item, pathname);
-                return (
-                  <li key={item.key}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex h-10 items-center gap-3 rounded-lg px-3 outline-none focus-visible:ring-2 focus-visible:ring-nav-label",
-                        active
-                          ? "bg-nav-active font-semibold text-white"
-                          : "font-medium text-nav-text hover:bg-nav-active/60",
-                      )}
-                    >
-                      <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-auto flex flex-col pt-6">{footer}</div>
-    </nav>
-  );
+function matchesPrefix(pathname: string, prefix: string, exact = false) {
+  const clean = pathname.replace(/\/$/, "");
+  if (exact) return clean === prefix;
+  return clean === prefix || clean.startsWith(`${prefix}/`);
 }
 
-/** Bilah bawah (HP): pil gelap melayang berisi lima tujuan utama. */
-export function BottomNav({ items, label }: { items: NavItem[]; label: string }) {
+/** Cek apakah tab navigasi atas aktif termasuk seluruh sub-rute yang dikelompokkannya. */
+export function isTopActive(item: TopNavItem, pathname: string) {
+  if (item.matchPrefixes && item.matchPrefixes.length > 0) {
+    return item.matchPrefixes.some((prefix) => matchesPrefix(pathname, prefix));
+  }
+  return isActive(item, pathname);
+}
+
+/** Bilah navigasi atas desktop (D-042): 5 menu utama dengan pil aktif lime. */
+export function TopNav({ items, label }: { items: TopNavItem[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav
-      aria-label={label}
-      className="sticky bottom-3 z-10 mx-3 mb-3 flex h-16 items-center gap-1 rounded-full bg-nav p-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-card md:hidden"
-    >
+    <nav aria-label={label} className="hidden items-center gap-1 md:flex">
       {items.map((item) => {
-        const Icon = ICONS[item.key];
-        const active = isActive(item, pathname);
+        const active = isTopActive(item, pathname);
         return (
           <Link
             key={item.key}
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs outline-none focus-visible:ring-2 focus-visible:ring-nav-label",
-              active ? "bg-primary font-bold text-primary-foreground" : "font-medium text-nav-text",
+              "inline-flex h-9 items-center rounded-full px-4 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              active
+                ? "bg-nav-active font-semibold text-nav-active-foreground"
+                : "font-medium text-foreground/80 hover:bg-muted hover:text-foreground",
             )}
           >
-            <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-            <span className="max-w-full truncate px-1">{item.label}</span>
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Pita sub-nav kontekstual tipis untuk mengakses rute sekunder dalam 1 klik (D-042). */
+export function SubNav({ groups }: { groups: SubNavGroup[] }) {
+  const pathname = usePathname();
+  const activeGroup = groups.find((group) =>
+    group.matchPrefixes.some((prefix) => matchesPrefix(pathname, prefix)),
+  );
+  if (!activeGroup) return null;
+
+  return (
+    <div className="border-b border-border/80 bg-background/80">
+      <nav
+        aria-label={activeGroup.label}
+        className="mx-auto flex w-full max-w-6xl items-center gap-1 overflow-x-auto px-4 py-2 md:px-8"
+      >
+        {activeGroup.links.map((link) => {
+          const active = matchesPrefix(pathname, link.href, link.exact);
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active
+                  ? "bg-nav font-semibold text-nav-text"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {link.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+/** Bilah bawah (HP): pil gelap plum melayang berisi lima tujuan utama dengan aktif lime. */
+export function BottomNav({ items, label }: { items: NavItem[]; label: string }) {
+  const pathname = usePathname();
+  return (
+    <nav
+      aria-label={label}
+      className="sticky bottom-3 z-20 mx-3 mb-3 flex h-16 items-center gap-1 rounded-full bg-nav p-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-card md:hidden"
+    >
+      {items.map((item) => {
+        const Icon = ICONS[item.key];
+        const active = isTopActive(item as TopNavItem, pathname);
+        return (
+          <Link
+            key={item.key}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[0.75rem] leading-none font-semibold outline-none focus-visible:ring-2 focus-visible:ring-nav-label",
+              active ? "bg-nav-active text-nav-active-foreground" : "text-nav-text",
+            )}
+          >
+            <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.6} />
+            <span className="truncate">{item.label}</span>
           </Link>
         );
       })}

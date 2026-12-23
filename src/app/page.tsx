@@ -64,18 +64,21 @@ export default async function HomePage() {
       <main>
         <section
           className="relative overflow-hidden border-b"
-          style={{ borderColor: "var(--lp-line-soft)" }}
+          style={{
+            borderColor: "var(--lp-line-soft)",
+            backgroundColor: "var(--lp-dark-panel)",
+          }}
         >
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <div className="lp-hero-parallax absolute inset-0">
               <Image
-                src="/images/landing/hero-meja.webp"
+                src="/images/landing/hero-pasangan.webp"
                 alt=""
                 fill
                 preload={true}
                 unoptimized
                 sizes="100vw"
-                className="object-cover object-right-top opacity-30 sm:opacity-70 md:opacity-100"
+                className="object-cover object-center md:object-[68%_24%]"
               />
             </div>
             <div className="absolute inset-0" style={{ background: "var(--lp-hero-fade)" }} />
@@ -85,19 +88,21 @@ export default async function HomePage() {
             />
           </div>
 
-          <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-0 md:px-10 md:pt-24">
-            <div className="lp-hero-copy-parallax max-w-[38rem]">
+          <div className="relative mx-auto flex min-h-[34rem] max-w-6xl flex-col justify-between gap-10 px-5 py-16 md:min-h-[38rem] md:flex-row md:items-end md:px-10 md:py-20">
+            <div className="lp-hero-copy-parallax max-w-[34rem]">
               <h1
-                className="lp-enter lp-display text-[2.6rem] leading-[1.06] font-normal text-balance sm:text-[3.5rem] md:text-[4.25rem]"
-                style={{ ...enterDelay(0), color: "var(--lp-ink)" }}
+                className="lp-enter lp-display text-[3.1rem] leading-[0.98] font-normal text-balance sm:text-[4rem] md:text-[5rem]"
+                style={{ ...enterDelay(0), color: "var(--lp-dark-ink)" }}
               >
                 {t("headlineLine1")}
                 <br />
-                {t("headlineLine2")}
+                <em className="italic" style={{ color: "var(--lp-lime)" }}>
+                  {t("headlineLine2")}
+                </em>
               </h1>
               <p
-                className="lp-enter mt-5 max-w-[32rem] text-base leading-relaxed text-pretty md:mt-6 md:text-[1.125rem]"
-                style={{ ...enterDelay(60), color: "var(--lp-ink-2)" }}
+                className="lp-enter mt-5 max-w-[30rem] text-base leading-relaxed text-pretty md:text-[1.125rem]"
+                style={{ ...enterDelay(60), color: "var(--lp-dark-ink)" }}
               >
                 {t("lead")}
               </p>
@@ -107,27 +112,97 @@ export default async function HomePage() {
               >
                 <Link
                   href="/daftar"
-                  className="lp-btn-primary inline-flex h-12 items-center px-6 text-[0.9375rem] font-medium"
+                  className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-[0.9375rem] font-semibold transition-opacity hover:opacity-90"
+                  style={{
+                    backgroundColor: "var(--lp-lime)",
+                    color: "var(--lp-lime-ink)",
+                  }}
                 >
                   {t("signUp")}
+                  <ArrowRight className="size-4" strokeWidth={1.8} aria-hidden="true" />
                 </Link>
                 <a
                   href="#simulasi"
-                  className="inline-flex h-12 items-center gap-1.5 px-2 text-[0.9375rem] font-medium transition-opacity hover:opacity-70"
-                  style={{ color: "var(--lp-ink)" }}
+                  className="inline-flex h-12 items-center gap-1.5 rounded-full border px-5 text-[0.9375rem] font-medium transition-opacity hover:opacity-80"
+                  style={{
+                    color: "var(--lp-dark-ink)",
+                    borderColor: "var(--lp-dark-line)",
+                  }}
                 >
                   {t("seeSimulator")}
-                  <ArrowRight className="size-4" strokeWidth={1.6} aria-hidden="true" />
                 </a>
               </div>
               <p
                 className="lp-enter mt-4 text-xs"
-                style={{ ...enterDelay(160), color: "var(--lp-ink-muted)" }}
+                style={{ ...enterDelay(160), color: "var(--lp-dark-muted)" }}
               >
                 {t("heroReassurance")}
               </p>
             </div>
 
+            <div
+              className="lp-enter w-full max-w-[26rem] rounded-3xl p-5 shadow-card md:mb-1"
+              style={{
+                ...enterDelay(180),
+                backgroundColor: "var(--lp-bg)",
+                color: "var(--lp-ink)",
+              }}
+            >
+              <div
+                className="flex items-center justify-between gap-3 border-b pb-3.5"
+                style={{ borderColor: "var(--lp-line)" }}
+              >
+                <div>
+                  <span
+                    className="block font-mono text-[10px] tracking-wide uppercase"
+                    style={{ color: "var(--lp-ink-muted)" }}
+                  >
+                    Contoh tampilan
+                  </span>
+                  <span className="lp-display text-2xl leading-tight">Nadia &amp; Raka</span>
+                </div>
+                <span
+                  className="rounded-full px-3 py-1 font-mono text-xs font-semibold"
+                  style={{
+                    backgroundColor: "var(--lp-lime)",
+                    color: "var(--lp-lime-ink)",
+                  }}
+                >
+                  H-84
+                </span>
+              </div>
+              <dl className="mt-3.5 grid grid-cols-3 gap-3">
+                <div>
+                  <dt className="text-[11px]" style={{ color: "var(--lp-ink-muted)" }}>
+                    Anggaran
+                  </dt>
+                  <dd className="mt-0.5 text-base font-bold tabular-nums">Rp240 jt</dd>
+                </div>
+                <div className="border-l pl-3" style={{ borderColor: "var(--lp-line)" }}>
+                  <dt className="text-[11px]" style={{ color: "var(--lp-ink-muted)" }}>
+                    Komitmen
+                  </dt>
+                  <dd className="mt-0.5 text-base font-bold tabular-nums">Rp220,5 jt</dd>
+                </div>
+                <div className="border-l pl-3" style={{ borderColor: "var(--lp-line)" }}>
+                  <dt className="text-[11px]" style={{ color: "var(--lp-ink-muted)" }}>
+                    Sisa aman
+                  </dt>
+                  <dd className="mt-0.5 text-base font-bold tabular-nums">Rp19,5 jt</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="border-b pt-8 pb-0"
+          style={{
+            borderColor: "var(--lp-line-soft)",
+            backgroundColor: "var(--lp-bg-alt)",
+          }}
+        >
+          <div className="mx-auto max-w-6xl px-5 md:px-10">
             <WorkspacePreview />
           </div>
         </section>
