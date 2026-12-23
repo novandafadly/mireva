@@ -729,7 +729,9 @@
   }
 
   .sh-cover {
-    transition: opacity 380ms ease;
+    transition:
+      opacity 380ms ease,
+      visibility 0s linear 380ms;
   }
 
   .sh-btn,
