@@ -70,7 +70,10 @@ export default async function HomePage() {
             backgroundColor: "var(--lp-dark-panel)",
           }}
         >
-          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div
+            className="relative h-[16.5rem] w-full overflow-hidden sm:h-[18.5rem] md:pointer-events-none md:absolute md:inset-0 md:h-auto"
+            aria-hidden="true"
+          >
             <div className="lp-hero-parallax absolute inset-0">
               <Image
                 src="/images/landing/hero-pasangan.webp"
@@ -79,20 +82,29 @@ export default async function HomePage() {
                 preload={true}
                 unoptimized
                 sizes="100vw"
-                className="object-cover object-center md:object-[68%_24%]"
+                className="object-cover object-[95%_18%] md:object-[68%_24%]"
               />
             </div>
-            <div className="absolute inset-0" style={{ background: "var(--lp-hero-fade)" }} />
             <div
-              className="absolute inset-x-0 bottom-0 h-32"
+              className="hidden md:absolute md:inset-0 md:block"
+              style={{ background: "var(--lp-hero-fade)" }}
+            />
+            <div
+              className="absolute inset-x-0 bottom-0 h-24 md:hidden"
+              style={{
+                background: "linear-gradient(180deg, transparent 0%, var(--lp-dark-panel) 100%)",
+              }}
+            />
+            <div
+              className="hidden md:absolute md:inset-x-0 md:bottom-0 md:block md:h-32"
               style={{ background: "var(--lp-hero-bottom)" }}
             />
           </div>
 
-          <div className="relative mx-auto flex min-h-[34rem] max-w-6xl flex-col justify-between gap-10 px-5 py-16 md:min-h-[38rem] md:flex-row md:items-end md:px-10 md:py-20">
+          <div className="relative mx-auto flex max-w-6xl flex-col justify-between gap-8 px-5 pt-2 pb-12 sm:pt-4 md:min-h-[38rem] md:flex-row md:items-end md:gap-10 md:px-10 md:py-20">
             <div className="lp-hero-copy-parallax max-w-[34rem]">
               <h1
-                className="lp-enter lp-display text-[3.1rem] leading-[0.98] font-normal text-balance sm:text-[4rem] md:text-[5rem]"
+                className="lp-enter lp-display text-[2.9rem] leading-[0.98] font-normal text-balance sm:text-[4rem] md:text-[5rem]"
                 style={{ ...enterDelay(0), color: "var(--lp-dark-ink)" }}
               >
                 {t("headlineLine1")}
@@ -102,18 +114,18 @@ export default async function HomePage() {
                 </em>
               </h1>
               <p
-                className="lp-enter mt-5 max-w-[30rem] text-base leading-relaxed text-pretty md:text-[1.125rem]"
+                className="lp-enter mt-4 max-w-[30rem] text-[0.9375rem] leading-relaxed text-pretty md:mt-5 md:text-[1.125rem]"
                 style={{ ...enterDelay(60), color: "var(--lp-dark-ink)" }}
               >
                 {t("lead")}
               </p>
               <div
-                className="lp-enter mt-8 flex flex-wrap items-center gap-4"
+                className="lp-enter mt-6 flex flex-wrap items-center gap-3 md:mt-8 md:gap-4"
                 style={enterDelay(120)}
               >
                 <Link
                   href="/daftar"
-                  className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-[0.9375rem] font-semibold transition-opacity hover:opacity-90"
+                  className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-opacity hover:opacity-90 sm:h-12 sm:px-6 sm:text-[0.9375rem]"
                   style={{
                     backgroundColor: "var(--lp-lime)",
                     color: "var(--lp-lime-ink)",
@@ -124,10 +136,10 @@ export default async function HomePage() {
                 </Link>
                 <a
                   href="#simulasi"
-                  className="inline-flex h-12 items-center gap-1.5 rounded-full border px-5 text-[0.9375rem] font-medium transition-opacity hover:opacity-80"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-80 sm:h-12 sm:px-5 sm:text-[0.9375rem]"
                   style={{
                     color: "var(--lp-dark-ink)",
-                    borderColor: "var(--lp-dark-line)",
+                    borderColor: "rgb(252 248 242 / 0.3)",
                   }}
                 >
                   {t("seeSimulator")}
@@ -135,7 +147,7 @@ export default async function HomePage() {
               </div>
               <p
                 className="lp-enter mt-4 text-xs"
-                style={{ ...enterDelay(160), color: "var(--lp-dark-ink)" }}
+                style={{ ...enterDelay(160), color: "var(--lp-dark-muted)" }}
               >
                 {t("heroReassurance")}
               </p>
