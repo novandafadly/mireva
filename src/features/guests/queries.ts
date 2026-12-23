@@ -258,11 +258,11 @@ export async function getGuestsPageData(
     })),
     quotas: {
       groom:
-        weddingRes.data.guest_quota_groom === null
+        weddingRes.data.guest_quota_groom == null
           ? null
           : Number(weddingRes.data.guest_quota_groom),
       bride:
-        weddingRes.data.guest_quota_bride === null
+        weddingRes.data.guest_quota_bride == null
           ? null
           : Number(weddingRes.data.guest_quota_bride),
     },

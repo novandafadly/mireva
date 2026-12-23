@@ -45,7 +45,7 @@ export default async function BillingPage({
           href={`/app/w/${weddingId}/pengaturan`}
           className="text-sm font-medium text-brand-text underline underline-offset-4"
         >
-          ← {t("back")}
+          {t("back")}
         </Link>
         <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
           {t("title")}

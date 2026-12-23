@@ -48,7 +48,7 @@ export function AssistantPanel({ weddingId }: { weddingId: string }) {
         onClick={toggle}
         aria-expanded={open}
         aria-controls="assistant-panel"
-        className="fixed right-4 bottom-20 z-40 flex h-12 items-center gap-2 rounded-full bg-nav px-5 text-sm font-semibold text-nav-text shadow-lg outline-none transition-colors hover:bg-plum-surface focus-visible:ring-3 focus-visible:ring-ring/50 md:bottom-6"
+        className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex h-12 items-center gap-2 rounded-full bg-nav px-5 text-sm font-semibold text-nav-text shadow-lg outline-none transition-colors hover:bg-plum-surface focus-visible:ring-3 focus-visible:ring-ring/50 md:bottom-6"
       >
         <Sparkles aria-hidden="true" className="size-4 text-lime" strokeWidth={1.75} />
         {t("panelOpen")}
