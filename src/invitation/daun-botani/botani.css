@@ -38,24 +38,24 @@
   font-family: var(--bt-sans);
 }
 
-.iv-label {
+.bt-root .iv-label {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
-.iv-band-dark {
+.bt-root .iv-band-dark {
   --bt-focus: var(--bt-soft);
   background: var(--bt-ink);
   color: var(--bt-bg);
 }
 
-.iv-band-dark .iv-muted {
+.bt-root .iv-band-dark .iv-muted {
   color: color-mix(in srgb, var(--bt-bg) 82%, var(--bt-ink));
 }
 
-.iv-muted {
+.bt-root .iv-muted {
   color: var(--bt-muted);
 }
 
@@ -65,7 +65,7 @@
 }
 
 /* Tombol: persegi dengan sudut kecil, seperti label cetak. */
-.iv-btn {
+.bt-root .iv-btn {
   align-items: center;
   background: transparent;
   border: 1px solid currentColor;
@@ -87,51 +87,51 @@
     color 0.2s;
 }
 
-.iv-btn:hover {
+.bt-root .iv-btn:hover {
   background: var(--bt-accent);
   border-color: var(--bt-accent);
   color: #fff;
 }
 
-.iv-btn:active {
+.bt-root .iv-btn:active {
   transform: translateY(1px);
 }
 
-.iv-btn:disabled {
+.bt-root .iv-btn:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
-.iv-btn--solid {
+.bt-root .iv-btn--solid {
   background: var(--bt-accent);
   border-color: var(--bt-accent);
   color: #fff;
 }
 
-.iv-btn--solid:hover {
+.bt-root .iv-btn--solid:hover {
   background: var(--bt-ink);
   border-color: var(--bt-ink);
 }
 
-.iv-band-dark .iv-btn--solid {
+.bt-root .iv-band-dark .iv-btn--solid {
   background: var(--bt-bg);
   border-color: var(--bt-bg);
   color: var(--bt-ink);
 }
 
-.iv-band-dark .iv-btn--solid:hover {
+.bt-root .iv-band-dark .iv-btn--solid:hover {
   background: var(--bt-soft);
   border-color: var(--bt-soft);
   color: var(--bt-ink);
 }
 
-.iv-band-dark .iv-btn:hover {
+.bt-root .iv-band-dark .iv-btn:hover {
   background: var(--bt-soft);
   border-color: var(--bt-soft);
   color: var(--bt-ink);
 }
 
-.iv-textbtn {
+.bt-root .iv-textbtn {
   background: none;
   border: 0;
   color: inherit;
@@ -144,7 +144,7 @@
   text-underline-offset: 4px;
 }
 
-.iv-textbtn:hover {
+.bt-root .iv-textbtn:hover {
   text-decoration-thickness: 2px;
 }
 
@@ -156,7 +156,7 @@
   flex-direction: column;
   inset: 0;
   justify-content: center;
-  overflow: hidden;
+  overflow-y: auto;
   padding: 2rem 1.5rem;
   position: fixed;
   text-align: center;
@@ -356,18 +356,18 @@
 
 /* ---------- Hitung mundur ---------- */
 
-.iv-count {
+.bt-root .iv-count {
   display: grid;
   gap: 0;
   grid-template-columns: repeat(4, 1fr);
   text-align: center;
 }
 
-.iv-count > div + div {
+.bt-root .iv-count > div + div {
   border-left: 1px solid color-mix(in srgb, var(--bt-bg) 28%, transparent);
 }
 
-.iv-count-num {
+.bt-root .iv-count-num {
   display: block;
   font-family: var(--bt-display);
   font-size: 2.9rem;
@@ -483,18 +483,18 @@
   background: var(--bt-soft);
 }
 
-.iv-account {
+.bt-root .iv-account {
   background: var(--bt-card);
   border: 1px solid var(--bt-line);
   border-radius: 4px;
   padding: 1.25rem;
 }
 
-.iv-account + .iv-account {
+.bt-root .iv-account + .iv-account {
   margin-top: 0.85rem;
 }
 
-.iv-account-number {
+.bt-root .iv-account-number {
   font-family: var(--bt-display);
   font-size: 1.9rem;
   font-variant-numeric: lining-nums tabular-nums;
@@ -506,16 +506,16 @@
 
 /* ---------- Buku tamu ---------- */
 
-.iv-wish {
+.bt-root .iv-wish {
   border-top: 1px solid var(--bt-line);
   padding-block: 1.1rem;
 }
 
-.iv-wish:first-child {
+.bt-root .iv-wish:first-child {
   border-top: 0;
 }
 
-.iv-wish-name {
+.bt-root .iv-wish-name {
   font-family: var(--bt-display);
   font-size: 1.35rem;
   font-style: italic;
@@ -588,7 +588,7 @@
 
 /* ---------- Paginasi buku tamu ---------- */
 
-.iv-pager {
+.bt-root .iv-pager {
   align-items: center;
   display: grid;
   gap: 0.5rem;
@@ -596,7 +596,7 @@
   margin-top: 1rem;
 }
 
-.iv-pager .iv-btn {
+.bt-root .iv-pager .iv-btn {
   letter-spacing: 0.08em;
   padding-inline: 0.5rem;
 }
@@ -628,19 +628,19 @@
 
 /* ---------- Komponen bersama (iv-*) mengikuti bahasa visual Daun Botani ---------- */
 
-.iv-count-label {
+.bt-root .iv-count-label {
   color: color-mix(in srgb, var(--bt-bg) 82%, var(--bt-ink));
   font-size: 0.65rem;
   font-weight: 500;
 }
 
-.iv-count-done {
+.bt-root .iv-count-done {
   font-family: var(--bt-display);
   font-size: 1.9rem;
   font-style: italic;
 }
 
-.iv-account-bank {
+.bt-root .iv-account-bank {
   color: var(--bt-muted);
   font-size: 0.75rem;
   font-weight: 500;
@@ -648,19 +648,19 @@
   text-transform: uppercase;
 }
 
-.iv-account-holder,
-.iv-wish-text,
-.iv-empty,
-.iv-pager-status {
+.bt-root .iv-account-holder,
+.bt-root .iv-wish-text,
+.bt-root .iv-empty,
+.bt-root .iv-pager-status {
   color: var(--bt-muted);
 }
 
-.iv-account-holder {
+.bt-root .iv-account-holder {
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }
 
-.iv-qris {
+.bt-root .iv-qris {
   border: 1px solid var(--bt-line);
   border-radius: 4px;
 }

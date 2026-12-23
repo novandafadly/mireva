@@ -110,8 +110,13 @@ export async function updatePassword(
   redirect("/app");
 }
 
-export async function signOut(): Promise<void> {
+export async function signOut(formData?: FormData): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  const rawNext = formData?.get("lanjut");
+  const nextPath = typeof rawNext === "string" ? safeNextPath(rawNext) : null;
+  if (nextPath && nextPath !== "/app") {
+    redirect(`/masuk?lanjut=${encodeURIComponent(nextPath)}`);
+  }
   redirect("/masuk");
 }

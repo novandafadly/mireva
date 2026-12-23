@@ -37,6 +37,7 @@ export function AuthForm({
   const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(action, {});
   const [shown, setShown] = useState(false);
+  const [values, setValues] = useState<Partial<Record<Field, string>>>({});
 
   if (state.notice) {
     return (
@@ -54,6 +55,13 @@ export function AuthForm({
         const id = `auth-${field}`;
         const isNewPassword = field === "newPassword";
         const isPassword = field === "password" || isNewPassword;
+        const controlledProps = isPassword
+          ? {}
+          : {
+              value: values[field] ?? "",
+              onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+                setValues((prev) => ({ ...prev, [field]: event.target.value })),
+            };
         return (
           <div key={field} className="flex flex-col gap-1">
             <Label htmlFor={id}>{t(`fields.${field}`)}</Label>
@@ -64,6 +72,7 @@ export function AuthForm({
                 minLength={isNewPassword ? 8 : undefined}
                 aria-describedby={isNewPassword && hint ? `${id}-hint` : undefined}
                 {...props}
+                {...controlledProps}
                 type={isPassword && shown ? "text" : props.type}
                 className={isPassword ? "pr-12" : undefined}
               />
@@ -73,7 +82,7 @@ export function AuthForm({
                   onClick={() => setShown((value) => !value)}
                   aria-label={t(shown ? "hidePassword" : "showPassword")}
                   aria-pressed={shown}
-                  className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-lg text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-full text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {shown ? (
                     <EyeOff aria-hidden="true" className="size-5" strokeWidth={1.5} />

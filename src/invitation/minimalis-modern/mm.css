@@ -80,7 +80,7 @@
 
 /* ---------- Tombol: persegi tanpa sudut ---------- */
 
-.iv-btn {
+.mm-root .iv-btn {
   align-items: center;
   background: transparent;
   border: 1px solid var(--mm-ink);
@@ -102,27 +102,27 @@
     color 0.15s;
 }
 
-.iv-btn:hover {
+.mm-root .iv-btn:hover {
   background: var(--mm-ink);
   color: var(--mm-bg);
 }
 
-.iv-btn:disabled {
+.mm-root .iv-btn:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
-.iv-btn--solid {
+.mm-root .iv-btn--solid {
   background: var(--mm-ink);
   color: var(--mm-bg);
 }
 
-.iv-btn--solid:hover {
+.mm-root .iv-btn--solid:hover {
   background: var(--mm-bg);
   color: var(--mm-ink);
 }
 
-.iv-textbtn {
+.mm-root .iv-textbtn {
   background: none;
   border: 0;
   color: var(--mm-ink);
@@ -135,7 +135,7 @@
   text-underline-offset: 4px;
 }
 
-.iv-textbtn:hover {
+.mm-root .iv-textbtn:hover {
   text-decoration-thickness: 2px;
 }
 
@@ -566,21 +566,21 @@
 
 /* ---------- Komponen bersama ---------- */
 
-.iv-count {
+.mm-root .iv-count {
   border-block: 1px solid var(--mm-ink);
   text-align: left;
 }
 
-.iv-count > div {
+.mm-root .iv-count > div {
   padding-block: 1rem;
 }
 
-.iv-count > div + div {
+.mm-root .iv-count > div + div {
   border-left: 1px solid var(--mm-line);
   padding-left: 0.75rem;
 }
 
-.iv-count-num {
+.mm-root .iv-count-num {
   font-family: var(--mm-heading);
   font-size: clamp(2.25rem, 12vw, 3.25rem);
   font-variant-numeric: lining-nums tabular-nums;
@@ -588,43 +588,43 @@
   letter-spacing: -0.05em;
 }
 
-.iv-count-label {
+.mm-root .iv-count-label {
   color: var(--mm-muted);
   font-size: 0.65rem;
   font-weight: 500;
 }
 
-.iv-count-done {
+.mm-root .iv-count-done {
   font-family: var(--mm-heading);
   font-size: 1.5rem;
   text-align: left;
 }
 
-.iv-gift {
+.mm-root .iv-gift {
   align-items: stretch;
 }
 
-.iv-account {
+.mm-root .iv-account {
   border-top: 1px solid var(--mm-ink);
   padding: 1.25rem 0;
 }
 
-.iv-account-bank,
-.iv-account-holder,
-.iv-wish-text,
-.iv-empty,
-.iv-pager-status {
+.mm-root .iv-account-bank,
+.mm-root .iv-account-holder,
+.mm-root .iv-wish-text,
+.mm-root .iv-empty,
+.mm-root .iv-pager-status {
   color: var(--mm-muted);
 }
 
-.iv-account-bank {
+.mm-root .iv-account-bank {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-.iv-account-number {
+.mm-root .iv-account-number {
   font-family: var(--mm-heading);
   font-size: 1.8rem;
   font-weight: 500;
@@ -632,36 +632,36 @@
   line-height: 1.15;
 }
 
-.iv-account-holder {
+.mm-root .iv-account-holder {
   font-size: 0.875rem;
 }
 
-.iv-qris {
+.mm-root .iv-qris {
   border: 1px solid var(--mm-line);
   border-radius: 0;
 }
 
-.iv-empty {
+.mm-root .iv-empty {
   text-align: left;
 }
 
-.iv-wish {
+.mm-root .iv-wish {
   border-top: 1px solid var(--mm-line);
   padding-block: 1.1rem;
 }
 
-.iv-wish:first-child {
+.mm-root .iv-wish:first-child {
   border-top: 1px solid var(--mm-ink);
 }
 
-.iv-wish-name {
+.mm-root .iv-wish-name {
   font-family: var(--mm-heading);
   font-size: 1.25rem;
   font-weight: 500;
   letter-spacing: -0.03em;
 }
 
-.iv-lightbox-btn {
+.mm-root .iv-lightbox-btn {
   border-radius: 0;
 }
 
@@ -797,6 +797,6 @@
   }
 }
 
-.iv-wish {
+.mm-root .iv-wish {
   text-align: left;
 }

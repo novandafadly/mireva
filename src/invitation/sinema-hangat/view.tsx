@@ -392,7 +392,7 @@ async function SinemaHangatView({
           <Backdrop coverImageUrl={coverImageUrl} priority={!isPreview || previewCover} />
 
           <div className="sh-cover-top sh-mono">
-            <span>{dateLabel ?? t("weddingOf")}</span>
+            <span>{dateLabel ?? ""}</span>
             <span>{t("weddingOf")}</span>
           </div>
 
