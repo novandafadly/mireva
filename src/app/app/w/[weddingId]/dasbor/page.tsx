@@ -1,33 +1,29 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  CalendarHeart,
-  CreditCard,
-  ListChecks,
-  UserCheck,
+  ArrowUpRight,
+  CalendarDays,
+  Circle,
+  MapPin,
+  Pencil,
+  Users,
   Wallet,
-  type LucideIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { HTag } from "@/components/h-tag";
-import { ProgressBar } from "@/components/progress-bar";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { LateLabel } from "@/components/status-label";
-import { Card } from "@/components/ui/card";
 import { requireUser } from "@/features/auth/session";
 import { summarizeBudget, upcomingPayments } from "@/features/budget/calc";
+import { compactRupiah } from "@/features/budget/category-colors";
 import { getBudgetData } from "@/features/budget/queries";
 import {
   getDashboardWedding,
   getRsvpSummary,
   listChecklistRows,
 } from "@/features/dashboard/queries";
-import { checklistProgress, focusThisWeek } from "@/features/dashboard/summary";
-import { BentoTile, type BentoTone } from "@/features/dashboard/bento-tile";
-import { bentoTiles, type TileKey } from "@/features/dashboard/bento-layout";
-import { CountdownTimeline } from "@/features/dashboard/countdown-card";
-import { countdownTimeline } from "@/features/dashboard/timeline";
+import { focusThisWeek } from "@/features/dashboard/summary";
 import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { dateInZone, daysBetween, daysUntil } from "@/lib/dates";
@@ -39,6 +35,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatCompactMoney(amount: number): string {
+  if (amount === 0) return "Rp0";
+  if (amount >= 1_000_000) return `Rp${compactRupiah(amount)}`;
+  return formatRupiah(amount);
+}
 
 export default async function DashboardPage({ params }: PageProps<"/app/w/[weddingId]/dasbor">) {
   const { weddingId } = await params;
@@ -66,256 +68,311 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
   const formatShort = (date: string) =>
     format.dateTime(new Date(`${date}T00:00:00Z`), {
       day: "numeric",
-      month: "long",
+      month: "short",
       timeZone: "UTC",
     });
-  /** Tenggat di kanan baris: terlambat (ikon + hari), atau tanggal dengan tag H-n. */
-  const dueMeta = (date: string, overdue: boolean) =>
-    overdue ? (
-      <LateLabel>{t("lateDays", { days: daysBetween(date, today) })}</LateLabel>
-    ) : (
-      <span className="inline-flex items-center gap-2 whitespace-nowrap">
-        {formatShort(date)}
-        {wedding.dateStart ? (
-          <HTag
-            days={daysBetween(date, wedding.dateStart)}
-            title={t("hTag", { days: daysBetween(date, wedding.dateStart) })}
-          />
-        ) : null}
-      </span>
-    );
 
   const daysLeft = wedding.dateStart ? daysUntil(wedding.dateStart, now, wedding.timezone) : null;
-  const progress = checklist ? checklistProgress(checklist) : null;
   const focus = checklist ? focusThisWeek(checklist, today) : null;
   const totals = budget ? summarizeBudget(budget).totals : null;
   const due = budget ? upcomingPayments(budget.payments, today) : [];
   const paymentLabels = new Map(budget?.payments.map((payment) => [payment.id, payment.label]));
-
-  const tiles = bentoTiles({
-    budget: showBudget && totals !== null,
-    planning: progress !== null,
-    guests: rsvpSummary !== null,
-    date: daysLeft !== null && wedding.dateStart !== null,
-  });
-  const base = `/app/w/${weddingId}`;
   const nextPayment = due[0];
-  const left = totals ? totals.totalBudget - totals.committed : 0;
-  const usedPercent =
-    totals && totals.totalBudget > 0
-      ? Math.min(100, Math.round((totals.committed * 100) / totals.totalBudget))
+  const base = `/app/w/${weddingId}`;
+
+  const rsvpPercent =
+    rsvpSummary && rsvpSummary.totalGuests > 0
+      ? Math.min(100, Math.round((rsvpSummary.attendingGuests * 100) / rsvpSummary.totalGuests))
       : 0;
-  const BIG = "font-heading leading-none font-extrabold tabular-nums";
-
-  const tileBody: Record<
-    TileKey,
-    { label: string; href: string; tone: BentoTone; icon: LucideIcon; body: ReactNode }
-  > = {
-    budget: {
-      label: t("bento.budgetLeft"),
-      href: `${base}/anggaran`,
-      tone: "brand",
-      icon: Wallet,
-      body:
-        totals === null ? null : totals.totalBudget === 0 ? (
-          <p className="font-semibold text-pretty">{t("bento.budgetUnset")}</p>
-        ) : (
-          <>
-            <p className={`${BIG} text-4xl md:text-5xl`}>{formatRupiah(Math.max(left, 0))}</p>
-            <ProgressBar
-              onBrand
-              percent={usedPercent}
-              label={t("bento.budgetUsed", {
-                used: formatRupiah(totals.committed),
-                total: formatRupiah(totals.totalBudget),
-              })}
-            />
-            <p className="font-semibold">
-              {t("bento.budgetUsed", {
-                used: formatRupiah(totals.committed),
-                total: formatRupiah(totals.totalBudget),
-              })}
-            </p>
-            {totals.over ? (
-              <p role="alert" className="font-bold">
-                {t("budget.over", { amount: formatRupiah(totals.overBy) })}
-              </p>
-            ) : null}
-            {totals.planOverBy > 0 ? (
-              <p role="alert" className="font-bold">
-                {t("budget.planOver", { amount: formatRupiah(totals.planOverBy) })}
-              </p>
-            ) : null}
-          </>
-        ),
-    },
-    payments: {
-      label: t("bento.paymentsLabel"),
-      href: `${base}/anggaran/pembayaran`,
-      tone: "yellow",
-      icon: CreditCard,
-      body: nextPayment ? (
-        <>
-          <p className="text-lg leading-snug font-bold text-pretty">
-            {paymentLabels.get(nextPayment.id)}
-          </p>
-          <p className={`${BIG} text-3xl`}>{formatRupiah(nextPayment.amount)}</p>
-          <p className={nextPayment.overdue ? "font-bold text-late" : "font-semibold"}>
-            {nextPayment.dueDate
-              ? nextPayment.overdue
-                ? t("bento.paymentsLate", { days: daysBetween(nextPayment.dueDate, today) })
-                : t("bento.paymentsDue", { date: formatShort(nextPayment.dueDate) })
-              : t("payments.noDue")}
-          </p>
-        </>
-      ) : (
-        <p className="font-semibold">{t("bento.paymentsEmpty")}</p>
-      ),
-    },
-    countdown: {
-      label: t("countdown.label"),
-      href: `${base}/checklist`,
-      tone: "peach",
-      icon: CalendarHeart,
-      body:
-        daysLeft === null || !wedding.dateStart ? null : (
-          <>
-            <p className={`${BIG} text-6xl`}>{Math.max(daysLeft, 0)}</p>
-            <p className="font-bold">
-              {daysLeft < 0
-                ? t("bento.daysPast")
-                : daysLeft === 0
-                  ? t("bento.daysToday")
-                  : t("bento.daysLeft")}
-            </p>
-            <p className="text-muted-foreground">{formatDate(wedding.dateStart)}</p>
-            {wedding.dateIsFinal ? null : (
-              <p className="text-muted-foreground">{t("countdown.estimate")}</p>
-            )}
-            <CountdownTimeline timeline={countdownTimeline(wedding.dateStart, today)} />
-          </>
-        ),
-    },
-    checklist: {
-      label: t("bento.checklistLabel"),
-      href: `${base}/checklist`,
-      tone: "purple",
-      icon: ListChecks,
-      body:
-        progress === null ? null : progress.total === 0 ? (
-          <p className="font-semibold">{t("bento.checklistEmpty")}</p>
-        ) : (
-          <>
-            <p className="flex items-baseline gap-1">
-              <span className={`${BIG} text-5xl`}>{progress.done}</span>
-              <span className="text-xl font-bold">/{progress.total}</span>
-            </p>
-            <p className="font-bold">{t("bento.checklistDone")}</p>
-            <ProgressBar
-              percent={progress.percent}
-              label={t("checklist.value", { done: progress.done, total: progress.total })}
-            />
-          </>
-        ),
-    },
-    rsvp: {
-      label: t("bento.rsvpLabel"),
-      href: `${base}/tamu`,
-      tone: "white",
-      icon: UserCheck,
-      body:
-        rsvpSummary === null ? null : rsvpSummary.totalGuests === 0 ? (
-          <p className="font-semibold">{t("bento.rsvpEmpty")}</p>
-        ) : (
-          <>
-            <p className={`${BIG} text-5xl`}>{rsvpSummary.attendingPax}</p>
-            <p className="font-bold">{t("bento.rsvpAttending")}</p>
-            <p className="text-muted-foreground">
-              {t("bento.rsvpPending", { count: rsvpSummary.pendingGuests })}
-            </p>
-          </>
-        ),
-    },
-  };
-
-  const canAdd = context.status !== "archived";
-  const PILL =
-    "flex min-h-14 items-center justify-center rounded-full border-2 border-edge bg-card px-4 text-center font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  const ringCircumference = 2 * Math.PI * 38;
+  const ringOffset = ringCircumference * (1 - rsvpPercent / 100);
 
   return (
-    <div className="flex flex-col gap-5">
-      <header>
-        <h1 className="font-heading text-[2.75rem] leading-none font-extrabold tracking-[-0.03em] md:text-6xl">
-          {t("greeting")}
-        </h1>
-        <p className="mt-2 font-semibold text-muted-foreground">{context.displayName}</p>
-        {context.status === "archived" ? (
-          <p className="mt-1 text-muted-foreground">{t("archived")}</p>
-        ) : null}
-        {daysLeft === null ? (
-          <p className="mt-1 text-muted-foreground">{t("countdown.unset")}</p>
-        ) : null}
-      </header>
-
-      {tiles.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {tiles.map((tile) => {
-            const { label, href, tone, icon, body } = tileBody[tile.key];
-            return (
-              <BentoTile
-                key={tile.key}
-                label={label}
-                href={href}
-                tone={tone}
-                wide={tile.wide}
-                icon={icon}
-              >
-                {body}
-              </BentoTile>
-            );
-          })}
+    <div className="flex flex-col gap-7">
+      {/* Banner hero pasangan lebar penuh (D-042) */}
+      <section className="relative overflow-hidden rounded-3xl bg-nav text-nav-text shadow-card">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <Image
+            src="/images/landing/hero-pasangan.webp"
+            alt=""
+            fill
+            priority
+            unoptimized
+            sizes="(max-width: 1152px) 100vw, 1152px"
+            className="object-cover object-[70%_24%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-nav/92 via-nav/72 to-nav/20" />
         </div>
-      ) : null}
 
-      {canAdd && (showBudget || showGuests) ? (
-        <div className="grid grid-cols-2 gap-3">
-          {showBudget ? (
-            <Link href={`${base}/anggaran`} className={PILL}>
-              {t("bento.addBudget")}
+        <div className="relative flex min-h-52 flex-col justify-between gap-6 p-6 md:min-h-60 md:p-9">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col items-start gap-2.5">
+              {daysLeft !== null ? (
+                <span className="inline-flex items-center rounded-full bg-lime px-3 py-1 font-mono text-xs font-semibold text-foreground">
+                  {daysLeft < 0
+                    ? t("bento.daysPast")
+                    : daysLeft === 0
+                      ? t("bento.daysToday")
+                      : `H-${daysLeft}`}
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-full bg-plum-surface px-3 py-1 text-xs font-medium text-nav-text">
+                  {t("countdown.unset")}
+                </span>
+              )}
+              <h1 className="font-heading text-4xl leading-[1.04] font-normal tracking-[-0.02em] text-white md:text-6xl">
+                {context.displayName}
+              </h1>
+            </div>
+
+            <Link
+              href={`${base}/pengaturan`}
+              aria-label="Ubah info pernikahan"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full border border-nav-text/40 bg-nav/60 text-nav-text backdrop-blur-xs transition-colors outline-none hover:bg-plum-surface focus-visible:ring-2 focus-visible:ring-lime"
+            >
+              <Pencil aria-hidden="true" className="size-4" strokeWidth={1.6} />
             </Link>
-          ) : null}
-          {showGuests ? (
-            <Link href={`${base}/tamu`} className={PILL}>
-              {t("bento.addGuest")}
-            </Link>
-          ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-nav-text">
+            {wedding.dateStart ? (
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays aria-hidden="true" className="size-4 text-lime" strokeWidth={1.6} />
+                {formatDate(wedding.dateStart)}
+                {wedding.dateIsFinal ? null : ` (${t("countdown.estimate")})`}
+              </span>
+            ) : null}
+            {wedding.city ? (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin aria-hidden="true" className="size-4 text-lime" strokeWidth={1.6} />
+                {wedding.city}
+              </span>
+            ) : null}
+            {context.status === "archived" ? (
+              <span className="rounded-full bg-plum-surface px-2.5 py-0.5 text-xs">
+                {t("archived")}
+              </span>
+            ) : null}
+          </div>
         </div>
-      ) : null}
+      </section>
 
-      {focus ? (
-        <Card className="px-4 md:px-6">
-          <h2 className="font-heading text-xl leading-snug font-extrabold">
-            {t("bento.focusLabel")}
-          </h2>
-          {focus.length === 0 ? (
-            <p className="text-muted-foreground">{t("focus.empty")}</p>
-          ) : (
-            <ul>
-              {focus.map((item, index) => (
-                <li
-                  key={item.id}
-                  className={`flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 ${
-                    index > 0 ? "border-t border-line-2" : ""
-                  }`}
+      {/* Grid utama 2 kolom */}
+      <div className="grid items-start gap-7 lg:grid-cols-[1.35fr_1fr]">
+        {/* Kolom kiri: Anggaran & Fokus minggu ini */}
+        <div className="flex flex-col gap-7">
+          {showBudget && totals ? (
+            <section className="flex flex-col gap-5 border-b border-border pb-7">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+                  Anggaran
+                </h2>
+                <Link
+                  href={`${base}/anggaran`}
+                  className="inline-flex items-center gap-1 text-sm font-medium text-brand-text hover:underline"
                 >
-                  <span className="min-w-0 flex-1 font-semibold text-pretty">{item.title}</span>
-                  {dueMeta(item.dueDate, item.overdue)}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      ) : null}
+                  Lihat rincian
+                  <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.6} />
+                </Link>
+              </div>
+
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-0">
+                <div className="sm:pr-5">
+                  <dt className="text-xs font-medium text-muted-foreground">Estimasi</dt>
+                  <dd className="mt-1 text-2xl font-bold tracking-[-0.02em] tabular-nums md:text-[1.75rem]">
+                    {totals.totalBudget > 0 ? formatCompactMoney(totals.totalBudget) : "Belum diatur"}
+                  </dd>
+                </div>
+                <div className="sm:border-l sm:border-border sm:px-5">
+                  <dt className="text-xs font-medium text-muted-foreground">Komitmen</dt>
+                  <dd className="mt-1 text-2xl font-bold tracking-[-0.02em] tabular-nums md:text-[1.75rem]">
+                    {formatCompactMoney(totals.committed)}
+                  </dd>
+                </div>
+                <div className="sm:border-l sm:border-border sm:pl-5">
+                  <dt className="text-xs font-medium text-muted-foreground">Terbayar</dt>
+                  <dd className="mt-1 text-2xl font-bold tracking-[-0.02em] tabular-nums md:text-[1.75rem]">
+                    {formatCompactMoney(totals.realized)}
+                  </dd>
+                </div>
+              </dl>
+
+              {totals.over ? (
+                <p role="alert">
+                  <LateLabel>{t("budget.over", { amount: formatRupiah(totals.overBy) })}</LateLabel>
+                </p>
+              ) : null}
+              {totals.planOverBy > 0 ? (
+                <p role="alert">
+                  <LateLabel>
+                    {t("budget.planOver", { amount: formatRupiah(totals.planOverBy) })}
+                  </LateLabel>
+                </p>
+              ) : null}
+            </section>
+          ) : null}
+
+          {focus ? (
+            <section className="flex flex-col gap-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+                  {t("bento.focusLabel")}
+                </h2>
+                <Link
+                  href={`${base}/checklist`}
+                  className="inline-flex items-center gap-1 text-sm font-medium text-brand-text hover:underline"
+                >
+                  Lihat agenda
+                  <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.6} />
+                </Link>
+              </div>
+              {focus.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-border bg-card/60 px-5 py-6 text-sm text-muted-foreground">
+                  {t("focus.empty")}
+                </p>
+              ) : (
+                <ul className="divide-y divide-border border-t border-border">
+                  {focus.map((item) => {
+                    const isToday = item.dueDate === today;
+                    return (
+                      <li
+                        key={item.id}
+                        className="flex min-h-14 items-center justify-between gap-3 py-3"
+                      >
+                        <span className="flex min-w-0 items-center gap-3">
+                          <Circle
+                            aria-hidden="true"
+                            className="size-5 shrink-0 text-input"
+                            strokeWidth={1.5}
+                          />
+                          <span className="min-w-0 truncate text-sm font-medium text-foreground">
+                            {item.title}
+                          </span>
+                        </span>
+                        {item.overdue ? (
+                          <LateLabel>{t("lateDays", { days: daysBetween(item.dueDate, today) })}</LateLabel>
+                        ) : isToday ? (
+                          <span className="shrink-0 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-foreground">
+                            Hari ini
+                          </span>
+                        ) : (
+                          <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                            {formatShort(item.dueDate)}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          ) : null}
+        </div>
+
+        {/* Kolom kanan: Pembayaran terdekat (plum botani) & RSVP (lime donut) */}
+        <div className="flex flex-col gap-5">
+          {showBudget ? (
+            <section className="relative overflow-hidden rounded-3xl bg-nav p-6 text-nav-text shadow-card">
+              <BotanicalFlourish className="absolute -right-6 -bottom-5 h-44 w-56 text-nav-label/70" />
+              <div className="relative flex flex-col gap-5">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-sm text-nav-label">
+                    <Wallet aria-hidden="true" className="size-4" strokeWidth={1.6} />
+                    {t("bento.paymentsLabel")}
+                  </span>
+                  <Link
+                    href={`${base}/anggaran/pembayaran`}
+                    aria-label="Lihat semua pembayaran"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full border border-nav-text/30 text-nav-text transition-colors outline-none hover:bg-plum-surface focus-visible:ring-2 focus-visible:ring-lime"
+                  >
+                    <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.6} />
+                  </Link>
+                </div>
+
+                {nextPayment ? (
+                  <div className="flex flex-col gap-1.5">
+                    <p className="text-4xl leading-none font-bold tracking-[-0.02em] text-white tabular-nums md:text-[2.65rem]">
+                      {formatCompactMoney(nextPayment.amount)}
+                    </p>
+                    <p className="text-sm text-nav-text">
+                      {paymentLabels.get(nextPayment.id)}
+                    </p>
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-lime">
+                      <CalendarDays aria-hidden="true" className="size-4" strokeWidth={1.6} />
+                      {nextPayment.dueDate
+                        ? nextPayment.overdue
+                          ? t("bento.paymentsLate", { days: daysBetween(nextPayment.dueDate, today) })
+                          : t("bento.paymentsDue", { date: formatShort(nextPayment.dueDate) })
+                        : t("payments.noDue")}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-nav-label">{t("bento.paymentsEmpty")}</p>
+                )}
+              </div>
+            </section>
+          ) : null}
+
+          {showGuests && rsvpSummary ? (
+            <Link
+              href={`${base}/tamu`}
+              className="group flex items-center justify-between gap-4 rounded-3xl bg-lime p-6 text-foreground shadow-card transition-opacity outline-none hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="flex flex-col gap-2">
+                <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+                  <Users aria-hidden="true" className="size-4" strokeWidth={1.7} />
+                  {t("bento.rsvpLabel")}
+                </span>
+                {rsvpSummary.totalGuests === 0 ? (
+                  <p className="text-sm font-semibold">{t("bento.rsvpEmpty")}</p>
+                ) : (
+                  <>
+                    <p className="flex items-baseline gap-1.5 leading-none tabular-nums">
+                      <span className="text-4xl font-bold tracking-[-0.03em] md:text-5xl">
+                        {rsvpSummary.attendingPax}
+                      </span>
+                      <span className="text-xl font-medium text-foreground/70">
+                        / {rsvpSummary.totalGuests}
+                      </span>
+                    </p>
+                    <p className="text-sm font-medium text-foreground/85">
+                      {t("bento.rsvpAttending")}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className="relative flex size-24 shrink-0 items-center justify-center">
+                <svg viewBox="0 0 96 96" className="size-24 -rotate-90" aria-hidden="true">
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r="38"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeOpacity="0.16"
+                    strokeWidth="10"
+                  />
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r="38"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                  />
+                </svg>
+                <span className="absolute font-mono text-lg font-bold tabular-nums">
+                  {rsvpPercent}%
+                </span>
+              </div>
+            </Link>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

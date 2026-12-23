@@ -10,6 +10,7 @@ import { MobileNav, type MobileNavItem } from "./mobile-nav";
 export const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
+  style: ["normal", "italic"],
   variable: "--font-instrument-serif",
 });
 
@@ -46,14 +47,13 @@ export async function EditorialHeader({
       }}
     >
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 md:px-10">
-        <Link href={isHome ? "#top" : "/"} className="flex shrink-0 items-center gap-2.5">
-          <BrandMark size={28} />
-          <span
-            className="text-[1.0625rem] font-semibold tracking-[-0.02em]"
-            style={{ color: "var(--lp-ink)" }}
-          >
-            {brand.name}
-          </span>
+        <Link
+          href={isHome ? "#top" : "/"}
+          className="flex shrink-0 items-center gap-2"
+          style={{ color: "var(--lp-ink)" }}
+        >
+          <BrandMark size={26} />
+          <span className="lp-display text-[1.5rem] leading-none font-normal">{brand.name}</span>
         </Link>
 
         <nav aria-label={t("navLabel")} className="hidden items-center gap-7 text-sm md:flex">

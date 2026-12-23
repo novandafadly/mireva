@@ -6,6 +6,7 @@ import type { ChecklistRow } from "./summary";
 export type DashboardWedding = {
   dateStart: string | null;
   dateIsFinal: boolean;
+  city: string;
   timezone: WeddingTimezone;
   totalBudget: number;
 };
@@ -14,7 +15,7 @@ export async function getDashboardWedding(weddingId: string): Promise<DashboardW
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("weddings")
-    .select("date_start, date_is_final, timezone, total_budget")
+    .select("date_start, date_is_final, city, timezone, total_budget")
     .eq("id", weddingId)
     .maybeSingle();
   if (error) throw new Error(`Gagal memuat wedding: ${error.message}`);
@@ -22,6 +23,7 @@ export async function getDashboardWedding(weddingId: string): Promise<DashboardW
   return {
     dateStart: (data.date_start as string | null) ?? null,
     dateIsFinal: data.date_is_final as boolean,
+    city: (data.city as string | null) ?? "",
     timezone: data.timezone as WeddingTimezone,
     totalBudget: Number(data.total_budget),
   };
