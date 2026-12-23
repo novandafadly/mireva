@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { fieldClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -36,7 +37,7 @@ function PersonRow({
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h3 className="font-semibold">{person.name}</h3>
         <p className="text-sm text-muted-foreground">
@@ -59,7 +60,7 @@ function PersonRow({
           value={person.status}
           disabled={!editable || pending}
           onChange={(event) => run(() => setPersonStatus(weddingId, person.id, event.target.value))}
-          className="h-11 rounded-lg border bg-background px-3 text-sm"
+          className={`${fieldClass} h-11 w-auto`}
         >
           {PERSON_STATUSES.map((status) => (
             <option key={status} value={status}>
@@ -71,6 +72,7 @@ function PersonRow({
           <Button
             type="button"
             variant="outline"
+            size="sm"
             disabled={pending}
             onClick={() => {
               if (window.confirm(t("confirmDelete"))) run(() => deletePerson(weddingId, person.id));
@@ -104,7 +106,7 @@ export function UniformsWorkspace({
       {editable ? (
         <form
           action={action}
-          className="grid gap-3 sm:grid-cols-[2fr_1.5fr_5rem_1fr_auto] sm:items-end"
+          className="grid gap-3 rounded-3xl border border-border bg-card p-5 shadow-card sm:grid-cols-[2fr_1.5fr_5rem_1fr_auto] sm:items-end"
         >
           {(
             [
@@ -141,7 +143,9 @@ export function UniformsWorkspace({
       )}
 
       {people.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
+          {t("empty")}
+        </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {people.map((person) => (

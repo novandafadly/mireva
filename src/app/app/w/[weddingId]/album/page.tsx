@@ -38,14 +38,24 @@ export default async function AlbumPage({ params }: PageProps<"/app/w/[weddingId
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
+      <header className="flex flex-wrap items-baseline gap-3">
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+          {t("title")}
+        </h1>
+        <span className="hidden h-5 w-px bg-border sm:inline-block" aria-hidden="true" />
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
-      {!enabled ? <p className="text-sm font-semibold">{t("notEnabled")}</p> : null}
+      {!enabled ? (
+        <p className="rounded-2xl bg-soon-wash px-4 py-3 text-sm font-semibold text-soon">
+          {t("notEnabled")}
+        </p>
+      ) : null}
       {publicPath ? (
-        <p className="text-sm">
-          {t("shareLink")}: <code className="rounded bg-muted px-1.5 py-0.5">{publicPath}</code>
+        <p className="rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-card">
+          {t("shareLink")}:{" "}
+          <code className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs">
+            {publicPath}
+          </code>
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">{t("needsPublished")}</p>

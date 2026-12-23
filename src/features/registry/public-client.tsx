@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ProgressBar } from "@/components/progress-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -103,7 +104,7 @@ export function PublicRegistryClient({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="rounded-2xl border bg-muted/40 p-4 text-sm text-muted-foreground">
+      <p className="rounded-2xl border border-border bg-muted px-4 py-3.5 text-sm text-foreground">
         Wishlist ini hanya mencatat klaim agar kado tidak dobel. Pengiriman kado atau transfer dana
         dilakukan langsung antara tamu dan mempelai — platform tidak pernah memegang dana tamu.
       </p>
@@ -113,8 +114,8 @@ export function PublicRegistryClient({
           role={feedback.kind === "err" ? "alert" : "status"}
           className={
             feedback.kind === "err"
-              ? "rounded-xl border border-late/40 bg-late/10 p-3 text-sm font-semibold text-late"
-              : "rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-medium text-brand-text"
+              ? "rounded-2xl bg-late-wash px-4 py-3 text-sm font-semibold text-late"
+              : "rounded-2xl bg-ok-wash px-4 py-3 text-sm font-medium text-ok"
           }
         >
           {feedback.text}
@@ -122,66 +123,82 @@ export function PublicRegistryClient({
       ) : null}
 
       {items.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground">Belum ada daftar wishlist kado.</p>
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
+          Belum ada daftar wishlist kado.
+        </p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="flex flex-col justify-between gap-3 rounded-2xl border bg-card p-5 shadow-card"
-            >
-              <div className="flex flex-col gap-1.5">
-                <h2 className="font-heading text-lg font-extrabold">{item.title}</h2>
-                {item.description ? (
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
-                ) : null}
-                {item.targetAmount !== null ? (
-                  <p className="text-xs text-muted-foreground">
-                    Target: {formatRupiah(item.targetAmount)}
-                    {item.mode !== "whole" && item.remainingAmount !== null
-                      ? ` · Sisa: ${formatRupiah(item.remainingAmount)}`
-                      : ""}
-                  </p>
-                ) : null}
-                {item.externalUrl ? (
-                  <a
-                    href={item.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-semibold text-brand-text underline"
-                  >
-                    Lihat referensi produk
-                  </a>
-                ) : null}
-              </div>
+          {items.map((item) => {
+            const hasTargetBar =
+              item.mode !== "whole" && item.targetAmount !== null && item.targetAmount > 0;
+            const percent = hasTargetBar
+              ? Math.min(100, Math.round((item.claimedAmount * 100) / item.targetAmount!))
+              : 0;
+            return (
+              <li
+                key={item.id}
+                className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-6 shadow-card"
+              >
+                <div className="flex flex-col gap-2">
+                  <h2 className="font-heading text-2xl leading-tight font-normal tracking-[-0.015em]">
+                    {item.title}
+                  </h2>
+                  {item.description ? (
+                    <p className="text-sm text-muted-foreground">{item.description}</p>
+                  ) : null}
+                  {item.targetAmount !== null ? (
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      Target: {formatRupiah(item.targetAmount)}
+                      {item.mode !== "whole" && item.remainingAmount !== null
+                        ? ` · Sisa: ${formatRupiah(item.remainingAmount)}`
+                        : ""}
+                    </p>
+                  ) : null}
+                  {hasTargetBar ? (
+                    <ProgressBar percent={percent} label={`Progres ${item.title}: ${percent}%`} />
+                  ) : null}
+                  {item.externalUrl ? (
+                    <a
+                      href={item.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-semibold text-brand-text underline underline-offset-4"
+                    >
+                      Lihat referensi produk
+                    </a>
+                  ) : null}
+                </div>
 
-              {item.isFullyClaimed ? (
-                <span className="inline-flex h-10 items-center justify-center rounded-xl bg-muted px-3 text-xs font-semibold text-muted-foreground">
-                  Sudah terpenuhi
-                </span>
-              ) : (
-                <Button
-                  type="button"
-                  variant={selectedId === item.id ? "outline" : "default"}
-                  onClick={() => {
-                    setSelectedId(item.id);
-                    setFeedback(null);
-                  }}
-                >
-                  {item.mode === "whole" ? "Klaim kado ini" : "Ikut berkontribusi"}
-                </Button>
-              )}
-            </li>
-          ))}
+                {item.isFullyClaimed ? (
+                  <span className="inline-flex h-10 items-center justify-center rounded-full bg-muted px-4 text-xs font-semibold text-muted-foreground">
+                    Sudah terpenuhi
+                  </span>
+                ) : (
+                  <Button
+                    type="button"
+                    variant={selectedId === item.id ? "outline" : "default"}
+                    onClick={() => {
+                      setSelectedId(item.id);
+                      setFeedback(null);
+                    }}
+                  >
+                    {item.mode === "whole" ? "Klaim kado ini" : "Ikut berkontribusi"}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 
       {selected ? (
         <form
           onSubmit={handleClaim}
-          className="flex flex-col gap-4 rounded-2xl border border-primary/40 bg-card p-5 shadow-card"
+          className="flex flex-col gap-4 rounded-3xl border border-primary/50 bg-card p-6 shadow-card"
         >
-          <h3 className="font-heading text-lg font-extrabold">Klaim: {selected.title}</h3>
+          <h3 className="font-heading text-2xl leading-tight font-normal tracking-[-0.015em]">
+            Klaim: {selected.title}
+          </h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="claim-name">Nama Anda</Label>
@@ -233,16 +250,17 @@ export function PublicRegistryClient({
               />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2.5 text-sm">
             <input
               type="checkbox"
               checked={isAnonymous}
               onChange={(e) => setIsAnonymous(e.target.checked)}
               disabled={submitting}
+              className="size-4 accent-primary"
             />
             Sembunyikan nama saya dari daftar publik (tampil anonim)
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={submitting}>
               {submitting ? "Menyimpan..." : "Konfirmasi klaim"}
             </Button>

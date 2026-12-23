@@ -169,7 +169,7 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
             </p>
 
             <div
-              className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+              className="mt-7 grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3"
               role="group"
               aria-label={copy.selectorLabel}
             >
@@ -183,9 +183,9 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setActive(key)}
-                    className="lp-tpl-btn relative flex h-full min-h-[4.75rem] flex-col items-start justify-between gap-2 px-3.5 py-2.5 text-left"
+                    className="lp-tpl-btn relative flex h-full min-h-[5.25rem] flex-col items-start justify-between gap-2 px-3.5 py-2.5 text-left"
                   >
-                    <div className="flex w-full items-center justify-between gap-2">
+                    <div className="flex h-5 w-full items-center justify-between gap-2">
                       <span
                         className="size-4 shrink-0 rounded-full border"
                         style={{

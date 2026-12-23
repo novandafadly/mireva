@@ -124,13 +124,16 @@ function BoardView({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card">
+    <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-xl font-extrabold">{board.title}</h2>
+        <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+          {board.title}
+        </h2>
         {editable ? (
           <Button
             type="button"
             variant="outline"
+            size="sm"
             disabled={pending}
             onClick={() => {
               if (window.confirm(t("confirmDeleteBoard")))
@@ -147,30 +150,30 @@ function BoardView({
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {board.images.map((image) => (
-            <li key={image.id} className="flex flex-col gap-1">
+            <li key={image.id} className="flex flex-col gap-1.5">
               {image.url ? (
                 // eslint-disable-next-line @next/next/no-img-element -- URL bertanda tangan sementara
                 <img
                   src={image.url}
                   alt={image.caption}
-                  className="aspect-square w-full rounded-lg object-cover"
+                  className="aspect-square w-full rounded-2xl object-cover"
                 />
               ) : (
-                <div className="aspect-square w-full rounded-lg bg-muted" />
+                <div className="aspect-square w-full rounded-2xl bg-muted" />
               )}
               <div className="flex gap-1">
                 {image.palette.map((color) => (
                   <span
                     key={color}
                     style={{ backgroundColor: color }}
-                    className="size-4 rounded-sm border"
+                    className="size-4 rounded-full border border-border"
                   />
                 ))}
               </div>
               {editable ? (
                 <button
                   type="button"
-                  className="min-h-11 text-left text-sm font-semibold text-late"
+                  className="min-h-9 text-left text-xs font-semibold text-late transition-opacity hover:opacity-80"
                   disabled={pending}
                   onClick={() => run(() => deleteImage(weddingId, image.id))}
                 >
@@ -183,7 +186,7 @@ function BoardView({
       )}
 
       {editable ? (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <label htmlFor={`img-${board.id}`} className="text-sm font-medium">
             {t("addImage")}
           </label>
@@ -193,7 +196,7 @@ function BoardView({
             type="file"
             accept="image/*"
             disabled={pending}
-            className="text-sm"
+            className="text-sm file:mr-3 file:h-10 file:cursor-pointer file:rounded-full file:border file:border-border file:bg-muted file:px-4 file:text-xs file:font-semibold hover:file:bg-btn-soft"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (!file) return;

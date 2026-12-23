@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass } from "@/components/form-styles";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WEDDING_TIMEZONES, timezoneLabel } from "@/lib/dates";
@@ -36,7 +36,7 @@ export function WeddingMetadataForm({ wedding }: { wedding: WeddingDetails }) {
   return (
     <form
       action={action}
-      className="flex flex-col gap-5 rounded-2xl border bg-card p-5 shadow-card"
+      className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-6 shadow-card"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -174,7 +174,7 @@ export function WeddingMetadataForm({ wedding }: { wedding: WeddingDetails }) {
         </p>
       ) : null}
       {state.saved ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm text-brand-text">
           {t("saved")}
         </p>
       ) : null}
@@ -201,8 +201,8 @@ export function WeddingArchiveControl({
   );
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-      <h2 className="font-heading text-lg leading-snug font-extrabold">
+    <div className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
+      <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
         {status === "active" ? t("title") : t("archivedTitle")}
       </h2>
       <p className="text-sm text-muted-foreground">
@@ -232,21 +232,23 @@ export function WeddingDataExportControl({ weddingId }: { weddingId: string }) {
   const t = useTranslations("settings.export");
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card">
-      <h2 className="font-heading text-lg leading-snug font-extrabold">{t("title")}</h2>
+    <div className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
+      <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+        {t("title")}
+      </h2>
       <p className="text-sm text-muted-foreground">{t("body")}</p>
       <div className="flex flex-wrap gap-3">
         <a
           href={`/app/w/${weddingId}/pengaturan/ekspor?format=json`}
           download
-          className="inline-flex h-11 items-center justify-center rounded-xl border bg-background px-4 text-sm font-semibold hover:bg-muted"
+          className={buttonVariants({ variant: "outline" })}
         >
           {t("downloadJson")}
         </a>
         <a
           href={`/app/w/${weddingId}/pengaturan/ekspor?format=csv`}
           download
-          className="inline-flex h-11 items-center justify-center rounded-xl border bg-background px-4 text-sm font-semibold hover:bg-muted"
+          className={buttonVariants({ variant: "outline" })}
         >
           {t("downloadCsv")}
         </a>
@@ -271,8 +273,10 @@ export function WeddingPermanentDeleteControl({
   const matches = confirmText.trim() === displayName.trim();
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-late/40 bg-card p-5 shadow-card">
-      <h2 className="font-heading text-lg leading-snug font-extrabold text-late">{t("title")}</h2>
+    <div className="flex flex-col gap-3 rounded-3xl border border-late/40 bg-card p-6 shadow-card">
+      <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em] text-late">
+        {t("title")}
+      </h2>
       <p className="text-sm text-muted-foreground">{t("body")}</p>
       <form
         action={action}

@@ -48,25 +48,27 @@ export function AssistantPanel({ weddingId }: { weddingId: string }) {
         onClick={toggle}
         aria-expanded={open}
         aria-controls="assistant-panel"
-        className="fixed right-4 bottom-20 z-40 flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:bottom-6"
+        className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex h-12 items-center gap-2 rounded-full bg-nav px-5 text-sm font-semibold text-nav-text shadow-lg outline-none transition-colors hover:bg-plum-surface focus-visible:ring-3 focus-visible:ring-ring/50 md:bottom-6"
       >
-        <Sparkles aria-hidden="true" className="size-5" strokeWidth={1.5} />
+        <Sparkles aria-hidden="true" className="size-4 text-lime" strokeWidth={1.75} />
         {t("panelOpen")}
       </button>
       {open ? (
         <aside
           id="assistant-panel"
           aria-label={t("title")}
-          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-l bg-background p-4 shadow-xl"
+          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-l border-border bg-background p-5 shadow-xl"
         >
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading text-xl font-extrabold">{t("title")}</h2>
+          <div className="flex items-center justify-between border-b border-line-2 pb-3">
+            <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+              {t("title")}
+            </h2>
             <button
               ref={closeRef}
               type="button"
               onClick={() => setOpen(false)}
               aria-label={t("panelClose")}
-              className="flex size-10 items-center justify-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <X aria-hidden="true" className="size-5" />
             </button>

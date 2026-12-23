@@ -162,7 +162,7 @@ export function InvitationImageUploadField({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-line bg-card p-3">
+    <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-foreground">{label}</span>
         {canEdit ? (
@@ -203,7 +203,7 @@ export function InvitationImageUploadField({
       </div>
 
       {urlValue ? (
-        <div className="overflow-hidden rounded-lg border border-line bg-muted">
+        <div className="overflow-hidden rounded-lg border border-border bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element -- URL foto undangan dinamis dari storage atau tautan manual */}
           <img
             src={urlValue}
@@ -325,7 +325,7 @@ export function InvitationGalleryUploadField({
           {urls.map((url, idx) => (
             <li
               key={`${url}-${idx}`}
-              className="flex flex-col gap-1.5 overflow-hidden rounded-lg border border-line bg-card p-1.5"
+              className="flex flex-col gap-1.5 overflow-hidden rounded-lg border border-border bg-card p-1.5"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- URL foto galeri dinamis dari storage atau tautan manual */}
               <img

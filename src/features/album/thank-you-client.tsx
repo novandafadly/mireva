@@ -2,7 +2,8 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/form-styles";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   createThankYou,
@@ -37,21 +38,25 @@ function Row({
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border p-4">
+    <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-semibold">{item.recipientName}</h3>
-        <span className="text-xs text-muted-foreground">
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            item.sentAt ? "bg-ok-wash text-ok" : "bg-muted text-muted-foreground"
+          }`}
+        >
           {item.sentAt ? t("sent") : t("notSent")}
         </span>
       </div>
       <p className="text-sm whitespace-pre-line text-muted-foreground">{item.message}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {link ? (
           <a
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-11 items-center rounded-lg border px-4 text-sm font-semibold"
+            className={buttonVariants({ variant: "default", size: "sm" })}
           >
             {t("openWhatsapp")}
           </a>
@@ -64,6 +69,7 @@ function Row({
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
                 disabled={pending}
                 onClick={() => run(() => markThankYouSent(weddingId, item.id))}
               >
@@ -72,7 +78,8 @@ function Row({
             ) : null}
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
+              size="sm"
               disabled={pending}
               onClick={() => {
                 if (window.confirm(t("confirmDelete")))
@@ -114,7 +121,10 @@ export function ThankYouWorkspace({
   return (
     <div className="flex flex-col gap-6">
       {editable ? (
-        <form action={action} className="flex flex-col gap-3">
+        <form
+          action={action}
+          className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card"
+        >
           {guests.length > 0 ? (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="ty-guest" className="text-sm font-medium">
@@ -123,7 +133,7 @@ export function ThankYouWorkspace({
               <select
                 id="ty-guest"
                 name="guestId"
-                className="h-11 rounded-lg border bg-background px-3"
+                className={`${fieldClass} h-12`}
                 onChange={(event) => {
                   const guest = guests.find((g) => g.id === event.target.value);
                   if (guest) setName(guest.name);
@@ -162,7 +172,7 @@ export function ThankYouWorkspace({
               maxLength={1000}
               rows={4}
               defaultValue={t("template")}
-              className="rounded-lg border bg-background p-3"
+              className={`${fieldClass} py-3 text-sm`}
             />
           </div>
           <Button type="submit" disabled={pending} className="sm:self-start">
@@ -178,7 +188,9 @@ export function ThankYouWorkspace({
         <p className="text-sm text-muted-foreground">{t("viewOnly")}</p>
       )}
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
+          {t("empty")}
+        </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((item) => (

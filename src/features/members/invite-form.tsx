@@ -30,7 +30,7 @@ export function InviteForm({ weddingId }: { weddingId: string }) {
         {(["collaborator", "owner"] as const).map((value) => (
           <label
             key={value}
-            className="flex min-h-11 items-start gap-3 rounded-lg border bg-card p-3"
+            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card p-3.5 transition-colors has-checked:border-primary has-checked:bg-lime/25"
           >
             <input
               type="radio"
@@ -38,7 +38,7 @@ export function InviteForm({ weddingId }: { weddingId: string }) {
               value={value}
               checked={role === value}
               onChange={() => setRole(value)}
-              className="mt-1"
+              className="mt-1 size-4 accent-primary"
             />
             <span className="flex flex-col">
               <span className="text-sm font-medium">{t(`roles.${value}`)}</span>

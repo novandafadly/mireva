@@ -40,14 +40,16 @@ export default async function GuestGroupsPage({
         >
           ← {t("backToList")}
         </Link>
-        <h1 className="font-heading text-2xl font-extrabold">{t("groups.title")}</h1>
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+          {t("groups.title")}
+        </h1>
         <p className="text-sm text-muted-foreground">{t("groups.lead")}</p>
       </div>
 
       {editable ? <AddGuestGroupForm weddingId={weddingId} /> : null}
 
       {groups.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-muted-foreground">
           {t("groups.empty")}
         </p>
       ) : (

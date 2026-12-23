@@ -41,7 +41,9 @@ export default async function MembersPage({
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{wedding.displayName}</p>
-        <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+          {t("title")}
+        </h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
 
@@ -49,14 +51,16 @@ export default async function MembersPage({
         {members.map((member) => (
           <li
             key={member.id}
-            className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card"
+            className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-medium">
+              <span className="font-semibold">
                 {member.name || t(`roles.${member.role}`)}
                 {member.userId === user.id ? ` (${t("you")})` : ""}
               </span>
-              <span className="text-sm text-muted-foreground">{t(`roles.${member.role}`)}</span>
+              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
+                {t(`roles.${member.role}`)}
+              </span>
             </div>
             {member.role === "owner" ? (
               <div className="flex flex-col gap-3">
@@ -93,7 +97,10 @@ export default async function MembersPage({
       {canManage ? (
         <>
           <section className="flex flex-col gap-4" aria-labelledby="pending-title">
-            <h2 id="pending-title" className="font-heading text-lg leading-snug font-extrabold">
+            <h2
+              id="pending-title"
+              className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]"
+            >
               {t("pending.title")}
             </h2>
             {invites.length === 0 ? (
@@ -105,10 +112,10 @@ export default async function MembersPage({
                   return (
                     <li
                       key={invite.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-card"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-card"
                     >
-                      <div className="flex min-w-0 flex-col">
-                        <span className="font-medium break-all">{invite.email}</span>
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <span className="font-semibold break-all">{invite.email}</span>
                         <span className="text-sm text-muted-foreground">
                           {t(`roles.${invite.role}`)}
                         </span>
@@ -121,7 +128,7 @@ export default async function MembersPage({
                         </span>
                       </div>
                       <form action={revokeInvite.bind(null, weddingId, invite.id)}>
-                        <Button type="submit" variant="outline">
+                        <Button type="submit" variant="outline" size="sm">
                           {t("pending.revoke")}
                         </Button>
                       </form>
@@ -133,7 +140,10 @@ export default async function MembersPage({
           </section>
 
           <section className="flex flex-col gap-4" aria-labelledby="invite-title">
-            <h2 id="invite-title" className="font-heading text-lg leading-snug font-extrabold">
+            <h2
+              id="invite-title"
+              className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]"
+            >
               {t("invite.title")}
             </h2>
             <InviteForm weddingId={weddingId} />

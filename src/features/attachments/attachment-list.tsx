@@ -119,7 +119,10 @@ function AttachmentRow({
         ) : null}
       </div>
       {state.error ? (
-        <p role="alert" className="font-semibold text-soon">
+        <p
+          role="alert"
+          className="rounded-2xl bg-late-wash px-3.5 py-2 text-sm font-semibold text-late"
+        >
           {t(`errors.${state.error}`)}
         </p>
       ) : null}
@@ -177,7 +180,7 @@ function UploadField({
 
   const id = `attachment-${entityType}-${entityId}`;
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {t("add")}
       </label>
@@ -188,7 +191,7 @@ function UploadField({
         accept={ACCEPT_ATTRIBUTE}
         disabled={uploading}
         aria-describedby={`${id}-hint`}
-        className="min-h-11 text-sm file:mr-3 file:h-11 file:cursor-pointer file:rounded-lg file:border file:border-input file:bg-background file:px-3 file:text-sm file:font-medium"
+        className="min-h-11 text-sm file:mr-3 file:h-10 file:cursor-pointer file:rounded-full file:border file:border-input file:bg-card file:px-4 file:text-sm file:font-medium hover:file:bg-muted"
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (!file) return;
@@ -205,7 +208,10 @@ function UploadField({
         {uploading ? t("uploading") : t("hint")}
       </p>
       {error ? (
-        <p role="alert" className="font-semibold text-soon">
+        <p
+          role="alert"
+          className="rounded-2xl bg-late-wash px-3.5 py-2 text-sm font-semibold text-late"
+        >
           {t(`errors.${error}`)}
         </p>
       ) : null}

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { fieldClass, summaryClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,8 +19,16 @@ import {
 import type { EventSessionDetail, GuestGroup, GuestRow } from "./queries";
 import { GUEST_CATEGORIES, GUEST_SIDES } from "./schema";
 
-const selectClass =
-  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+const selectClass = `${fieldClass} h-12`;
+
+const guestStatusTone: Record<string, string> = {
+  checked_in: "bg-ok-wash text-ok",
+  rsvp_attending: "bg-ok-wash text-ok",
+  rsvp_declined: "bg-late-wash text-late",
+  opened: "bg-soon-wash text-soon",
+  sent: "bg-soon-wash text-soon",
+  not_sent: "bg-muted text-muted-foreground",
+};
 
 function GuestFields({
   groups,
@@ -139,7 +148,7 @@ function GuestFields({
                   name="sessionIds"
                   value={session.id}
                   defaultChecked={selectedSessions.has(session.id)}
-                  className="size-4"
+                  className="size-4 accent-primary"
                 />
                 <span>{session.name}</span>
               </label>
@@ -167,9 +176,9 @@ export function AddGuestForm({
   );
 
   return (
-    <details className="rounded-xl border border-line bg-card p-4">
-      <summary className="cursor-pointer font-semibold">{t("form.addTitle")}</summary>
-      <form action={action} className="mt-4 flex flex-col gap-4">
+    <details className="rounded-3xl border border-border bg-card p-5 shadow-card">
+      <summary className={summaryClass}>{t("form.addTitle")}</summary>
+      <form action={action} className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4">
         <GuestFields groups={groups} sessions={sessions} idPrefix="new-guest" />
         {state.error ? (
           <p role="alert" className="text-sm font-semibold text-soon">
@@ -227,18 +236,22 @@ export function GuestRowCard({
     .filter((name): name is string => Boolean(name));
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4">
+    <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold">{guest.name}</h3>
-            <span className="rounded-full border border-line bg-background px-2 py-0.5 text-xs">
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
               {t(`categories.${guest.category}`)}
             </span>
-            <span className="rounded-full border border-line bg-background px-2 py-0.5 text-xs">
+            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-muted-foreground">
               {t(`sides.${guest.side}`)}
             </span>
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-brand-text">
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                guestStatusTone[guest.status] ?? "bg-muted text-muted-foreground"
+              }`}
+            >
               {t(`statuses.${guest.status}` as `statuses.${"not_sent"}`)}
             </span>
           </div>
@@ -253,7 +266,7 @@ export function GuestRowCard({
 
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-1">
-            <Button type="button" variant="ghost" onClick={() => setEditing((v) => !v)}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setEditing((v) => !v)}>
               {t("form.edit")}
             </Button>
             <form
@@ -264,7 +277,7 @@ export function GuestRowCard({
                 }
               }}
             >
-              <Button type="submit" variant="ghost" disabled={rotating}>
+              <Button type="submit" variant="ghost" size="sm" disabled={rotating}>
                 {t("form.rotateToken")}
               </Button>
             </form>
@@ -276,7 +289,7 @@ export function GuestRowCard({
                 }
               }}
             >
-              <Button type="submit" variant="ghost" disabled={deleting}>
+              <Button type="submit" variant="ghost" size="sm" disabled={deleting}>
                 {t("form.delete")}
               </Button>
             </form>
@@ -296,7 +309,10 @@ export function GuestRowCard({
       ) : null}
 
       {editing && canEdit ? (
-        <form action={updateAction} className="mt-2 flex flex-col gap-3 border-t border-line pt-3">
+        <form
+          action={updateAction}
+          className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-3"
+        >
           <GuestFields
             groups={groups}
             sessions={sessions}
@@ -333,7 +349,7 @@ export function AddGuestGroupForm({ weddingId }: { weddingId: string }) {
   return (
     <form
       action={action}
-      className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 sm:flex-row sm:items-end"
+      className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card sm:flex-row sm:items-end"
     >
       <div className="flex flex-1 flex-col gap-1.5">
         <Label htmlFor="new-group-name">{t("groups.name")}</Label>
@@ -372,12 +388,14 @@ export function GuestGroupRow({
 
   if (!canEdit) {
     return (
-      <li className="rounded-xl border border-line bg-card px-4 py-3 font-medium">{group.name}</li>
+      <li className="rounded-3xl border border-border bg-card px-5 py-4 font-medium shadow-card">
+        {group.name}
+      </li>
     );
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4">
+    <li className="flex flex-col gap-2 rounded-3xl border border-border bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <form action={renameAction} className="flex flex-1 flex-wrap items-center gap-2">
           <Input

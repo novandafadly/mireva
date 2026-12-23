@@ -71,7 +71,7 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
         <dl className="flex flex-col">
           {(
             [
-              ["estimate", "bg-track border border-line"],
+              ["estimate", "bg-track border border-border"],
               ["realized", "bg-primary"],
               ["committed", "bg-btn-soft"],
             ] as const

@@ -22,6 +22,8 @@ export type ThankYou = {
 
 export type PublicAlbum = {
   displayName: string;
+  templateKey: string;
+  theme: unknown;
   photos: { url: string; uploaderName: string }[];
 };
 
@@ -82,7 +84,7 @@ export async function getPublicAlbum(slug: string): Promise<PublicAlbum | null> 
   const rows: { path: string; uploader_name: string }[] = data ?? [];
   const { data: info } = await service
     .from("invitations")
-    .select("weddings (display_name, status)")
+    .select("template_key, theme, weddings (display_name, status)")
     .eq("slug", slug.trim().toLowerCase())
     .eq("status", "published")
     .maybeSingle();
@@ -101,6 +103,8 @@ export async function getPublicAlbum(slug: string): Promise<PublicAlbum | null> 
   }
   return {
     displayName: wedding.display_name,
+    templateKey: info?.template_key ?? "kertas-klasik",
+    theme: info?.theme ?? null,
     photos: rows.flatMap((row) => {
       const url = urls.get(row.path);
       return url ? [{ url, uploaderName: row.uploader_name }] : [];

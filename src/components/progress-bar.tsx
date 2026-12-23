@@ -1,4 +1,4 @@
-/** Bar progres 12px, sudut 4px. `onBrand` untuk di atas latar merek (trek dan isi putih). */
+/** Bar progres pil 10px. `onBrand` untuk di atas kartu plum gelap (trek plum, isi lime). */
 export function ProgressBar({
   percent,
   label,
@@ -8,18 +8,19 @@ export function ProgressBar({
   label: string;
   onBrand?: boolean;
 }) {
+  const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={percent}
-      className={`h-3 overflow-hidden rounded-sm ${onBrand ? "bg-white/30" : "bg-track"}`}
+      aria-valuenow={clamped}
+      className={`h-2.5 overflow-hidden rounded-full ${onBrand ? "bg-plum-surface" : "bg-track"}`}
     >
       <div
-        className={`h-full rounded-sm ${onBrand ? "bg-white" : "bg-primary"}`}
-        style={{ width: `${percent}%` }}
+        className={`h-full rounded-full ${onBrand ? "bg-lime" : "bg-primary"}`}
+        style={{ width: `${clamped}%` }}
       />
     </div>
   );

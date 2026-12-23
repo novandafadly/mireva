@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { fieldClass, summaryClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,8 +16,7 @@ import {
 import type { EventSessionDetail } from "./queries";
 import { EVENT_SESSION_KINDS } from "./schema";
 
-const selectClass =
-  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+const selectClass = `${fieldClass} h-12`;
 
 function SessionFields({
   session,
@@ -118,9 +118,9 @@ export function AddEventSessionForm({
     {},
   );
   return (
-    <details className="rounded-xl border border-line bg-card p-4">
-      <summary className="cursor-pointer font-semibold">{t("addTitle")}</summary>
-      <form action={action} className="mt-4 flex flex-col gap-4">
+    <details className="rounded-3xl border border-border bg-card p-5 shadow-card">
+      <summary className={summaryClass}>{t("addTitle")}</summary>
+      <form action={action} className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4">
         <SessionFields timezone={timezone} idPrefix="new-session" />
         {state.error ? (
           <p role="alert" className="text-sm font-semibold text-soon">
@@ -162,12 +162,14 @@ export function EventSessionCard({
   );
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
+    <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-heading text-lg font-extrabold">{session.name}</h2>
-            <span className="rounded-full border border-line bg-background px-2.5 py-0.5 text-xs">
+            <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+              {session.name}
+            </h2>
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
               {t(`kinds.${session.kind}`)}
             </span>
           </div>
@@ -190,7 +192,7 @@ export function EventSessionCard({
 
         {canEdit ? (
           <div className="flex items-center gap-1">
-            <Button type="button" variant="ghost" onClick={() => setEditing((v) => !v)}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setEditing((v) => !v)}>
               {t("edit")}
             </Button>
             <form
@@ -201,7 +203,7 @@ export function EventSessionCard({
                 }
               }}
             >
-              <Button type="submit" variant="ghost" disabled={deleting}>
+              <Button type="submit" variant="ghost" size="sm" disabled={deleting}>
                 {t("delete")}
               </Button>
             </form>
@@ -216,7 +218,10 @@ export function EventSessionCard({
       ) : null}
 
       {editing && canEdit ? (
-        <form action={updateAction} className="mt-2 flex flex-col gap-3 border-t border-line pt-4">
+        <form
+          action={updateAction}
+          className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4"
+        >
           <SessionFields
             session={session}
             timezone={timezone}

@@ -70,7 +70,7 @@ export default async function InvitationPreviewPage({
       {preview.isTrial ? (
         <div
           role="status"
-          className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4 text-sm"
+          className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 text-sm"
         >
           <p>
             {t("preview.trialNotice", {
@@ -102,7 +102,7 @@ export default async function InvitationPreviewPage({
           </div>
         </div>
       ) : null}
-      <div className="overflow-hidden rounded-2xl border border-line">
+      <div className="overflow-hidden rounded-2xl border border-border">
         <InvitationView
           isPreview
           previewCover={previewCover}

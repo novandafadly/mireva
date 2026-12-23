@@ -6,7 +6,7 @@ import { AttachmentList } from "@/features/attachments/attachment-list";
 import { requireUser } from "@/features/auth/session";
 import { canEdit, canView } from "@/features/members/access";
 import { getVendorDetailData } from "@/features/vendors/queries";
-import { canLinkVendorToBudget } from "@/features/vendors/schema";
+import { canLinkVendorToBudget, type VendorStatus } from "@/features/vendors/schema";
 import {
   EditVendorForm,
   LinkOfferToBudgetForm,
@@ -21,6 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const vendorStatusTone: Record<VendorStatus, string> = {
+  survey: "bg-muted text-muted-foreground",
+  negotiation: "bg-soon-wash text-soon",
+  dp: "bg-komitmen-wash text-komitmen",
+  paid: "bg-ok-wash text-ok",
+  cancelled: "bg-late-wash text-late",
+};
 
 export default async function VendorDetailPage({
   params,
@@ -56,8 +64,12 @@ export default async function VendorDetailPage({
           ← {t("backToList")}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-2xl font-extrabold">{data.vendor.name}</h1>
-          <span className="rounded-full border border-line bg-card px-3 py-0.5 text-xs font-semibold">
+          <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+            {data.vendor.name}
+          </h1>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${vendorStatusTone[data.vendor.status]}`}
+          >
             {t(`statuses.${data.vendor.status}`)}
           </span>
         </div>
@@ -72,8 +84,10 @@ export default async function VendorDetailPage({
       {editable ? (
         <EditVendorForm weddingId={weddingId} vendor={data.vendor} categories={data.categories} />
       ) : (
-        <section className="flex flex-col gap-2 rounded-xl border border-line bg-card p-5 text-sm">
-          <h2 className="font-heading text-lg font-extrabold">{t("form.editTitle")}</h2>
+        <section className="flex flex-col gap-2 rounded-3xl border border-border bg-card p-6 text-sm shadow-card">
+          <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+            {t("form.editTitle")}
+          </h2>
           {data.vendor.contactName ? <p>{data.vendor.contactName}</p> : null}
           {data.vendor.phone ? <p>{data.vendor.phone}</p> : null}
           {data.vendor.email ? <p>{data.vendor.email}</p> : null}
@@ -92,9 +106,11 @@ export default async function VendorDetailPage({
         canEdit={editable}
       />
 
-      <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
+      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
         <div className="flex flex-col gap-1">
-          <h2 className="font-heading text-lg font-extrabold">{t("budgetLink.title")}</h2>
+          <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+            {t("budgetLink.title")}
+          </h2>
           <p className="text-sm text-muted-foreground">{t("budgetLink.lead")}</p>
         </div>
 
@@ -110,7 +126,7 @@ export default async function VendorDetailPage({
         )}
 
         {canViewBudget ? (
-          <div className="border-t border-line pt-4">
+          <div className="border-t border-line-2 pt-4">
             <h3 className="text-sm font-semibold">{t("budgetLink.linkedPaymentsTitle")}</h3>
             {data.payments.length === 0 ? (
               <p className="mt-1 text-sm text-muted-foreground">
@@ -121,7 +137,7 @@ export default async function VendorDetailPage({
                 {data.payments.map((payment) => (
                   <li
                     key={payment.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-background px-3 py-2 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-background px-4 py-3 text-sm"
                   >
                     <div>
                       <span className="font-medium">{payment.label}</span>
@@ -142,9 +158,11 @@ export default async function VendorDetailPage({
         ) : null}
       </section>
 
-      <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
+      <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
         <div className="flex flex-col gap-1">
-          <h2 className="font-heading text-lg font-extrabold">{t("attachments.title")}</h2>
+          <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+            {t("attachments.title")}
+          </h2>
           <p className="text-sm text-muted-foreground">{t("attachments.lead")}</p>
         </div>
         <AttachmentList

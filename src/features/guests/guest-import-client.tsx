@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { fieldClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { importGuestsBatch, type GuestActionState } from "./actions";
 import {
@@ -157,7 +158,7 @@ export function GuestImportClient({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2 rounded-xl border border-line bg-card p-5">
+      <div className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
         <label htmlFor="guest-import-file" className="text-sm font-semibold">
           {t("import.selectFile")}
         </label>
@@ -166,7 +167,7 @@ export function GuestImportClient({
           type="file"
           accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           disabled={parsing || importing}
-          className="min-h-11 text-sm file:mr-3 file:h-11 file:cursor-pointer file:rounded-lg file:border file:border-input file:bg-background file:px-3 file:text-sm file:font-medium"
+          className="min-h-11 text-sm file:mr-3 file:h-10 file:cursor-pointer file:rounded-full file:border file:border-border file:bg-muted file:px-4 file:text-sm file:font-semibold file:text-foreground hover:file:bg-btn-soft"
           onChange={(event) => {
             void handleFileChange(event.target.files?.[0]);
           }}
@@ -191,8 +192,10 @@ export function GuestImportClient({
 
       {sheet && mapping ? (
         <>
-          <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-            <h2 className="font-heading text-lg font-extrabold">{t("import.mappingTitle")}</h2>
+          <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
+            <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+              {t("import.mappingTitle")}
+            </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {MAPPING_FIELDS.map((field) => (
                 <div key={field} className="flex flex-col gap-1">
@@ -209,7 +212,7 @@ export function GuestImportClient({
                         [field]: val === "" ? null : Number(val),
                       });
                     }}
-                    className="h-11 rounded-lg border border-input bg-background px-3 text-sm"
+                    className={`${fieldClass} h-12`}
                   >
                     <option value="">{t("import.ignoreColumn")}</option>
                     {sheet.headers.map((header, idx) => (
@@ -224,8 +227,10 @@ export function GuestImportClient({
           </section>
 
           {sessions.length > 0 ? (
-            <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
-              <h2 className="font-heading text-lg font-extrabold">{t("import.sessionsTitle")}</h2>
+            <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
+              <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+                {t("import.sessionsTitle")}
+              </h2>
               <div className="flex flex-wrap gap-4">
                 {sessions.map((session) => (
                   <label key={session.id} className="flex items-center gap-2 text-sm">
@@ -238,7 +243,7 @@ export function GuestImportClient({
                         else next.delete(session.id);
                         setSelectedSessions(next);
                       }}
-                      className="size-4"
+                      className="size-4 accent-primary"
                     />
                     <span>{session.name}</span>
                   </label>
@@ -247,43 +252,45 @@ export function GuestImportClient({
             </section>
           ) : null}
 
-          <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
+          <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-heading text-lg font-extrabold">{t("import.previewTitle")}</h2>
-                <p className="text-sm text-muted-foreground">{t("import.summary", counts)}</p>
+                <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+                  {t("import.previewTitle")}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("import.summary", counts)}</p>
               </div>
               {counts.duplicates > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" onClick={skipAllDuplicates}>
+                  <Button type="button" variant="outline" size="sm" onClick={skipAllDuplicates}>
                     {t("import.skipAllDuplicates")}
                   </Button>
-                  <Button type="button" variant="ghost" onClick={keepAllDuplicates}>
+                  <Button type="button" variant="ghost" size="sm" onClick={keepAllDuplicates}>
                     {t("import.keepAllDuplicates")}
                   </Button>
                 </div>
               ) : null}
             </div>
 
-            <div className="max-h-96 overflow-auto rounded-lg border border-line">
+            <div className="max-h-96 overflow-auto rounded-2xl border border-border">
               <table className="w-full border-collapse text-left text-sm">
-                <thead className="sticky top-0 bg-background">
-                  <tr className="border-b border-line text-xs uppercase text-muted-foreground">
-                    <th className="px-3 py-2">{t("import.includeRow")}</th>
-                    <th className="px-3 py-2">#</th>
-                    <th className="px-3 py-2">{t("form.name")}</th>
-                    <th className="px-3 py-2">{t("form.phone")}</th>
-                    <th className="px-3 py-2">{t("form.side")}</th>
-                    <th className="px-3 py-2">{t("form.paxQuota")}</th>
-                    <th className="px-3 py-2">Status</th>
+                <thead className="sticky top-0 bg-nav text-nav-text">
+                  <tr className="text-xs font-semibold">
+                    <th className="px-3 py-2.5">{t("import.includeRow")}</th>
+                    <th className="px-3 py-2.5">#</th>
+                    <th className="px-3 py-2.5">{t("form.name")}</th>
+                    <th className="px-3 py-2.5">{t("form.phone")}</th>
+                    <th className="px-3 py-2.5">{t("form.side")}</th>
+                    <th className="px-3 py-2.5">{t("form.paxQuota")}</th>
+                    <th className="px-3 py-2.5">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {mapped.slice(0, 200).map((row, index) => {
                     const checked = !row.error && !excludedIndexes.has(index);
                     return (
-                      <tr key={row.rowIndex} className="border-b border-line last:border-b-0">
-                        <td className="px-3 py-2">
+                      <tr key={row.rowIndex} className="border-b border-line-2 last:border-b-0">
+                        <td className="px-3 py-2.5">
                           <input
                             type="checkbox"
                             disabled={Boolean(row.error)}
@@ -295,31 +302,35 @@ export function GuestImportClient({
                               else next.add(index);
                               setExcludedIndexes(next);
                             }}
-                            className="size-4"
+                            className="size-4 accent-primary"
                           />
                         </td>
-                        <td className="px-3 py-2 tabular-nums text-muted-foreground">
+                        <td className="px-3 py-2.5 tabular-nums text-muted-foreground">
                           {row.rowIndex}
                         </td>
-                        <td className="px-3 py-2 font-medium">{row.data.name || "—"}</td>
-                        <td className="px-3 py-2 text-muted-foreground">{row.data.phone ?? "—"}</td>
-                        <td className="px-3 py-2">{t(`sides.${row.data.side}`)}</td>
-                        <td className="px-3 py-2 tabular-nums">{row.data.paxQuota}</td>
-                        <td className="px-3 py-2 text-xs">
+                        <td className="px-3 py-2.5 font-medium">{row.data.name || "—"}</td>
+                        <td className="px-3 py-2.5 text-muted-foreground">
+                          {row.data.phone ?? "—"}
+                        </td>
+                        <td className="px-3 py-2.5">{t(`sides.${row.data.side}`)}</td>
+                        <td className="px-3 py-2.5 tabular-nums">{row.data.paxQuota}</td>
+                        <td className="px-3 py-2.5 text-xs">
                           {row.error ? (
-                            <span className="font-semibold text-late">
+                            <span className="inline-flex rounded-full bg-late-wash px-2.5 py-0.5 font-semibold text-late">
                               {t("import.invalidMissingName")}
                             </span>
                           ) : row.duplicate === "in_db" ? (
-                            <span className="font-semibold text-soon">
+                            <span className="inline-flex rounded-full bg-soon-wash px-2.5 py-0.5 font-semibold text-soon">
                               {t("import.duplicateDb")}
                             </span>
                           ) : row.duplicate === "in_file" ? (
-                            <span className="font-semibold text-soon">
+                            <span className="inline-flex rounded-full bg-soon-wash px-2.5 py-0.5 font-semibold text-soon">
                               {t("import.duplicateFile")}
                             </span>
                           ) : (
-                            <span className="text-brand-text">{t("import.statusUnique")}</span>
+                            <span className="inline-flex rounded-full bg-ok-wash px-2.5 py-0.5 font-semibold text-ok">
+                              {t("import.statusUnique")}
+                            </span>
                           )}
                         </td>
                       </tr>

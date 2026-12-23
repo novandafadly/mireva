@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronDown, Circle, CircleCheck } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { ProgressBar } from "@/components/progress-bar";
 import { listChecklistAttachments } from "@/features/attachments/queries";
 import { requireUser } from "@/features/auth/session";
@@ -53,26 +54,48 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
   const hasDrafts = items.some((item) => item.needsReview);
 
   const progress = checklistProgress(items);
+  const overallPercent =
+    progress.total > 0 ? Math.floor((progress.done * 100) / progress.total) : 0;
 
   return (
-    <div className="flex flex-col gap-4 md:gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl leading-tight font-extrabold">{t("title")}</h1>
-          <p className="mt-1 text-muted-foreground">
-            {context.displayName}
-            {progress.total > 0 ? (
-              <span className="block md:inline">
-                <span className="hidden md:inline">{" — "}</span>
-                {t("progress", { done: progress.done, total: progress.total })}
-              </span>
-            ) : null}
-          </p>
-        </div>
+    <div className="flex flex-col gap-5 md:gap-6">
+      <header className="flex flex-wrap items-baseline gap-3">
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+          {t("title")}
+        </h1>
+        <span className="hidden h-5 w-px bg-border sm:inline-block" aria-hidden="true" />
+        <p className="text-sm text-muted-foreground">{context.displayName}</p>
       </header>
 
+      {progress.total > 0 ? (
+        <section
+          aria-label={t("progress", { done: progress.done, total: progress.total })}
+          className="relative overflow-hidden rounded-3xl bg-nav p-6 text-nav-text shadow-card md:p-7"
+        >
+          <BotanicalFlourish className="absolute -right-8 -bottom-6 h-44 w-60 text-nav-label/60" />
+          <div className="relative flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-sm font-medium text-nav-label">
+                {t("progress", { done: progress.done, total: progress.total })}
+              </p>
+              <span className="text-2xl leading-none font-bold text-lime tabular-nums md:text-3xl">
+                {overallPercent}%
+              </span>
+            </div>
+            <ProgressBar
+              percent={overallPercent}
+              label={t("progress", { done: progress.done, total: progress.total })}
+              onBrand
+            />
+          </div>
+        </section>
+      ) : null}
+
       {hasDrafts ? (
-        <p className="rounded-lg bg-muted px-3 py-2 font-semibold text-pretty" role="note">
+        <p
+          className="rounded-2xl bg-soon-wash px-4 py-3 text-sm font-semibold text-soon text-pretty"
+          role="note"
+        >
           {t("draftNote")}
         </p>
       ) : null}
@@ -87,30 +110,34 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
           <StageDetails
             key={group.stage}
             defaultOpen={!complete}
-            className="group/stage overflow-hidden rounded-2xl border bg-card shadow-card"
+            className="group/stage overflow-hidden rounded-3xl border border-border bg-card shadow-card"
           >
             <summary
               id={group.stage}
-              className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-2 outline-none focus-visible:bg-muted md:px-6 [&::-webkit-details-marker]:hidden"
+              className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 outline-none focus-visible:bg-muted md:px-6 [&::-webkit-details-marker]:hidden"
             >
               {complete ? (
                 <CircleCheck
                   aria-hidden="true"
-                  className="size-6 shrink-0 text-brand-text"
-                  strokeWidth={1.5}
+                  className="size-6 shrink-0 text-ok"
+                  strokeWidth={1.75}
                 />
               ) : (
                 <Circle
                   aria-hidden="true"
                   className="size-6 shrink-0 text-brand-text"
-                  strokeWidth={3}
+                  strokeWidth={2.5}
                 />
               )}
-              <span className="min-w-0 flex-1 font-heading text-lg leading-snug font-extrabold">
+              <span className="min-w-0 flex-1 font-heading text-2xl leading-tight font-normal tracking-[-0.015em]">
                 {t(`stages.${group.stage}`)}
               </span>
               <span
-                className={complete ? "font-semibold text-brand-text" : "text-muted-foreground"}
+                className={
+                  complete
+                    ? "text-sm font-semibold text-ok tabular-nums"
+                    : "text-sm text-muted-foreground tabular-nums"
+                }
               >
                 {t("stageProgress", { done: group.done, total: group.total })}
               </span>

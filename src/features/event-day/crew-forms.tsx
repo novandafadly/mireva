@@ -21,8 +21,10 @@ export function CreateCrewAccessForm({ weddingId, origin }: { weddingId: string;
   );
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-heading text-lg font-extrabold">{t("crew.createTitle")}</h2>
+    <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
+      <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+        {t("crew.createTitle")}
+      </h2>
       <form action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex flex-1 flex-col gap-1.5">
           <Label htmlFor="crew-access-label">{t("crew.labelField")}</Label>
@@ -46,7 +48,7 @@ export function CreateCrewAccessForm({ weddingId, origin }: { weddingId: string;
       ) : null}
 
       {state.created ? (
-        <div className="flex flex-col gap-2 rounded-xl border border-primary bg-primary/5 p-4 text-sm">
+        <div className="flex flex-col gap-2 rounded-2xl border border-primary bg-primary/5 p-5 text-sm">
           <p className="font-semibold text-brand-text">{t("crew.createdOnceNotice")}</p>
           <p>
             <strong>{t("crew.linkLabel")}:</strong>{" "}
@@ -80,7 +82,7 @@ export function CrewAccessRow({
   );
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5">
+    <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold">{item.label}</h3>
@@ -92,7 +94,7 @@ export function CrewAccessRow({
         </div>
         {canEdit && !item.revokedAt ? (
           <form action={revokeAction}>
-            <Button type="submit" variant="outline" disabled={revoking}>
+            <Button type="submit" variant="outline" size="sm" disabled={revoking}>
               {t("crew.revokeLink")}
             </Button>
           </form>
@@ -100,7 +102,7 @@ export function CrewAccessRow({
       </div>
 
       {item.devices.length > 0 ? (
-        <ul className="flex flex-col gap-2 border-t border-line pt-3">
+        <ul className="flex flex-col gap-2 border-t border-line-2 pt-3">
           {item.devices.map((device) => (
             <CrewDeviceRow
               key={device.id}
@@ -139,7 +141,7 @@ function CrewDeviceRow({
       </span>
       {canEdit && !device.revokedAt ? (
         <form action={revokeAction}>
-          <Button type="submit" variant="ghost" disabled={revoking}>
+          <Button type="submit" variant="ghost" size="sm" disabled={revoking}>
             {t("crew.revokeDevice")}
           </Button>
         </form>

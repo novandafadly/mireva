@@ -28,8 +28,11 @@ export default async function EventSessionsPage({ params }: PageProps<"/app/w/[w
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl font-extrabold">{t("title")}</h1>
+      <header className="flex flex-wrap items-baseline gap-3">
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+          {t("title")}
+        </h1>
+        <span className="hidden h-5 w-px bg-border sm:inline-block" aria-hidden="true" />
         <p className="text-sm text-muted-foreground">
           {t("lead", { zone: timezoneLabel(data.timezone) })}
         </p>
@@ -38,7 +41,7 @@ export default async function EventSessionsPage({ params }: PageProps<"/app/w/[w
       {editable ? <AddEventSessionForm weddingId={weddingId} timezone={data.timezone} /> : null}
 
       {data.sessions.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-muted-foreground">
           {t("empty")}
         </p>
       ) : (

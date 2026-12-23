@@ -12,12 +12,14 @@ export function CheckoutButton({
   itemKey,
   label,
   quantity = 1,
+  variant = "default",
 }: {
   weddingId: string;
   kind: "plan" | "addon";
   itemKey: string;
   label: string;
   quantity?: number;
+  variant?: "default" | "lime";
 }) {
   const t = useTranslations("billing.errors");
   const [state, action, pending] = useActionState<CheckoutState, FormData>(
@@ -30,7 +32,7 @@ export function CheckoutButton({
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="key" value={itemKey} />
       <input type="hidden" name="quantity" value={quantity} />
-      <Button type="submit" disabled={pending} className="sm:self-start">
+      <Button type="submit" variant={variant} disabled={pending} className="sm:self-start">
         {label}
       </Button>
       {state.error ? (

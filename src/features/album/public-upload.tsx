@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import Script from "next/script";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { ALBUM_BUCKET, ALBUM_MIME_TYPES, type AlbumMime } from "./schema";
 
@@ -116,7 +118,11 @@ export function PublicAlbumUpload({
   }
 
   return (
-    <form ref={form} onSubmit={submit} className="flex flex-col gap-4 rounded-xl border p-4">
+    <form
+      ref={form}
+      onSubmit={submit}
+      className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card"
+    >
       {turnstileSiteKey ? (
         <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
       ) : null}
@@ -124,13 +130,7 @@ export function PublicAlbumUpload({
         <label htmlFor="album-name" className="text-sm font-medium">
           {TEXT.name}
         </label>
-        <input
-          id="album-name"
-          name="name"
-          maxLength={60}
-          disabled={busy}
-          className="h-11 rounded-lg border bg-background px-3"
-        />
+        <Input id="album-name" name="name" maxLength={60} disabled={busy} />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="album-photo" className="text-sm font-medium">
@@ -143,6 +143,7 @@ export function PublicAlbumUpload({
           accept={ALBUM_MIME_TYPES.join(",")}
           required
           disabled={busy}
+          className="text-sm file:mr-3 file:h-10 file:cursor-pointer file:rounded-full file:border file:border-border file:bg-muted file:px-4 file:text-xs file:font-semibold file:text-foreground"
         />
         <p className="text-xs text-muted-foreground">{TEXT.hint}</p>
       </div>
@@ -152,22 +153,20 @@ export function PublicAlbumUpload({
           checked={consent}
           onChange={(event) => setConsent(event.target.checked)}
           disabled={busy}
-          className="mt-1 size-5"
+          className="mt-1 size-5 shrink-0 accent-primary"
         />
         <span>{TEXT.consent}</span>
       </label>
       {turnstileSiteKey ? <div className="cf-turnstile" data-sitekey={turnstileSiteKey} /> : null}
-      <button
-        type="submit"
-        disabled={busy || !consent}
-        className="h-11 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50"
-      >
+      <Button type="submit" disabled={busy || !consent} className="sm:self-start">
         {busy ? TEXT.working : TEXT.submit}
-      </button>
+      </Button>
       {message ? (
         <p
           role={message.kind === "error" ? "alert" : "status"}
-          className={`text-sm font-semibold ${message.kind === "error" ? "text-late" : "text-brand-text"}`}
+          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${
+            message.kind === "error" ? "bg-late-wash text-late" : "bg-ok-wash text-ok"
+          }`}
         >
           {message.text}
         </p>

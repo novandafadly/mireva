@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
+import { fieldClass } from "@/components/form-styles";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import { canEdit, canView } from "@/features/members/access";
@@ -17,6 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const vendorStatusTone: Record<VendorStatus, string> = {
+  survey: "bg-muted text-muted-foreground",
+  negotiation: "bg-soon-wash text-soon",
+  dp: "bg-komitmen-wash text-komitmen",
+  paid: "bg-ok-wash text-ok",
+  cancelled: "bg-late-wash text-late",
+};
 
 export default async function VendorsPage({
   params,
@@ -48,11 +58,23 @@ export default async function VendorsPage({
     return true;
   });
 
+  const paidCount = data.vendors.filter((v) => v.status === "paid").length;
+  const activeCount = data.vendors.filter(
+    (v) => v.status === "dp" || v.status === "negotiation",
+  ).length;
+  const selectedTotal = data.vendors.reduce((sum, vendor) => {
+    const selected = (data.offersByVendor.get(vendor.id) ?? []).find((offer) => offer.isSelected);
+    return sum + (selected?.price ?? 0);
+  }, 0);
+
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-extrabold">{t("title")}</h1>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+            {t("title")}
+          </h1>
+          <span className="hidden h-5 w-px bg-border sm:inline-block" aria-hidden="true" />
           <p className="text-sm text-muted-foreground">{t("lead")}</p>
         </div>
         <Link
@@ -63,10 +85,45 @@ export default async function VendorsPage({
         </Link>
       </header>
 
+      <section
+        aria-label={t("title")}
+        className="relative overflow-hidden rounded-3xl bg-nav p-6 text-nav-text shadow-card md:p-7"
+      >
+        <BotanicalFlourish className="absolute -right-8 -bottom-6 h-44 w-60 text-nav-label/60" />
+        <dl className="relative grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-0">
+          <div className="lg:pr-6">
+            <dt className="text-xs text-nav-label">{t("title")}</dt>
+            <dd className="mt-1 text-2xl leading-none font-bold text-white tabular-nums md:text-3xl">
+              {data.vendors.length}
+            </dd>
+          </div>
+          <div className="lg:border-l lg:border-nav-text/15 lg:px-6">
+            <dt className="text-xs text-nav-label">
+              {t("statuses.negotiation")} / {t("statuses.dp")}
+            </dt>
+            <dd className="mt-1 text-2xl leading-none font-bold text-white tabular-nums md:text-3xl">
+              {activeCount}
+            </dd>
+          </div>
+          <div className="lg:border-l lg:border-nav-text/15 lg:px-6">
+            <dt className="text-xs text-nav-label">{t("statuses.paid")}</dt>
+            <dd className="mt-1 text-2xl leading-none font-bold text-white tabular-nums md:text-3xl">
+              {paidCount}
+            </dd>
+          </div>
+          <div className="lg:border-l lg:border-nav-text/15 lg:pl-6">
+            <dt className="text-xs text-nav-label">{t("selectedOffer")}</dt>
+            <dd className="mt-1 text-xl leading-tight font-bold text-lime tabular-nums md:text-2xl">
+              {formatRupiah(selectedTotal)}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
       <form
         method="get"
         aria-label={t("filters.label")}
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-line bg-card p-4"
+        className="flex flex-wrap items-end gap-3 rounded-3xl border border-border bg-card p-5 shadow-card"
       >
         <div className="flex min-w-44 flex-1 flex-col gap-1">
           <label htmlFor="filter-kategori" className="text-sm font-medium">
@@ -76,7 +133,7 @@ export default async function VendorsPage({
             id="filter-kategori"
             name="kategori"
             defaultValue={categoryFilter}
-            className="h-11 rounded-lg border border-input bg-background px-3 text-sm"
+            className={`${fieldClass} h-12`}
           >
             <option value="">{t("filters.allCategories")}</option>
             {data.categories.map((category) => (
@@ -94,7 +151,7 @@ export default async function VendorsPage({
             id="filter-status"
             name="status"
             defaultValue={statusFilter}
-            className="h-11 rounded-lg border border-input bg-background px-3 text-sm"
+            className={`${fieldClass} h-12`}
           >
             <option value="">{t("filters.allStatuses")}</option>
             {VENDOR_STATUSES.map((status) => (
@@ -116,7 +173,7 @@ export default async function VendorsPage({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-muted-foreground">
           {t("empty")}
         </p>
       ) : (
@@ -129,7 +186,7 @@ export default async function VendorsPage({
             return (
               <li
                 key={vendor.id}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-line bg-card p-5"
+                className="flex flex-col justify-between gap-3 rounded-3xl border border-border bg-card p-6 shadow-card"
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
@@ -137,7 +194,7 @@ export default async function VendorsPage({
                       <p className="text-xs font-medium text-muted-foreground">
                         {categoriesById.get(vendor.categoryId) ?? ""}
                       </p>
-                      <h2 className="font-heading text-lg font-extrabold">
+                      <h2 className="mt-1 font-heading text-2xl leading-tight font-normal tracking-[-0.015em]">
                         <Link
                           href={`/app/w/${weddingId}/vendor/${vendor.id}`}
                           className="underline-offset-4 hover:underline"
@@ -146,7 +203,9 @@ export default async function VendorsPage({
                         </Link>
                       </h2>
                     </div>
-                    <span className="shrink-0 rounded-full border border-line bg-background px-2.5 py-0.5 text-xs font-semibold">
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${vendorStatusTone[vendor.status]}`}
+                    >
                       {t(`statuses.${vendor.status}`)}
                     </span>
                   </div>
@@ -171,7 +230,7 @@ export default async function VendorsPage({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-line pt-3 text-xs text-muted-foreground">
+                <div className="flex items-center justify-between border-t border-line-2 pt-3 text-xs text-muted-foreground">
                   <span>
                     {vendor.rating !== null
                       ? t("ratingValue", { rating: vendor.rating })

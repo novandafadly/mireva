@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { fieldClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { decideAction, type AssistantActionState } from "./actions";
 import type { AssistantAction, AssistantThread } from "./queries";
@@ -36,16 +37,16 @@ function ActionCard({
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border p-4">
+    <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card">
       <p className="text-sm font-semibold">{t("proposalTitle")}</p>
-      <div className="grid gap-2 text-sm sm:grid-cols-2">
-        <div className="rounded-lg bg-muted p-3">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">{t("before")}</p>
-          <p>{t("nothing")}</p>
+      <div className="grid gap-2.5 text-sm sm:grid-cols-2">
+        <div className="rounded-2xl bg-muted p-3.5">
+          <p className="text-xs font-semibold text-muted-foreground">{t("before")}</p>
+          <p className="mt-1">{t("nothing")}</p>
         </div>
-        <div className="rounded-lg border border-primary/40 p-3">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">{t("after")}</p>
-          <p className="font-semibold">{action.title}</p>
+        <div className="rounded-2xl border border-primary/40 bg-lime/15 p-3.5">
+          <p className="text-xs font-semibold text-brand-text">{t("after")}</p>
+          <p className="mt-1 font-semibold">{action.title}</p>
           <p className="text-xs text-muted-foreground">
             {t("stage")}: {action.stage}
             {action.dueDate ? ` · ${t("due")} ${action.dueDate}` : ""}
@@ -55,12 +56,13 @@ function ActionCard({
       {action.status === "pending" ? (
         canApply ? (
           <div className="flex gap-2">
-            <Button type="button" disabled={pending} onClick={() => decide(true)}>
+            <Button type="button" size="sm" disabled={pending} onClick={() => decide(true)}>
               {t("approve")}
             </Button>
             <Button
               type="button"
               variant="outline"
+              size="sm"
               disabled={pending}
               onClick={() => decide(false)}
             >
@@ -136,8 +138,10 @@ export function AssistantChat({
           {thread.messages.map((message) => (
             <li
               key={message.id}
-              className={`max-w-[85%] rounded-xl px-4 py-3 text-sm whitespace-pre-line ${
-                message.role === "user" ? "self-end bg-primary text-primary-foreground" : "bg-muted"
+              className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line shadow-card ${
+                message.role === "user"
+                  ? "self-end bg-nav text-nav-text"
+                  : "border border-border bg-card text-foreground"
               }`}
             >
               {message.content}
@@ -174,7 +178,7 @@ export function AssistantChat({
           maxLength={1000}
           disabled={busy}
           placeholder={t("placeholder")}
-          className="rounded-lg border bg-background p-3 text-sm"
+          className={`${fieldClass} py-3 text-sm`}
         />
         <Button type="submit" disabled={busy} className="sm:self-start">
           {busy ? t("thinking") : t("send")}

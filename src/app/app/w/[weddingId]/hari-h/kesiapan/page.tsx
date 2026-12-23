@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, AlertTriangle, Printer, ArrowLeft } from "lucide-react";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
+import { ProgressBar } from "@/components/progress-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import { computeEventDayReadiness, type ReadinessCheckItem } from "@/features/event-day/readiness";
@@ -137,7 +139,9 @@ export default async function EventDayReadinessPage({
             <ArrowLeft className="size-4" aria-hidden="true" />
             Kembali ke Hari-H
           </Link>
-          <h1 className="font-heading text-2xl font-extrabold">Kesiapan H-1 Hari-H</h1>
+          <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+            Kesiapan H-1 Hari-H
+          </h1>
           <p className="text-sm text-muted-foreground">
             Periksa semua kelengkapan sebelum acara dan cetak cadangan PDF offline.
           </p>
@@ -162,17 +166,21 @@ export default async function EventDayReadinessPage({
         </div>
       </header>
 
-      <section className="rounded-2xl border bg-card p-5 shadow-card">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-heading text-lg font-extrabold">Skor Kesiapan</h2>
-          <span className="font-heading text-2xl font-extrabold text-brand-text">
-            {report.percent}% ({report.readyCount}/{report.totalCount})
-          </span>
-        </div>
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${report.percent}%` }}
+      <section className="relative overflow-hidden rounded-3xl bg-nav p-6 text-nav-text shadow-card md:p-7">
+        <BotanicalFlourish className="absolute -right-8 -bottom-6 h-44 w-60 text-nav-label/60" />
+        <div className="relative flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 className="font-heading text-2xl leading-none font-normal text-white">
+              Skor Kesiapan
+            </h2>
+            <span className="text-2xl leading-none font-bold text-lime tabular-nums md:text-3xl">
+              {report.percent}% ({report.readyCount}/{report.totalCount})
+            </span>
+          </div>
+          <ProgressBar
+            percent={report.percent}
+            label={`Skor Kesiapan ${report.percent}%`}
+            onBrand
           />
         </div>
       </section>
@@ -183,14 +191,11 @@ export default async function EventDayReadinessPage({
           return (
             <li
               key={item.key}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-4 shadow-card"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-card"
             >
               <div className="flex items-start gap-3">
                 {item.ready ? (
-                  <CheckCircle2
-                    className="mt-0.5 size-5 shrink-0 text-brand-text"
-                    aria-hidden="true"
-                  />
+                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-ok" aria-hidden="true" />
                 ) : (
                   <AlertTriangle className="mt-0.5 size-5 shrink-0 text-soon" aria-hidden="true" />
                 )}
@@ -207,8 +212,8 @@ export default async function EventDayReadinessPage({
         })}
       </ul>
 
-      <section className="rounded-2xl border bg-muted/40 p-5 text-sm text-muted-foreground">
-        <h2 className="font-heading text-base font-extrabold text-foreground">
+      <section className="rounded-3xl border border-border bg-muted/60 p-6 text-sm text-muted-foreground">
+        <h2 className="font-heading text-2xl leading-none font-normal text-foreground">
           Protokol Darurat H-1
         </h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
