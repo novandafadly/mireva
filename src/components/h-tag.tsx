@@ -4,7 +4,11 @@ export function HTag({ days, title }: { days: number; title?: string }) {
   return (
     <span
       title={title}
-      className="rounded-sm border border-input px-1 font-mono text-xs leading-4 whitespace-nowrap text-muted-foreground"
+      className={
+        days === 0
+          ? "rounded-full bg-lime px-2.5 py-0.5 font-mono text-xs leading-4 font-semibold whitespace-nowrap text-foreground"
+          : "rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs leading-4 whitespace-nowrap text-muted-foreground"
+      }
     >
       {days === 0 ? "H" : `H-${days}`}
     </span>

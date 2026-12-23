@@ -22,11 +22,11 @@ export function AddRundownItemForm({
     {},
   );
   return (
-    <details className="rounded-2xl border bg-card shadow-card">
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 font-medium">
+    <details className="rounded-3xl border border-border bg-card shadow-card">
+      <summary className="flex min-h-14 cursor-pointer items-center px-5 font-semibold transition-opacity hover:opacity-80 md:px-6">
         {t("add")}
       </summary>
-      <form action={formAction} className="flex flex-col gap-4 border-t p-4">
+      <form action={formAction} className="flex flex-col gap-4 border-t border-line-2 p-5 md:p-6">
         <RundownFields idPrefix="new-rundown" sessions={sessions} members={members} />
         {state.error ? (
           <p role="alert" className="font-semibold text-soon">

@@ -41,14 +41,16 @@ export default async function EventDayCrewPage({
         >
           ← {t("backToDashboard")}
         </Link>
-        <h1 className="font-heading text-2xl font-extrabold">{t("crew.title")}</h1>
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+          {t("crew.title")}
+        </h1>
         <p className="text-sm text-muted-foreground">{t("crew.lead")}</p>
       </div>
 
       {editable ? <CreateCrewAccessForm weddingId={weddingId} origin={origin} /> : null}
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-muted-foreground">
           {t("crew.empty")}
         </p>
       ) : (

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { fieldClass, summaryClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,10 +20,8 @@ import {
 import type { LinkedBudgetItem, Vendor, VendorCategory, VendorOffer } from "./queries";
 import { VENDOR_STATUSES } from "./schema";
 
-const selectClass =
-  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
-const textareaClass =
-  "min-h-24 w-full rounded-lg border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+const selectClass = `${fieldClass} h-12`;
+const textareaClass = `${fieldClass} min-h-24 py-2.5`;
 
 function VendorFields({
   categories,
@@ -174,9 +173,9 @@ export function AddVendorForm({
   }
 
   return (
-    <details className="rounded-xl border border-line bg-card p-4">
-      <summary className="cursor-pointer font-semibold">{t("form.addTitle")}</summary>
-      <form action={action} className="mt-4 flex flex-col gap-4">
+    <details className="rounded-3xl border border-border bg-card p-5 shadow-card">
+      <summary className={summaryClass}>{t("form.addTitle")}</summary>
+      <form action={action} className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4">
         <VendorFields categories={categories} idPrefix="new-vendor" />
         {state.error ? (
           <p role="alert" className="text-sm font-semibold text-soon">
@@ -218,8 +217,10 @@ export function EditVendorForm({
   );
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-heading text-lg font-extrabold">{t("form.editTitle")}</h2>
+    <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
+      <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+        {t("form.editTitle")}
+      </h2>
       <form action={action} className="flex flex-col gap-4">
         <VendorFields categories={categories} vendor={vendor} idPrefix={`vendor-${vendor.id}`} />
         {state.error ? (
@@ -246,7 +247,7 @@ export function EditVendorForm({
             event.preventDefault();
           }
         }}
-        className="border-t border-line pt-4"
+        className="border-t border-line-2 pt-4"
       >
         <Button type="submit" variant="outline" disabled={deleting}>
           {t("form.delete")}
@@ -284,13 +285,13 @@ function OfferRow({
   );
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-line bg-background p-4">
+    <li className="flex flex-col gap-3 rounded-2xl border border-border bg-background p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold">{offer.packageName}</h3>
             {offer.isSelected ? (
-              <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-brand-text">
+              <span className="rounded-full bg-lime px-2.5 py-0.5 text-xs font-semibold text-foreground">
                 {t("selectedOffer")}
               </span>
             ) : null}
@@ -298,8 +299,8 @@ function OfferRow({
           <p className="mt-1 font-semibold tabular-nums">{formatRupiah(offer.price)}</p>
         </div>
         {canEdit ? (
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="ghost" onClick={() => setEditing((v) => !v)}>
+          <div className="flex items-center gap-1">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setEditing((v) => !v)}>
               {t("offers.edit")}
             </Button>
             <form
@@ -310,7 +311,7 @@ function OfferRow({
                 }
               }}
             >
-              <Button type="submit" variant="ghost" disabled={deleting}>
+              <Button type="submit" variant="ghost" size="sm" disabled={deleting}>
                 {t("offers.delete")}
               </Button>
             </form>
@@ -330,7 +331,7 @@ function OfferRow({
       ) : null}
 
       {editing && canEdit ? (
-        <form action={updateAction} className="mt-2 flex flex-col gap-3 border-t border-line pt-3">
+        <form action={updateAction} className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <Label htmlFor={`offer-name-${offer.id}`}>{t("offers.packageName")}</Label>
@@ -407,8 +408,10 @@ export function VendorOffersSection({
   );
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-heading text-lg font-extrabold">{t("offers.title")}</h2>
+    <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
+      <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+        {t("offers.title")}
+      </h2>
       {offers.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("offers.empty")}</p>
       ) : (
@@ -426,9 +429,9 @@ export function VendorOffersSection({
       )}
 
       {canEdit ? (
-        <details className="rounded-lg border border-line bg-background p-4">
-          <summary className="cursor-pointer font-semibold">{t("offers.addTitle")}</summary>
-          <form action={action} className="mt-4 flex flex-col gap-3">
+        <details className="rounded-2xl border border-border bg-background p-4">
+          <summary className={summaryClass}>{t("offers.addTitle")}</summary>
+          <form action={action} className="mt-4 flex flex-col gap-3 border-t border-line-2 pt-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
                 <Label htmlFor="new-offer-name">{t("offers.packageName")}</Label>
@@ -553,12 +556,17 @@ export function LinkOfferToBudgetForm({
         </div>
       ) : (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="updateEstimate" defaultChecked className="size-4" />
+          <input
+            type="checkbox"
+            name="updateEstimate"
+            defaultChecked
+            className="size-4 accent-primary"
+          />
           <span>{t("budgetLink.updateEstimate")}</span>
         </label>
       )}
 
-      <fieldset className="flex flex-col gap-3 rounded-lg border border-line bg-background p-4">
+      <fieldset className="flex flex-col gap-3 rounded-2xl border border-border bg-background p-4">
         <legend className="px-1 text-sm font-semibold">{t("budgetLink.scheduleTitle")}</legend>
         <p className="text-xs text-muted-foreground">{t("budgetLink.scheduleHint")}</p>
         {(

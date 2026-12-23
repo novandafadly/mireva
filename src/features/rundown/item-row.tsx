@@ -41,13 +41,21 @@ export function RundownRow({
   const picLabel = [picMemberName, item.picText].filter(Boolean).join(" · ");
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card">
-      <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
-        <p className="shrink-0 text-sm font-medium tabular-nums sm:w-28">
-          {clock ?? <span className="text-muted-foreground">{t("noTime")}</span>}
+    <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+        <p className="shrink-0 sm:w-28">
+          {clock ? (
+            <span className="inline-flex rounded-full bg-lime px-3 py-1 text-sm font-bold text-foreground tabular-nums">
+              {clock}
+            </span>
+          ) : (
+            <span className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+              {t("noTime")}
+            </span>
+          )}
         </p>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-medium">{item.title}</p>
+          <p className="font-semibold">{item.title}</p>
           <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
             {item.durationMin !== null ? (
               <span>{t("duration", { minutes: item.durationMin })}</span>
@@ -61,7 +69,7 @@ export function RundownRow({
 
       {canEdit ? (
         <details>
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-brand-text transition-opacity hover:opacity-80">
             {t("edit")}
           </summary>
           <div className="flex flex-col gap-4 pt-2">

@@ -6,6 +6,7 @@ import { Circle, CircleCheck, CircleDot, CircleMinus } from "lucide-react";
 import { HTag } from "@/components/h-tag";
 import { LateLabel } from "@/components/status-label";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { summaryClass } from "@/components/form-styles";
 import { AttachmentList } from "@/features/attachments/attachment-list";
 import type { Attachment } from "@/features/attachments/schema";
@@ -72,7 +73,7 @@ export function ItemRow({
       <div className="flex items-start gap-3">
         <StatusIcon
           aria-hidden="true"
-          className={`mt-0.5 size-6 shrink-0 ${item.status === "done" ? "text-brand-text" : "text-muted-foreground"}`}
+          className={`mt-0.5 size-6 shrink-0 ${item.status === "done" ? "text-ok" : "text-muted-foreground"}`}
           strokeWidth={1.5}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -98,7 +99,7 @@ export function ItemRow({
             {assigneeName ? <span>{t("assignee", { name: assigneeName })}</span> : null}
             {isMine ? <span className="font-semibold text-foreground">{t("mine")}</span> : null}
             {item.needsReview ? (
-              <span className="rounded-sm border border-input px-1 text-xs leading-4">
+              <span className="rounded-full bg-soon-wash px-2.5 py-0.5 text-xs font-semibold text-soon">
                 {t("draft")}
               </span>
             ) : null}
@@ -145,12 +146,11 @@ export function ItemRow({
             <label htmlFor={`notes-${item.id}`} className="font-semibold">
               {t("fields.notes")}
             </label>
-            <input
+            <Input
               id={`notes-${item.id}`}
               name="notes"
               defaultValue={item.notes}
               maxLength={2000}
-              className={`${fieldClass} h-12`}
             />
           </div>
           <Button type="submit" variant="outline" disabled={savingStatus}>
