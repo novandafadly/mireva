@@ -6,31 +6,38 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-heading: var(--font-jakarta), system-ui, sans-serif;
+  --font-heading: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-dm-mono), ui-monospace, monospace;
   --color-line-2: var(--line-2);
   --color-track: var(--track);
   --color-nav: var(--nav);
+  --color-plum-surface: var(--plum-surface);
   --color-nav-active: var(--nav-active);
+  --color-nav-active-foreground: var(--nav-active-foreground);
   --color-nav-label: var(--nav-label);
   --color-nav-text: var(--nav-text);
   --color-btn-soft: var(--btn-soft);
+  --color-lime: var(--lime);
   --color-brand-text: var(--brand-text);
   --color-rose: var(--rose);
   --color-tile-peach: var(--tile-peach);
   --color-tile-purple: var(--tile-purple);
   --color-tile-yellow: var(--tile-yellow);
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
   --color-late: var(--late);
   --color-late-wash: var(--late-wash);
   --color-soon: var(--soon);
   --color-soon-wash: var(--soon-wash);
+  --color-komitmen: var(--komitmen);
+  --color-komitmen-wash: var(--komitmen-wash);
   --color-cat-1: var(--cat-1);
   --color-cat-2: var(--cat-2);
   --color-cat-3: var(--cat-3);
   --color-cat-4: var(--cat-4);
   --color-cat-5: var(--cat-5);
   --color-cat-6: var(--cat-6);
-  --shadow-card: 0 1px 2px rgb(59 30 47 / 0.06), 0 8px 24px rgb(211 22 107 / 0.08);
+  --shadow-card: 0 1px 2px rgb(46 11 34 / 0.05), 0 10px 28px -12px rgb(46 11 34 / 0.1);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -69,36 +76,43 @@
 }
 
 :root {
-  /* Token gaya baru (D-037): pink panas, tinta plum, pastel. Nama shadcn dipetakan ke token desain. */
-  --ground: #fff2f6;
-  --ink: #3b1e2f;
-  --muted-ink: #6e4a5c;
-  --line: #f2d9da;
-  --line-2: #f8e6e8;
-  --edge: #a26c7c;
-  --track: #f6dde4;
-  --wash: #fbe7e6;
-  --nav: #3b1e2f;
-  --nav-active: #d3166b;
-  --nav-label: #f6cfd3;
-  --nav-text: #fbe7e6;
-  --btn: #d3166b;
-  --btn-soft: #ffb0cf;
-  --brand-text: #a80f55;
-  --tile-peach: #ffd9cc;
-  --tile-purple: #ecd5f8;
-  --tile-yellow: #ffedc2;
-  --rose: #a80f55;
-  --late: #a3122c;
-  --late-wash: #ffe1e4;
-  --soon: #704a00;
-  --soon-wash: #ffedc2;
-  --cat-1: oklch(0.6 0.13 145);
-  --cat-2: oklch(0.62 0.17 320);
-  --cat-3: oklch(0.8 0.15 85);
-  --cat-4: oklch(0.58 0.15 260);
-  --cat-5: oklch(0.72 0.15 35);
-  --cat-6: oklch(0.64 0.18 5);
+  /* Token sistem terpadu (D-042): warm cream, deep royal plum, botanical lime. */
+  --ground: #fcf8f2;
+  --ink: #2e0b22;
+  --muted-ink: #5c4452;
+  --line: #e8ddd3;
+  --line-2: #f1e8df;
+  --edge: #7a606e;
+  --track: #eae0d6;
+  --wash: #f3ece3;
+  --nav: #2e0b22;
+  --plum-surface: #411432;
+  --nav-active: #e4f56b;
+  --nav-active-foreground: #2e0b22;
+  --nav-label: #d9c5d1;
+  --nav-text: #f7efe7;
+  --btn: #2e0b22;
+  --btn-soft: #d5bfd0;
+  --lime: #e4f56b;
+  --brand-text: #6a154a;
+  --tile-peach: #f7e8de;
+  --tile-purple: #efe4f3;
+  --tile-yellow: #faf0c6;
+  --rose: #6a154a;
+  --ok: #165e32;
+  --ok-wash: #d4f7d8;
+  --late: #9b142c;
+  --late-wash: #fde2e6;
+  --soon: #6e4b00;
+  --soon-wash: #fff2b8;
+  --komitmen: #4a2347;
+  --komitmen-wash: #eadcf0;
+  --cat-1: #4a153b;
+  --cat-2: #9b607d;
+  --cat-3: #ddf059;
+  --cat-4: #5a7252;
+  --cat-5: #f3be8d;
+  --cat-6: #7a566b;
 
   --background: var(--ground);
   --foreground: var(--ink);
@@ -117,7 +131,7 @@
   --destructive: var(--late);
   --border: var(--line);
   --input: var(--edge);
-  --ring: var(--btn);
+  --ring: var(--brand-text);
   --chart-1: var(--cat-1);
   --chart-2: var(--cat-2);
   --chart-3: var(--cat-3);
@@ -127,10 +141,10 @@
   --sidebar: var(--nav);
   --sidebar-foreground: var(--nav-text);
   --sidebar-primary: var(--nav-active);
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary-foreground: var(--nav-active-foreground);
   --sidebar-accent: var(--nav-active);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: var(--nav-active);
+  --sidebar-accent-foreground: var(--nav-active-foreground);
+  --sidebar-border: var(--plum-surface);
   --sidebar-ring: var(--nav-label);
 }
 
@@ -148,54 +162,55 @@
 }
 
 /* === Halaman depan === */
-/* Scope lokal editorial (D-040): tidak mengubah token :root D-037 milik layar /app. */
+/* Scope lokal editorial (D-040 & D-042): diselaraskan ke palet Plum, Cream & Lime. */
 .lp-editorial {
-  --lp-bg: #f4f1ea;
-  --lp-bg-alt: #ece8df;
+  --lp-bg: #fcf8f2;
+  --lp-bg-alt: #f3ece3;
   --lp-surface: #ffffff;
-  --lp-surface-raised: #faf8f4;
-  --lp-ink: #2b1622;
-  --lp-ink-2: #5b4550;
-  --lp-ink-muted: #705a65;
-  --lp-line: rgb(43 22 34 / 0.11);
-  --lp-line-soft: rgb(43 22 34 / 0.06);
-  --lp-accent: #b8135b;
-  --lp-accent-soft: #f5e2ea;
-  --lp-accent-ink: #9d0e4d;
-  --lp-cta-bg: #2b1622;
-  --lp-cta-fg: #faf8f4;
-  --lp-cta-hover: #3f2232;
-  --lp-dark-panel: #24121c;
-  --lp-dark-surface: #321b28;
-  --lp-dark-ink: #f7f3eb;
-  --lp-dark-muted: #cbbec5;
-  --lp-dark-line: rgb(247 243 235 / 0.12);
-  --lp-ok: #1f6b47;
-  --lp-ok-bg: #e3f0e9;
-  --lp-warn: #8a5600;
-  --lp-warn-bg: #f6ebd5;
-  --lp-late: #a3122c;
-  --lp-late-bg: #f9e2e6;
-  --lp-radius-btn: 10px;
-  --lp-radius-card: 16px;
-  --lp-radius-panel: 20px;
+  --lp-surface-raised: #faf5ee;
+  --lp-ink: #2e0b22;
+  --lp-ink-2: #523948;
+  --lp-ink-muted: #654c5a;
+  --lp-line: rgb(46 11 34 / 0.12);
+  --lp-line-soft: rgb(46 11 34 / 0.07);
+  --lp-accent: #6a154a;
+  --lp-accent-soft: #f2e4ee;
+  --lp-accent-ink: #6a154a;
+  --lp-lime: #e4f56b;
+  --lp-lime-ink: #2e0b22;
+  --lp-cta-bg: #2e0b22;
+  --lp-cta-fg: #fcf8f2;
+  --lp-cta-hover: #411432;
+  --lp-dark-panel: #2e0b22;
+  --lp-dark-surface: #411432;
+  --lp-dark-ink: #fcf8f2;
+  --lp-dark-muted: #d9c5d1;
+  --lp-dark-line: rgb(252 248 242 / 0.14);
+  --lp-ok: #165e32;
+  --lp-ok-bg: #d4f7d8;
+  --lp-warn: #6e4b00;
+  --lp-warn-bg: #fff2b8;
+  --lp-late: #9b142c;
+  --lp-late-bg: #fde2e6;
+  --lp-radius-btn: 999px;
+  --lp-radius-card: 20px;
+  --lp-radius-panel: 24px;
   --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --lp-shadow-sm: 0 1px 2px rgb(43 22 34 / 0.05);
-  --lp-shadow-frame: 0 24px 64px -20px rgb(43 22 34 / 0.18), 0 2px 6px rgb(43 22 34 / 0.05);
+  --lp-shadow-sm: 0 1px 2px rgb(46 11 34 / 0.05);
+  --lp-shadow-frame: 0 24px 64px -20px rgb(46 11 34 / 0.2), 0 2px 6px rgb(46 11 34 / 0.05);
   --lp-hero-fade: linear-gradient(
     90deg,
-    rgb(244 241 234 / 0.96) 0%,
-    rgb(244 241 234 / 0.88) 46%,
-    rgb(244 241 234 / 0.14) 78%,
-    rgb(244 241 234 / 0) 100%
+    rgb(46 11 34 / 0.88) 0%,
+    rgb(46 11 34 / 0.66) 44%,
+    rgb(46 11 34 / 0.18) 78%,
+    rgb(46 11 34 / 0.08) 100%
   );
   --lp-hero-bottom: linear-gradient(
     180deg,
-    rgb(244 241 234 / 0) 0%,
-    rgb(244 241 234 / 0.92) 78%,
-    var(--lp-bg) 100%
+    rgb(46 11 34 / 0) 0%,
+    rgb(46 11 34 / 0.5) 100%
   );
-  --lp-header-bg: rgb(244 241 234 / 0.88);
+  --lp-header-bg: rgb(252 248 242 / 0.9);
   background-color: var(--lp-bg);
   color: var(--lp-ink);
 }

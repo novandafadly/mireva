@@ -37,7 +37,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-lg leading-snug font-extrabold group-data-[size=sm]/card:text-sm",
+        "font-heading text-xl leading-snug font-normal tracking-[-0.015em] group-data-[size=sm]/card:text-base",
         className,
       )}
       {...props}

@@ -16,4 +16,4 @@ Catatan: nama service `db`, role `supabase_admin`, dan folder `/opt/mireva/prod/
 
 ## Daftar migrasi yang menunggu
 
-Tidak ada per 20 Desember 2026: produksi sudah di `20261220000100_budget_category_icon.sql` (28 migrasi tercatat). Sebelum merge PR yang menambah migrasi, tambahkan berkasnya ke daftar ini beserta verifikasi dan rollback-nya, lalu hapus saat sudah terpasang. Cek juga `schema_migrations` di produksi, bukan hanya daftar ini: pada 20 Desember 2026 daftar ini tertinggal 12 migrasi dari kenyataan.
+Tidak ada per 20 Desember 2026: produksi sudah di `20261221000100_add_sinema_hangat_template.sql` (29 migrasi tercatat). Sebelum merge PR yang menambah migrasi, tambahkan berkasnya ke daftar ini beserta verifikasi dan rollback-nya, lalu hapus saat sudah terpasang. Cek juga `schema_migrations` di produksi, bukan hanya daftar ini: pada 20 Desember 2026 daftar ini tertinggal 12 migrasi dari kenyataan.
