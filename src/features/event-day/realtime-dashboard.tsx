@@ -7,7 +7,7 @@ import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { voidCheckin, type EventDayActionState } from "./actions";
-import type { CheckinFeedItem, EventDayDashboardData } from "./queries";
+import type { EventDayDashboardData } from "./queries";
 
 function VoidButton({ weddingId, checkinId }: { weddingId: string; checkinId: string }) {
   const t = useTranslations("eventDay");

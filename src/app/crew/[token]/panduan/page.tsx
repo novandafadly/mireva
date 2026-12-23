@@ -63,15 +63,7 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
           className="h-auto w-full"
           fill="none"
         >
-          <rect
-            x="10"
-            y="20"
-            width="165"
-            height="90"
-            rx="14"
-            stroke="var(--nav)"
-            strokeWidth="2"
-          />
+          <rect x="10" y="20" width="165" height="90" rx="14" stroke="var(--nav)" strokeWidth="2" />
           <text x="92" y="58" textAnchor="middle" fill="var(--nav)" fontSize="14" fontWeight="700">
             1. Scan QR / Cari
           </text>

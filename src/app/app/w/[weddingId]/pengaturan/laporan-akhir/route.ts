@@ -90,7 +90,9 @@ export async function GET(_request: Request, context: { params: Promise<{ weddin
     const [items, payments, gifts] = await Promise.all([
       supabase
         .from("budget_items")
-        .select("category_id, pricing_mode, estimated_amount, unit_price, pax_basis, pax_manual")
+        .select(
+          "id, category_id, name, pricing_mode, estimated_amount, unit_price, pax_basis, pax_manual",
+        )
         .eq("wedding_id", weddingId),
       supabase.from("payments").select("amount, status").eq("wedding_id", weddingId),
       supabase.from("gifts").select("id, kind, amount, label, source").eq("wedding_id", weddingId),
@@ -98,7 +100,9 @@ export async function GET(_request: Request, context: { params: Promise<{ weddin
     const guestEstimate = Number(wedding.guest_estimate ?? 0);
     const totalEstimate = (items.data ?? []).reduce((sum, r) => {
       const row: BudgetItemRow = {
+        id: r.id,
         categoryId: r.category_id,
+        name: r.name,
         pricingMode: r.pricing_mode as BudgetItemRow["pricingMode"],
         estimatedAmount: Number(r.estimated_amount),
         unitPrice: r.unit_price == null ? null : Number(r.unit_price),

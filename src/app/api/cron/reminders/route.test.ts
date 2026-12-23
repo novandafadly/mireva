@@ -272,9 +272,7 @@ describe("GET /api/cron/reminders", () => {
     const body = (await res.json()) as Record<string, unknown>;
     expect(body.enqueued).toBe(2);
     expect(body.sent).toBe(2);
-    expect(sendEmailMock).toHaveBeenCalledWith(
-      expect.objectContaining({ to: "rina@example.com" }),
-    );
+    expect(sendEmailMock).toHaveBeenCalledWith(expect.objectContaining({ to: "rina@example.com" }));
     expect(sendEmailMock).toHaveBeenCalledWith(
       expect.objectContaining({ to: "dimas@example.com" }),
     );
