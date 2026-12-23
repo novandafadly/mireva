@@ -22,6 +22,7 @@ export const PHASE_ONE_MODULE_KEYS = [
   "guests",
   "invitation",
   "event_day",
+  "registry",
   "moodboard",
   "seserahan",
   "album",

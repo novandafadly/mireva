@@ -7,6 +7,7 @@ const getUserMock = vi.fn();
 const fromMock = vi.fn();
 const getWeddingContextMock = vi.fn();
 const extractMock = vi.fn();
+const checkRateLimitMock = vi.fn();
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
@@ -18,6 +19,14 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/features/weddings/queries", () => ({
   getWeddingContext: (...args: unknown[]) => getWeddingContextMock(...args),
 }));
+
+vi.mock("@/lib/rate-limit", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/rate-limit")>("@/lib/rate-limit");
+  return {
+    ...actual,
+    checkRateLimit: (...args: unknown[]) => checkRateLimitMock(...args),
+  };
+});
 
 vi.mock("@/lib/ai/receipt", async () => {
   const actual = await vi.importActual<typeof import("@/lib/ai/receipt")>("@/lib/ai/receipt");
@@ -45,6 +54,12 @@ function makeReq(body: unknown) {
 describe("POST /api/ai/receipt-scan (D-020, D-021)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    checkRateLimitMock.mockResolvedValue({
+      allowed: true,
+      currentCount: 1,
+      resetAt: null,
+      retryAfterSeconds: 0,
+    });
     getUserMock.mockResolvedValue({ data: { user: { id: "u-1" } } });
     getWeddingContextMock.mockResolvedValue({
       weddingId: WEDDING_ID,
@@ -65,6 +80,20 @@ describe("POST /api/ai/receipt-scan (D-020, D-021)", () => {
       inputTokens: 300,
       outputTokens: 100,
     });
+  });
+
+  it("menolak dengan 429 saat rate limit pengguna terlampaui", async () => {
+    checkRateLimitMock.mockResolvedValueOnce({
+      allowed: false,
+      currentCount: 11,
+      resetAt: null,
+      retryAfterSeconds: 30,
+    });
+
+    const res = await POST(makeReq({ weddingId: WEDDING_ID, textExcerpt: "Struk Rp 5.000.000" }));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("30");
+    expect(extractMock).not.toHaveBeenCalled();
   });
 
   it("menolak dengan 429 saat kuota ai.monthly_tokens sudah habis", async () => {

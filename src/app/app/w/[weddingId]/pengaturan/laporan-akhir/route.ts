@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { itemEstimate, type BudgetItemRow } from "@/features/budget/calc";
 import { computeGiftRecap } from "@/features/finance/calc";
 import { canView } from "@/features/members/access";
 import { buildFinalReportPdf, type FinalReport } from "@/features/weddings/final-report";
@@ -30,7 +31,7 @@ export async function GET(_request: Request, context: { params: Promise<{ weddin
 
   const { data: wedding } = await supabase
     .from("weddings")
-    .select("display_name, date_start")
+    .select("display_name, date_start, guest_estimate")
     .eq("id", weddingId)
     .maybeSingle();
   if (!wedding) {
@@ -61,6 +62,8 @@ export async function GET(_request: Request, context: { params: Promise<{ weddin
     thankYou: null,
   };
 
+  let attendingPaxForBudget = 0;
+
   if (canView(access, "guests")) {
     const [totalGuests, rsvps, checkins] = await Promise.all([
       count("guests"),
@@ -75,20 +78,35 @@ export async function GET(_request: Request, context: { params: Promise<{ weddin
         .eq("wedding_id", weddingId)
         .is("voided_at", null),
     ]);
+    attendingPaxForBudget = maxPerGuest(rsvps.data ?? [], "pax_count");
     report.guests = {
       totalGuests,
-      attendingPax: maxPerGuest(rsvps.data ?? [], "pax_count"),
+      attendingPax: attendingPaxForBudget,
       checkedInPax: maxPerGuest(checkins.data ?? [], "pax_actual"),
     };
   }
 
   if (canView(access, "budget")) {
     const [items, payments, gifts] = await Promise.all([
-      supabase.from("budget_items").select("estimated_amount").eq("wedding_id", weddingId),
+      supabase
+        .from("budget_items")
+        .select("category_id, pricing_mode, estimated_amount, unit_price, pax_basis, pax_manual")
+        .eq("wedding_id", weddingId),
       supabase.from("payments").select("amount, status").eq("wedding_id", weddingId),
       supabase.from("gifts").select("id, kind, amount, label, source").eq("wedding_id", weddingId),
     ]);
-    const totalEstimate = (items.data ?? []).reduce((sum, r) => sum + r.estimated_amount, 0);
+    const guestEstimate = Number(wedding.guest_estimate ?? 0);
+    const totalEstimate = (items.data ?? []).reduce((sum, r) => {
+      const row: BudgetItemRow = {
+        categoryId: r.category_id,
+        pricingMode: r.pricing_mode as BudgetItemRow["pricingMode"],
+        estimatedAmount: Number(r.estimated_amount),
+        unitPrice: r.unit_price == null ? null : Number(r.unit_price),
+        paxBasis: (r.pax_basis as BudgetItemRow["paxBasis"]) ?? null,
+        paxManual: r.pax_manual == null ? null : Number(r.pax_manual),
+      };
+      return sum + itemEstimate(row, guestEstimate, attendingPaxForBudget);
+    }, 0);
     const totalPaid = (payments.data ?? [])
       .filter((p) => p.status === "paid")
       .reduce((sum, p) => sum + p.amount, 0);

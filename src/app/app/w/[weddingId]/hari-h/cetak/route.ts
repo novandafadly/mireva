@@ -51,10 +51,51 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
         .order("sort_order", { ascending: true }),
       supabase
         .from("rundown_items")
-        .select("event_session_id, title, starts_at, duration_min, pic_text, location, sort_order")
+        .select(
+          "event_session_id, title, starts_at, duration_min, pic_text, pic_member_id, location, sort_order",
+        )
         .eq("wedding_id", weddingId)
         .order("sort_order", { ascending: true }),
     ]);
+
+    const memberIds = [
+      ...new Set(
+        (itemsRes.data ?? [])
+          .map((item) => item.pic_member_id)
+          .filter((id): id is string => typeof id === "string" && id.length > 0),
+      ),
+    ];
+    const picNameByMemberId = new Map<string, string>();
+    if (memberIds.length > 0) {
+      const { data: members } = await supabase
+        .from("wedding_members")
+        .select("id, user_id")
+        .eq("wedding_id", weddingId)
+        .in("id", memberIds);
+      const userIds = [
+        ...new Set(
+          (members ?? [])
+            .map((m) => m.user_id)
+            .filter((id): id is string => typeof id === "string" && id.length > 0),
+        ),
+      ];
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, full_name")
+          .in("id", userIds);
+        const nameByUserId = new Map<string, string>();
+        for (const p of profiles ?? []) {
+          if (typeof p.full_name === "string" && p.full_name.trim()) {
+            nameByUserId.set(p.id, p.full_name.trim());
+          }
+        }
+        for (const m of members ?? []) {
+          const fullName = nameByUserId.get(m.user_id);
+          if (fullName) picNameByMemberId.set(m.id, fullName);
+        }
+      }
+    }
 
     const sessionMap = new Map<string, string>();
     for (const s of sessionsRes.data ?? []) sessionMap.set(s.id, s.name);
@@ -68,7 +109,10 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
         timeLabel: item.starts_at ? formatClock(item.starts_at, timezone) : "--:--",
         title: item.title,
         durationMin: item.duration_min,
-        pic: item.pic_text ?? "",
+        pic:
+          item.pic_text?.trim() ||
+          (item.pic_member_id ? picNameByMemberId.get(item.pic_member_id) : "") ||
+          "",
         location: item.location ?? "",
       })),
     });

@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 const rpcMock = vi.fn();
 const fromMock = vi.fn();
 const removeMock = vi.fn();
+const getUserByIdMock = vi.fn();
 const envMock = vi.fn();
 const sendEmailMock = vi.fn();
 const emailSenderMock = vi.fn();
@@ -24,6 +25,11 @@ vi.mock("@/lib/email/reporting", () => ({
 
 vi.mock("@/lib/supabase/service", () => ({
   createServiceClient: () => ({
+    auth: {
+      admin: {
+        getUserById: getUserByIdMock,
+      },
+    },
     rpc: rpcMock,
     from: fromMock,
     storage: {
@@ -47,6 +53,12 @@ describe("GET /api/cron/reminders", () => {
     });
     emailSenderMock.mockReturnValue({ send: sendEmailMock });
     sendEmailMock.mockResolvedValue({ ok: true });
+    getUserByIdMock.mockImplementation((id: string) =>
+      Promise.resolve({
+        data: { user: { id, email: id === "u-2" ? "dimas@example.com" : "rina@example.com" } },
+        error: null,
+      }),
+    );
   });
 
   it("mengembalikan 503 bila CRON_SECRET belum diset", async () => {
@@ -100,23 +112,27 @@ describe("GET /api/cron/reminders", () => {
       if (table === "checklist_items") {
         return {
           select: () => ({
-            neq: () => ({
-              lte: () => ({
-                limit: () =>
-                  Promise.resolve({
-                    data: [
-                      {
-                        id: "chk-1",
-                        wedding_id: "w-1",
-                        title: "Konfirmasi dekorasi",
-                        due_date: "2026-12-03",
-                        weddings: { display_name: "Rina & Dimas", status: "active" },
-                      },
-                    ],
-                    error: null,
-                  }),
-              }),
-            }),
+            in: (col: string, vals: string[]) => {
+              expect(col).toBe("status");
+              expect(vals).toEqual(["todo", "in_progress"]);
+              return {
+                lte: () => ({
+                  limit: () =>
+                    Promise.resolve({
+                      data: [
+                        {
+                          id: "chk-1",
+                          wedding_id: "w-1",
+                          title: "Konfirmasi dekorasi",
+                          due_date: "2026-12-03",
+                          weddings: { display_name: "Rina & Dimas", status: "active" },
+                        },
+                      ],
+                      error: null,
+                    }),
+                }),
+              };
+            },
           }),
         };
       }
@@ -130,17 +146,6 @@ describe("GET /api/cron/reminders", () => {
                   error: null,
                 }),
             }),
-          }),
-        };
-      }
-      if (table === "profiles") {
-        return {
-          select: () => ({
-            in: () =>
-              Promise.resolve({
-                data: [{ id: "u-1", email: "rina@example.com", full_name: "Rina" }],
-                error: null,
-              }),
           }),
         };
       }
@@ -169,6 +174,11 @@ describe("GET /api/cron/reminders", () => {
     expect(body1.sent).toBe(2);
     expect(body1.skippedDuplicates).toBe(0);
     expect(sendEmailMock).toHaveBeenCalledTimes(2);
+    expect(getUserByIdMock).toHaveBeenCalledWith("u-1");
+    expect(rpcMock).toHaveBeenCalledWith(
+      "rpc_enqueue_notification",
+      expect.objectContaining({ p_dedupe_key: "payment_due:pay-1:2026-12-03:u-1" }),
+    );
 
     // Run 2: kedua dedupe_key sudah ada (inserted: false) -> nol email tambahan!
     sendEmailMock.mockClear();
@@ -186,5 +196,87 @@ describe("GET /api/cron/reminders", () => {
     expect(body2.sent).toBe(0);
     expect(body2.skippedDuplicates).toBe(2);
     expect(sendEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("mengirim pengingat ke kedua co-owner dan mendeduplikasi per pemilik", async () => {
+    fromMock.mockImplementation((table: string) => {
+      if (table === "payments") {
+        return {
+          select: () => ({
+            eq: () => ({
+              lte: () => ({
+                limit: () =>
+                  Promise.resolve({
+                    data: [
+                      {
+                        id: "pay-2",
+                        wedding_id: "w-2",
+                        label: "Pelunasan Venue",
+                        amount: 30_000_000,
+                        due_date: "2026-12-05",
+                        weddings: { display_name: "Rina & Dimas", status: "active" },
+                      },
+                    ],
+                    error: null,
+                  }),
+              }),
+            }),
+          }),
+        };
+      }
+      if (table === "checklist_items") {
+        return {
+          select: () => ({
+            in: () => ({
+              lte: () => ({
+                limit: () => Promise.resolve({ data: [], error: null }),
+              }),
+            }),
+          }),
+        };
+      }
+      if (table === "wedding_members") {
+        return {
+          select: () => ({
+            in: () => ({
+              eq: () =>
+                Promise.resolve({
+                  data: [
+                    { wedding_id: "w-2", user_id: "u-1" },
+                    { wedding_id: "w-2", user_id: "u-2" },
+                  ],
+                  error: null,
+                }),
+            }),
+          }),
+        };
+      }
+      return { select: () => Promise.resolve({ data: [], error: null }) };
+    });
+
+    rpcMock
+      .mockResolvedValueOnce({ data: [{ id: "n-a", inserted: true }], error: null })
+      .mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({ data: [{ id: "n-b", inserted: true }], error: null })
+      .mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({ data: 0, error: null })
+      .mockResolvedValueOnce({ data: [], error: null })
+      .mockResolvedValueOnce({ data: "audit-3", error: null });
+
+    const req = () =>
+      new Request("http://localhost/api/cron/reminders", {
+        headers: { authorization: "Bearer cron-secret-2026" },
+      });
+    const res = await GET(req());
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body.enqueued).toBe(2);
+    expect(body.sent).toBe(2);
+    expect(sendEmailMock).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "rina@example.com" }),
+    );
+    expect(sendEmailMock).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "dimas@example.com" }),
+    );
   });
 });

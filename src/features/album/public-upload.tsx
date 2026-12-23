@@ -34,14 +34,24 @@ const TEXT = {
 async function compress(file: File): Promise<Blob | null> {
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) return null;
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  try {
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  } finally {
+    bitmap.close();
+  }
+}
+
+function resetTurnstile() {
+  if (typeof window === "undefined") return;
+  const w = window as unknown as { turnstile?: { reset?: () => void } };
+  w.turnstile?.reset?.();
 }
 
 export function PublicAlbumUpload({
@@ -67,12 +77,14 @@ export function PublicAlbumUpload({
     }
     setBusy(true);
     setMessage(null);
+    let attemptedApi = false;
     try {
       const blob = await compress(file);
       if (!blob) {
         setMessage({ kind: "error", text: TEXT.errors.invalid_file });
         return;
       }
+      attemptedApi = true;
       const response = await fetch("/api/public/album", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -113,6 +125,7 @@ export function PublicAlbumUpload({
       setConsent(false);
       setMessage({ kind: "ok", text: TEXT.done });
     } finally {
+      if (attemptedApi && turnstileSiteKey) resetTurnstile();
       setBusy(false);
     }
   }

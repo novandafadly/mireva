@@ -69,7 +69,7 @@ export async function GET(request: Request) {
     service
       .from("checklist_items")
       .select("id, wedding_id, title, due_date, weddings (display_name, status)")
-      .neq("status", "done")
+      .in("status", ["todo", "in_progress"])
       .lte("due_date", horizonDate)
       .limit(200),
   ]);
@@ -104,7 +104,7 @@ export async function GET(request: Request) {
   }
 
   const weddingIds = [...new Set(candidates.map((c) => c.weddingId))];
-  const ownerByWedding = new Map<string, string>();
+  const ownersByWedding = new Map<string, string[]>();
   const emailByUser = new Map<string, string>();
 
   if (weddingIds.length > 0) {
@@ -114,21 +114,30 @@ export async function GET(request: Request) {
       .in("wedding_id", weddingIds)
       .eq("role", "owner");
 
-    const userIds: string[] = [];
+    const userIds = new Set<string>();
     for (const owner of owners ?? []) {
-      ownerByWedding.set(owner.wedding_id, owner.user_id);
-      userIds.push(owner.user_id);
+      const list = ownersByWedding.get(owner.wedding_id);
+      if (list) {
+        if (!list.includes(owner.user_id)) list.push(owner.user_id);
+      } else {
+        ownersByWedding.set(owner.wedding_id, [owner.user_id]);
+      }
+      userIds.add(owner.user_id);
     }
 
-    if (userIds.length > 0) {
-      const { data: profiles } = await service
-        .from("profiles")
-        .select("id, email")
-        .in("id", [...new Set(userIds)]);
-      for (const profile of profiles ?? []) {
-        if (profile.email) emailByUser.set(profile.id, profile.email);
-      }
-    }
+    // public.profiles tidak menyimpan kolom email; ambil langsung dari Auth admin.
+    await Promise.all(
+      [...userIds].map(async (userId) => {
+        try {
+          const { data: authUser, error: authErr } = await service.auth.admin.getUserById(userId);
+          if (!authErr && authUser.user?.email) {
+            emailByUser.set(userId, authUser.user.email);
+          }
+        } catch {
+          // Biarkan kosong; notifikasi tetap tersimpan sebagai in_app bila alamat tidak tersedia.
+        }
+      }),
+    );
   }
 
   const sender = getEmailSender();
@@ -138,63 +147,66 @@ export async function GET(request: Request) {
   let skippedDuplicates = 0;
 
   for (const item of candidates) {
-    const ownerId = ownerByWedding.get(item.weddingId);
-    if (!ownerId) continue;
+    const ownerIds = ownersByWedding.get(item.weddingId) ?? [];
+    for (const ownerId of ownerIds) {
+      const recipient = emailByUser.get(ownerId);
+      const { data: enqueueRows, error: enqueueErr } = await service.rpc(
+        "rpc_enqueue_notification",
+        {
+          p_wedding_id: item.weddingId,
+          p_user_id: ownerId,
+          p_dedupe_key: `${item.dedupeKey}:${ownerId}`,
+          p_channel: sender && recipient ? "email" : "in_app",
+          p_kind: item.kind,
+          p_title: item.title,
+          p_body: item.body,
+        },
+      );
 
-    const { data: enqueueRows, error: enqueueErr } = await service.rpc("rpc_enqueue_notification", {
-      p_wedding_id: item.weddingId,
-      p_user_id: ownerId,
-      p_dedupe_key: item.dedupeKey,
-      p_channel: sender ? "email" : "in_app",
-      p_kind: item.kind,
-      p_title: item.title,
-      p_body: item.body,
-    });
+      if (enqueueErr || !Array.isArray(enqueueRows) || enqueueRows.length === 0) {
+        failed += 1;
+        continue;
+      }
 
-    if (enqueueErr || !Array.isArray(enqueueRows) || enqueueRows.length === 0) {
-      failed += 1;
-      continue;
-    }
+      const row = enqueueRows[0] as { id: string; inserted: boolean };
+      if (!row.inserted) {
+        skippedDuplicates += 1;
+        continue;
+      }
 
-    const row = enqueueRows[0] as { id: string; inserted: boolean };
-    if (!row.inserted) {
-      skippedDuplicates += 1;
-      continue;
-    }
+      enqueued += 1;
+      if (!sender || !recipient) {
+        await service.rpc("rpc_mark_notification_delivery", {
+          p_id: row.id,
+          p_status: "sent",
+          p_error_message: null,
+        });
+        sent += 1;
+        continue;
+      }
 
-    enqueued += 1;
-    const recipient = emailByUser.get(ownerId);
-    if (!sender || !recipient) {
-      await service.rpc("rpc_mark_notification_delivery", {
-        p_id: row.id,
-        p_status: "sent",
-        p_error_message: null,
-      });
-      sent += 1;
-      continue;
-    }
-
-    try {
-      await sender.send({
-        to: recipient,
-        subject: `[${brand.name}] ${item.title}`,
-        text: item.body,
-      });
-      await service.rpc("rpc_mark_notification_delivery", {
-        p_id: row.id,
-        p_status: "sent",
-        p_error_message: null,
-      });
-      sent += 1;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "send_failed";
-      reportEmailSendFailure(error, { context: "cron.reminders" });
-      await service.rpc("rpc_mark_notification_delivery", {
-        p_id: row.id,
-        p_status: "failed",
-        p_error_message: message,
-      });
-      failed += 1;
+      try {
+        await sender.send({
+          to: recipient,
+          subject: `[${brand.name}] ${item.title}`,
+          text: item.body,
+        });
+        await service.rpc("rpc_mark_notification_delivery", {
+          p_id: row.id,
+          p_status: "sent",
+          p_error_message: null,
+        });
+        sent += 1;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "send_failed";
+        reportEmailSendFailure(error, { context: "cron.reminders" });
+        await service.rpc("rpc_mark_notification_delivery", {
+          p_id: row.id,
+          p_status: "failed",
+          p_error_message: message,
+        });
+        failed += 1;
+      }
     }
   }
 

@@ -206,6 +206,19 @@ export async function buildGuestListPdf(input: {
 
   drawTableHeader();
 
+  const categoryLabels: Record<string, string> = {
+    vip: "VIP",
+    family: "Keluarga",
+    friend: "Teman",
+    colleague: "Rekan",
+    regular: "Umum",
+  };
+  const sideLabels: Record<string, string> = {
+    groom: "Pria",
+    bride: "Wanita",
+    both: "Bersama",
+  };
+
   sorted.forEach((guest, index) => {
     if (y < margin + 24) {
       pageNum += 1;
@@ -214,9 +227,12 @@ export async function buildGuestListPdf(input: {
       drawTableHeader();
     }
 
+    const cat = categoryLabels[guest.category] ?? guest.category;
+    const side = sideLabels[guest.side] ?? guest.side;
+
     page.drawText(String(index + 1), { x: margin, y, size: 8.5, font });
     page.drawText(truncate(guest.name, 34), { x: margin + 28, y, size: 8.5, font: bold });
-    page.drawText(truncate(`${guest.category}/${guest.side}`, 16), {
+    page.drawText(truncate(`${cat}/${side}`, 16), {
       x: margin + 225,
       y,
       size: 8.5,

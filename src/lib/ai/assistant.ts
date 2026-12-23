@@ -194,7 +194,7 @@ export class FakeAssistantProvider implements AssistantProvider {
           answer: `Saya usulkan menambah tugas "${title}". Periksa lalu setujui bila sudah benar.`,
           actions: [{ kind: "add_checklist_item", title, stage: "m3" }],
         }
-      : { answer: "Saya siap membantu menyusun rencana pernikahan Anda.", actions: [] };
+      : { answer: "Saya siap membantu menyusun rencana pernikahan kamu.", actions: [] };
     return { provider: this.name, reply, tokens: 400 };
   }
 }
@@ -252,5 +252,6 @@ export class AnthropicAssistantProvider implements AssistantProvider {
 
 export function getAssistantProvider(): AssistantProvider {
   const key = process.env.ANTHROPIC_API_KEY?.trim();
-  return key ? new AnthropicAssistantProvider(key) : new FakeAssistantProvider();
+  const model = process.env.ANTHROPIC_MODEL?.trim() || "claude-haiku-5-5";
+  return key ? new AnthropicAssistantProvider(key, model) : new FakeAssistantProvider();
 }

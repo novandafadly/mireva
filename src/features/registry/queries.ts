@@ -171,7 +171,7 @@ export async function getPublicRegistryBySlug(
     const mode = item.mode as RegistryMode;
     const stats = activeByItem.get(item.id) ?? { count: 0, sum: 0 };
     const remainingAmount =
-      mode === "whole" || item.target_amount === null
+      mode === "whole" || item.target_amount == null
         ? null
         : Math.max(0, item.target_amount - stats.sum);
     const isFullyClaimed =
