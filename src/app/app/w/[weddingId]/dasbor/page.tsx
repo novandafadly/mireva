@@ -2,15 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Circle,
-  MapPin,
-  Pencil,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { ArrowUpRight, CalendarDays, Circle, MapPin, Pencil, Users, Wallet } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { LateLabel } from "@/components/status-label";
@@ -96,7 +88,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
             src="/images/landing/hero-pasangan.webp"
             alt=""
             fill
-            priority
+            preload={true}
             unoptimized
             sizes="(max-width: 1152px) 100vw, 1152px"
             className="object-cover object-[70%_24%]"
@@ -180,7 +172,9 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                 <div className="sm:pr-5">
                   <dt className="text-xs font-medium text-muted-foreground">Estimasi</dt>
                   <dd className="mt-1 text-2xl font-bold tracking-[-0.02em] tabular-nums md:text-[1.75rem]">
-                    {totals.totalBudget > 0 ? formatCompactMoney(totals.totalBudget) : "Belum diatur"}
+                    {totals.totalBudget > 0
+                      ? formatCompactMoney(totals.totalBudget)
+                      : "Belum diatur"}
                   </dd>
                 </div>
                 <div className="sm:border-l sm:border-border sm:px-5">
@@ -250,7 +244,9 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                           </span>
                         </span>
                         {item.overdue ? (
-                          <LateLabel>{t("lateDays", { days: daysBetween(item.dueDate, today) })}</LateLabel>
+                          <LateLabel>
+                            {t("lateDays", { days: daysBetween(item.dueDate, today) })}
+                          </LateLabel>
                         ) : isToday ? (
                           <span className="shrink-0 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-foreground">
                             Hari ini
@@ -294,14 +290,14 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                     <p className="text-4xl leading-none font-bold tracking-[-0.02em] text-white tabular-nums md:text-[2.65rem]">
                       {formatCompactMoney(nextPayment.amount)}
                     </p>
-                    <p className="text-sm text-nav-text">
-                      {paymentLabels.get(nextPayment.id)}
-                    </p>
+                    <p className="text-sm text-nav-text">{paymentLabels.get(nextPayment.id)}</p>
                     <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-lime">
                       <CalendarDays aria-hidden="true" className="size-4" strokeWidth={1.6} />
                       {nextPayment.dueDate
                         ? nextPayment.overdue
-                          ? t("bento.paymentsLate", { days: daysBetween(nextPayment.dueDate, today) })
+                          ? t("bento.paymentsLate", {
+                              days: daysBetween(nextPayment.dueDate, today),
+                            })
                           : t("bento.paymentsDue", { date: formatShort(nextPayment.dueDate) })
                         : t("payments.noDue")}
                     </p>

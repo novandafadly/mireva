@@ -30,9 +30,7 @@ export default async function HubLayout({ children }: LayoutProps<"/app">) {
           </form>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8 md:py-12">
-        {children}
-      </main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8 md:py-12">{children}</main>
     </>
   );
 }

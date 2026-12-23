@@ -24,7 +24,11 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen((prev) => !prev);
+        setOpen((prev) => {
+          const next = !prev;
+          if (next) setQuery("");
+          return next;
+        });
       } else if (event.key === "Escape") {
         setOpen(false);
       }
@@ -35,8 +39,8 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
 
   useEffect(() => {
     if (open) {
-      setQuery("");
-      window.setTimeout(() => inputRef.current?.focus(), 10);
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 10);
+      return () => window.clearTimeout(timer);
     }
   }, [open]);
 
@@ -67,7 +71,10 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setQuery("");
+          setOpen(true);
+        }}
         aria-label="Cari halaman atau fitur"
         className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3 text-xs font-medium text-muted-foreground outline-none hover:border-input hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >

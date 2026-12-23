@@ -51,7 +51,12 @@ export function BotanicalFlourish({ className }: { className?: string }) {
         <ellipse cx="0" cy="-14" rx="5.5" ry="10" transform="rotate(288)" />
         <circle cx="0" cy="0" r="3.2" fill="currentColor" opacity="0.4" />
       </g>
-      <g transform="translate(152 108) scale(0.85)" stroke="currentColor" strokeWidth="1" opacity="0.48">
+      <g
+        transform="translate(152 108) scale(0.85)"
+        stroke="currentColor"
+        strokeWidth="1"
+        opacity="0.48"
+      >
         <ellipse cx="0" cy="-14" rx="5.5" ry="10" transform="rotate(18)" />
         <ellipse cx="0" cy="-14" rx="5.5" ry="10" transform="rotate(90)" />
         <ellipse cx="0" cy="-14" rx="5.5" ry="10" transform="rotate(162)" />

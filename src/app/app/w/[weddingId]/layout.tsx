@@ -29,8 +29,7 @@ export default async function WeddingLayout({
     getTranslations("auth"),
     getUser(),
   ]);
-  const context =
-    user && UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
+  const context = user && UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
   const displayName = context?.displayName ?? brand.name;
   const base = `/app/w/${weddingId}`;
 

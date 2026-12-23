@@ -7,11 +7,7 @@ import { ChevronDown, LogOut, Users } from "lucide-react";
 export type AccountMenuLink = { href: string; label: string };
 
 function initialsFromName(name: string): string {
-  const cleaned = name
-    .replace(/&/g, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2);
+  const cleaned = name.replace(/&/g, " ").split(/\s+/).filter(Boolean).slice(0, 2);
   if (cleaned.length === 0) return "NR";
   return cleaned.map((part) => part[0]?.toUpperCase() ?? "").join("");
 }

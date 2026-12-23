@@ -81,7 +81,9 @@ describe("TopNav & SubNav (D-042)", () => {
     mockPathname = "/w/1/undangan";
     const html = renderToStaticMarkup(createElement(TopNav, { items: topItems, label: "Utama" }));
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toMatch(/aria-current="page"[^>]*bg-nav-active|bg-nav-active[^>]*aria-current="page"/);
+    expect(html).toMatch(
+      /aria-current="page"[^>]*bg-nav-active|bg-nav-active[^>]*aria-current="page"/,
+    );
   });
 
   it("SubNav hanya tampil bila berada di dalam grup yang cocok", () => {

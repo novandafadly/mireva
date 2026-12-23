@@ -3,10 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import jsQR from "jsqr";
+import { Camera, Check, CloudOff, QrCode, RefreshCw, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { brand } from "@/config/brand";
 import {
   loadCachedGuests,
   loadCheckinQueue,
@@ -371,56 +374,74 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   // --- Mode Gladi (100% lokal, tanpa panggilan server!) ---
   if (mode === "gladi") {
     return (
-      <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
-        <div className="rounded-xl border border-primary bg-primary/10 p-4 text-sm font-semibold text-brand-text">
-          {t("gladi.banner")}
-        </div>
-        <div className="flex items-center justify-between">
-          <h1 className="font-heading text-2xl font-extrabold">{t("gladi.title")}</h1>
-          <Link href={`/crew/${token}`} className="text-sm font-medium text-brand-text underline">
-            {t("nav.home")}
-          </Link>
-        </div>
-        <ul className="flex flex-col gap-3">
-          {gladiGuests.map((g) => {
-            const done = g.checkedInSessionIds.includes("gladi-session");
-            return (
-              <li
-                key={g.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card p-4"
-              >
-                <div>
-                  <p className="font-semibold">{g.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Kuota {g.paxQuota} pax · {g.notes}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant={done ? "outline" : "default"}
-                  onClick={() => {
-                    setGladiGuests((prev) =>
-                      prev.map((item) =>
-                        item.id === g.id
-                          ? { ...item, checkedInSessionIds: done ? [] : ["gladi-session"] }
-                          : item,
-                      ),
-                    );
-                  }}
+      <div className="min-h-dvh bg-nav text-nav-text">
+        <main className="mx-auto flex max-w-md flex-col gap-5 px-4 py-6">
+          <header className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 text-white">
+              <BrandMark size={24} />
+              <span className="font-heading text-2xl leading-none">{brand.name}</span>
+            </span>
+            <Link
+              href={`/crew/${token}`}
+              className="rounded-full border border-nav-label/40 px-3.5 py-1.5 text-xs font-semibold text-nav-text hover:bg-plum-surface"
+            >
+              {t("nav.home")}
+            </Link>
+          </header>
+
+          <div className="rounded-2xl border border-lime/60 bg-plum-surface p-4 text-sm font-semibold text-lime">
+            {t("gladi.banner")}
+          </div>
+
+          <h1 className="font-heading text-3xl leading-tight font-normal text-white">
+            {t("gladi.title")}
+          </h1>
+
+          <ul className="flex flex-col gap-3">
+            {gladiGuests.map((g) => {
+              const done = g.checkedInSessionIds.includes("gladi-session");
+              return (
+                <li
+                  key={g.id}
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ${
+                    done
+                      ? "bg-ok-wash text-foreground"
+                      : "border border-nav-label/25 bg-plum-surface text-nav-text"
+                  }`}
                 >
-                  {done ? t("gladi.resetGuest") : t("gladi.simulateCheckin")}
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
-      </main>
+                  <div className="min-w-0">
+                    <p className="font-semibold">{g.name}</p>
+                    <p className={`text-xs ${done ? "text-foreground/80" : "text-nav-label"}`}>
+                      Kuota {g.paxQuota} pax · {g.notes}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant={done ? "outline" : "lime"}
+                    onClick={() => {
+                      setGladiGuests((prev) =>
+                        prev.map((item) =>
+                          item.id === g.id
+                            ? { ...item, checkedInSessionIds: done ? [] : ["gladi-session"] }
+                            : item,
+                        ),
+                      );
+                    }}
+                  >
+                    {done ? t("gladi.resetGuest") : t("gladi.simulateCheckin")}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </main>
+      </div>
     );
   }
 
   if (!ready) {
     return (
-      <main className="p-8 text-center text-sm text-muted-foreground">
+      <main className="flex min-h-dvh items-center justify-center bg-nav p-8 text-center text-sm text-nav-label">
         <p>{t("loading")}</p>
       </main>
     );
@@ -429,196 +450,436 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   // --- Belum login perangkat: form PIN + nama perangkat ---
   if (!session) {
     return (
-      <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10">
-        <header className="flex flex-col gap-1 text-center">
-          <h1 className="font-heading text-2xl font-extrabold">{t("login.title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("login.lead")}</p>
-        </header>
-        <form
-          onSubmit={handlePinLogin}
-          className="flex flex-col gap-4 rounded-2xl border border-line bg-card p-6"
-        >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="crew-device-name">{t("login.deviceName")}</Label>
-            <Input
-              id="crew-device-name"
-              required
-              maxLength={80}
-              value={deviceName}
-              onChange={(e) => setDeviceName(e.target.value)}
-              placeholder={t("login.devicePlaceholder")}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="crew-pin">{t("login.pin")}</Label>
-            <Input
-              id="crew-pin"
-              required
-              inputMode="numeric"
-              pattern="\d{6}"
-              maxLength={6}
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              placeholder="123456"
-            />
-          </div>
-          {authError ? (
-            <p role="alert" className="text-sm font-semibold text-soon">
-              {t(
-                (authError === "locked"
-                  ? "errors.locked"
-                  : authError === "expired"
-                    ? "errors.expired"
-                    : authError === "revoked"
-                      ? "errors.revoked"
-                      : authError === "rate_limited"
-                        ? "errors.rateLimited"
-                        : "errors.invalidPin") as "errors.invalidPin",
-              )}
-            </p>
-          ) : null}
-          <Button type="submit" disabled={loggingIn}>
-            {loggingIn ? t("login.submitting") : t("login.submit")}
-          </Button>
-          <Link
-            href={`/crew/${token}/gladi`}
-            className="text-center text-xs text-muted-foreground underline"
+      <div className="min-h-dvh bg-nav text-nav-text">
+        <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10">
+          <header className="flex flex-col items-center gap-3 text-center">
+            <span className="flex items-center gap-2 text-white">
+              <BrandMark size={28} />
+              <span className="font-heading text-3xl leading-none">{brand.name}</span>
+            </span>
+            <h1 className="font-heading text-3xl leading-tight font-normal text-white">
+              {t("login.title")}
+            </h1>
+            <p className="text-sm text-nav-label">{t("login.lead")}</p>
+          </header>
+          <form
+            onSubmit={handlePinLogin}
+            className="flex flex-col gap-4 rounded-3xl border border-nav-label/25 bg-plum-surface p-6"
           >
-            {t("nav.gladi")}
-          </Link>
-        </form>
-      </main>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="crew-device-name" className="text-nav-text">
+                {t("login.deviceName")}
+              </Label>
+              <Input
+                id="crew-device-name"
+                required
+                maxLength={80}
+                value={deviceName}
+                onChange={(e) => setDeviceName(e.target.value)}
+                placeholder={t("login.devicePlaceholder")}
+                className="bg-card text-foreground"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="crew-pin" className="text-nav-text">
+                {t("login.pin")}
+              </Label>
+              <Input
+                id="crew-pin"
+                required
+                inputMode="numeric"
+                pattern="\d{6}"
+                maxLength={6}
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                placeholder="123456"
+                className="bg-card text-foreground"
+              />
+            </div>
+            {authError ? (
+              <p
+                role="alert"
+                className="rounded-xl bg-late-wash px-3 py-2 text-sm font-semibold text-late"
+              >
+                {t(
+                  (authError === "locked"
+                    ? "errors.locked"
+                    : authError === "expired"
+                      ? "errors.expired"
+                      : authError === "revoked"
+                        ? "errors.revoked"
+                        : authError === "rate_limited"
+                          ? "errors.rateLimited"
+                          : "errors.invalidPin") as "errors.invalidPin",
+                )}
+              </p>
+            ) : null}
+            <Button type="submit" variant="lime" size="lg" disabled={loggingIn} className="w-full">
+              {loggingIn ? t("login.submitting") : t("login.submit")}
+            </Button>
+            <Link
+              href={`/crew/${token}/gladi`}
+              className="text-center text-xs font-medium text-lime underline underline-offset-4"
+            >
+              {t("nav.gladi")}
+            </Link>
+          </form>
+        </main>
+      </div>
     );
   }
 
   const base = `/crew/${token}`;
+  const checkedInCount = guests.filter((g) =>
+    g.checkedInSessionIds.includes(selectedSessionId),
+  ).length;
+  const arrivalPct =
+    guests.length > 0 ? Math.min(100, Math.round((checkedInCount * 100) / guests.length)) : 0;
+
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-6">
-      <header className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card p-4">
-        <div>
-          <p className="text-xs text-muted-foreground">{session.deviceName}</p>
-          <h1 className="font-heading text-xl font-extrabold">{session.weddingName}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-full border border-line bg-background px-2.5 py-1 text-xs">
-            {t("queueCount", { count: queue.length })}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={syncing}
-            onClick={() => void syncWithServer(session, queue, guests)}
-          >
-            {syncing ? t("syncing") : t("syncNow")}
-          </Button>
-        </div>
-      </header>
-
-      {session.sessions.length > 0 ? (
-        <div className="flex items-center gap-2">
-          <Label htmlFor="crew-active-session" className="shrink-0 text-xs">
-            {t("activeSession")}
-          </Label>
-          <select
-            id="crew-active-session"
-            value={selectedSessionId}
-            onChange={(e) => setSelectedSessionId(e.target.value)}
-            className="h-10 flex-1 rounded-lg border border-input bg-card px-3 text-sm"
-          >
-            {session.sessions.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      ) : null}
-
-      <nav className="grid grid-cols-5 gap-1 rounded-xl border border-line bg-card p-1 text-center text-xs font-medium">
-        {(
-          [
-            ["home", base],
-            ["scan", `${base}/scan`],
-            ["search", `${base}/cari`],
-            ["walk_in", `${base}/tamu-baru`],
-            ["gladi", `${base}/gladi`],
-          ] as const
-        ).map(([key, href]) => (
-          <Link
-            key={key}
-            href={href}
-            className={`rounded-lg py-2 ${
-              mode === key ? "bg-primary text-white" : "text-muted-foreground hover:bg-background"
-            }`}
-          >
-            {t(`nav.${key}`)}
-          </Link>
-        ))}
-      </nav>
-
-      {banner ? (
-        <p
-          role="status"
-          className={`rounded-xl border p-3 text-sm font-medium ${
-            banner.kind === "error"
-              ? "border-late bg-late/10 text-late"
-              : banner.kind === "warn"
-                ? "border-soon bg-soon/10 text-soon"
-                : "border-primary/40 bg-primary/10 text-brand-text"
-          }`}
-        >
-          {banner.text}
-        </p>
-      ) : null}
-
-      {mode === "home" ? (
-        <section className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-line bg-card p-5">
-            <p className="text-xs text-muted-foreground">{t("cachedGuests")}</p>
-            <p className="mt-1 font-heading text-3xl font-extrabold tabular-nums">
-              {guests.length}
-            </p>
+    <div className="min-h-dvh bg-nav text-nav-text">
+      <div className="mx-auto flex max-w-md flex-col gap-5 px-4 pt-5 pb-10">
+        {/* Header kru */}
+        <header className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-white">
+            <BrandMark size={24} />
+            <span className="font-heading text-2xl leading-none">{brand.name}</span>
           </div>
-          <div className="rounded-xl border border-line bg-card p-5">
-            <p className="text-xs text-muted-foreground">{t("checkedInSession")}</p>
-            <p className="mt-1 font-heading text-3xl font-extrabold tabular-nums">
-              {guests.filter((g) => g.checkedInSessionIds.includes(selectedSessionId)).length}
-            </p>
-          </div>
-        </section>
-      ) : null}
-
-      {mode === "scan" ? (
-        <section className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-extrabold">{t("scan.title")}</h2>
-            <Button
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-soon-wash/40 bg-plum-surface px-3 py-1 text-xs font-semibold text-soon-wash">
+              <CloudOff aria-hidden="true" className="size-3.5" strokeWidth={1.8} />
+              {t("queueCount", { count: queue.length })}
+            </span>
+            <button
               type="button"
-              variant={cameraActive ? "outline" : "default"}
-              onClick={() => setCameraActive((v) => !v)}
+              aria-label={syncing ? t("syncing") : t("syncNow")}
+              disabled={syncing}
+              onClick={() => void syncWithServer(session, queue, guests)}
+              className="flex size-9 items-center justify-center rounded-full border border-nav-label/30 text-nav-text hover:bg-plum-surface disabled:opacity-50"
             >
-              {cameraActive ? t("scan.stopCamera") : t("scan.startCamera")}
-            </Button>
+              <RefreshCw
+                aria-hidden="true"
+                className={`size-4 ${syncing ? "animate-spin" : ""}`}
+                strokeWidth={1.8}
+              />
+            </button>
           </div>
-          {cameraActive ? (
-            <div className="overflow-hidden rounded-xl border border-line bg-black">
-              <video ref={videoRef} playsInline muted className="w-full" />
-              <canvas ref={canvasRef} className="hidden" />
+        </header>
+
+        {/* Sesi aktif + progres hadir */}
+        <section className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-lg font-bold text-white">{session.weddingName}</h1>
+            <span className="text-xs text-nav-label">{session.deviceName}</span>
+          </div>
+
+          {session.sessions.length > 0 ? (
+            <div className="flex items-center gap-2">
+              <Label htmlFor="crew-active-session" className="sr-only">
+                {t("activeSession")}
+              </Label>
+              <select
+                id="crew-active-session"
+                value={selectedSessionId}
+                onChange={(e) => setSelectedSessionId(e.target.value)}
+                className="h-10 flex-1 rounded-full border border-nav-label/30 bg-plum-surface px-4 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-lime"
+              >
+                {session.sessions.map((s) => (
+                  <option key={s.id} value={s.id} className="bg-nav text-white">
+                    {s.name}
+                  </option>
+                ))}
+              </select>
             </div>
           ) : null}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="scan-pax">{t("paxActual")}</Label>
+
+          <p className="mt-1 flex items-baseline gap-2 tabular-nums">
+            <span className="text-5xl leading-none font-bold tracking-[-0.03em] text-white">
+              {checkedInCount}
+            </span>
+            <span className="text-base text-nav-label">/ {guests.length} tamu hadir</span>
+          </p>
+          <div className="h-3 overflow-hidden rounded-full bg-plum-surface">
+            <div
+              className="h-full rounded-full bg-lime transition-[width] duration-300"
+              style={{ width: `${arrivalPct}%` }}
+            />
+          </div>
+        </section>
+
+        {/* Banner status / check-in berhasil (mint kontras tinggi) */}
+        {banner ? (
+          <div
+            role="status"
+            className={`flex items-center gap-3 rounded-2xl p-4 text-sm font-semibold ${
+              banner.kind === "error"
+                ? "bg-late-wash text-late"
+                : banner.kind === "warn"
+                  ? "bg-soon-wash text-soon"
+                  : "bg-ok-wash text-foreground"
+            }`}
+          >
+            {banner.kind === "info" ? (
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ok text-white">
+                <Check aria-hidden="true" className="size-5" strokeWidth={2.5} />
+              </span>
+            ) : null}
+            <p className="min-w-0 flex-1">{banner.text}</p>
+          </div>
+        ) : null}
+
+        {mode === "home" ? (
+          <section className="flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-nav-label/25 bg-plum-surface p-4">
+                <p className="text-xs text-nav-label">{t("cachedGuests")}</p>
+                <p className="mt-1 text-3xl font-bold text-white tabular-nums">{guests.length}</p>
+              </div>
+              <div className="rounded-2xl border border-nav-label/25 bg-plum-surface p-4">
+                <p className="text-xs text-nav-label">{t("checkedInSession")}</p>
+                <p className="mt-1 text-3xl font-bold text-lime tabular-nums">{checkedInCount}</p>
+              </div>
+            </div>
+            <Link
+              href={`${base}/scan`}
+              className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-lime px-6 text-base font-bold text-foreground hover:opacity-95"
+            >
+              <QrCode aria-hidden="true" className="size-5" strokeWidth={2} />
+              {t("nav.scan")}
+            </Link>
+            <Link
+              href={`${base}/cari`}
+              className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full border border-nav-label/45 px-6 text-base font-semibold text-white hover:bg-plum-surface"
+            >
+              <Search aria-hidden="true" className="size-5" strokeWidth={1.8} />
+              {t("nav.search")}
+            </Link>
+          </section>
+        ) : null}
+
+        {mode === "scan" ? (
+          <section className="flex flex-col gap-4">
+            {/* Bingkai QR viewfinder gelap dengan sudut lime */}
+            <div className="relative overflow-hidden rounded-3xl border border-nav-label/25 bg-plum-surface">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-4 left-4 z-10 size-9 rounded-tl-xl border-t-4 border-l-4 border-lime"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-4 right-4 z-10 size-9 rounded-tr-xl border-t-4 border-r-4 border-lime"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-4 left-4 z-10 size-9 rounded-bl-xl border-b-4 border-l-4 border-lime"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-4 bottom-4 z-10 size-9 rounded-br-xl border-r-4 border-b-4 border-lime"
+              />
+              {cameraActive ? (
+                <div>
+                  <video
+                    ref={videoRef}
+                    playsInline
+                    muted
+                    className="aspect-square w-full object-cover"
+                  />
+                  <canvas ref={canvasRef} className="hidden" />
+                </div>
+              ) : (
+                <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 p-8 text-center">
+                  <QrCode aria-hidden="true" className="size-16 text-nav-label" strokeWidth={1.2} />
+                  <p className="text-sm text-nav-label">{t("scan.title")}</p>
+                </div>
+              )}
+            </div>
+
+            <Button
+              type="button"
+              variant="lime"
+              size="lg"
+              className="min-h-14 w-full text-base font-bold"
+              onClick={() => setCameraActive((v) => !v)}
+            >
+              <Camera aria-hidden="true" className="size-5" strokeWidth={2} />
+              {cameraActive ? t("scan.stopCamera") : t("scan.startCamera")}
+            </Button>
+
+            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-nav-label/25 bg-plum-surface p-4">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="scan-pax" className="text-xs text-nav-label">
+                  {t("paxActual")}
+                </Label>
+                <Input
+                  id="scan-pax"
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={paxActual}
+                  onChange={(e) => setPaxActual(Math.max(1, Number(e.target.value) || 1))}
+                  className="bg-card text-foreground"
+                />
+              </div>
+              <label className="flex items-center gap-2 self-end pb-2 text-xs text-nav-text">
+                <input
+                  type="checkbox"
+                  checked={withEnvelope}
+                  onChange={(e) => setWithEnvelope(e.target.checked)}
+                />
+                <span>{t("envelopeReceived")}</span>
+              </label>
+              {withEnvelope ? (
+                <Input
+                  value={envelopeLabel}
+                  onChange={(e) => setEnvelopeLabel(e.target.value)}
+                  placeholder={t("envelopeLabelPlaceholder")}
+                  aria-label={t("envelopeLabelPlaceholder")}
+                  className="col-span-2 bg-card text-foreground"
+                />
+              ) : null}
+            </div>
+
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const trimmed = manualQr.trim();
+                if (!trimmed) return;
+                handleQrDetected(trimmed);
+                setManualQr("");
+              }}
+            >
               <Input
-                id="scan-pax"
+                value={manualQr}
+                onChange={(e) => setManualQr(e.target.value)}
+                placeholder={t("scan.manualQrPlaceholder")}
+                aria-label={t("scan.manualQrPlaceholder")}
+                className="bg-card text-foreground"
+              />
+              <Button
+                type="submit"
+                variant="outline"
+                className="border-nav-label/40 bg-plum-surface text-white hover:bg-plum-surface/80"
+              >
+                {t("scan.manualSubmit")}
+              </Button>
+            </form>
+          </section>
+        ) : null}
+
+        {mode === "search" ? (
+          <section className="flex flex-col gap-4">
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t("search.placeholder")}
+              aria-label={t("search.placeholder")}
+              className="h-12 rounded-full bg-card px-5 text-foreground"
+            />
+            <ul className="flex flex-col gap-2.5">
+              {filteredGuests.map((guest) => {
+                const checked = guest.checkedInSessionIds.includes(selectedSessionId);
+                return (
+                  <li
+                    key={guest.id}
+                    className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl p-4 ${
+                      checked
+                        ? "bg-ok-wash text-foreground"
+                        : "border border-nav-label/25 bg-plum-surface text-nav-text"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold">{guest.name}</span>
+                        {guest.category === "vip" ? (
+                          <span className="rounded-full bg-lime px-2 py-0.5 text-[11px] font-bold text-foreground">
+                            VIP
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className={`text-xs ${checked ? "text-foreground/80" : "text-nav-label"}`}>
+                        Kuota {guest.paxQuota} pax{guest.notes ? ` · ${guest.notes}` : ""}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant={checked ? "outline" : "lime"}
+                      disabled={checked || !selectedSessionId}
+                      onClick={() =>
+                        void enqueueCheckin(
+                          {
+                            clientOpId: newOpId(),
+                            eventSessionId: selectedSessionId,
+                            method: "manual",
+                            guestId: guest.id,
+                            paxActual: guest.paxQuota,
+                            checkedInAt: new Date().toISOString(),
+                          },
+                          guest,
+                        )
+                      }
+                    >
+                      {checked ? t("search.alreadyCheckedIn") : t("search.checkInNow")}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        {mode === "walk_in" ? (
+          <form
+            className="flex flex-col gap-4 rounded-3xl border border-nav-label/25 bg-plum-surface p-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!walkInName.trim() || !selectedSessionId) return;
+              void enqueueCheckin({
+                clientOpId: newOpId(),
+                eventSessionId: selectedSessionId,
+                method: "walk_in",
+                walkInName: walkInName.trim(),
+                paxActual,
+                checkedInAt: new Date().toISOString(),
+                ...(withEnvelope
+                  ? { giftKind: "envelope_cash" as const, giftLabel: envelopeLabel.trim() }
+                  : {}),
+              });
+              setWalkInName("");
+              setEnvelopeLabel("");
+            }}
+          >
+            <h2 className="font-heading text-2xl font-normal text-white">{t("walkIn.title")}</h2>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="walkin-name" className="text-nav-text">
+                {t("walkIn.name")}
+              </Label>
+              <Input
+                id="walkin-name"
+                required
+                maxLength={120}
+                value={walkInName}
+                onChange={(e) => setWalkInName(e.target.value)}
+                className="bg-card text-foreground"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="walkin-pax" className="text-nav-text">
+                {t("paxActual")}
+              </Label>
+              <Input
+                id="walkin-pax"
                 type="number"
                 min={1}
                 max={50}
                 value={paxActual}
                 onChange={(e) => setPaxActual(Math.max(1, Number(e.target.value) || 1))}
+                className="bg-card text-foreground"
               />
             </div>
-            <label className="flex items-center gap-2 self-end pb-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-nav-text">
               <input
                 type="checkbox"
                 checked={withEnvelope}
@@ -626,146 +887,38 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               />
               <span>{t("envelopeReceived")}</span>
             </label>
-          </div>
-          {withEnvelope ? (
-            <Input
-              value={envelopeLabel}
-              onChange={(e) => setEnvelopeLabel(e.target.value)}
-              placeholder={t("envelopeLabelPlaceholder")}
-              aria-label={t("envelopeLabelPlaceholder")}
-            />
-          ) : null}
-          <form
-            className="flex gap-2 border-t border-line pt-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const trimmed = manualQr.trim();
-              if (!trimmed) return;
-              handleQrDetected(trimmed);
-              setManualQr("");
-            }}
-          >
-            <Input
-              value={manualQr}
-              onChange={(e) => setManualQr(e.target.value)}
-              placeholder={t("scan.manualQrPlaceholder")}
-              aria-label={t("scan.manualQrPlaceholder")}
-            />
-            <Button type="submit">{t("scan.manualSubmit")}</Button>
+            <Button type="submit" variant="lime" size="lg" className="min-h-13 w-full font-bold">
+              {t("walkIn.submit")}
+            </Button>
           </form>
-        </section>
-      ) : null}
+        ) : null}
 
-      {mode === "search" ? (
-        <section className="flex flex-col gap-4">
-          <Input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t("search.placeholder")}
-            aria-label={t("search.placeholder")}
-          />
-          <ul className="flex flex-col gap-2">
-            {filteredGuests.map((guest) => {
-              const checked = guest.checkedInSessionIds.includes(selectedSessionId);
-              return (
-                <li
-                  key={guest.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card p-4"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold">{guest.name}</span>
-                      {guest.category === "vip" ? (
-                        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-brand-text">
-                          VIP
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Kuota {guest.paxQuota} pax{guest.notes ? ` · ${guest.notes}` : ""}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    disabled={checked || !selectedSessionId}
-                    onClick={() =>
-                      void enqueueCheckin(
-                        {
-                          clientOpId: newOpId(),
-                          eventSessionId: selectedSessionId,
-                          method: "manual",
-                          guestId: guest.id,
-                          paxActual: guest.paxQuota,
-                          checkedInAt: new Date().toISOString(),
-                        },
-                        guest,
-                      )
-                    }
-                  >
-                    {checked ? t("search.alreadyCheckedIn") : t("search.checkInNow")}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
-
-      {mode === "walk_in" ? (
-        <form
-          className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!walkInName.trim() || !selectedSessionId) return;
-            void enqueueCheckin({
-              clientOpId: newOpId(),
-              eventSessionId: selectedSessionId,
-              method: "walk_in",
-              walkInName: walkInName.trim(),
-              paxActual,
-              checkedInAt: new Date().toISOString(),
-              ...(withEnvelope
-                ? { giftKind: "envelope_cash" as const, giftLabel: envelopeLabel.trim() }
-                : {}),
-            });
-            setWalkInName("");
-            setEnvelopeLabel("");
-          }}
+        {/* Navigasi kru */}
+        <nav
+          aria-label="Menu mode kru"
+          className="grid grid-cols-5 gap-1 rounded-full border border-nav-label/25 bg-plum-surface p-1 text-center text-xs font-semibold"
         >
-          <h2 className="font-heading text-lg font-extrabold">{t("walkIn.title")}</h2>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="walkin-name">{t("walkIn.name")}</Label>
-            <Input
-              id="walkin-name"
-              required
-              maxLength={120}
-              value={walkInName}
-              onChange={(e) => setWalkInName(e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="walkin-pax">{t("paxActual")}</Label>
-            <Input
-              id="walkin-pax"
-              type="number"
-              min={1}
-              max={50}
-              value={paxActual}
-              onChange={(e) => setPaxActual(Math.max(1, Number(e.target.value) || 1))}
-            />
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={withEnvelope}
-              onChange={(e) => setWithEnvelope(e.target.checked)}
-            />
-            <span>{t("envelopeReceived")}</span>
-          </label>
-          <Button type="submit">{t("walkIn.submit")}</Button>
-        </form>
-      ) : null}
+          {(
+            [
+              ["home", base],
+              ["scan", `${base}/scan`],
+              ["search", `${base}/cari`],
+              ["walk_in", `${base}/tamu-baru`],
+              ["gladi", `${base}/gladi`],
+            ] as const
+          ).map(([key, href]) => (
+            <Link
+              key={key}
+              href={href}
+              className={`rounded-full py-2.5 transition-colors ${
+                mode === key ? "bg-lime text-foreground" : "text-nav-text hover:bg-nav/60"
+              }`}
+            >
+              {t(`nav.${key}`)}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </div>
   );
 }

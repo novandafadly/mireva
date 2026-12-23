@@ -205,11 +205,7 @@
     rgb(46 11 34 / 0.18) 78%,
     rgb(46 11 34 / 0.08) 100%
   );
-  --lp-hero-bottom: linear-gradient(
-    180deg,
-    rgb(46 11 34 / 0) 0%,
-    rgb(46 11 34 / 0.5) 100%
-  );
+  --lp-hero-bottom: linear-gradient(180deg, rgb(46 11 34 / 0) 0%, rgb(46 11 34 / 0.5) 100%);
   --lp-header-bg: rgb(252 248 242 / 0.9);
   background-color: var(--lp-bg);
   color: var(--lp-ink);
