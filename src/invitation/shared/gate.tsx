@@ -183,8 +183,3 @@ export function GateContent({ className, children }: { className?: string; child
     </div>
   );
 }
-
-/** Untuk komponen cover buatan template yang perlu tahu apakah musik tersedia. */
-export function useGateHasMusic(): boolean {
-  return useGate().hasMusic;
-}
