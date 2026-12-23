@@ -7,7 +7,7 @@ export const contentType = "image/png";
 
 /**
  * Gambar pratinjau tautan publik (Open Graph 1200x630) untuk beranda utama.
- * Selaras dengan palet editorial D-040; statis tanpa panggilan basis data.
+ * Selaras dengan palet Plum, Cream & Lime D-042; statis tanpa panggilan basis data.
  */
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -18,8 +18,8 @@ export default function OpenGraphImage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#f4f1ea",
-        color: "#2b1622",
+        background: "#2e0b22",
+        color: "#fcf8f2",
         padding: "72px 84px",
         fontFamily: "sans-serif",
         position: "relative",
@@ -29,41 +29,65 @@ export default function OpenGraphImage() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 18,
+          justifyContent: "space-between",
         }}
       >
         <div
           style={{
-            width: 52,
-            height: 52,
-            borderRadius: 12,
-            background: "#2b1622",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            color: "#faf8f4",
-            fontSize: 28,
+            gap: 18,
+          }}
+        >
+          <div
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 999,
+              background: "#e4f56b",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#2e0b22",
+              fontSize: 28,
+              fontWeight: 700,
+            }}
+          >
+            M
+          </div>
+          <div style={{ fontSize: 32, fontWeight: 600, letterSpacing: -0.6 }}>{brand.name}</div>
+        </div>
+
+        <div
+          style={{
+            borderRadius: 999,
+            background: "#e4f56b",
+            color: "#2e0b22",
+            padding: "10px 22px",
+            fontSize: 20,
             fontWeight: 700,
           }}
         >
-          M
+          Rp0 untuk mulai
         </div>
-        <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: -0.6 }}>{brand.name}</div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 960 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 960 }}>
         <div
           style={{
+            display: "flex",
+            flexDirection: "column",
             fontFamily: "serif",
-            fontSize: 82,
-            lineHeight: 1.05,
-            letterSpacing: -1.5,
-            color: "#2b1622",
+            fontSize: 88,
+            lineHeight: 1.02,
+            letterSpacing: -1.8,
+            color: "#fcf8f2",
           }}
         >
-          Rencana pernikahan, nyambung sampai Hari H
+          <span>Rencana jelas,</span>
+          <span style={{ color: "#e4f56b", fontStyle: "italic" }}>hati tenang.</span>
         </div>
-        <div style={{ fontSize: 30, color: "#5b4550", lineHeight: 1.35 }}>
+        <div style={{ fontSize: 30, color: "#d9c5d1", lineHeight: 1.35 }}>
           Checklist, anggaran, vendor, RSVP, dan check-in Hari H dalam satu tempat.
         </div>
       </div>
@@ -73,10 +97,10 @@ export default function OpenGraphImage() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          borderTop: "2px solid rgba(43, 22, 34, 0.14)",
+          borderTop: "2px solid rgba(252, 248, 242, 0.16)",
           paddingTop: 28,
           fontSize: 22,
-          color: "#705a65",
+          color: "#d9c5d1",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -85,12 +109,12 @@ export default function OpenGraphImage() {
               width: 10,
               height: 10,
               borderRadius: 999,
-              background: "#b8135b",
+              background: "#e4f56b",
             }}
           />
-          <span>Rp0 untuk mulai · Tanpa menahan dana kado</span>
+          <span>Tanpa menahan dana amplop tamu</span>
         </div>
-        <div style={{ color: "#9d0e4d", fontWeight: 600 }}>Dari lamaran sampai laporan akhir</div>
+        <div style={{ color: "#e4f56b", fontWeight: 600 }}>Dari lamaran sampai laporan akhir</div>
       </div>
     </div>,
     size,

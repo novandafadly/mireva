@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { allocateByBasisPoints, formatRupiah } from "@/lib/money";
 
 type SplitMode = "even" | "three" | "couple";
@@ -105,9 +106,9 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
 
   const statusTone = diff < 0 ? "late" : diff < WARN_BUFFER ? "warn" : "ok";
   const statusStyles = {
-    ok: { bg: "var(--lp-ok-bg)", fg: "var(--lp-ok)", bar: "var(--lp-ink)" },
-    warn: { bg: "var(--lp-warn-bg)", fg: "var(--lp-warn)", bar: "var(--lp-warn)" },
-    late: { bg: "var(--lp-late-bg)", fg: "var(--lp-late)", bar: "var(--lp-late)" },
+    ok: { bg: "var(--lp-ok-bg)", fg: "var(--lp-ok)", bar: "var(--lp-lime)" },
+    warn: { bg: "var(--lp-warn-bg)", fg: "var(--lp-warn)", bar: "var(--lp-warn-bg)" },
+    late: { bg: "var(--lp-late-bg)", fg: "var(--lp-late)", bar: "var(--lp-late-bg)" },
   }[statusTone];
 
   const statusText =
@@ -158,8 +159,8 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
               {copy.lead}
             </p>
 
-            <div className="lp-card mt-8 p-5">
-              <div className="flex items-baseline justify-between gap-2">
+            <div className="lp-card mt-8 rounded-3xl p-6">
+              <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="guest-simulator-slider"
                   className="text-sm font-medium"
@@ -168,8 +169,11 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                   {copy.guestsLabel}
                 </label>
                 <span
-                  className="font-mono text-xl font-medium tabular-nums"
-                  style={{ color: "var(--lp-accent-ink)" }}
+                  className="rounded-full px-3 py-1 font-mono text-sm font-semibold tabular-nums"
+                  style={{
+                    backgroundColor: "var(--lp-lime)",
+                    color: "var(--lp-lime-ink)",
+                  }}
                 >
                   {fill(copy.guestsUnit, { count: guests })}
                 </span>
@@ -182,7 +186,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                 step={10}
                 value={guests}
                 onChange={(event) => setGuests(Number(event.target.value))}
-                className="lp-range mt-4 w-full"
+                className="lp-range mt-5 w-full"
               />
               <div
                 className="mt-2 flex justify-between font-mono text-xs tabular-nums"
@@ -200,11 +204,8 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                   {copy.splitTitle}
                 </div>
                 <div
-                  className="mt-2.5 grid grid-cols-3 gap-1 p-1"
-                  style={{
-                    backgroundColor: "var(--lp-bg-alt)",
-                    borderRadius: "var(--lp-radius-btn)",
-                  }}
+                  className="mt-2.5 grid grid-cols-3 gap-1 rounded-full p-1"
+                  style={{ backgroundColor: "var(--lp-bg-alt)" }}
                   role="group"
                   aria-label={copy.splitTitle}
                 >
@@ -212,7 +213,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                     <button
                       key={mode}
                       type="button"
-                      className="lp-seg-btn min-h-9 py-2 text-xs font-medium"
+                      className="lp-seg-btn min-h-9 rounded-full py-2 text-xs font-medium"
                       aria-pressed={splitMode === mode}
                       onClick={() => setSplitMode(mode)}
                     >
@@ -228,54 +229,62 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
           </div>
 
           <div className="lp-reveal-right md:col-span-7">
-            <div className="lp-panel overflow-hidden">
+            <div className="lp-panel overflow-hidden rounded-3xl">
               <div
-                className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 md:px-7"
+                className="relative overflow-hidden px-5 py-6 md:px-7"
                 style={{
-                  borderColor: "var(--lp-line-soft)",
-                  backgroundColor: "var(--lp-surface-raised)",
+                  backgroundColor: "var(--lp-dark-panel)",
+                  color: "var(--lp-dark-ink)",
                 }}
               >
-                <div>
-                  <div className="text-xs" style={{ color: "var(--lp-ink-muted)" }}>
-                    {copy.totalLabel}
+                <BotanicalFlourish className="absolute -right-8 -bottom-10 w-48 opacity-80" />
+                <div className="relative flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="text-xs" style={{ color: "var(--lp-dark-muted)" }}>
+                      {copy.totalLabel}
+                    </div>
+                    <div
+                      className="lp-display mt-1 text-[2.25rem] leading-none font-normal tabular-nums md:text-[2.6rem]"
+                      style={{ color: "var(--lp-dark-ink)" }}
+                    >
+                      {formatRupiah(displayTotal)}
+                    </div>
                   </div>
-                  <div
-                    className="mt-0.5 font-mono text-2xl font-medium tabular-nums md:text-[1.75rem]"
-                    style={{ color: "var(--lp-ink)" }}
+                  <span
+                    className="rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap"
+                    style={{ backgroundColor: statusStyles.bg, color: statusStyles.fg }}
+                    aria-live="polite"
                   >
-                    {formatRupiah(displayTotal)}
-                  </div>
+                    {statusText}
+                  </span>
                 </div>
-                <span
-                  className="rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap"
-                  style={{ backgroundColor: statusStyles.bg, color: statusStyles.fg }}
-                  aria-live="polite"
-                >
-                  {statusText}
-                </span>
-              </div>
 
-              <div className="px-5 pt-5 md:px-7">
-                <div
-                  className="flex justify-between text-xs"
-                  style={{ color: "var(--lp-ink-muted)" }}
-                >
-                  <span>{fill(copy.capLabel, { amount: formatRupiah(BUDGET_CAP) })}</span>
-                  <span className="font-mono tabular-nums">{pct}%</span>
-                </div>
-                <div
-                  className="mt-2 h-2.5 w-full overflow-hidden rounded-xs"
-                  style={{ backgroundColor: "var(--lp-bg-alt)" }}
-                  aria-hidden="true"
-                >
+                <div className="relative mt-5">
                   <div
-                    className="h-full origin-left transition-[transform,background-color] duration-300"
-                    style={{
-                      transform: `scaleX(${Math.min(pct, 100) / 100})`,
-                      backgroundColor: statusStyles.bar,
-                    }}
-                  />
+                    className="flex justify-between text-xs"
+                    style={{ color: "var(--lp-dark-muted)" }}
+                  >
+                    <span>{fill(copy.capLabel, { amount: formatRupiah(BUDGET_CAP) })}</span>
+                    <span
+                      className="font-mono tabular-nums"
+                      style={{ color: "var(--lp-dark-ink)" }}
+                    >
+                      {pct}%
+                    </span>
+                  </div>
+                  <div
+                    className="mt-2 h-2.5 w-full overflow-hidden rounded-full"
+                    style={{ backgroundColor: "var(--lp-dark-surface)" }}
+                    aria-hidden="true"
+                  >
+                    <div
+                      className="h-full origin-left rounded-full transition-[transform,background-color] duration-300"
+                      style={{
+                        transform: `scaleX(${Math.min(pct, 100) / 100})`,
+                        backgroundColor: statusStyles.bar,
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -350,7 +359,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                 </div>
 
                 <div
-                  className="mt-4 rounded-xl border p-4"
+                  className="mt-4 rounded-2xl border p-4"
                   style={{
                     borderColor: "var(--lp-line-soft)",
                     backgroundColor: "var(--lp-surface-raised)",
@@ -375,7 +384,7 @@ export function ConnectedSimulator({ copy }: { copy: SimulatorCopy }) {
                     {shares.map((share) => (
                       <div
                         key={share.label}
-                        className="rounded-lg border px-3 py-2.5"
+                        className="rounded-2xl border px-3.5 py-3"
                         style={{
                           borderColor: "var(--lp-line-soft)",
                           backgroundColor: "var(--lp-surface)",

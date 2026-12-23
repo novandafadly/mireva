@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { EditorialPageShell } from "@/features/landing/editorial-shell";
 import { formatRupiah } from "@/lib/money";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -23,7 +24,10 @@ async function PaidPrice() {
     .maybeSingle();
   const price = data?.price_idr;
   return (
-    <p className="font-mono text-4xl font-medium tabular-nums" style={{ color: "var(--lp-ink)" }}>
+    <p
+      className="font-mono text-4xl font-medium tabular-nums"
+      style={{ color: "var(--lp-dark-ink)" }}
+    >
       {price ? formatRupiah(price) : t("soon")}
     </p>
   );
@@ -59,7 +63,7 @@ export default async function PricingPage() {
         </header>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <section className="lp-card flex flex-col p-6 md:p-8">
+          <section className="lp-card flex flex-col rounded-3xl p-7 md:p-8">
             <h2 className="text-sm font-medium" style={{ color: "var(--lp-ink-2)" }}>
               {t("free.name")}
             </h2>
@@ -93,26 +97,34 @@ export default async function PricingPage() {
           </section>
 
           <section
-            className="lp-card flex flex-col p-6 md:p-8"
+            className="relative flex flex-col overflow-hidden rounded-3xl p-7 md:p-8"
             style={{
-              borderColor: "var(--lp-ink)",
-              backgroundColor: "var(--lp-surface-raised)",
+              backgroundColor: "var(--lp-dark-panel)",
+              color: "var(--lp-dark-ink)",
+              boxShadow: "var(--lp-shadow-frame)",
             }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-medium" style={{ color: "var(--lp-ink)" }}>
+            <BotanicalFlourish className="absolute -right-8 -bottom-8 w-52 opacity-80" />
+            <div className="relative flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-medium" style={{ color: "var(--lp-dark-ink)" }}>
                 {t("paid.name")}
               </h2>
-              <span className="text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+              <span
+                className="rounded-full px-3 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor: "var(--lp-lime)",
+                  color: "var(--lp-lime-ink)",
+                }}
+              >
                 {tHome("paid.badge")}
               </span>
             </div>
-            <div className="mt-2">
+            <div className="relative mt-2">
               <Suspense
                 fallback={
                   <p
                     className="font-mono text-4xl font-medium tabular-nums"
-                    style={{ color: "var(--lp-ink)" }}
+                    style={{ color: "var(--lp-dark-ink)" }}
                   >
                     …
                   </p>
@@ -121,16 +133,19 @@ export default async function PricingPage() {
                 <PaidPrice />
               </Suspense>
             </div>
-            <p className="mt-1 text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+            <p className="relative mt-1 text-xs" style={{ color: "var(--lp-dark-muted)" }}>
               {t("paid.once")}
             </p>
-            <ul className="mt-6 flex-1 space-y-3 text-sm" style={{ color: "var(--lp-ink)" }}>
+            <ul
+              className="relative mt-6 flex-1 space-y-3 text-sm"
+              style={{ color: "var(--lp-dark-ink)" }}
+            >
               {paidFeatures.map((feature) => (
                 <li key={feature} className="flex items-start gap-2.5">
                   <span
                     aria-hidden="true"
                     className="mt-1.5 size-1.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: "var(--lp-accent)" }}
+                    style={{ backgroundColor: "var(--lp-lime)" }}
                   />
                   <span>{feature}</span>
                 </li>
@@ -138,7 +153,7 @@ export default async function PricingPage() {
             </ul>
             <Link
               href="/daftar"
-              className="lp-btn-primary mt-8 inline-flex h-11 items-center justify-center text-sm font-medium"
+              className="lp-btn-lime relative mt-8 inline-flex h-11 items-center justify-center text-sm font-semibold"
             >
               {tHome("free.cta")}
             </Link>

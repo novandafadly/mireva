@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CheckCircle2, Radio, ShieldCheck } from "lucide-react";
+import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { brand } from "@/config/brand";
 import { EditorialPageShell } from "@/features/landing/editorial-shell";
 
@@ -50,13 +51,17 @@ export default function ServiceStatusPage() {
 
         <section className="grid gap-4 sm:grid-cols-3">
           {STATUS_CARDS.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="lp-card flex flex-col gap-2.5 p-5">
-              <Icon
-                className="size-5"
-                strokeWidth={1.6}
-                style={{ color: "var(--lp-accent-ink)" }}
+            <div key={title} className="lp-card flex flex-col gap-3 rounded-3xl p-6">
+              <span
+                className="flex size-10 shrink-0 items-center justify-center rounded-full"
+                style={{
+                  backgroundColor: "var(--lp-lime)",
+                  color: "var(--lp-lime-ink)",
+                }}
                 aria-hidden="true"
-              />
+              >
+                <Icon className="size-5" strokeWidth={1.8} />
+              </span>
               <h2 className="text-base font-medium" style={{ color: "var(--lp-ink)" }}>
                 {title}
               </h2>
@@ -68,33 +73,37 @@ export default function ServiceStatusPage() {
         </section>
 
         <section
-          className="flex flex-col gap-4 p-6 md:p-8"
+          className="relative flex flex-col gap-4 overflow-hidden rounded-3xl p-6 md:p-9"
           style={{
             backgroundColor: "var(--lp-dark-panel)",
             color: "var(--lp-dark-ink)",
-            borderRadius: "var(--lp-radius-panel)",
+            boxShadow: "var(--lp-shadow-frame)",
           }}
         >
-          <div className="font-mono text-xs" style={{ color: "var(--lp-dark-muted)" }}>
+          <BotanicalFlourish className="absolute -right-6 -bottom-8 w-56 opacity-75" />
+          <div className="relative font-mono text-xs" style={{ color: "var(--lp-lime)" }}>
             Protokol darurat
           </div>
           <h2
-            className="lp-display text-[1.75rem] leading-tight font-normal md:text-[2.125rem]"
+            className="lp-display relative text-[1.85rem] leading-tight font-normal md:text-[2.25rem]"
             style={{ color: "var(--lp-dark-ink)" }}
           >
             Kanal Darurat Hari-H
           </h2>
-          <p className="text-sm leading-relaxed" style={{ color: "var(--lp-dark-muted)" }}>
+          <p className="relative text-sm leading-relaxed" style={{ color: "var(--lp-dark-muted)" }}>
             Bila panitia mengalami kendala jaringan saat acara berlangsung:
           </p>
           <ol
-            className="divide-y text-sm leading-relaxed"
+            className="relative divide-y text-sm leading-relaxed"
             style={{ borderColor: "var(--lp-dark-line)", color: "var(--lp-dark-muted)" }}
           >
-            <li className="flex gap-3 py-3.5">
+            <li className="flex items-start gap-3.5 py-4">
               <span
-                className="font-mono text-xs tabular-nums"
-                style={{ color: "var(--lp-dark-ink)" }}
+                className="flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold tabular-nums"
+                style={{
+                  backgroundColor: "var(--lp-lime)",
+                  color: "var(--lp-lime-ink)",
+                }}
               >
                 01
               </span>
@@ -106,10 +115,16 @@ export default function ServiceStatusPage() {
                 otomatis saat sinyal pulih.
               </span>
             </li>
-            <li className="flex gap-3 py-3.5" style={{ borderColor: "var(--lp-dark-line)" }}>
+            <li
+              className="flex items-start gap-3.5 py-4"
+              style={{ borderColor: "var(--lp-dark-line)" }}
+            >
               <span
-                className="font-mono text-xs tabular-nums"
-                style={{ color: "var(--lp-dark-ink)" }}
+                className="flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold tabular-nums"
+                style={{
+                  backgroundColor: "var(--lp-lime)",
+                  color: "var(--lp-lime-ink)",
+                }}
               >
                 02
               </span>
@@ -120,10 +135,16 @@ export default function ServiceStatusPage() {
                 yang dicetak dari menu Hari-H &rarr; Kesiapan H-1 sebagai pencatatan sementara.
               </span>
             </li>
-            <li className="flex gap-3 py-3.5" style={{ borderColor: "var(--lp-dark-line)" }}>
+            <li
+              className="flex items-start gap-3.5 py-4"
+              style={{ borderColor: "var(--lp-dark-line)" }}
+            >
               <span
-                className="font-mono text-xs tabular-nums"
-                style={{ color: "var(--lp-dark-ink)" }}
+                className="flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold tabular-nums"
+                style={{
+                  backgroundColor: "var(--lp-lime)",
+                  color: "var(--lp-lime-ink)",
+                }}
               >
                 03
               </span>

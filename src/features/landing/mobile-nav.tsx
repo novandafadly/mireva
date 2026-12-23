@@ -48,7 +48,7 @@ export function MobileNav({
         aria-controls={panelId}
         aria-label={open ? closeLabel : openLabel}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex size-10 items-center justify-center rounded-lg border transition-colors"
+        className="inline-flex size-10 items-center justify-center rounded-full border transition-colors"
         style={{
           borderColor: "var(--lp-line)",
           backgroundColor: open ? "var(--lp-surface)" : "transparent",
@@ -107,7 +107,7 @@ export function MobileNav({
               <Link
                 href="/daftar"
                 onClick={() => setOpen(false)}
-                className="lp-btn-primary inline-flex h-11 items-center justify-center text-sm font-medium"
+                className="lp-btn-lime inline-flex h-11 items-center justify-center text-sm font-semibold"
               >
                 {signUpLabel}
               </Link>
