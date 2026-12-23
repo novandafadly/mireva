@@ -331,7 +331,10 @@ function OfferRow({
       ) : null}
 
       {editing && canEdit ? (
-        <form action={updateAction} className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-3">
+        <form
+          action={updateAction}
+          className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-3"
+        >
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <Label htmlFor={`offer-name-${offer.id}`}>{t("offers.packageName")}</Label>

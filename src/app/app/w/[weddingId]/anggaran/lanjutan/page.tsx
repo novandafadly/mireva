@@ -120,9 +120,7 @@ export default async function AdvancedFinancePage({
                 {data.partyBalances.map((p) => (
                   <tr key={p.partyId} className="border-b border-line-2 last:border-0">
                     <td className="px-4 py-3 font-medium">{p.name}</td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {formatRupiah(p.allocatedEstimate)}
-                    </td>
+                    <td className="px-4 py-3 tabular-nums">{formatRupiah(p.allocatedEstimate)}</td>
                     <td className="px-4 py-3 tabular-nums">{formatRupiah(p.paidDirectly)}</td>
                     <td className="px-4 py-3 tabular-nums">{formatRupiah(p.contributed)}</td>
                     <td className="px-4 py-3 font-semibold tabular-nums">

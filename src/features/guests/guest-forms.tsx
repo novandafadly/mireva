@@ -309,7 +309,10 @@ export function GuestRowCard({
       ) : null}
 
       {editing && canEdit ? (
-        <form action={updateAction} className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-3">
+        <form
+          action={updateAction}
+          className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-3"
+        >
           <GuestFields
             groups={groups}
             sessions={sessions}

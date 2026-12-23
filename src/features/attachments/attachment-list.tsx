@@ -119,7 +119,10 @@ function AttachmentRow({
         ) : null}
       </div>
       {state.error ? (
-        <p role="alert" className="rounded-2xl bg-late-wash px-3.5 py-2 text-sm font-semibold text-late">
+        <p
+          role="alert"
+          className="rounded-2xl bg-late-wash px-3.5 py-2 text-sm font-semibold text-late"
+        >
           {t(`errors.${state.error}`)}
         </p>
       ) : null}
@@ -205,7 +208,10 @@ function UploadField({
         {uploading ? t("uploading") : t("hint")}
       </p>
       {error ? (
-        <p role="alert" className="rounded-2xl bg-late-wash px-3.5 py-2 text-sm font-semibold text-late">
+        <p
+          role="alert"
+          className="rounded-2xl bg-late-wash px-3.5 py-2 text-sm font-semibold text-late"
+        >
           {t(`errors.${error}`)}
         </p>
       ) : null}

@@ -177,7 +177,11 @@ export default async function EventDayReadinessPage({
               {report.percent}% ({report.readyCount}/{report.totalCount})
             </span>
           </div>
-          <ProgressBar percent={report.percent} label={`Skor Kesiapan ${report.percent}%`} onBrand />
+          <ProgressBar
+            percent={report.percent}
+            label={`Skor Kesiapan ${report.percent}%`}
+            onBrand
+          />
         </div>
       </section>
 

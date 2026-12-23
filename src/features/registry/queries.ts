@@ -46,6 +46,8 @@ export type PublicRegistryItem = {
 export type PublicRegistryViewData = {
   slug: string;
   weddingName: string;
+  templateKey: string;
+  theme: unknown;
   items: PublicRegistryItem[];
 };
 
@@ -128,7 +130,7 @@ export async function getPublicRegistryBySlug(
 
   const { data: inv } = await service
     .from("invitations")
-    .select("wedding_id, slug, status, weddings (display_name, status)")
+    .select("wedding_id, slug, status, template_key, theme, weddings (display_name, status)")
     .eq("slug", normalizedSlug)
     .eq("status", "published")
     .maybeSingle();
@@ -191,6 +193,8 @@ export async function getPublicRegistryBySlug(
   return {
     slug: inv.slug,
     weddingName: wedding.display_name,
+    templateKey: inv.template_key ?? "kertas-klasik",
+    theme: inv.theme ?? null,
     items,
   };
 }

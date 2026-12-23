@@ -50,7 +50,8 @@ export function ReceiptScannerClient({
   const [feedback, setFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const remaining = Math.max(0, monthlyQuota - usedThisMonth);
-  const usedPercent = monthlyQuota > 0 ? Math.min(100, Math.round((usedThisMonth * 100) / monthlyQuota)) : 0;
+  const usedPercent =
+    monthlyQuota > 0 ? Math.min(100, Math.round((usedThisMonth * 100) / monthlyQuota)) : 0;
 
   async function handleScan(event: React.FormEvent) {
     event.preventDefault();
@@ -115,8 +116,9 @@ export function ReceiptScannerClient({
               Kuota AI Bulan {monthWib} (WIB)
             </h2>
             <p className="text-sm text-nav-label tabular-nums">
-              Terpakai <strong className="text-white">{usedThisMonth.toLocaleString("id-ID")}</strong>{" "}
-              / {monthlyQuota.toLocaleString("id-ID")} token (sisa{" "}
+              Terpakai{" "}
+              <strong className="text-white">{usedThisMonth.toLocaleString("id-ID")}</strong> /{" "}
+              {monthlyQuota.toLocaleString("id-ID")} token (sisa{" "}
               <strong className="text-lime">{remaining.toLocaleString("id-ID")}</strong>)
             </p>
           </div>

@@ -218,7 +218,10 @@ export function EventSessionCard({
       ) : null}
 
       {editing && canEdit ? (
-        <form action={updateAction} className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4">
+        <form
+          action={updateAction}
+          className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4"
+        >
           <SessionFields
             session={session}
             timezone={timezone}

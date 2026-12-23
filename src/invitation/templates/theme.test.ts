@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { applyThemeOverride, validateCustomTheme } from "./theme";
-import { getInvitationTemplate } from "./index";
+import { contrastRatio } from "@/features/moodboard/palette";
+import { applyThemeOverride, guestPageThemeVars, validateCustomTheme } from "./theme";
+import { getInvitationTemplate, TEMPLATE_KEYS } from "./index";
 
 const base = getInvitationTemplate("kertas-klasik");
 
@@ -75,5 +76,39 @@ describe("validateCustomTheme", () => {
       ok: false,
       error: "invalidInput",
     });
+  });
+});
+
+describe("guestPageThemeVars", () => {
+  it.each(TEMPLATE_KEYS)("template %s lolos kontras AA 4.5:1 di halaman tamu", (key) => {
+    const { vars, onAccent } = guestPageThemeVars(key);
+    expect(contrastRatio(vars["--foreground"], vars["--background"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(vars["--foreground"], vars["--card"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(vars["--muted-foreground"], vars["--card"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(vars["--muted-foreground"], vars["--muted"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(onAccent, vars["--primary"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(vars["--brand-text"], vars["--card"])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("sinema-hangat memakai mode gelap dan teks gelap di atas aksen emas", () => {
+    const result = guestPageThemeVars("sinema-hangat");
+    expect(result.isDark).toBe(true);
+    expect(result.onAccent).toBe("#15110f");
+    expect(result.vars["--primary-foreground"]).toBe("#15110f");
+  });
+
+  it("menerapkan override tema kustom sah pada halaman tamu", () => {
+    const result = guestPageThemeVars("daun-botani", {
+      accent: "#7a2832",
+      accentSoft: "#f3e4e5",
+      pageBg: "#faf4ee",
+      font: "sans",
+    });
+    expect(result.vars["--primary"]).toBe("#7a2832");
+    expect(result.vars["--muted"]).toBe("#f3e4e5");
+    expect(result.vars["--background"]).toBe("#faf4ee");
+    expect(result.template.fontClass).toBe("font-sans");
+    expect(result.isDark).toBe(false);
+    expect(result.onAccent).toBe("#ffffff");
   });
 });

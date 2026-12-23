@@ -59,7 +59,9 @@ export default async function VendorsPage({
   });
 
   const paidCount = data.vendors.filter((v) => v.status === "paid").length;
-  const activeCount = data.vendors.filter((v) => v.status === "dp" || v.status === "negotiation").length;
+  const activeCount = data.vendors.filter(
+    (v) => v.status === "dp" || v.status === "negotiation",
+  ).length;
   const selectedTotal = data.vendors.reduce((sum, vendor) => {
     const selected = (data.offersByVendor.get(vendor.id) ?? []).find((offer) => offer.isSelected);
     return sum + (selected?.price ?? 0);
