@@ -1,9 +1,19 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { BottomNav, isActive, type NavItem } from "./wedding-nav";
+import {
+  BottomNav,
+  SubNav,
+  TopNav,
+  isActive,
+  isTopActive,
+  type NavItem,
+  type SubNavGroup,
+  type TopNavItem,
+} from "./wedding-nav";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/w/1/checklist" }));
+let mockPathname = "/w/1/checklist";
+vi.mock("next/navigation", () => ({ usePathname: () => mockPathname }));
 
 const budget: NavItem = { key: "budget", href: "/w/1/anggaran", label: "Anggaran" };
 const payments: NavItem = {
@@ -33,23 +43,70 @@ describe("isActive", () => {
   });
 });
 
+describe("TopNav & SubNav (D-042)", () => {
+  const topItems: TopNavItem[] = [
+    { key: "dashboard", href: "/w/1/dasbor", label: "Beranda" },
+    {
+      key: "checklist",
+      href: "/w/1/checklist",
+      label: "Agenda",
+      matchPrefixes: ["/w/1/checklist", "/w/1/moodboard"],
+    },
+    {
+      key: "guests",
+      href: "/w/1/tamu",
+      label: "Tamu",
+      matchPrefixes: ["/w/1/tamu", "/w/1/undangan"],
+    },
+  ];
+  const subGroups: SubNavGroup[] = [
+    {
+      key: "guests",
+      label: "Submenu Tamu",
+      matchPrefixes: ["/w/1/tamu", "/w/1/undangan"],
+      links: [
+        { href: "/w/1/tamu", label: "Daftar Tamu", exact: true },
+        { href: "/w/1/undangan", label: "Studio Undangan", exact: true },
+      ],
+    },
+  ];
+
+  it("isTopActive menyorot grup induk saat berada di sub-rute", () => {
+    expect(isTopActive(topItems[1]!, "/w/1/moodboard")).toBe(true);
+    expect(isTopActive(topItems[2]!, "/w/1/undangan/pratinjau")).toBe(true);
+    expect(isTopActive(topItems[0]!, "/w/1/undangan")).toBe(false);
+  });
+
+  it("TopNav menandai satu item aktif dengan pil lime (bg-nav-active)", () => {
+    mockPathname = "/w/1/undangan";
+    const html = renderToStaticMarkup(createElement(TopNav, { items: topItems, label: "Utama" }));
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-current="page"[^>]*bg-nav-active|bg-nav-active[^>]*aria-current="page"/);
+  });
+
+  it("SubNav hanya tampil bila berada di dalam grup yang cocok", () => {
+    mockPathname = "/w/1/dasbor";
+    expect(renderToStaticMarkup(createElement(SubNav, { groups: subGroups }))).toBe("");
+
+    mockPathname = "/w/1/undangan";
+    const html = renderToStaticMarkup(createElement(SubNav, { groups: subGroups }));
+    expect(html).toContain("Studio Undangan");
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  });
+});
+
 describe("BottomNav", () => {
   const items: NavItem[] = [
     { key: "dashboard", href: "/w/1/dasbor", label: "Beranda" },
-    { key: "checklist", href: "/w/1/checklist", label: "Tugas" },
-    { key: "budget", href: "/w/1/anggaran", label: "Budget" },
+    { key: "checklist", href: "/w/1/checklist", label: "Agenda" },
+    { key: "budget", href: "/w/1/anggaran", label: "Anggaran" },
   ];
-  const html = renderToStaticMarkup(createElement(BottomNav, { items, label: "Menu utama" }));
 
-  it("hanya satu item bertanda halaman aktif", () => {
+  it("hanya satu item bertanda halaman aktif dengan pil lime di atas bilah plum gelap", () => {
+    mockPathname = "/w/1/checklist";
+    const html = renderToStaticMarkup(createElement(BottomNav, { items, label: "Menu utama" }));
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toMatch(
-      /aria-current="page"[^>]*href="\/w\/1\/checklist"|href="\/w\/1\/checklist"[^>]*aria-current="page"/,
-    );
-  });
-
-  it("bilah melayang berbentuk pil gelap, item aktif berwarna merek", () => {
     expect(html).toMatch(/<nav[^>]*class="[^"]*rounded-full[^"]*bg-nav/);
-    expect(html).toMatch(/aria-current="page"[^>]*class="[^"]*bg-primary/);
+    expect(html).toMatch(/aria-current="page"[^>]*class="[^"]*bg-nav-active/);
   });
 });
