@@ -16,7 +16,7 @@ import {
 
 export type AuthFormState = {
   error?: AuthErrorKey;
-  notice?: "checkEmail" | "resetSent";
+  notice?: "checkEmail" | "resetSent" | "confirmResent";
 };
 
 function nextPathFrom(formData: FormData): string {
@@ -95,6 +95,25 @@ export async function requestPasswordReset(
   return { notice: "resetSent" };
 }
 
+export async function resendConfirmationEmail(
+  _state: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const parsed = emailOnlySchema.safeParse({ email: formData.get("email") });
+  if (!parsed.success) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: await callbackUrl(nextPathFrom(formData)) },
+  });
+  if (error && authErrorKey(error.code) === "rateLimited") return { error: "rateLimited" };
+
+  // Jawaban netral agar tidak membocorkan status registrasi email.
+  return { notice: "confirmResent" };
+}
+
 export async function updatePassword(
   _state: AuthFormState,
   formData: FormData,
@@ -102,6 +121,11 @@ export async function updatePassword(
   await requireUser("/atur-sandi");
   const parsed = newPasswordSchema.safeParse({ password: formData.get("password") });
   if (!parsed.success) return { error: "weakPassword" };
+
+  const confirm = formData.get("confirmPassword");
+  if (typeof confirm === "string" && confirm.length > 0 && confirm !== parsed.data.password) {
+    return { error: "passwordMismatch" };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });

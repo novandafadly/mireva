@@ -8,8 +8,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default async function NewWeddingPage() {
-  await requireUser("/app/baru");
+export default async function NewWeddingPage({ searchParams }: PageProps<"/app/baru">) {
+  const query = await searchParams;
+  const rawDate = typeof query.tanggal === "string" ? query.tanggal : "";
+  const initialDateStart = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
+  const nextPath = initialDateStart
+    ? `/app/baru?tanggal=${encodeURIComponent(initialDateStart)}`
+    : "/app/baru";
+  await requireUser(nextPath);
   const t = await getTranslations("weddings.create");
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
@@ -19,7 +25,7 @@ export default async function NewWeddingPage() {
         </h1>
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
-      <CreateWeddingForm />
+      <CreateWeddingForm initialDateStart={initialDateStart} />
     </div>
   );
 }

@@ -18,7 +18,7 @@ export default async function ResetPasswordPage() {
     <AuthShell title={t("reset.title")}>
       <AuthForm
         action={updatePassword}
-        fields={["newPassword"]}
+        fields={["newPassword", "confirmPassword"]}
         submitLabel={t("reset.submit")}
         hint={t("signUp.passwordHint")}
       />

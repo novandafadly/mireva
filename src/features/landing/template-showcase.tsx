@@ -226,9 +226,20 @@ export function TemplateShowcase({ copy }: { copy: TemplateShowcaseCopy }) {
               })}
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed" style={{ color: "var(--lp-ink-muted)" }}>
-              {info.note}
-            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs leading-relaxed" style={{ color: "var(--lp-ink-muted)" }}>
+                {info.note}
+              </p>
+              <a
+                href={`/contoh/${active === "nusantara" ? "adat-anggun" : active}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 text-xs font-semibold underline underline-offset-4 transition-opacity hover:opacity-75"
+                style={{ color: "var(--lp-accent-ink)" }}
+              >
+                Coba demo langsung &rarr;
+              </a>
+            </div>
           </div>
 
           <div className="lp-reveal-right order-1 flex justify-center md:order-2 md:col-span-6">

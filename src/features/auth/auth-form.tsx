@@ -9,13 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AuthFormState } from "./actions";
 
-type Field = "fullName" | "email" | "password" | "newPassword";
+type Field = "fullName" | "email" | "password" | "newPassword" | "confirmPassword";
 
 const FIELD_PROPS: Record<Field, { name: string; type: string; autoComplete: string }> = {
   fullName: { name: "fullName", type: "text", autoComplete: "name" },
   email: { name: "email", type: "email", autoComplete: "email" },
   password: { name: "password", type: "password", autoComplete: "current-password" },
   newPassword: { name: "password", type: "password", autoComplete: "new-password" },
+  confirmPassword: { name: "confirmPassword", type: "password", autoComplete: "new-password" },
 };
 
 export function AuthForm({
@@ -54,7 +55,7 @@ export function AuthForm({
         const props = FIELD_PROPS[field];
         const id = `auth-${field}`;
         const isNewPassword = field === "newPassword";
-        const isPassword = field === "password" || isNewPassword;
+        const isPassword = field === "password" || isNewPassword || field === "confirmPassword";
         const controlledProps = isPassword
           ? {}
           : {

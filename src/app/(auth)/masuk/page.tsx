@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { signIn } from "@/features/auth/actions";
+import { resendConfirmationEmail, signIn } from "@/features/auth/actions";
 import { AuthForm } from "@/features/auth/auth-form";
 import { ChevronRight } from "lucide-react";
 import { AuthShell, authLinkClass } from "@/features/auth/auth-shell";
@@ -55,6 +55,19 @@ export default async function SignInPage({ searchParams }: PageProps<"/masuk">) 
       />
       <p className="text-center text-muted-foreground">{t("or")}</p>
       <GoogleButton nextPath={nextPath} />
+      <details className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm">
+        <summary className="cursor-pointer font-medium text-brand-text">
+          Belum menerima email konfirmasi?
+        </summary>
+        <div className="pt-3">
+          <AuthForm
+            action={resendConfirmationEmail}
+            fields={["email"]}
+            submitLabel="Kirim ulang konfirmasi"
+            nextPath={nextPath}
+          />
+        </div>
+      </details>
     </AuthShell>
   );
 }

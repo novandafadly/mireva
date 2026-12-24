@@ -13,7 +13,7 @@ export type AccentPreset = {
  * Setiap preset teruji lolos `validateCustomTheme` pada grup template masing-masing.
  */
 export const LIGHT_ACCENT_PRESETS: readonly AccentPreset[] = [
-  { id: "daun", label: "Hijau Daun", accent: "#2e5a44", accentSoft: "#e7f0eb" },
+  { id: "daun", label: "Hijau Botani", accent: "#2b5c49", accentSoft: "#e4efe9" },
   { id: "terakota", label: "Terakota", accent: "#a44e36", accentSoft: "#f5e2db" },
   { id: "marun", label: "Marun Adat", accent: "#7a2832", accentSoft: "#f3e4e5" },
   { id: "plum", label: "Plum Hangat", accent: "#5b234d", accentSoft: "#f4e7f1" },

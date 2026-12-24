@@ -133,7 +133,11 @@ export function DateHook({ copy }: { copy: DateHookCopy }) {
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Link
-          href="/daftar?lanjut=%2Fapp%2Fbaru"
+          href={
+            /^\d{4}-\d{2}-\d{2}$/.test(dateValue)
+              ? `/daftar?lanjut=${encodeURIComponent(`/app/baru?tanggal=${dateValue}`)}`
+              : "/daftar?lanjut=%2Fapp%2Fbaru"
+          }
           className="lp-btn-primary inline-flex h-12 flex-1 items-center justify-center px-6 text-[0.9375rem] font-medium whitespace-nowrap sm:flex-none"
         >
           {copy.ctaPrimary}
