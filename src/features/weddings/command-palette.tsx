@@ -37,11 +37,21 @@ export function CommandPalette({
   const listboxId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [liveResults, setLiveResults] = useState<LiveSearchResult[]>([]);
-  const [searching, setSearching] = useState(false);
+  const [searchState, setSearchState] = useState<{
+    settledQuery: string;
+    results: LiveSearchResult[];
+  }>({ settledQuery: "", results: [] });
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  const trimmedQuery = query.trim();
+  const canLiveSearch = open && Boolean(weddingId) && trimmedQuery.length >= 2;
+  const searching = canLiveSearch && searchState.settledQuery !== trimmedQuery;
+  const liveResults = useMemo(
+    () => (canLiveSearch && searchState.settledQuery === trimmedQuery ? searchState.results : []),
+    [canLiveSearch, searchState, trimmedQuery],
+  );
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -51,7 +61,7 @@ export function CommandPalette({
           const next = !prev;
           if (next) {
             setQuery("");
-            setLiveResults([]);
+            setSearchState({ settledQuery: "", results: [] });
             setActiveIndex(0);
           }
           return next;
@@ -73,37 +83,27 @@ export function CommandPalette({
 
   // Pencarian langsung data ruang kerja (debounce 250ms, minimal 2 karakter).
   useEffect(() => {
-    if (!open || !weddingId) {
-      setLiveResults([]);
-      setSearching(false);
-      return;
-    }
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setLiveResults([]);
-      setSearching(false);
-      return;
-    }
+    if (!canLiveSearch || !weddingId) return;
 
     const controller = new AbortController();
-    setSearching(true);
     const timer = window.setTimeout(async () => {
       try {
         const res = await fetch(
-          `/api/workspace/${encodeURIComponent(weddingId)}/search?q=${encodeURIComponent(trimmed)}`,
+          `/api/workspace/${encodeURIComponent(weddingId)}/search?q=${encodeURIComponent(trimmedQuery)}`,
           { signal: controller.signal },
         );
         if (!res.ok) {
-          setLiveResults([]);
+          setSearchState({ settledQuery: trimmedQuery, results: [] });
           return;
         }
         const data = (await res.json()) as { results?: LiveSearchResult[] };
-        setLiveResults(Array.isArray(data.results) ? data.results : []);
+        setSearchState({
+          settledQuery: trimmedQuery,
+          results: Array.isArray(data.results) ? data.results : [],
+        });
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setLiveResults([]);
-      } finally {
-        if (!controller.signal.aborted) setSearching(false);
+        setSearchState({ settledQuery: trimmedQuery, results: [] });
       }
     }, 250);
 
@@ -111,10 +111,10 @@ export function CommandPalette({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [open, weddingId, query]);
+  }, [canLiveSearch, weddingId, trimmedQuery]);
 
   const filteredEntries = useMemo<FlatOption[]>(() => {
-    const q = query.trim().toLowerCase();
+    const q = trimmedQuery.toLowerCase();
     const list = !q
       ? entries
       : entries.filter((entry) =>
@@ -126,7 +126,7 @@ export function CommandPalette({
       label: entry.label,
       group: entry.group,
     }));
-  }, [entries, query]);
+  }, [entries, trimmedQuery]);
 
   const groups = useMemo(() => {
     const map = new Map<string, { option: FlatOption; index: number }[]>();
@@ -148,18 +148,17 @@ export function CommandPalette({
     return { entries: [...map.entries()], flat: allOptions };
   }, [liveResults, filteredEntries]);
 
-  useEffect(() => {
-    setActiveIndex((prev) => {
-      if (groups.flat.length === 0) return -1;
-      if (prev < 0 || prev >= groups.flat.length) return 0;
-      return prev;
-    });
-  }, [groups.flat.length]);
+  const safeActiveIndex =
+    groups.flat.length === 0
+      ? -1
+      : activeIndex >= 0 && activeIndex < groups.flat.length
+        ? activeIndex
+        : 0;
 
   useEffect(() => {
-    if (!open || activeIndex < 0) return;
-    optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
-  }, [open, activeIndex]);
+    if (!open || safeActiveIndex < 0) return;
+    optionRefs.current[safeActiveIndex]?.scrollIntoView({ block: "nearest" });
+  }, [open, safeActiveIndex]);
 
   function navigate(href: string) {
     setOpen(false);
@@ -169,19 +168,19 @@ export function CommandPalette({
   function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((prev) => stepActiveIndex(prev, 1, groups.flat.length));
+      setActiveIndex(stepActiveIndex(safeActiveIndex, 1, groups.flat.length));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((prev) => stepActiveIndex(prev, -1, groups.flat.length));
-    } else if (event.key === "Enter" && activeIndex >= 0 && groups.flat[activeIndex]) {
+      setActiveIndex(stepActiveIndex(safeActiveIndex, -1, groups.flat.length));
+    } else if (event.key === "Enter" && safeActiveIndex >= 0 && groups.flat[safeActiveIndex]) {
       event.preventDefault();
-      navigate(groups.flat[activeIndex]!.href);
+      navigate(groups.flat[safeActiveIndex]!.href);
     }
   }
 
   const activeOptionId =
-    open && activeIndex >= 0 && groups.flat[activeIndex]
-      ? `${listboxId}-opt-${activeIndex}`
+    open && safeActiveIndex >= 0 && groups.flat[safeActiveIndex]
+      ? `${listboxId}-opt-${safeActiveIndex}`
       : undefined;
 
   return (
@@ -190,7 +189,7 @@ export function CommandPalette({
         type="button"
         onClick={() => {
           setQuery("");
-          setLiveResults([]);
+          setSearchState({ settledQuery: "", results: [] });
           setActiveIndex(0);
           setOpen(true);
         }}
@@ -275,7 +274,7 @@ export function CommandPalette({
                       </p>
                       <ul className="flex flex-col">
                         {items.map(({ option, index }) => {
-                          const active = index === activeIndex;
+                          const active = index === safeActiveIndex;
                           return (
                             <li
                               key={option.id}

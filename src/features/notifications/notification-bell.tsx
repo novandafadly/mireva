@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Bell, Check, CheckCheck, CreditCard, Info, ListChecks } from "lucide-react";
 import type { WeddingTimezone } from "@/lib/dates";
@@ -36,16 +36,31 @@ export function NotificationBell({
   timezone: WeddingTimezone;
 }) {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<InAppNotification[]>(initialItems);
-  const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
+  const [readOverrides, setReadOverrides] = useState<Record<string, string>>({});
+  const [markedAll, setMarkedAll] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    setItems(initialItems);
-    setUnreadCount(initialUnreadCount);
-  }, [initialItems, initialUnreadCount]);
+  const items = useMemo(
+    () =>
+      initialItems.map((item) => {
+        if (item.readAt) return item;
+        const override = readOverrides[item.id];
+        if (override) return { ...item, readAt: override };
+        if (markedAll) return { ...item, readAt: item.createdAt };
+        return item;
+      }),
+    [initialItems, readOverrides, markedAll],
+  );
+
+  const unreadCount = useMemo(() => {
+    if (markedAll) return 0;
+    const newlyRead = initialItems.filter(
+      (item) => item.readAt === null && Boolean(readOverrides[item.id]),
+    ).length;
+    return Math.max(0, initialUnreadCount - newlyRead);
+  }, [initialItems, initialUnreadCount, readOverrides, markedAll]);
 
   useEffect(() => {
     if (!open) return;
@@ -68,20 +83,18 @@ export function NotificationBell({
   function handleMarkRead(id: string) {
     const target = items.find((item) => item.id === id);
     if (!target || target.readAt) return;
-    const prevItems = items;
-    const prevUnread = unreadCount;
     const nowIso = new Date().toISOString();
     setErrorMsg(null);
-    setItems((current) =>
-      current.map((item) => (item.id === id ? { ...item, readAt: nowIso } : item)),
-    );
-    setUnreadCount((count) => Math.max(0, count - 1));
+    setReadOverrides((current) => ({ ...current, [id]: nowIso }));
 
     startTransition(async () => {
       const result = await markNotificationRead(weddingId, id);
       if (result.error) {
-        setItems(prevItems);
-        setUnreadCount(prevUnread);
+        setReadOverrides((current) => {
+          const next = { ...current };
+          delete next[id];
+          return next;
+        });
         setErrorMsg("Gagal memperbarui status notifikasi. Coba lagi.");
       }
     });
@@ -89,20 +102,13 @@ export function NotificationBell({
 
   function handleMarkAllRead() {
     if (unreadCount === 0) return;
-    const prevItems = items;
-    const prevUnread = unreadCount;
-    const nowIso = new Date().toISOString();
     setErrorMsg(null);
-    setItems((current) =>
-      current.map((item) => (item.readAt ? item : { ...item, readAt: nowIso })),
-    );
-    setUnreadCount(0);
+    setMarkedAll(true);
 
     startTransition(async () => {
       const result = await markAllNotificationsRead(weddingId);
       if (result.error) {
-        setItems(prevItems);
-        setUnreadCount(prevUnread);
+        setMarkedAll(false);
         setErrorMsg("Gagal menandai semua notifikasi. Coba lagi.");
       }
     });
