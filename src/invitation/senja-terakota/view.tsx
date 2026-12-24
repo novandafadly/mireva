@@ -18,6 +18,7 @@ import {
   formatLongDate,
   galleryColumns,
   initialOf,
+  musicAudioUrlOf,
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
@@ -419,6 +420,7 @@ async function SenjaTerakotaView({
       <InvitationGate
         className="st-col"
         trackKey={trackKey}
+        musicAudioUrl={musicAudioUrlOf(invitation.sections)}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
         storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}

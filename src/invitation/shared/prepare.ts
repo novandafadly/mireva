@@ -45,7 +45,16 @@ export function firstSessionStart(sessions: { startsAt: string | null }[]): stri
 /** Musik hanya berlaku bila blok musik terlihat; selalu opt-in di sisi tamu (D-014). */
 export function musicTrackOf(sections: InvitationSection[]): MusicTrackKey {
   const music = sections.find((section) => section.type === "music" && section.visible);
-  return music && music.type === "music" ? music.data.trackKey : "none";
+  if (!music || music.type !== "music") return "none";
+  if (music.data.trackKey === "custom" && !music.data.customAudioUrl) return "none";
+  return music.data.trackKey;
+}
+
+export function musicAudioUrlOf(sections: InvitationSection[]): string | undefined {
+  const music = sections.find((section) => section.type === "music" && section.visible);
+  if (!music || music.type !== "music") return undefined;
+  if (music.data.trackKey !== "custom" || !music.data.customAudioUrl) return undefined;
+  return music.data.customAudioUrl;
 }
 
 /** Blok yang dirender sebagai bagian undangan, dalam urutan editor (tanpa blok musik). */

@@ -16,4 +16,10 @@ Catatan: nama service `db`, role `supabase_admin`, dan folder `/opt/mireva/prod/
 
 ## Daftar migrasi yang menunggu
 
-Tidak ada per 20 Desember 2026: produksi sudah di `20261221000100_add_sinema_hangat_template.sql` (29 migrasi tercatat). Sebelum merge PR yang menambah migrasi, tambahkan berkasnya ke daftar ini beserta verifikasi dan rollback-nya, lalu hapus saat sudah terpasang. Cek juga `schema_migrations` di produksi, bukan hanya daftar ini: pada 20 Desember 2026 daftar ini tertinggal 12 migrasi dari kenyataan.
+- **`20261224000100_audio_upload_cancel_order_and_acl.sql`** (PR #91 — produksi sebelumnya di 29 migrasi, terbaru `20261221000100_add_sinema_hangat_template.sql`):
+  - **Isi:** (1) memperluas `allowed_mime_types` bucket `invitation-media` untuk `audio/mpeg`, `audio/mp4`, `audio/ogg` (maks. 5 MB tetap); (2) menambah `private.cancel_pending_order(uuid, uuid)` dan `public.rpc_cancel_pending_order(uuid, uuid)` (`authenticated`, `service_role` saja; owner-only + audit log); (3) mencabut `EXECUTE` dari `public, anon, authenticated` pada 4 fungsi trigger di `private.*` dan mengunci `alter default privileges in schema private revoke all on functions from public, anon, authenticated;`.
+  - **Verifikasi:**
+    - `select allowed_mime_types from storage.buckets where id = 'invitation-media';` memuat `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `audio/mpeg`, `audio/mp4`, `audio/ogg`.
+    - `select to_regprocedure('public.rpc_cancel_pending_order(uuid, uuid)');` tidak null; `has_function_privilege('anon', 'public.rpc_cancel_pending_order(uuid, uuid)', 'EXECUTE')` bernilai `false`; `has_function_privilege('authenticated', 'public.rpc_cancel_pending_order(uuid, uuid)', 'EXECUTE')` bernilai `true`.
+    - `has_function_privilege('authenticated', fn, 'EXECUTE')` bernilai `false` untuk `private.invitations_premium_guard()`, `private.seserahan_limits_guard()`, `private.seserahan_budget_link_guard()`, dan `private.album_photos_update_guard()`.
+  - **Rollback (bila perlu):** kembalikan `allowed_mime_types` ke 4 tipe gambar saja, `drop function if exists public.rpc_cancel_pending_order(uuid, uuid); drop function if exists private.cancel_pending_order(uuid, uuid);`, dan pulihkan hanya jika ada kebutuhan darurat (tidak disarankan memberi ulang `EXECUTE` pada fungsi trigger). Hapus entri ini setelah terpasang di produksi.

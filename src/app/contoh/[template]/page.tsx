@@ -152,7 +152,17 @@ function buildDemoInvitation(templateKey: TemplateKey): PublicInvitationData {
           qrisImageUrl: "",
         },
       },
-      { id: "music", type: "music", visible: false, data: { trackKey: "none" } },
+      {
+        id: "music",
+        type: "music",
+        visible: false,
+        data: {
+          trackKey: "none",
+          customAudioUrl: "",
+          customAudioTitle: "",
+          audioRightsConfirmed: false,
+        },
+      },
       { id: "messages", type: "messages", visible: true, data: { title: "Ucapan & Doa" } },
     ],
   };

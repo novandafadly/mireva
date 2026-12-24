@@ -17,6 +17,7 @@ import {
   firstSessionStart,
   formatLongDate,
   initialOf,
+  musicAudioUrlOf,
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
@@ -431,6 +432,7 @@ async function KertasKlasikView({
       <InvitationGate
         className="kk-col"
         trackKey={trackKey}
+        musicAudioUrl={musicAudioUrlOf(invitation.sections)}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
         storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}

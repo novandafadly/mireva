@@ -1,16 +1,27 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  INVITATION_AUDIO_MIME_TYPES,
   INVITATION_IMAGE_MIME_TYPES,
   INVITATION_IMAGE_SLOTS,
+  INVITATION_MAX_AUDIO_BYTES,
   INVITATION_MAX_IMAGE_BYTES,
   INVITATION_MEDIA_BUCKET,
+  extractInvitationMediaPaths,
+  invitationAudioMetaSchema,
+  invitationAudioPath,
   invitationImageMetaSchema,
   invitationMediaPath,
+  isInvitationAudioPath,
   isInvitationMediaPath,
   pickImageCompressionProfile,
+  resolveAudioMime,
 } from "@/features/invitation/media";
-import { MUSIC_ARRANGEMENTS, resolveTrackArrangement } from "@/invitation/music-arrangements";
+import {
+  catalogAudioUrl,
+  MUSIC_ARRANGEMENTS,
+  resolveTrackArrangement,
+} from "@/invitation/music-arrangements";
 import messages from "../../messages/id.json";
 
 const WEDDING_ID = "11111111-1111-4111-8111-111111111111";
@@ -21,7 +32,9 @@ describe("media undangan (invitation-media)", () => {
   it("memakai bucket publik invitation-media dan batas 5 MB tanpa SVG/HTML", () => {
     expect(INVITATION_MEDIA_BUCKET).toBe("invitation-media");
     expect(INVITATION_MAX_IMAGE_BYTES).toBe(5 * 1024 * 1024);
+    expect(INVITATION_MAX_AUDIO_BYTES).toBe(5 * 1024 * 1024);
     expect(INVITATION_IMAGE_MIME_TYPES).toEqual(["image/jpeg", "image/png", "image/webp"]);
+    expect(INVITATION_AUDIO_MIME_TYPES).toEqual(["audio/mpeg", "audio/mp4", "audio/ogg"]);
     expect(INVITATION_IMAGE_SLOTS).toEqual(["cover", "partner-a", "partner-b", "gallery", "qris"]);
   });
 
@@ -85,6 +98,57 @@ describe("media undangan (invitation-media)", () => {
     expect(isInvitationMediaPath(`${WEDDING_ID}/cover/${FILE_ID}.svg`, WEDDING_ID)).toBe(false);
   });
 
+  it("memvalidasi metadata dan path unggahan audio dengan kewajiban pernyataan hak pakai", () => {
+    expect(
+      invitationAudioMetaSchema.safeParse({
+        mimeType: "audio/mpeg",
+        size: 1_200_000,
+        rightsConfirmed: true,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      invitationAudioMetaSchema.safeParse({
+        mimeType: "audio/mpeg",
+        size: 1_200_000,
+        rightsConfirmed: false,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      invitationAudioMetaSchema.safeParse({
+        mimeType: "audio/wav",
+        size: 1000,
+        rightsConfirmed: true,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      invitationAudioMetaSchema.safeParse({
+        mimeType: "audio/ogg",
+        size: INVITATION_MAX_AUDIO_BYTES + 1,
+        rightsConfirmed: true,
+      }).success,
+    ).toBe(false);
+
+    const audioPath = invitationAudioPath(WEDDING_ID, FILE_ID, "audio/mpeg");
+    expect(audioPath).toBe(`${WEDDING_ID}/audio/${FILE_ID}.mp3`);
+    expect(isInvitationAudioPath(audioPath, WEDDING_ID)).toBe(true);
+    expect(isInvitationAudioPath(audioPath, OTHER_WEDDING_ID)).toBe(false);
+    expect(isInvitationAudioPath(`${WEDDING_ID}/audio/${FILE_ID}.wav`, WEDDING_ID)).toBe(false);
+    expect(isInvitationAudioPath(`${WEDDING_ID}/../audio/${FILE_ID}.mp3`, WEDDING_ID)).toBe(false);
+
+    expect(resolveAudioMime({ name: "lagu.mp3", type: "audio/mp3" })).toBe("audio/mpeg");
+    expect(resolveAudioMime({ name: "lagu.m4a", type: "audio/x-m4a" })).toBe("audio/mp4");
+    expect(resolveAudioMime({ name: "lagu.ogg", type: "" })).toBe("audio/ogg");
+    expect(resolveAudioMime({ name: "lagu.wav", type: "audio/wav" })).toBeNull();
+
+    const customUrl = `https://example.supabase.co/storage/v1/object/public/${INVITATION_MEDIA_BUCKET}/${audioPath}`;
+    expect(
+      extractInvitationMediaPaths([{ data: { customAudioUrl: customUrl } }], WEDDING_ID),
+    ).toEqual([audioPath]);
+  });
+
   it("menjaga ketajaman QRIS dengan PNG dan mengompresi foto ke WebP", () => {
     expect(pickImageCompressionProfile("qris")).toMatchObject({
       maxSide: 1200,
@@ -105,8 +169,15 @@ describe("media undangan (invitation-media)", () => {
 });
 
 describe("aransemen musik latar hangat (opt-in D-014)", () => {
-  it("menyediakan aransemen polifonik berfilter rendah untuk setiap trek aktif", () => {
-    for (const key of ["melodi-senja", "harmoni-pagi", "gamelan-lembut"] as const) {
+  it("menyediakan aransemen polifonik berfilter rendah dan URL katalog untuk setiap trek aktif", () => {
+    for (const key of [
+      "canon-piano",
+      "clair-de-lune",
+      "akustik-hangat",
+      "melodi-senja",
+      "harmoni-pagi",
+      "gamelan-lembut",
+    ] as const) {
       const arrangement = MUSIC_ARRANGEMENTS[key];
       expect(arrangement.filterHz).toBeGreaterThanOrEqual(700);
       expect(arrangement.filterHz).toBeLessThanOrEqual(1600);
@@ -116,8 +187,12 @@ describe("aransemen musik latar hangat (opt-in D-014)", () => {
         expect(chord.tones.length).toBeGreaterThanOrEqual(3);
       }
       expect(resolveTrackArrangement(key)).toBe(arrangement);
+      expect(catalogAudioUrl(key)).toBe(`/audio/${key}.mp3`);
     }
     expect(resolveTrackArrangement("none")).toBeNull();
+    expect(resolveTrackArrangement("custom")).toBeNull();
+    expect(catalogAudioUrl("none")).toBeNull();
+    expect(catalogAudioUrl("custom")).toBeNull();
   });
 });
 

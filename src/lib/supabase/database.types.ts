@@ -1347,6 +1347,9 @@ isOneToOne: false
 "rpc_apply_payment_event":
 { Args: { "p_event_key": string,"p_gross_amount": number,"p_payload"?: Json,"p_provider": string,"p_provider_order_id": string,"p_target_status": string }; Returns: string
                            },
+"rpc_cancel_pending_order":
+{ Args: { "p_order_id": string,"p_wedding_id": string }; Returns: string
+                           },
 "rpc_claim_registry_item":
 { Args: { "p_amount"?: number,"p_claimer_contact"?: string,"p_claimer_name": string,"p_invite_token"?: string,"p_is_anonymous"?: boolean,"p_item_id": string,"p_note"?: string,"p_slug": string,"p_ttl_hours"?: number }; Returns: Json
                            },

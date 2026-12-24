@@ -97,6 +97,65 @@ export function isHeicFile(file: { name: string; type: string }): boolean {
   return /\.hei[cf]$/i.test(file.name);
 }
 
+/** Batas ukuran audio selaras `file_size_limit` bucket `invitation-media` (5 MB). */
+export const INVITATION_MAX_AUDIO_BYTES = 5 * 1024 * 1024;
+export const INVITATION_AUDIO_MIME_TYPES = ["audio/mpeg", "audio/mp4", "audio/ogg"] as const;
+export type InvitationAudioMime = (typeof INVITATION_AUDIO_MIME_TYPES)[number];
+
+export const INVITATION_AUDIO_EXTENSIONS: Record<InvitationAudioMime, "mp3" | "m4a" | "ogg"> = {
+  "audio/mpeg": "mp3",
+  "audio/mp4": "m4a",
+  "audio/ogg": "ogg",
+};
+
+export const invitationAudioMetaSchema = z.object({
+  mimeType: z.enum(INVITATION_AUDIO_MIME_TYPES),
+  size: z.number().int().min(1).max(INVITATION_MAX_AUDIO_BYTES),
+  rightsConfirmed: z.literal(true),
+});
+
+export type InvitationAudioMeta = z.infer<typeof invitationAudioMetaSchema>;
+
+const AUDIO_PATH_REGEX = new RegExp(
+  `^(${UUID_PATTERN})/audio/${UUID_PATTERN}\\.(mp3|m4a|ogg)$`,
+  "i",
+);
+
+export function invitationAudioPath(
+  weddingId: string,
+  fileId: string,
+  mimeType: InvitationAudioMime,
+): string {
+  return `${weddingId}/audio/${fileId}.${INVITATION_AUDIO_EXTENSIONS[mimeType]}`;
+}
+
+export function isInvitationAudioPath(path: string, weddingId: string): boolean {
+  const match = AUDIO_PATH_REGEX.exec(path);
+  return Boolean(match && match[1]?.toLowerCase() === weddingId.toLowerCase());
+}
+
+/** Normalisasi MIME audio browser (beberapa browser mengirim audio/mp3 atau audio/x-m4a). */
+export function resolveAudioMime(file: { name: string; type: string }): InvitationAudioMime | null {
+  const type = file.type.toLowerCase();
+  if (type === "audio/mpeg" || type === "audio/mp3") return "audio/mpeg";
+  if (type === "audio/mp4" || type === "audio/x-m4a" || type === "audio/m4a") return "audio/mp4";
+  if (type === "audio/ogg" || type === "audio/oga") return "audio/ogg";
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".mp3")) return "audio/mpeg";
+  if (lower.endsWith(".m4a")) return "audio/mp4";
+  if (lower.endsWith(".ogg")) return "audio/ogg";
+  return null;
+}
+
+/**
+ * Storage mengirim `File` apa adanya sebagai FormData, jadi yang dicek bucket adalah `file.type`
+ * dari browser. Bungkus ulang dengan MIME yang sudah dinormalisasi agar audio/x-m4a atau
+ * audio/mp3 tidak ditolak `allowed_mime_types`.
+ */
+export function toAudioUploadFile(file: File, mimeType: InvitationAudioMime): File {
+  return new File([file], file.name, { type: mimeType });
+}
+
 const PUBLIC_OBJECT_MARKER = `/storage/v1/object/public/${INVITATION_MEDIA_BUCKET}/`;
 
 function pathFromPublicUrl(value: unknown, weddingId: string): string | null {
@@ -110,12 +169,14 @@ function pathFromPublicUrl(value: unknown, weddingId: string): string | null {
   } catch {
     return null;
   }
-  return isInvitationMediaPath(decoded, weddingId) ? decoded : null;
+  return isInvitationMediaPath(decoded, weddingId) || isInvitationAudioPath(decoded, weddingId)
+    ? decoded
+    : null;
 }
 
 /**
  * Mengekstrak seluruh path objek `invitation-media` milik wedding tertentu dari daftar blok
- * undangan agar berkas yang sudah diganti/dihapus dapat dibersihkan secara aman.
+ * undangan agar berkas (gambar maupun audio) yang sudah diganti/dihapus dapat dibersihkan aman.
  */
 export function extractInvitationMediaPaths(sections: unknown, weddingId: string): string[] {
   if (!Array.isArray(sections)) return [];
@@ -132,6 +193,7 @@ export function extractInvitationMediaPaths(sections: unknown, weddingId: string
     add(data.partnerAPhotoUrl);
     add(data.partnerBPhotoUrl);
     add(data.qrisImageUrl);
+    add(data.customAudioUrl);
     if (Array.isArray(data.imageUrls)) {
       for (const url of data.imageUrls) add(url);
     }

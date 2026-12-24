@@ -6,6 +6,7 @@ import {
   formatLongDate,
   galleryColumns,
   initialOf,
+  musicAudioUrlOf,
   musicTrackOf,
   orderedSections,
 } from "./prepare";
@@ -67,6 +68,27 @@ describe("musicTrackOf", () => {
     );
     expect(musicTrackOf([base("music", false, { trackKey: "gamelan-lembut" })])).toBe("none");
     expect(musicTrackOf([])).toBe("none");
+  });
+
+  it("mengembalikan none untuk track custom tanpa URL dan mengekstrak musicAudioUrlOf", () => {
+    const customUrl = "https://example.supabase.co/storage/v1/object/public/invitation-media/x.mp3";
+    expect(musicTrackOf([base("music", true, { trackKey: "custom", customAudioUrl: "" })])).toBe(
+      "none",
+    );
+    expect(
+      musicTrackOf([base("music", true, { trackKey: "custom", customAudioUrl: customUrl })]),
+    ).toBe("custom");
+    expect(
+      musicAudioUrlOf([base("music", true, { trackKey: "custom", customAudioUrl: customUrl })]),
+    ).toBe(customUrl);
+    expect(
+      musicAudioUrlOf([base("music", false, { trackKey: "custom", customAudioUrl: customUrl })]),
+    ).toBeUndefined();
+    expect(
+      musicAudioUrlOf([
+        base("music", true, { trackKey: "canon-piano", customAudioUrl: customUrl }),
+      ]),
+    ).toBeUndefined();
   });
 });
 

@@ -23,6 +23,7 @@ import {
   type InvitationActionState,
 } from "./actions";
 import { InvitationGalleryUploadField, InvitationImageUploadField } from "./media-upload";
+import { InvitationMusicExtras } from "./music-upload-field";
 import type { InvitationSendGuest, OwnerInvitationData } from "./queries";
 import {
   buildGuestMessageVars,
@@ -914,7 +915,7 @@ export function InvitationEditorForm({
             onChange={(e) =>
               updateSection("music", (s) => ({
                 ...s,
-                data: { trackKey: e.target.value as MusicTrackKey },
+                data: { ...s.data, trackKey: e.target.value as MusicTrackKey },
               }))
             }
           >
@@ -924,6 +925,20 @@ export function InvitationEditorForm({
               </option>
             ))}
           </select>
+          <InvitationMusicExtras
+            weddingId={data.weddingId}
+            trackKey={music.data.trackKey}
+            customAudioUrl={music.data.customAudioUrl}
+            customAudioTitle={music.data.customAudioTitle}
+            audioRightsConfirmed={music.data.audioRightsConfirmed}
+            canEdit={canEdit}
+            onChange={(patch) =>
+              updateSection("music", (s) => ({
+                ...s,
+                data: { ...s.data, ...patch },
+              }))
+            }
+          />
         </fieldset>
       </section>
 

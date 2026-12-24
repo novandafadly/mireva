@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { MusicTrackKey } from "@/features/invitation/schema";
-import { InvitationMusicToggle } from "../music-player";
+import { InvitationMusicToggle, type MusicController } from "../music-player";
 
 type GateState = {
   opened: boolean;
@@ -43,6 +43,7 @@ function useGate(): GateState {
  */
 export function InvitationGate({
   trackKey,
+  musicAudioUrl,
   accent,
   startOpen,
   storageKey,
@@ -52,6 +53,7 @@ export function InvitationGate({
   children,
 }: {
   trackKey: MusicTrackKey;
+  musicAudioUrl?: string;
   accent: string;
   /** Pratinjau pemilik membuka langsung tanpa cover. */
   startOpen: boolean;
@@ -64,7 +66,8 @@ export function InvitationGate({
 }) {
   const [opened, setOpened] = useState(startOpen);
   const [musicSignal, setMusicSignal] = useState(0);
-  const hasMusic = trackKey !== "none";
+  const controllerRef = useRef<MusicController | null>(null);
+  const hasMusic = trackKey !== "none" && (trackKey !== "custom" || Boolean(musicAudioUrl));
 
   useEffect(() => {
     if (startOpen || !storageKey) return;
@@ -79,7 +82,14 @@ export function InvitationGate({
   }, [startOpen, storageKey]);
 
   function open(withMusic: boolean) {
-    if (withMusic && hasMusic) setMusicSignal((value) => value + 1);
+    if (withMusic && hasMusic) {
+      // Panggil sinkron dalam handler klik agar iOS Safari / WebView WA mengizinkan pemutaran audio.
+      if (controllerRef.current) {
+        controllerRef.current.play();
+      } else {
+        setMusicSignal((value) => value + 1);
+      }
+    }
     setOpened(true);
     if (storageKey) {
       try {
@@ -101,10 +111,12 @@ export function InvitationGate({
         {hasMusic ? (
           <InvitationMusicToggle
             trackKey={trackKey}
+            audioUrl={musicAudioUrl}
             accent={accent}
             playLabel={musicPlayLabel}
             muteLabel={musicMuteLabel}
             startSignal={musicSignal}
+            controllerRef={controllerRef}
           />
         ) : null}
       </div>

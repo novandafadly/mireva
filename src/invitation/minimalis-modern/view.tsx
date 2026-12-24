@@ -16,6 +16,7 @@ import {
   firstSessionStart,
   galleryColumns,
   initialOf,
+  musicAudioUrlOf,
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
@@ -467,6 +468,7 @@ async function MinimalisModernView({
       <InvitationGate
         className="mm-col"
         trackKey={trackKey}
+        musicAudioUrl={musicAudioUrlOf(invitation.sections)}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
         storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}
