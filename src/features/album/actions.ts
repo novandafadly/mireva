@@ -4,10 +4,21 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { ALBUM_BUCKET, ALBUM_STATUSES, thankYouInputSchema } from "./schema";
+import {
+  ALBUM_BUCKET,
+  ALBUM_STATUSES,
+  buildThankYouImportCandidates,
+  thankYouInputSchema,
+  type ThankYouImportSource,
+} from "./schema";
 
 export type AlbumError = "invalidInput" | "forbidden" | "generic";
-export type AlbumActionState = { error?: AlbumError; ok?: boolean };
+export type AlbumActionState = {
+  error?: AlbumError;
+  ok?: boolean;
+  imported?: number;
+  skipped?: number;
+};
 
 const idSchema = z.uuid();
 const albumPath = (weddingId: string) => `/app/w/${weddingId}/album`;
@@ -131,20 +142,125 @@ export async function createThankYou(
   return { ok: true };
 }
 
-export async function markThankYouSent(weddingId: string, id: string): Promise<AlbumActionState> {
+export async function setThankYouSentStatus(
+  weddingId: string,
+  id: string,
+  sent: boolean,
+): Promise<AlbumActionState> {
   await requireUser(thankYouPath(weddingId));
   if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(id).success) {
     return { error: "invalidInput" };
   }
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("thank_you_messages")
-    .update({ sent_at: new Date().toISOString() })
+    .update({ sent_at: sent ? new Date().toISOString() : null })
     .eq("id", id)
-    .eq("wedding_id", weddingId);
+    .eq("wedding_id", weddingId)
+    .select("id");
   if (error) return { error: errorFor(error) };
+  if (!data?.length) return { error: "forbidden" };
   revalidatePath(thankYouPath(weddingId));
   return { ok: true };
+}
+
+export async function markThankYouSent(weddingId: string, id: string): Promise<AlbumActionState> {
+  return setThankYouSentStatus(weddingId, id, true);
+}
+
+/**
+ * Impor massal penerima ucapan terima kasih dari tamu hadir (RSVP/check-in)
+ * dan/atau pemberi amplop/kado. Memakai sesi RLS pengguna.
+ */
+export async function importThankYouRecipients(
+  weddingId: string,
+  source: ThankYouImportSource,
+  defaultTemplate: string,
+  giftTemplate: string,
+): Promise<AlbumActionState> {
+  await requireUser(thankYouPath(weddingId));
+  const parsed = z
+    .object({
+      weddingId: z.uuid(),
+      source: z.enum(["attending", "gifts", "all"]),
+      defaultTemplate: z.string().trim().min(1).max(800),
+      giftTemplate: z.string().trim().min(1).max(800),
+    })
+    .safeParse({ weddingId, source, defaultTemplate, giftTemplate });
+  if (!parsed.success) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const [existingRes, guestsRes, rsvpsRes, checkinsRes, giftsRes] = await Promise.all([
+    supabase
+      .from("thank_you_messages")
+      .select("guest_id")
+      .eq("wedding_id", weddingId)
+      .not("guest_id", "is", null),
+    supabase.from("guests").select("id, name").eq("wedding_id", weddingId).limit(1000),
+    supabase
+      .from("rsvps")
+      .select("guest_id")
+      .eq("wedding_id", weddingId)
+      .eq("status", "attending")
+      .limit(1000),
+    supabase
+      .from("checkins")
+      .select("guest_id")
+      .eq("wedding_id", weddingId)
+      .is("voided_at", null)
+      .not("guest_id", "is", null)
+      .limit(1000),
+    supabase
+      .from("gifts")
+      .select("guest_id, kind, label")
+      .eq("wedding_id", weddingId)
+      .not("guest_id", "is", null)
+      .limit(1000),
+  ]);
+
+  const guestsById = new Map<string, string>(
+    (guestsRes.data ?? []).map((row) => [row.id as string, row.name as string]),
+  );
+  const attendingGuestIds = new Set<string>();
+  for (const row of rsvpsRes.data ?? []) {
+    if (row.guest_id) attendingGuestIds.add(row.guest_id as string);
+  }
+  for (const row of checkinsRes.data ?? []) {
+    if (row.guest_id) attendingGuestIds.add(row.guest_id as string);
+  }
+
+  const { rows, skipped } = buildThankYouImportCandidates({
+    existingGuestIds: (existingRes.data ?? [])
+      .map((r) => r.guest_id as string | null)
+      .filter((id): id is string => Boolean(id)),
+    guestsById,
+    attendingGuestIds,
+    gifts: (giftsRes.data ?? []).map((g) => ({
+      guestId: g.guest_id as string | null,
+      kind: g.kind as string,
+      label: (g.label as string) ?? "",
+    })),
+    source: parsed.data.source,
+    defaultTemplate: parsed.data.defaultTemplate,
+    giftTemplate: parsed.data.giftTemplate,
+  });
+
+  if (rows.length === 0) {
+    return { ok: true, imported: 0, skipped };
+  }
+
+  const { error } = await supabase.from("thank_you_messages").insert(
+    rows.map((row) => ({
+      wedding_id: weddingId,
+      guest_id: row.guestId,
+      recipient_name: row.recipientName,
+      message: row.message,
+    })),
+  );
+  if (error) return { error: errorFor(error) };
+
+  revalidatePath(thankYouPath(weddingId));
+  return { ok: true, imported: rows.length, skipped };
 }
 
 export async function deleteThankYou(weddingId: string, id: string): Promise<AlbumActionState> {
@@ -153,12 +269,14 @@ export async function deleteThankYou(weddingId: string, id: string): Promise<Alb
     return { error: "invalidInput" };
   }
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("thank_you_messages")
     .delete()
     .eq("id", id)
-    .eq("wedding_id", weddingId);
+    .eq("wedding_id", weddingId)
+    .select("id");
   if (error) return { error: errorFor(error) };
+  if (!data?.length) return { error: "forbidden" };
   revalidatePath(thankYouPath(weddingId));
   return { ok: true };
 }

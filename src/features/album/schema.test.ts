@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { albumUploadSchema, thankYouInputSchema, whatsappLink } from "./schema";
+import {
+  albumUploadSchema,
+  buildThankYouImportCandidates,
+  filterThankYouMessages,
+  interpolateThankYou,
+  thankYouInputSchema,
+  whatsappLink,
+  whatsappShareLink,
+} from "./schema";
 
 const base = { slug: "rina-budi", mimeType: "image/jpeg", size: 1000, consent: true };
 
@@ -39,5 +47,66 @@ describe("whatsappLink", () => {
   it("returns null without a usable number", () => {
     expect(whatsappLink(null, "x")).toBeNull();
     expect(whatsappLink("12", "x")).toBeNull();
+  });
+});
+
+describe("thankYou helpers", () => {
+  it("whatsappShareLink falls back to wa.me/?text= when phone is absent", () => {
+    expect(whatsappShareLink(null, "Terima kasih")).toBe("https://wa.me/?text=Terima%20kasih");
+    expect(whatsappShareLink("081234567890", "Terima kasih")).toBe(
+      "https://wa.me/6281234567890?text=Terima%20kasih",
+    );
+  });
+
+  it("interpolateThankYou replaces {nama} and {kado}", () => {
+    expect(
+      interpolateThankYou("Terima kasih Bapak/Ibu {nama} atas {kado}.", {
+        name: "Hendra",
+        gift: "set alat makan",
+      }),
+    ).toBe("Terima kasih Bapak/Ibu Hendra atas set alat makan.");
+    expect(interpolateThankYou("Terima kasih {nama} atas {kado}.", { name: "Sari" })).toBe(
+      "Terima kasih Sari atas tanda kasih.",
+    );
+  });
+
+  it("filterThankYouMessages filters by status and query", () => {
+    const rows = [
+      { id: "1", recipientName: "Budi", message: "Halo", sentAt: null },
+      { id: "2", recipientName: "Sari", message: "Terima kasih", sentAt: "2026-12-01T00:00:00Z" },
+    ];
+    expect(filterThankYouMessages(rows, { filter: "unsent", query: "" }).map((r) => r.id)).toEqual([
+      "1",
+    ]);
+    expect(filterThankYouMessages(rows, { filter: "sent", query: "" }).map((r) => r.id)).toEqual([
+      "2",
+    ]);
+    expect(filterThankYouMessages(rows, { filter: "all", query: "bud" }).map((r) => r.id)).toEqual([
+      "1",
+    ]);
+  });
+
+  it("buildThankYouImportCandidates deduplicates existing recipients and selects gift template", () => {
+    const res = buildThankYouImportCandidates({
+      existingGuestIds: ["g-1"],
+      guestsById: new Map([
+        ["g-1", "Budi"],
+        ["g-2", "Siti"],
+        ["g-3", "Agus"],
+      ]),
+      attendingGuestIds: ["g-1", "g-2"],
+      gifts: [
+        { guestId: "g-2", kind: "gift_item", label: "Blender" },
+        { guestId: "g-3", kind: "envelope_digital", label: "Transfer" },
+      ],
+      source: "all",
+      defaultTemplate: "Hadir: {nama}",
+      giftTemplate: "Kado {kado}: {nama}",
+    });
+    expect(res.skipped).toBe(1);
+    expect(res.rows).toEqual([
+      { guestId: "g-2", recipientName: "Siti", message: "Kado Blender: Siti" },
+      { guestId: "g-3", recipientName: "Agus", message: "Kado tanda kasih: Agus" },
+    ]);
   });
 });

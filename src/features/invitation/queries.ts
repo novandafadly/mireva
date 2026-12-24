@@ -1,6 +1,12 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { DEFAULT_TIMEZONE, isWeddingTimezone, type WeddingTimezone } from "@/lib/dates";
+import {
+  dateInZone,
+  DEFAULT_TIMEZONE,
+  formatClock,
+  isWeddingTimezone,
+  type WeddingTimezone,
+} from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { TemplateKey } from "@/invitation/templates";
@@ -96,6 +102,13 @@ export type InvitationSendGuest = {
   sentAt: string | null;
   openedAt: string | null;
   status: string;
+  groupId?: string | null;
+  groupName?: string | null;
+  paxQuota?: number;
+  sessionIds?: string[];
+  sessionSummary?: string;
+  eventDateLabel?: string;
+  venueLabel?: string;
 };
 
 /**
@@ -322,46 +335,161 @@ export async function getOwnerInvitationData(
   };
 }
 
+const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agt",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+];
+
+function formatCalendarShort(dateStr: string): string {
+  const [year, month, day] = dateStr.split("-");
+  const monthLabel = MONTHS_SHORT[Number(month) - 1] ?? month;
+  return `${Number(day)} ${monthLabel} ${year}`;
+}
+
+function formatSessionDate(
+  startsAt: string | null,
+  fallbackDate: string | null,
+  timezone: WeddingTimezone,
+): string {
+  if (startsAt) {
+    const instant = new Date(startsAt);
+    if (!Number.isNaN(instant.getTime())) {
+      return `${formatCalendarShort(dateInZone(instant, timezone))} · ${formatClock(startsAt, timezone)}`;
+    }
+  }
+  if (fallbackDate) return formatCalendarShort(fallbackDate);
+  return "";
+}
+
 export async function getInvitationSendData(weddingId: string): Promise<{
   slug: string | null;
   status: "draft" | "published";
   waMessageTemplate: string;
+  groups: { id: string; name: string }[];
+  sessions: { id: string; name: string }[];
   guests: InvitationSendGuest[];
 }> {
   const supabase = await createClient();
-  const [invRes, guestsRes, statusRes] = await Promise.all([
-    supabase
-      .from("invitations")
-      .select("slug, status, wa_message_template")
-      .eq("wedding_id", weddingId)
-      .maybeSingle(),
-    supabase
-      .from("guests")
-      .select("id, name, phone_normalized, invite_token, sent_at, opened_at")
-      .eq("wedding_id", weddingId)
-      .order("name_normalized", { ascending: true }),
-    supabase.from("guest_status").select("guest_id, status").eq("wedding_id", weddingId),
-  ]);
-  const failed = invRes.error ?? guestsRes.error ?? statusRes.error;
+  const [weddingRes, invRes, guestsRes, statusRes, groupsRes, sessionsRes, guestSessionsRes] =
+    await Promise.all([
+      supabase.from("weddings").select("date_start, timezone").eq("id", weddingId).maybeSingle(),
+      supabase
+        .from("invitations")
+        .select("slug, status, wa_message_template")
+        .eq("wedding_id", weddingId)
+        .maybeSingle(),
+      supabase
+        .from("guests")
+        .select("id, name, phone_normalized, invite_token, sent_at, opened_at, group_id, pax_quota")
+        .eq("wedding_id", weddingId)
+        .order("name_normalized", { ascending: true }),
+      supabase.from("guest_status").select("guest_id, status").eq("wedding_id", weddingId),
+      supabase.from("guest_groups").select("id, name").eq("wedding_id", weddingId).order("name"),
+      supabase
+        .from("event_sessions")
+        .select("id, name, starts_at, venue_name, venue_address")
+        .eq("wedding_id", weddingId)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("guest_sessions")
+        .select("guest_id, event_session_id")
+        .eq("wedding_id", weddingId),
+    ]);
+  const failed =
+    weddingRes.error ??
+    invRes.error ??
+    guestsRes.error ??
+    statusRes.error ??
+    groupsRes.error ??
+    sessionsRes.error ??
+    guestSessionsRes.error;
   if (failed) throw new Error(`Gagal memuat daftar kirim: ${failed.message}`);
+
+  const rawTz = (weddingRes.data?.timezone as string | undefined) ?? DEFAULT_TIMEZONE;
+  const timezone = isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE;
+  const weddingDate = (weddingRes.data?.date_start as string | null | undefined) ?? null;
 
   const statusMap = new Map(
     (statusRes.data ?? []).map((row) => [row.guest_id as string, row.status as string]),
   );
+  const groups = (groupsRes.data ?? []).map((row) => ({
+    id: row.id as string,
+    name: row.name as string,
+  }));
+  const groupNameMap = new Map(groups.map((g) => [g.id, g.name]));
+
+  const orderedSessions = (sessionsRes.data ?? []).map((row) => ({
+    id: row.id as string,
+    name: row.name as string,
+    startsAt: (row.starts_at as string | null) ?? null,
+    venueName: (row.venue_name as string) ?? "",
+    venueAddress: (row.venue_address as string) ?? "",
+  }));
+  const sessionMap = new Map(orderedSessions.map((s) => [s.id, s]));
+
+  const sessionsByGuest = new Map<string, string[]>();
+  for (const link of guestSessionsRes.data ?? []) {
+    const gid = link.guest_id as string;
+    const sid = link.event_session_id as string;
+    const list = sessionsByGuest.get(gid) ?? [];
+    list.push(sid);
+    sessionsByGuest.set(gid, list);
+  }
 
   return {
     slug: invRes.data?.slug ? String(invRes.data.slug).toLowerCase() : null,
     status: (invRes.data?.status as "draft" | "published" | undefined) ?? "draft",
     waMessageTemplate:
       (invRes.data?.wa_message_template as string | undefined) || DEFAULT_WA_TEMPLATE,
-    guests: (guestsRes.data ?? []).map((row) => ({
-      id: row.id as string,
-      name: row.name as string,
-      phoneNormalized: (row.phone_normalized as string | null) ?? null,
-      inviteToken: row.invite_token as string,
-      sentAt: (row.sent_at as string | null) ?? null,
-      openedAt: (row.opened_at as string | null) ?? null,
-      status: statusMap.get(row.id as string) ?? "not_sent",
-    })),
+    groups,
+    sessions: orderedSessions.map(({ id, name }) => ({ id, name })),
+    guests: (guestsRes.data ?? []).map((row) => {
+      const gid = row.id as string;
+      const invitedIds = sessionsByGuest.get(gid) ?? [];
+      const invitedSet = new Set(invitedIds);
+      const guestSessions = orderedSessions.filter((s) => invitedSet.has(s.id));
+      const fallbackSession = guestSessions[0] ?? orderedSessions[0] ?? null;
+      const resolvedSessionIds = guestSessions.map((s) => s.id);
+      const sessionSummary =
+        guestSessions.length > 0
+          ? guestSessions.map((s) => s.name).join(" & ")
+          : orderedSessions.map((s) => s.name).join(" & ");
+      const venueLabel = fallbackSession
+        ? ([fallbackSession.venueName, fallbackSession.venueAddress]
+            .map((v) => v.trim())
+            .filter(Boolean)[0] ?? "")
+        : "";
+      const groupId = (row.group_id as string | null) ?? null;
+
+      return {
+        id: gid,
+        name: row.name as string,
+        phoneNormalized: (row.phone_normalized as string | null) ?? null,
+        inviteToken: row.invite_token as string,
+        sentAt: (row.sent_at as string | null) ?? null,
+        openedAt: (row.opened_at as string | null) ?? null,
+        status: statusMap.get(gid) ?? "not_sent",
+        groupId,
+        groupName: groupId ? (groupNameMap.get(groupId) ?? null) : null,
+        paxQuota: Number(row.pax_quota ?? 1),
+        sessionIds:
+          resolvedSessionIds.length > 0
+            ? resolvedSessionIds
+            : invitedIds.filter((id) => sessionMap.has(id)),
+        sessionSummary,
+        eventDateLabel: formatSessionDate(fallbackSession?.startsAt ?? null, weddingDate, timezone),
+        venueLabel,
+      };
+    }),
   };
 }

@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { Bell } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { BrandMark } from "@/components/brand-mark";
 import { brand } from "@/config/brand";
 import { AssistantPanel } from "@/features/assistant/assistant-panel";
 import { signOut } from "@/features/auth/actions";
 import { getUser } from "@/features/auth/session";
+import { NotificationBell } from "@/features/notifications/notification-bell";
+import { getMyNotifications } from "@/features/notifications/queries";
 import { AccountMenu } from "@/features/weddings/account-menu";
+import { filterByAccess } from "@/features/weddings/command-helpers";
 import { CommandPalette, type CommandEntry } from "@/features/weddings/command-palette";
 import { getWeddingContext } from "@/features/weddings/queries";
 import {
@@ -16,6 +18,8 @@ import {
   type SubNavGroup,
   type TopNavItem,
 } from "@/features/weddings/wedding-nav";
+import { DEFAULT_TIMEZONE } from "@/lib/dates";
+import type { ModuleKey } from "@/features/members/schema";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -29,7 +33,13 @@ export default async function WeddingLayout({
     getTranslations("auth"),
     getUser(),
   ]);
-  const context = user && UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
+  const validWedding = Boolean(user && UUID.test(weddingId));
+  const [context, notifications] = await Promise.all([
+    validWedding && user ? getWeddingContext(weddingId, user.id) : Promise.resolve(null),
+    validWedding && user
+      ? getMyNotifications(weddingId, user.id)
+      : Promise.resolve({ items: [], unreadCount: 0, timezone: DEFAULT_TIMEZONE }),
+  ]);
   const displayName = context?.displayName ?? brand.name;
   const base = `/app/w/${weddingId}`;
 
@@ -81,19 +91,27 @@ export default async function WeddingLayout({
     },
   ];
 
-  const subGroups: SubNavGroup[] = [
+  type GuardedSubLink = {
+    href: string;
+    label: string;
+    exact?: boolean;
+    requiredModules?: readonly ModuleKey[];
+  };
+  type GuardedSubGroup = Omit<SubNavGroup, "links"> & { links: GuardedSubLink[] };
+
+  const rawSubGroups: GuardedSubGroup[] = [
     {
       key: "agenda",
       label: "Submenu Agenda",
       matchPrefixes: topItems[1]!.matchPrefixes!,
       links: [
-        { href: `${base}/checklist`, label: t("checklist") },
-        { href: `${base}/acara`, label: t("sessions") },
-        { href: `${base}/rundown`, label: t("rundown") },
-        { href: `${base}/adat`, label: "Panduan Adat" },
-        { href: `${base}/moodboard`, label: t("moodboard") },
-        { href: `${base}/seserahan`, label: t("seserahan") },
-        { href: `${base}/seragam`, label: t("uniforms") },
+        { href: `${base}/checklist`, label: t("checklist"), requiredModules: ["planning"] },
+        { href: `${base}/acara`, label: t("sessions"), requiredModules: ["planning"] },
+        { href: `${base}/rundown`, label: t("rundown"), requiredModules: ["planning"] },
+        { href: `${base}/adat`, label: "Panduan Adat", requiredModules: ["planning"] },
+        { href: `${base}/moodboard`, label: t("moodboard"), requiredModules: ["moodboard"] },
+        { href: `${base}/seserahan`, label: t("seserahan"), requiredModules: ["seserahan"] },
+        { href: `${base}/seragam`, label: t("uniforms"), requiredModules: ["planning"] },
       ],
     },
     {
@@ -101,11 +119,23 @@ export default async function WeddingLayout({
       label: "Submenu Anggaran",
       matchPrefixes: [`${base}/anggaran`],
       links: [
-        { href: `${base}/anggaran`, label: "Ringkasan", exact: true },
-        { href: `${base}/anggaran/pembayaran`, label: t("payments") },
-        { href: `${base}/anggaran/pindai-struk`, label: "Pindai Struk" },
-        { href: `${base}/anggaran/amplop-kado`, label: "Amplop & Kado" },
-        { href: `${base}/anggaran/lanjutan`, label: "Keuangan Lanjutan" },
+        { href: `${base}/anggaran`, label: "Ringkasan", exact: true, requiredModules: ["budget"] },
+        { href: `${base}/anggaran/pembayaran`, label: t("payments"), requiredModules: ["budget"] },
+        {
+          href: `${base}/anggaran/pindai-struk`,
+          label: "Pindai Struk",
+          requiredModules: ["budget"],
+        },
+        {
+          href: `${base}/anggaran/amplop-kado`,
+          label: "Amplop & Kado",
+          requiredModules: ["budget"],
+        },
+        {
+          href: `${base}/anggaran/lanjutan`,
+          label: "Keuangan Lanjutan",
+          requiredModules: ["budget"],
+        },
       ],
     },
     {
@@ -113,8 +143,13 @@ export default async function WeddingLayout({
       label: "Submenu Vendor",
       matchPrefixes: [`${base}/vendor`],
       links: [
-        { href: `${base}/vendor`, label: "Daftar Vendor", exact: true },
-        { href: `${base}/vendor/bandingkan`, label: "Bandingkan" },
+        {
+          href: `${base}/vendor`,
+          label: "Daftar Vendor",
+          exact: true,
+          requiredModules: ["vendors"],
+        },
+        { href: `${base}/vendor/bandingkan`, label: "Bandingkan", requiredModules: ["vendors"] },
       ],
     },
     {
@@ -122,15 +157,24 @@ export default async function WeddingLayout({
       label: "Submenu Tamu & Hari H",
       matchPrefixes: topItems[4]!.matchPrefixes!,
       links: [
-        { href: `${base}/tamu`, label: "Daftar Tamu", exact: true },
-        { href: `${base}/tamu/grup`, label: "Grup" },
-        { href: `${base}/tamu/impor`, label: "Impor" },
-        { href: `${base}/undangan`, label: "Studio Undangan", exact: true },
-        { href: `${base}/undangan/kirim`, label: "Kirim WA" },
-        { href: `${base}/kado`, label: "Wishlist Kado" },
-        { href: `${base}/hari-h`, label: t("eventDay") },
-        { href: `${base}/album`, label: t("album") },
-        { href: `${base}/terima-kasih`, label: t("thankYou") },
+        { href: `${base}/tamu`, label: "Daftar Tamu", exact: true, requiredModules: ["guests"] },
+        { href: `${base}/tamu/grup`, label: "Grup", requiredModules: ["guests"] },
+        { href: `${base}/tamu/impor`, label: "Impor", requiredModules: ["guests"] },
+        {
+          href: `${base}/undangan`,
+          label: "Studio Undangan",
+          exact: true,
+          requiredModules: ["invitation"],
+        },
+        {
+          href: `${base}/undangan/kirim`,
+          label: "Kirim WA",
+          requiredModules: ["invitation", "guests"],
+        },
+        { href: `${base}/kado`, label: "Wishlist Kado", requiredModules: ["registry"] },
+        { href: `${base}/hari-h`, label: t("eventDay"), requiredModules: ["event_day"] },
+        { href: `${base}/album`, label: t("album"), requiredModules: ["album"] },
+        { href: `${base}/terima-kasih`, label: t("thankYou"), requiredModules: ["album"] },
       ],
     },
     {
@@ -146,87 +190,207 @@ export default async function WeddingLayout({
     },
   ];
 
-  const commandEntries: CommandEntry[] = [
+  const subGroups: SubNavGroup[] = rawSubGroups
+    .map((group) => ({ ...group, links: filterByAccess(group.links, context) }))
+    .filter((group) => group.links.length > 0);
+
+  const rawCommandEntries: CommandEntry[] = [
     { href: `${base}/dasbor`, label: t("dashboard"), group: "Utama", keywords: "home ringkasan" },
     { href: `${base}/asisten`, label: t("assistant"), group: "Utama", keywords: "ai chat saran" },
-    { href: `${base}/checklist`, label: t("checklist"), group: "Agenda", keywords: "tugas" },
-    { href: `${base}/acara`, label: t("sessions"), group: "Agenda", keywords: "akad resepsi" },
-    { href: `${base}/rundown`, label: t("rundown"), group: "Agenda", keywords: "jadwal waktu" },
-    { href: `${base}/adat`, label: "Panduan Adat", group: "Agenda", keywords: "jawa sunda minang" },
-    { href: `${base}/moodboard`, label: t("moodboard"), group: "Agenda", keywords: "palet warna" },
-    { href: `${base}/seserahan`, label: t("seserahan"), group: "Agenda", keywords: "hantaran" },
-    { href: `${base}/seragam`, label: t("uniforms"), group: "Agenda", keywords: "keluarga" },
-    { href: `${base}/anggaran`, label: t("budget"), group: "Keuangan", keywords: "pagu biaya" },
+    {
+      href: `${base}/checklist`,
+      label: t("checklist"),
+      group: "Agenda",
+      keywords: "tugas",
+      requiredModules: ["planning"],
+    },
+    {
+      href: `${base}/acara`,
+      label: t("sessions"),
+      group: "Agenda",
+      keywords: "akad resepsi",
+      requiredModules: ["planning"],
+    },
+    {
+      href: `${base}/rundown`,
+      label: t("rundown"),
+      group: "Agenda",
+      keywords: "jadwal waktu",
+      requiredModules: ["planning"],
+    },
+    {
+      href: `${base}/adat`,
+      label: "Panduan Adat",
+      group: "Agenda",
+      keywords: "jawa sunda minang",
+      requiredModules: ["planning"],
+    },
+    {
+      href: `${base}/moodboard`,
+      label: t("moodboard"),
+      group: "Agenda",
+      keywords: "palet warna",
+      requiredModules: ["moodboard"],
+    },
+    {
+      href: `${base}/seserahan`,
+      label: t("seserahan"),
+      group: "Agenda",
+      keywords: "hantaran",
+      requiredModules: ["seserahan"],
+    },
+    {
+      href: `${base}/seragam`,
+      label: t("uniforms"),
+      group: "Agenda",
+      keywords: "keluarga",
+      requiredModules: ["planning"],
+    },
+    {
+      href: `${base}/anggaran`,
+      label: t("budget"),
+      group: "Keuangan",
+      keywords: "pagu biaya",
+      requiredModules: ["budget"],
+    },
     {
       href: `${base}/anggaran/pembayaran`,
       label: t("payments"),
       group: "Keuangan",
       keywords: "termin cicilan",
+      requiredModules: ["budget"],
     },
     {
       href: `${base}/anggaran/pindai-struk`,
       label: "Pindai Struk",
       group: "Keuangan",
       keywords: "ocr nota",
+      requiredModules: ["budget"],
     },
     {
       href: `${base}/anggaran/amplop-kado`,
       label: "Amplop & Kado",
       group: "Keuangan",
       keywords: "rekap hadiah",
+      requiredModules: ["budget"],
     },
     {
       href: `${base}/anggaran/lanjutan`,
       label: "Keuangan Lanjutan",
       group: "Keuangan",
       keywords: "split biaya laporan",
+      requiredModules: ["budget"],
     },
-    { href: `${base}/vendor`, label: t("vendors"), group: "Vendor", keywords: "kontrak" },
+    {
+      href: `${base}/vendor`,
+      label: t("vendors"),
+      group: "Vendor",
+      keywords: "kontrak",
+      requiredModules: ["vendors"],
+    },
     {
       href: `${base}/vendor/bandingkan`,
       label: "Bandingkan Vendor",
       group: "Vendor",
       keywords: "komparasi",
+      requiredModules: ["vendors"],
     },
-    { href: `${base}/tamu`, label: "Daftar Tamu", group: "Tamu & Undangan", keywords: "rsvp" },
-    { href: `${base}/tamu/grup`, label: "Grup Tamu", group: "Tamu & Undangan" },
-    { href: `${base}/tamu/impor`, label: "Impor Tamu", group: "Tamu & Undangan", keywords: "csv" },
+    {
+      href: `${base}/tamu`,
+      label: "Daftar Tamu",
+      group: "Tamu & Undangan",
+      keywords: "rsvp",
+      requiredModules: ["guests"],
+    },
+    {
+      href: `${base}/tamu/grup`,
+      label: "Grup Tamu",
+      group: "Tamu & Undangan",
+      requiredModules: ["guests"],
+    },
+    {
+      href: `${base}/tamu/impor`,
+      label: "Impor Tamu",
+      group: "Tamu & Undangan",
+      keywords: "csv",
+      requiredModules: ["guests"],
+    },
     {
       href: `${base}/undangan`,
       label: "Studio Undangan",
       group: "Tamu & Undangan",
       keywords: "template desain",
+      requiredModules: ["invitation"],
     },
     {
       href: `${base}/undangan/pratinjau`,
       label: "Pratinjau Undangan",
       group: "Tamu & Undangan",
+      requiredModules: ["invitation"],
     },
     {
       href: `${base}/undangan/kirim`,
       label: "Kirim Undangan WA",
       group: "Tamu & Undangan",
       keywords: "whatsapp broadcast",
+      requiredModules: ["invitation", "guests"],
     },
-    { href: `${base}/kado`, label: "Wishlist Kado", group: "Tamu & Undangan" },
-    { href: `${base}/hari-h`, label: t("eventDay"), group: "Hari H", keywords: "qr check-in" },
-    { href: `${base}/hari-h/crew`, label: "Link Kru", group: "Hari H" },
-    { href: `${base}/hari-h/kesiapan`, label: "Kesiapan Hari H", group: "Hari H" },
-    { href: `${base}/album`, label: t("album"), group: "Hari H", keywords: "foto moderasi" },
-    { href: `${base}/terima-kasih`, label: t("thankYou"), group: "Hari H" },
+    {
+      href: `${base}/kado`,
+      label: "Wishlist Kado",
+      group: "Tamu & Undangan",
+      requiredModules: ["registry"],
+    },
+    {
+      href: `${base}/hari-h`,
+      label: t("eventDay"),
+      group: "Hari H",
+      keywords: "qr check-in",
+      requiredModules: ["event_day"],
+    },
+    {
+      href: `${base}/hari-h/crew`,
+      label: "Link Kru",
+      group: "Hari H",
+      requiredModules: ["event_day"],
+    },
+    {
+      href: `${base}/hari-h/kesiapan`,
+      label: "Kesiapan Hari H",
+      group: "Hari H",
+      requiredModules: ["event_day"],
+    },
+    {
+      href: `${base}/album`,
+      label: t("album"),
+      group: "Hari H",
+      keywords: "foto moderasi",
+      requiredModules: ["album"],
+    },
+    {
+      href: `${base}/terima-kasih`,
+      label: t("thankYou"),
+      group: "Hari H",
+      requiredModules: ["album"],
+    },
     { href: `${base}/pengaturan`, label: t("settings"), group: "Pengaturan" },
     { href: `${base}/pengaturan/anggota`, label: t("members"), group: "Pengaturan" },
     { href: `${base}/pengaturan/paket`, label: "Paket & Kuota", group: "Pengaturan" },
   ];
 
-  const accountLinks = [
-    { href: `${base}/undangan`, label: "Studio Undangan" },
-    { href: `${base}/hari-h`, label: t("eventDay") },
-    { href: `${base}/asisten`, label: t("assistant") },
-    { href: `${base}/pengaturan`, label: t("settings") },
-    { href: `${base}/pengaturan/anggota`, label: t("members") },
-    { href: `${base}/pengaturan/paket`, label: "Paket & Kuota" },
-  ];
+  const commandEntries = filterByAccess(rawCommandEntries, context);
+
+  const accountLinks = filterByAccess(
+    [
+      { href: `${base}/undangan`, label: "Studio Undangan", requiredModules: ["invitation"] },
+      { href: `${base}/hari-h`, label: t("eventDay"), requiredModules: ["event_day"] },
+      { href: `${base}/asisten`, label: t("assistant") },
+      { href: `${base}/pengaturan`, label: t("settings") },
+      { href: `${base}/pengaturan/anggota`, label: t("members") },
+      { href: `${base}/pengaturan/paket`, label: "Paket & Kuota" },
+    ],
+    context,
+  );
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-background">
@@ -245,14 +409,13 @@ export default async function WeddingLayout({
           <TopNav items={topItems} label={t("menu")} />
 
           <div className="flex items-center gap-2">
-            <CommandPalette entries={commandEntries} />
-            <Link
-              href={`${base}/anggaran/pembayaran`}
-              aria-label={t("payments")}
-              className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Bell aria-hidden="true" className="size-4" strokeWidth={1.6} />
-            </Link>
+            <CommandPalette weddingId={weddingId} entries={commandEntries} />
+            <NotificationBell
+              weddingId={weddingId}
+              initialItems={notifications.items}
+              initialUnreadCount={notifications.unreadCount}
+              timezone={notifications.timezone}
+            />
             <AccountMenu
               displayName={displayName}
               links={accountLinks}

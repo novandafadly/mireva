@@ -108,6 +108,22 @@ describe("publicRsvpPayloadSchema & buildWaShareUrl", () => {
     expect(decodeURIComponent(url)).toContain(
       "Halo Budi, undangan: https://example.com/u/rina-budi?to=tok123",
     );
+
+    const richUrl = buildWaShareUrl(
+      "+6281234567890",
+      "Halo {nama} ({kuota}) — {sesi}, {tanggal} di {lokasi}. Link: {link}",
+      "Budi",
+      "https://example.test/u/rina-budi?to=tok123",
+      {
+        sesi: "Akad & Resepsi",
+        tanggal: "12 Jun 2027 · 08.00 WIB",
+        lokasi: "Pendopo Bandung",
+        kuota: "2 orang",
+      },
+    );
+    expect(decodeURIComponent(richUrl)).toContain(
+      "Halo Budi (2 orang) — Akad & Resepsi, 12 Jun 2027 · 08.00 WIB di Pendopo Bandung. Link: https://example.test/u/rina-budi?to=tok123",
+    );
   });
 });
 

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { filterSendGuests, summarizeSend } from "./send-filter";
 import type { InvitationSendGuest } from "./queries";
+import {
+  buildGuestMessageVars,
+  filterSendGuests,
+  resolveSendTemplate,
+  summarizeSend,
+} from "./send-filter";
 
 function guest(over: Partial<InvitationSendGuest>): InvitationSendGuest {
   return {
@@ -11,18 +16,38 @@ function guest(over: Partial<InvitationSendGuest>): InvitationSendGuest {
     sentAt: null,
     openedAt: null,
     status: "not_sent",
+    groupId: null,
+    groupName: null,
+    paxQuota: 2,
+    sessionIds: [],
+    sessionSummary: "",
+    eventDateLabel: "",
+    venueLabel: "",
     ...over,
   };
 }
 
 const guests = [
-  guest({ id: "1", name: "Budi Santoso", phoneNormalized: "628111" }),
+  guest({
+    id: "1",
+    name: "Budi Santoso",
+    phoneNormalized: "628111",
+    groupId: "grp-keluarga",
+    groupName: "Keluarga",
+    sessionIds: ["ses-akad", "ses-resepsi"],
+    sessionSummary: "Akad Nikah & Resepsi",
+    eventDateLabel: "12 Jun 2027 · 08.00 WIB",
+    venueLabel: "Pendopo Utama Bandung",
+  }),
   guest({
     id: "2",
     name: "Siti Aminah",
     phoneNormalized: "628222",
     sentAt: "2026-12-01T00:00:00Z",
     status: "sent",
+    groupId: "grp-kantor",
+    groupName: "Kantor",
+    sessionIds: ["ses-resepsi"],
   }),
   guest({
     id: "3",
@@ -30,6 +55,8 @@ const guests = [
     sentAt: "2026-12-01T00:00:00Z",
     openedAt: "2026-12-02T00:00:00Z",
     status: "opened",
+    groupId: null,
+    sessionIds: ["ses-resepsi"],
   }),
   guest({
     id: "4",
@@ -37,6 +64,8 @@ const guests = [
     sentAt: "2026-12-01T00:00:00Z",
     openedAt: "2026-12-02T00:00:00Z",
     status: "rsvp_attending",
+    groupId: "grp-keluarga",
+    sessionIds: ["ses-akad"],
   }),
 ];
 
@@ -74,8 +103,53 @@ describe("filterSendGuests", () => {
     ]);
   });
 
+  it("filter berdasarkan grup (termasuk tanpa grup) dan sesi acara", () => {
+    expect(
+      filterSendGuests(guests, { query: "", filter: "all", groupId: "grp-keluarga" }).map(
+        (g) => g.id,
+      ),
+    ).toEqual(["1", "4"]);
+    expect(
+      filterSendGuests(guests, { query: "", filter: "all", groupId: "none" }).map((g) => g.id),
+    ).toEqual(["3"]);
+    expect(
+      filterSendGuests(guests, { query: "", filter: "all", sessionId: "ses-akad" }).map(
+        (g) => g.id,
+      ),
+    ).toEqual(["1", "4"]);
+    expect(
+      filterSendGuests(guests, {
+        query: "",
+        filter: "all",
+        groupId: "grp-kantor",
+        sessionId: "ses-resepsi",
+      }).map((g) => g.id),
+    ).toEqual(["2"]);
+  });
+
   it("filter dan pencarian digabung", () => {
     expect(filterSendGuests(guests, { query: "siti", filter: "unsent" })).toEqual([]);
+  });
+});
+
+describe("buildGuestMessageVars & resolveSendTemplate", () => {
+  it("menyiapkan variabel lengkap termasuk sesi, tanggal, lokasi, dan kuota", () => {
+    const vars = buildGuestMessageVars(guests[0]!);
+    expect(vars).toEqual({
+      sesi: "Akad Nikah & Resepsi",
+      tanggal: "12 Jun 2027 · 08.00 WIB",
+      lokasi: "Pendopo Utama Bandung",
+      kuota: "2 orang",
+    });
+  });
+
+  it("memilih template pengingat RSVP otomatis saat mode tindak lanjut", () => {
+    expect(resolveSendTemplate("followup", "Template undangan", "Template pengingat")).toBe(
+      "Template pengingat",
+    );
+    expect(resolveSendTemplate("unsent", "Template undangan", "Template pengingat")).toBe(
+      "Template undangan",
+    );
   });
 });
 
