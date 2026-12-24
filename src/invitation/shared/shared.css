@@ -67,7 +67,10 @@
 }
 
 :where(.iv-qris-wrap) {
+  align-items: center;
   display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   justify-content: center;
   margin-top: 1rem;
 }
@@ -78,6 +81,46 @@
   max-height: 16rem;
   padding: 0.5rem;
   width: auto;
+}
+
+:where(.iv-quote-ar) {
+  display: block;
+  font-family: var(--font-iv-arabic), serif;
+  font-size: 1.45em;
+  font-style: normal;
+  line-height: 1.9;
+  margin-bottom: 0.5rem;
+}
+
+:where(.iv-quote-latin) {
+  display: block;
+}
+
+:where(.iv-quote-latin + .iv-quote-latin) {
+  margin-top: 0.45rem;
+}
+
+:where(.iv-session-actions) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 0.85rem;
+}
+
+:where(.iv-addr-status) {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+}
+
+:where(.iv-cover-thumb) {
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  height: 6rem;
+  margin-inline: auto;
+  object-fit: cover;
+  width: 6rem;
 }
 
 :where(.iv-empty) {

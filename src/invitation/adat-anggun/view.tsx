@@ -4,12 +4,15 @@ import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
 import { formatClock } from "@/lib/dates";
 import { hasWatermark } from "@/lib/entitlements";
+import { ivArabic } from "../shared/arabic-font";
+import { CopyAddressButton } from "../shared/copy-address-button";
 import { Countdown } from "../shared/countdown";
 import { GateContent, GateCover, GateOpenButton, InvitationGate } from "../shared/gate";
 import { GiftToggle } from "../shared/gift";
 import { Guestbook } from "../shared/guestbook";
 import { LightboxGroup, LightboxTrigger } from "../shared/lightbox";
 import {
+  customHeroHeadline,
   dateParts,
   firstSessionStart,
   formatLongDate,
@@ -17,6 +20,7 @@ import {
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
+import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./adat.css";
 import { aaBody, aaDisplay } from "./fonts";
@@ -83,6 +87,9 @@ async function AdatAnggunView({
   const trackKey = musicTrackOf(invitation.sections);
   const dateLabel = formatLongDate(invitation.dateStart, invitation.timezone);
   const countdownTarget = firstSessionStart(invitation.sessions);
+  const heroSection = invitation.sections.find((s) => s.type === "hero");
+  const coverImageUrl =
+    heroSection && heroSection.type === "hero" ? heroSection.data.coverImageUrl : "";
 
   const style = {
     "--aa-bg": template.pageBg,
@@ -117,10 +124,12 @@ async function AdatAnggunView({
     }
 
     if (section.type === "hero") {
-      const customHeadline =
-        section.data.headline && section.data.headline !== invitation.displayName
-          ? section.data.headline
-          : null;
+      const customHeadline = customHeroHeadline(
+        section.data.headline,
+        invitation.displayName,
+        invitation.partnerAName,
+        invitation.partnerBName,
+      );
       const cover = section.data.coverImageUrl;
       nodes.push(
         <header key={section.id} className="aa-hero aa-band">
@@ -190,7 +199,7 @@ async function AdatAnggunView({
       nodes.push(
         <section key={section.id} className="aa-section">
           {section.data.quote ? (
-            <blockquote className="aa-quote aa-rise">{section.data.quote}</blockquote>
+            <QuoteLines text={section.data.quote} className="aa-quote aa-rise" />
           ) : null}
           <div className="aa-couple aa-rise">
             <Panel
@@ -224,7 +233,7 @@ async function AdatAnggunView({
       return;
     }
 
-    if (section.type === "schedule") {
+    if (section.type === "schedule" && invitation.sessions.length > 0) {
       nodes.push(
         <section key={section.id} className="aa-section">
           <SectionHead title={section.data.title} intro={section.data.intro} />
@@ -259,15 +268,26 @@ async function AdatAnggunView({
                   {session.venueAddress ? (
                     <p className="aa-muted aa-event-addr">{session.venueAddress}</p>
                   ) : null}
-                  {session.mapsUrl ? (
-                    <a
-                      href={session.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="iv-btn aa-event-btn"
-                    >
-                      {t("openMaps")}
-                    </a>
+                  {session.venueName || session.venueAddress || session.mapsUrl ? (
+                    <div className="iv-session-actions aa-event-btn">
+                      <CopyAddressButton
+                        venueName={session.venueName}
+                        venueAddress={session.venueAddress}
+                        label={t("copyAddress")}
+                        copiedLabel={t("addressCopied")}
+                        failedLabel={t("addressCopyFailed")}
+                      />
+                      {session.mapsUrl ? (
+                        <a
+                          href={session.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="iv-btn"
+                        >
+                          {t("openMaps")}
+                        </a>
+                      ) : null}
+                    </div>
                   ) : null}
                   {i < invitation.sessions.length - 1 ? (
                     <DiamondDivider className="aa-divider-sm" />
@@ -341,6 +361,7 @@ async function AdatAnggunView({
               copyFailed: t("copyFailed"),
               holder: t("accountHolder"),
               qrisAlt: t("qrisAlt"),
+              downloadQris: t("downloadQris"),
             }}
           />
         </section>,
@@ -399,7 +420,7 @@ async function AdatAnggunView({
 
   return (
     <div
-      className={`aa-root ${aaDisplay.variable} ${aaBody.variable}`}
+      className={`aa-root ${aaDisplay.variable} ${aaBody.variable} ${ivArabic.variable}`}
       data-heading={template.fontClass === "font-sans" ? "sans" : "serif"}
       style={style}
     >
@@ -408,12 +429,17 @@ async function AdatAnggunView({
         trackKey={trackKey}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
+        storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}
         musicPlayLabel={t("musicPlay")}
         musicMuteLabel={t("musicMute")}
       >
         <GateCover className="aa-cover aa-band" ariaLabel={t("weddingOf")}>
           <div className="aa-cover-pattern" aria-hidden="true" />
           <p className="aa-label aa-cover-line">{t("weddingOf")}</p>
+          {coverImageUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={coverImageUrl} alt="" width={96} height={96} className="iv-cover-thumb" />
+          ) : null}
           <p className="aa-cover-names aa-display">{names}</p>
           {dateLabel ? <p className="aa-muted aa-cover-date">{dateLabel}</p> : null}
           {guestName ? (

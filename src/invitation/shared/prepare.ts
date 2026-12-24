@@ -74,3 +74,28 @@ export function galleryColumns(
   });
   return result;
 }
+
+const normalizeTitle = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/^pernikahan\s+/, "");
+
+/** Mengembalikan headline hanya jika berbeda dari nama pasangan / judul bawaan undangan. */
+export function customHeroHeadline(
+  headline: string,
+  displayName: string,
+  partnerAName: string,
+  partnerBName: string,
+): string | null {
+  const trimmed = headline.trim();
+  if (!trimmed) return null;
+  const candidate = normalizeTitle(trimmed);
+  const defaults = new Set([
+    normalizeTitle(displayName),
+    normalizeTitle(`${partnerAName} & ${partnerBName}`),
+    normalizeTitle(`${partnerBName} & ${partnerAName}`),
+  ]);
+  return defaults.has(candidate) ? null : trimmed;
+}

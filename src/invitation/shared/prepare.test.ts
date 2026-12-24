@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  customHeroHeadline,
   dateParts,
   firstSessionStart,
   formatLongDate,
@@ -95,5 +96,24 @@ describe("galleryColumns", () => {
       .flat()
       .map((i) => i.shape);
     expect(new Set(shapes).size).toBeGreaterThan(1);
+  });
+});
+
+describe("customHeroHeadline", () => {
+  it("menyembunyikan headline yang mengulang nama pasangan atau prefiks Pernikahan", () => {
+    expect(
+      customHeroHeadline("Rina & Dimas", "Pernikahan Rina & Dimas", "Rina", "Dimas"),
+    ).toBeNull();
+    expect(
+      customHeroHeadline("Pernikahan Rina & Dimas", "Rina & Dimas", "Rina", "Dimas"),
+    ).toBeNull();
+    expect(customHeroHeadline("Dimas & Rina", "Rina & Dimas", "Rina", "Dimas")).toBeNull();
+    expect(customHeroHeadline("  ", "Rina & Dimas", "Rina", "Dimas")).toBeNull();
+  });
+
+  it("tetap menampilkan headline khusus dari pasangan", () => {
+    expect(customHeroHeadline("Awal Babak Baru", "Pernikahan Rina & Dimas", "Rina", "Dimas")).toBe(
+      "Awal Babak Baru",
+    );
   });
 });

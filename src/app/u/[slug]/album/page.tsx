@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { buttonVariants } from "@/components/ui/button";
+import { PublicAlbumGallery } from "@/features/album/public-gallery";
 import { PublicAlbumUpload } from "@/features/album/public-upload";
 import { getPublicAlbum } from "@/features/album/queries";
 import { guestPageThemeVars } from "@/invitation/templates/theme";
@@ -14,12 +15,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-async function PublicAlbumContent({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+async function PublicAlbumContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const album = await getPublicAlbum(slug);
   if (!album) notFound();
 
   const guestTheme = guestPageThemeVars(album.templateKey, album.theme);
+  const inviteToken = typeof query.to === "string" && query.to.length >= 22 ? query.to : undefined;
 
   return (
     <div style={guestTheme.vars} className="min-h-dvh bg-background text-foreground">
@@ -35,43 +43,31 @@ async function PublicAlbumContent({ params }: { params: Promise<{ slug: string }
             </h1>
           </div>
           <Link
-            href={`/u/${slug}`}
+            href={inviteToken ? `/u/${slug}?to=${encodeURIComponent(inviteToken)}` : `/u/${slug}`}
             className={`relative ${buttonVariants({ variant: "outline", size: "sm" })}`}
           >
             ← Kembali ke Undangan
           </Link>
         </header>
 
-        <PublicAlbumUpload slug={slug} turnstileSiteKey={getTurnstileSiteKey()} />
-
-        {album.photos.length === 0 ? (
-          <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
-            Belum ada foto yang ditampilkan.
-          </p>
+        {album.uploadEnabled ? (
+          <PublicAlbumUpload slug={slug} turnstileSiteKey={getTurnstileSiteKey()} />
         ) : (
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {album.photos.map((photo) => (
-              <li key={photo.url}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- URL bertanda tangan dari Storage */}
-                <img
-                  src={photo.url}
-                  alt={photo.uploaderName ? `Foto oleh ${photo.uploaderName}` : "Foto tamu"}
-                  loading="lazy"
-                  className="aspect-square w-full rounded-2xl border border-border object-cover"
-                />
-              </li>
-            ))}
-          </ul>
+          <p className="rounded-2xl border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
+            Pengunggahan foto tamu sedang tidak diaktifkan untuk acara ini.
+          </p>
         )}
+
+        <PublicAlbumGallery photos={album.photos} />
       </main>
     </div>
   );
 }
 
-export default function PublicAlbumPage({ params }: PageProps<"/u/[slug]/album">) {
+export default function PublicAlbumPage({ params, searchParams }: PageProps<"/u/[slug]/album">) {
   return (
     <Suspense fallback={<main className="min-h-dvh bg-background" />}>
-      <PublicAlbumContent params={params} />
+      <PublicAlbumContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

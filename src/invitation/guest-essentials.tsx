@@ -13,17 +13,22 @@ import "./shared/shared.css";
 export async function GuestEssentials({
   invitation,
   inviteToken,
+  invitedSessionIds = null,
   template,
 }: {
   invitation: PublicInvitationData;
   inviteToken: string | null;
+  invitedSessionIds?: string[] | null;
   template: InvitationTemplate;
 }) {
   const t = await getTranslations("publicInvitation");
   const query = inviteToken ? `?to=${encodeURIComponent(inviteToken)}` : "";
+  const calQuery = inviteToken ? `&to=${encodeURIComponent(inviteToken)}` : "";
   const base = `/u/${invitation.slug}`;
+  const invitedSet = invitedSessionIds ? new Set(invitedSessionIds) : null;
 
   const calendarItems = invitation.sessions.flatMap((session) => {
+    if (invitedSet && !invitedSet.has(session.id)) return [];
     const event = sessionCalendarEvent(invitation.displayName, session);
     return event ? [{ session, event }] : [];
   });
@@ -56,7 +61,7 @@ export async function GuestEssentials({
                     {t("essentials.googleCalendar")}
                   </a>
                   <a
-                    href={`${base}/kalender?sesi=${encodeURIComponent(session.id)}`}
+                    href={`${base}/kalender?sesi=${encodeURIComponent(session.id)}${calQuery}`}
                     className="iv-essentials-pill"
                   >
                     {t("essentials.icsFile")}
@@ -74,7 +79,7 @@ export async function GuestEssentials({
           </a>
         </li>
         <li>
-          <a href={`${base}/album`} className="iv-essentials-pill iv-essentials-pill--soft">
+          <a href={`${base}/album${query}`} className="iv-essentials-pill iv-essentials-pill--soft">
             {t("essentials.album")}
           </a>
         </li>

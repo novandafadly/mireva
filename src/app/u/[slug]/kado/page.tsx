@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { buttonVariants } from "@/components/ui/button";
+import { getPublicGuestByToken } from "@/features/invitation/queries";
 import { PublicRegistryClient } from "@/features/registry/public-client";
 import { getPublicRegistryBySlug } from "@/features/registry/queries";
 import { guestPageThemeVars } from "@/invitation/templates/theme";
@@ -26,6 +27,7 @@ async function PublicRegistryContent({
 
   const guestTheme = guestPageThemeVars(data.templateKey, data.theme);
   const inviteToken = typeof query.to === "string" && query.to.length >= 22 ? query.to : undefined;
+  const guest = inviteToken ? await getPublicGuestByToken(data.weddingId, inviteToken, null) : null;
 
   return (
     <div style={guestTheme.vars} className="min-h-dvh bg-background text-foreground">
@@ -55,6 +57,8 @@ async function PublicRegistryContent({
         <PublicRegistryClient
           slug={data.slug}
           inviteToken={inviteToken}
+          prefillName={guest?.name}
+          giftInfo={data.giftInfo}
           initialItems={data.items}
         />
       </main>

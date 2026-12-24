@@ -45,6 +45,7 @@ export function InvitationGate({
   trackKey,
   accent,
   startOpen,
+  storageKey,
   musicPlayLabel,
   musicMuteLabel,
   className,
@@ -54,6 +55,8 @@ export function InvitationGate({
   accent: string;
   /** Pratinjau pemilik membuka langsung tanpa cover. */
   startOpen: boolean;
+  /** Kunci sessionStorage opsional agar kembali dari /kado atau /album tidak mengulang cover. */
+  storageKey?: string;
   musicPlayLabel: string;
   musicMuteLabel: string;
   className?: string;
@@ -63,9 +66,28 @@ export function InvitationGate({
   const [musicSignal, setMusicSignal] = useState(0);
   const hasMusic = trackKey !== "none";
 
+  useEffect(() => {
+    if (startOpen || !storageKey) return;
+    try {
+      if (window.sessionStorage.getItem(storageKey) === "1") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- pemulihan tab klien pasca hidrasi agar SSR tetap terkunci
+        setOpened(true);
+      }
+    } catch {
+      // Abaikan jika sessionStorage diblokir.
+    }
+  }, [startOpen, storageKey]);
+
   function open(withMusic: boolean) {
     if (withMusic && hasMusic) setMusicSignal((value) => value + 1);
     setOpened(true);
+    if (storageKey) {
+      try {
+        window.sessionStorage.setItem(storageKey, "1");
+      } catch {
+        // Abaikan jika sessionStorage diblokir.
+      }
+    }
     window.scrollTo({ top: 0 });
   }
 

@@ -320,6 +320,7 @@ async function SinemaHangatView({
               copyFailed: t("copyFailed"),
               holder: t("accountHolder"),
               qrisAlt: t("qrisAlt"),
+              downloadQris: t("downloadQris"),
             }}
           />
         </section>,
@@ -385,6 +386,7 @@ async function SinemaHangatView({
         trackKey={trackKey}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
+        storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}
         musicPlayLabel={t("musicPlay")}
         musicMuteLabel={t("musicMute")}
       >

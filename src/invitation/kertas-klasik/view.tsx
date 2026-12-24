@@ -4,12 +4,15 @@ import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
 import { formatClock } from "@/lib/dates";
 import { hasWatermark } from "@/lib/entitlements";
+import { ivArabic } from "../shared/arabic-font";
+import { CopyAddressButton } from "../shared/copy-address-button";
 import { Countdown } from "../shared/countdown";
 import { GateContent, GateCover, GateOpenButton, InvitationGate } from "../shared/gate";
 import { GiftToggle } from "../shared/gift";
 import { Guestbook } from "../shared/guestbook";
 import { LightboxGroup, LightboxTrigger } from "../shared/lightbox";
 import {
+  customHeroHeadline,
   dateParts,
   firstSessionStart,
   formatLongDate,
@@ -17,6 +20,7 @@ import {
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
+import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./kk.css";
 import { kkBody, kkDisplay } from "./fonts";
@@ -87,6 +91,9 @@ async function KertasKlasikView({
   const nameB = invitation.partnerBName;
   const initialA = initialOf(nameA);
   const initialB = initialOf(nameB);
+  const heroSection = invitation.sections.find((s) => s.type === "hero");
+  const coverImageUrl =
+    heroSection && heroSection.type === "hero" ? heroSection.data.coverImageUrl : "";
 
   const style = {
     "--kk-bg": template.pageBg,
@@ -125,10 +132,12 @@ async function KertasKlasikView({
     }
 
     if (section.type === "hero") {
-      const customHeadline =
-        section.data.headline && section.data.headline !== invitation.displayName
-          ? section.data.headline
-          : null;
+      const customHeadline = customHeroHeadline(
+        section.data.headline,
+        invitation.displayName,
+        nameA,
+        nameB,
+      );
       nodes.push(
         <header key={section.id} className="kk-hero">
           <div className="kk-card">
@@ -197,7 +206,7 @@ async function KertasKlasikView({
         <section key={section.id} className="kk-section">
           <Head numeral={nextNumeral()} />
           {section.data.quote ? (
-            <blockquote className="kk-quote kk-rise">{section.data.quote}</blockquote>
+            <QuoteLines text={section.data.quote} className="kk-quote kk-rise" />
           ) : null}
           {partners.map((partner, i) => (
             <div key={i}>
@@ -234,7 +243,7 @@ async function KertasKlasikView({
       return;
     }
 
-    if (section.type === "schedule") {
+    if (section.type === "schedule" && invitation.sessions.length > 0) {
       nodes.push(
         <section key={section.id} className="kk-section">
           <Head numeral={nextNumeral()} title={section.data.title} intro={section.data.intro} />
@@ -269,15 +278,26 @@ async function KertasKlasikView({
                   {session.venueAddress ? (
                     <p className="kk-muted kk-address">{session.venueAddress}</p>
                   ) : null}
-                  {session.mapsUrl ? (
-                    <a
-                      href={session.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="iv-btn"
-                    >
-                      {t("openMaps")}
-                    </a>
+                  {session.venueName || session.venueAddress || session.mapsUrl ? (
+                    <div className="iv-session-actions">
+                      <CopyAddressButton
+                        venueName={session.venueName}
+                        venueAddress={session.venueAddress}
+                        label={t("copyAddress")}
+                        copiedLabel={t("addressCopied")}
+                        failedLabel={t("addressCopyFailed")}
+                      />
+                      {session.mapsUrl ? (
+                        <a
+                          href={session.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="iv-btn"
+                        >
+                          {t("openMaps")}
+                        </a>
+                      ) : null}
+                    </div>
                   ) : null}
                 </article>
               );
@@ -345,6 +365,7 @@ async function KertasKlasikView({
                 copyFailed: t("copyFailed"),
                 holder: t("accountHolder"),
                 qrisAlt: t("qrisAlt"),
+                downloadQris: t("downloadQris"),
               }}
             />
           </div>
@@ -403,7 +424,7 @@ async function KertasKlasikView({
 
   return (
     <div
-      className={`kk-root ${kkDisplay.variable} ${kkBody.variable}`}
+      className={`kk-root ${kkDisplay.variable} ${kkBody.variable} ${ivArabic.variable}`}
       data-heading={template.fontClass === "font-sans" ? "sans" : "serif"}
       style={style}
     >
@@ -412,13 +433,19 @@ async function KertasKlasikView({
         trackKey={trackKey}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
+        storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}
         musicPlayLabel={t("musicPlay")}
         musicMuteLabel={t("musicMute")}
       >
         <GateCover className="kk-cover" ariaLabel={t("weddingOf")}>
           <div className="kk-card kk-cover-card">
             <p className="kk-label kk-muted">{t("weddingOf")}</p>
-            <Monogram a={initialA} b={initialB} className="kk-seal kk-seal--cover" />
+            {coverImageUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={coverImageUrl} alt="" width={96} height={96} className="iv-cover-thumb" />
+            ) : (
+              <Monogram a={initialA} b={initialB} className="kk-seal kk-seal--cover" />
+            )}
             <p className="kk-names kk-display">
               <span>{nameA}</span> <span className="kk-amp">&amp;</span> <span>{nameB}</span>
             </p>

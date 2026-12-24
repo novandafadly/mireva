@@ -12,6 +12,7 @@ export type GiftLabels = {
   copyFailed: string;
   holder: string;
   qrisAlt: string;
+  downloadQris?: string;
 };
 
 export type GiftAccount = { bankName: string; accountNumber: string; accountHolder: string };
@@ -24,12 +25,14 @@ export function GiftToggle({
   accounts,
   qrisImageUrl,
   labels,
+  defaultOpen = false,
 }: {
   accounts: GiftAccount[];
   qrisImageUrl: string;
   labels: GiftLabels;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [status, setStatus] = useState<{ index: number; ok: boolean } | null>(null);
   const panelId = useId();
 
@@ -80,6 +83,17 @@ export function GiftToggle({
               loading="lazy"
               className="iv-qris"
             />
+            {labels.downloadQris ? (
+              <a
+                href={qrisImageUrl}
+                download="qris-tanda-kasih.png"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="iv-btn iv-qris-download"
+              >
+                {labels.downloadQris}
+              </a>
+            ) : null}
           </div>
         ) : null}
       </div>

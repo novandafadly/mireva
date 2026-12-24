@@ -83,7 +83,7 @@ test.describe("Alur 2: Undangan Publik & RSVP Tamu (/u/[slug])", () => {
     );
     await expect(nav.getByRole("link", { name: "Album pernikahan" })).toHaveAttribute(
       "href",
-      "/u/rina-dimas-demo/album",
+      /\/u\/rina-dimas-demo\/album\?to=demo_guest_invite_token_2026$/,
     );
 
     const href = await nav
