@@ -129,8 +129,8 @@ export function extractInvitationMediaPaths(sections: unknown, weddingId: string
     const data = (section as { data?: Record<string, unknown> }).data;
     if (!data || typeof data !== "object") continue;
     add(data.coverImageUrl);
-    add(data.partnerAImageUrl);
-    add(data.partnerBImageUrl);
+    add(data.partnerAPhotoUrl);
+    add(data.partnerBPhotoUrl);
     add(data.qrisImageUrl);
     if (Array.isArray(data.imageUrls)) {
       for (const url of data.imageUrls) add(url);

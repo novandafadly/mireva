@@ -88,7 +88,7 @@ function buildDemoInvitation(templateKey: TemplateKey): PublicInvitationData {
         visible: true,
         data: {
           headline: "Nadia & Raka",
-          subtitle: "Sabtu, 14 Agustus 2027 · Jakarta Selatan",
+          subheadline: "Sabtu, 14 Agustus 2027 · Jakarta Selatan",
           coverImageUrl: "/images/landing/studio-padang.webp",
         },
       },
@@ -99,10 +99,10 @@ function buildDemoInvitation(templateKey: TemplateKey): PublicInvitationData {
         data: {
           partnerAFullName: "Nadia Larasati",
           partnerAParents: "Putri pertama Bpk. Hendra Kusuma & Ibu Dewi Lestari",
-          partnerAImageUrl: "",
+          partnerAPhotoUrl: "",
           partnerBFullName: "Raka Pratama",
           partnerBParents: "Putra kedua Bpk. Arif Budiman & Ibu Sri Wahyuni",
-          partnerBImageUrl: "",
+          partnerBPhotoUrl: "",
           quote:
             "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan pasangan hidup untukmu agar kamu merasa tenteram di sampingnya.",
         },

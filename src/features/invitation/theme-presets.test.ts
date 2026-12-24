@@ -44,6 +44,10 @@ describe("HEIC detection & orphan media extraction", () => {
         data: { coverImageUrl: `${base}/${WEDDING_ID}/cover/${FILE_1}.webp` },
       },
       {
+        type: "couple",
+        data: { partnerAPhotoUrl: `${base}/${WEDDING_ID}/partner-a/${FILE_1}.webp` },
+      },
+      {
         type: "gallery",
         data: {
           imageUrls: [
@@ -56,6 +60,7 @@ describe("HEIC detection & orphan media extraction", () => {
     ];
     expect(extractInvitationMediaPaths(sections, WEDDING_ID)).toEqual([
       `${WEDDING_ID}/cover/${FILE_1}.webp`,
+      `${WEDDING_ID}/partner-a/${FILE_1}.webp`,
       `${WEDDING_ID}/gallery/${FILE_2}.webp`,
     ]);
   });
