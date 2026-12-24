@@ -147,6 +147,7 @@ describe("paymentSchema", () => {
   it("merapikan isian", () => {
     expect(paymentSchema.parse(valid)).toEqual({
       budgetItemId: ID,
+      paidByPartyId: null,
       label: "DP katering",
       kind: "dp",
       amount: 15_000_000,

@@ -95,6 +95,12 @@ export const budgetItemSchema = z
 
 export const paymentSchema = z.object({
   budgetItemId: z.uuid(),
+  paidByPartyId: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : null))
+    .refine((value) => value === null || z.uuid().safeParse(value).success),
   label: z.string().trim().min(1).max(120),
   kind: z.enum(PAYMENT_KINDS),
   amount: rupiah(null).refine((value): value is number => value !== null && value > 0),

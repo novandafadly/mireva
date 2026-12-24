@@ -24,7 +24,7 @@ export function GuestSimulator({
   initialGuests: number;
   totalBudget: number;
 }) {
-  const safeBase = Math.min(1000, Math.max(100, initialGuests || 200));
+  const safeBase = Math.min(3000, Math.max(50, initialGuests || 200));
   const [open, setOpen] = useState(false);
   const [guests, setGuests] = useState(safeBase);
 
@@ -105,17 +105,17 @@ export function GuestSimulator({
               <input
                 id="guest-sim-slider"
                 type="range"
-                min={100}
-                max={1000}
+                min={50}
+                max={3000}
                 step={10}
                 value={guests}
                 onChange={(event) => setGuests(Number(event.target.value))}
                 className="w-full accent-primary"
               />
               <div className="flex justify-between font-mono text-xs text-muted-foreground">
-                <span>100</span>
+                <span>50</span>
                 <span>Basis: {safeBase}</span>
-                <span>1.000</span>
+                <span>3.000</span>
               </div>
             </div>
 

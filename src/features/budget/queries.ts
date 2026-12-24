@@ -13,12 +13,14 @@ export type Payment = PaymentRow & {
   paidAt: string | null;
   method: string;
   notes: string;
+  paidByPartyId: string | null;
 };
 
 export type BudgetData = {
   categories: BudgetCategory[];
   items: BudgetItem[];
   payments: Payment[];
+  parties: { id: string; name: string }[];
   totalBudget: number;
   guestEstimate: number;
   /** Total tamu hadir dari RSVP (jumlah terbesar per tamu lintas sesi); 0 bila belum ada. */
@@ -28,7 +30,7 @@ export type BudgetData = {
 /** Semua data anggaran satu wedding. Kosong bila tanpa izin modul budget (RLS). */
 export async function getBudgetData(weddingId: string): Promise<BudgetData | null> {
   const supabase = await createClient();
-  const [wedding, categories, items, payments, rsvps] = await Promise.all([
+  const [wedding, categories, items, payments, rsvps, parties] = await Promise.all([
     supabase
       .from("weddings")
       .select("total_budget, guest_estimate")
@@ -50,7 +52,9 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
       .order("created_at", { ascending: true }),
     supabase
       .from("payments")
-      .select("id, budget_item_id, label, kind, amount, due_date, status, paid_at, method, notes")
+      .select(
+        "id, budget_item_id, label, kind, amount, due_date, status, paid_at, method, notes, paid_by_party_id",
+      )
       .eq("wedding_id", weddingId)
       .order("due_date", { ascending: true, nullsFirst: false }),
     supabase
@@ -58,6 +62,7 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
       .select("guest_id, pax_count")
       .eq("wedding_id", weddingId)
       .eq("status", "attending"),
+    supabase.from("parties").select("id, name").eq("wedding_id", weddingId).order("created_at"),
   ]);
   const failed = wedding.error ?? categories.error ?? items.error ?? payments.error ?? rsvps.error;
   if (failed) throw new Error(`Gagal memuat anggaran: ${failed.message}`);
@@ -72,6 +77,7 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
     rsvpAttendingPax: [...maxPaxByGuest.values()].reduce((a, b) => a + b, 0),
     totalBudget: Number(wedding.data.total_budget),
     guestEstimate: Number(wedding.data.guest_estimate),
+    parties: (parties.data ?? []).map((p) => ({ id: p.id as string, name: p.name as string })),
     categories: (categories.data ?? []).map((row) => ({
       id: row.id as string,
       name: row.name as string,
@@ -99,6 +105,7 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
       paidAt: (row.paid_at as string | null) ?? null,
       method: row.method as string,
       notes: row.notes as string,
+      paidByPartyId: (row.paid_by_party_id as string | null) ?? null,
     })),
   };
 }
