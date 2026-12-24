@@ -65,7 +65,7 @@ describe("laporan keuangan Excel & PDF (tanpa Chromium, DG-16)", () => {
     expect(bytes[0]).toBe(0x50); // P
     expect(bytes[1]).toBe(0x4b); // K
     const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    await wb.xlsx.load(new Uint8Array(bytes).buffer);
     expect(wb.worksheets.map((w) => w.name)).toEqual([
       "Ringkasan",
       "Patungan Pihak",
