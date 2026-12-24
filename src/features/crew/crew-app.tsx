@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import jsQR from "jsqr";
-import { Camera, Check, CloudOff, QrCode, RefreshCw, Search } from "lucide-react";
+import { BookOpen, Camera, Check, CloudOff, LogOut, QrCode, RefreshCw, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { brand } from "@/config/brand";
 import {
+  clearCrewSession,
   loadCachedGuests,
   loadCheckinQueue,
   loadCrewSession,
@@ -21,14 +22,52 @@ import {
 import {
   filterLocalGuests,
   flushOfflineQueue,
+  isInvitedToSession,
   mergeDeltaGuests,
+  sessionProgress,
   type CheckinSyncItemResult,
   type CrewCachedGuest,
   type CrewSessionInfo,
   type QueuedCheckinOp,
+  type VoidedCheckinRef,
 } from "./sync";
 
 export type CrewViewMode = "home" | "scan" | "search" | "walk_in" | "gladi";
+
+type LastScanSummary = {
+  name: string;
+  category: "vip" | "family" | "regular";
+  paxActual: number;
+  paxQuota: number;
+  notes: string;
+  overQuota: boolean;
+  notInvited: boolean;
+};
+
+function playCheckinFeedback() {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(80);
+    }
+    if (typeof window !== "undefined" && typeof window.AudioContext === "function") {
+      const ctx = new window.AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.12);
+      window.setTimeout(() => {
+        void ctx.close().catch(() => undefined);
+      }, 250);
+    }
+  } catch {
+    // Abaikan jika browser memblokir audio/getaran.
+  }
+}
 
 const GLADI_MOCK_GUESTS: CrewCachedGuest[] = [
   {
@@ -68,6 +107,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   const t = useTranslations("crew");
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<CrewSessionInfo | null>(null);
+  const [sessionRevoked, setSessionRevoked] = useState(false);
   const [guests, setGuests] = useState<CrewCachedGuest[]>([]);
   const [queue, setQueue] = useState<QueuedCheckinOp[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
@@ -75,6 +115,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   const [banner, setBanner] = useState<{ kind: "info" | "warn" | "error"; text: string } | null>(
     null,
   );
+  const [lastScanCard, setLastScanCard] = useState<LastScanSummary | null>(null);
 
   // Login form state
   const [pin, setPin] = useState("");
@@ -84,18 +125,21 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
 
   // Scan / Search / Walk-in form state
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchPaxRaw, setSearchPaxRaw] = useState("");
   const [manualQr, setManualQr] = useState("");
   const [paxActual, setPaxActual] = useState(1);
   const [withEnvelope, setWithEnvelope] = useState(false);
   const [envelopeLabel, setEnvelopeLabel] = useState("");
   const [walkInName, setWalkInName] = useState("");
   const [cameraActive, setCameraActive] = useState(false);
+  const [continuousScan, setContinuousScan] = useState(true);
 
   // Gladi (100% local, zero server calls)
   const [gladiGuests, setGladiGuests] = useState<CrewCachedGuest[]>(GLADI_MOCK_GUESTS);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const lastScannedRef = useRef<{ code: string; at: number } | null>(null);
 
   useEffect(() => {
     if (mode === "gladi") return;
@@ -125,12 +169,13 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       currentQueue: QueuedCheckinOp[],
       currentGuests: CrewCachedGuest[],
     ) => {
-      if (mode === "gladi" || syncing) return;
+      if (mode === "gladi" || syncing || sessionRevoked) return;
       setSyncing(true);
       try {
         // 1. Flush antrean check-in offline
         let nextQueue = currentQueue;
         if (currentQueue.length > 0) {
+          let unauthorized = false;
           const flushed = await flushOfflineQueue(currentQueue, async (batch) => {
             const res = await fetch("/api/crew/checkins", {
               method: "POST",
@@ -140,10 +185,19 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               },
               body: JSON.stringify({ items: batch }),
             });
+            if (res.status === 401) {
+              unauthorized = true;
+              throw new Error("unauthorized");
+            }
             if (!res.ok) throw new Error("sync_failed");
             const json = (await res.json()) as { results: CheckinSyncItemResult[] };
             return json.results;
           });
+          if (unauthorized) {
+            setSessionRevoked(true);
+            setBanner({ kind: "error", text: t("sessionRevokedBanner") });
+            return;
+          }
           nextQueue = flushed.remaining;
           setQueue(nextQueue);
           await saveCheckinQueue(token, nextQueue);
@@ -160,21 +214,32 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
           }
         }
 
-        // 2. Pull delta tamu & check-in dari perangkat lain
+        // 2. Pull delta tamu, check-in aktif, & check-in void dari perangkat lain / owner
         const sinceQuery = activeSession.lastSyncAt
           ? `?since=${encodeURIComponent(activeSession.lastSyncAt)}`
           : "";
         const guestsRes = await fetch(`/api/crew/guests${sinceQuery}`, {
           headers: { authorization: `Bearer ${activeSession.sessionToken}` },
         });
+        if (guestsRes.status === 401) {
+          setSessionRevoked(true);
+          setBanner({ kind: "error", text: t("sessionRevokedBanner") });
+          return;
+        }
         if (guestsRes.ok) {
           const delta = (await guestsRes.json()) as {
             serverTime: string;
             sessions: { id: string; name: string; kind: string }[];
             guests: CrewCachedGuest[];
             activeCheckins: { guestId: string; eventSessionId: string }[];
+            voidedCheckins?: VoidedCheckinRef[];
           };
-          const merged = mergeDeltaGuests(currentGuests, delta.guests, delta.activeCheckins);
+          const merged = mergeDeltaGuests(
+            currentGuests,
+            delta.guests,
+            delta.activeCheckins,
+            delta.voidedCheckins ?? [],
+          );
           setGuests(merged);
           await saveCachedGuests(token, merged);
 
@@ -192,12 +257,12 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         setSyncing(false);
       }
     },
-    [mode, syncing, t, token],
+    [mode, syncing, sessionRevoked, t, token],
   );
 
   // Delta sync periodik setiap 10 detik + saat online kembali.
   useEffect(() => {
-    if (mode === "gladi" || !session) return;
+    if (mode === "gladi" || !session || sessionRevoked) return;
     const run = () => {
       if (navigator.onLine) {
         void syncWithServer(session, queue, guests);
@@ -209,19 +274,31 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       window.clearInterval(timer);
       window.removeEventListener("online", run);
     };
-  }, [mode, session, queue, guests, syncWithServer]);
+  }, [mode, session, sessionRevoked, queue, guests, syncWithServer]);
 
-  async function enqueueCheckin(op: QueuedCheckinOp, guestForWarning?: CrewCachedGuest) {
-    if (guestForWarning && op.paxActual > guestForWarning.paxQuota) {
+  async function enqueueCheckin(
+    op: QueuedCheckinOp,
+    guestForWarning?: CrewCachedGuest,
+  ): Promise<boolean> {
+    const notInvited =
+      guestForWarning != null && !isInvitedToSession(guestForWarning, op.eventSessionId);
+    if (notInvited && guestForWarning) {
+      const ok = window.confirm(t("notInvitedConfirm", { name: guestForWarning.name }));
+      if (!ok) return false;
+    }
+
+    const overQuota = guestForWarning != null && op.paxActual > guestForWarning.paxQuota;
+    if (overQuota && guestForWarning) {
       const ok = window.confirm(
         t("overQuotaConfirm", { actual: op.paxActual, quota: guestForWarning.paxQuota }),
       );
-      if (!ok) return;
+      if (!ok) return false;
     }
 
     // Tandai lokal secara optimistik
+    let updatedGuests = guests;
     if (op.guestId) {
-      const updatedGuests = guests.map((g) =>
+      updatedGuests = guests.map((g) =>
         g.id === op.guestId && !g.checkedInSessionIds.includes(op.eventSessionId)
           ? { ...g, checkedInSessionIds: [...g.checkedInSessionIds, op.eventSessionId] }
           : g,
@@ -233,11 +310,38 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     const nextQueue = [...queue, op];
     setQueue(nextQueue);
     await saveCheckinQueue(token, nextQueue);
+    playCheckinFeedback();
+    setLastScanCard({
+      name: guestForWarning?.name ?? op.walkInName ?? t("lastScan.unknownGuest"),
+      category: guestForWarning?.category ?? "regular",
+      paxActual: op.paxActual,
+      paxQuota: guestForWarning?.paxQuota ?? op.paxActual,
+      notes: guestForWarning?.notes ?? "",
+      overQuota,
+      notInvited,
+    });
     setBanner({ kind: "info", text: t("queuedNotice") });
 
-    if (session && navigator.onLine) {
-      void syncWithServer(session, nextQueue, guests);
+    if (session && !sessionRevoked && navigator.onLine) {
+      void syncWithServer(session, nextQueue, updatedGuests);
     }
+    return true;
+  }
+
+  async function handleSwitchDevice() {
+    const keepQueue = queue.length > 0;
+    const message = keepQueue
+      ? t("switchDeviceQueueConfirm", { count: queue.length })
+      : t("switchDeviceConfirm");
+    if (!window.confirm(message)) return;
+    await clearCrewSession(token, { keepQueue });
+    setSession(null);
+    setGuests([]);
+    setSessionRevoked(false);
+    setBanner(null);
+    setLastScanCard(null);
+    setCameraActive(false);
+    if (!keepQueue) setQueue([]);
   }
 
   // Camera QR scan loop via jsQR
@@ -301,9 +405,18 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
               const decoded = jsQR(imgData.data, imgData.width, imgData.height);
               if (decoded?.data) {
-                setCameraActive(false);
-                handleQrDetected(decoded.data);
-                return;
+                const now = Date.now();
+                const prev = lastScannedRef.current;
+                const isCooldown = prev != null && prev.code === decoded.data && now - prev.at < 2000;
+                if (!isCooldown) {
+                  lastScannedRef.current = { code: decoded.data, at: now };
+                  if (!continuousScan) {
+                    setCameraActive(false);
+                    handleQrDetected(decoded.data);
+                    return;
+                  }
+                  handleQrDetected(decoded.data);
+                }
               }
             }
           }
@@ -322,7 +435,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       window.cancelAnimationFrame(rafId);
       stream?.getTracks().forEach((tr) => tr.stop());
     };
-  }, [mode, cameraActive, handleQrDetected, t]);
+  }, [mode, cameraActive, continuousScan, handleQrDetected, t]);
 
   async function handlePinLogin(event: React.FormEvent) {
     event.preventDefault();
@@ -517,12 +630,20 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             <Button type="submit" variant="lime" size="lg" disabled={loggingIn} className="w-full">
               {loggingIn ? t("login.submitting") : t("login.submit")}
             </Button>
-            <Link
-              href={`/crew/${token}/gladi`}
-              className="text-center text-xs font-medium text-lime underline underline-offset-4"
-            >
-              {t("nav.gladi")}
-            </Link>
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <Link
+                href={`/crew/${token}/gladi`}
+                className="font-medium text-lime underline underline-offset-4"
+              >
+                {t("nav.gladi")}
+              </Link>
+              <Link
+                href={`/crew/${token}/panduan`}
+                className="font-medium text-nav-label underline underline-offset-4 hover:text-white"
+              >
+                {t("guideLink")}
+              </Link>
+            </div>
           </form>
         </main>
       </div>
@@ -530,11 +651,12 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   }
 
   const base = `/crew/${token}`;
-  const checkedInCount = guests.filter((g) =>
-    g.checkedInSessionIds.includes(selectedSessionId),
-  ).length;
-  const arrivalPct =
-    guests.length > 0 ? Math.min(100, Math.round((checkedInCount * 100) / guests.length)) : 0;
+  const progress = sessionProgress(guests, selectedSessionId);
+  const checkedInCount = progress.checkedIn;
+  const arrivalPct = progress.percent;
+  const parsedSearchPax = Number.parseInt(searchPaxRaw, 10);
+  const searchPaxOverride =
+    Number.isFinite(parsedSearchPax) && parsedSearchPax >= 1 ? Math.min(50, parsedSearchPax) : null;
 
   return (
     <div className="min-h-dvh bg-nav text-nav-text">
@@ -553,7 +675,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             <button
               type="button"
               aria-label={syncing ? t("syncing") : t("syncNow")}
-              disabled={syncing}
+              disabled={syncing || sessionRevoked}
               onClick={() => void syncWithServer(session, queue, guests)}
               className="flex size-9 items-center justify-center rounded-full border border-nav-label/30 text-nav-text hover:bg-plum-surface disabled:opacity-50"
             >
@@ -597,7 +719,9 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             <span className="text-5xl leading-none font-bold tracking-[-0.03em] text-white">
               {checkedInCount}
             </span>
-            <span className="text-base text-nav-label">/ {guests.length} tamu hadir</span>
+            <span className="text-base text-nav-label">
+              / {progress.total} {t("progressLabel")}
+            </span>
           </p>
           <div className="h-3 overflow-hidden rounded-full bg-plum-surface">
             <div
@@ -611,7 +735,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         {banner ? (
           <div
             role="status"
-            className={`flex items-center gap-3 rounded-2xl p-4 text-sm font-semibold ${
+            className={`flex flex-wrap items-center gap-3 rounded-2xl p-4 text-sm font-semibold ${
               banner.kind === "error"
                 ? "bg-late-wash text-late"
                 : banner.kind === "warn"
@@ -625,6 +749,56 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               </span>
             ) : null}
             <p className="min-w-0 flex-1">{banner.text}</p>
+            {sessionRevoked ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleSwitchDevice()}
+              >
+                {t("switchDevice")}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* Kartu konfirmasi tamu terakhir yang check-in */}
+        {lastScanCard ? (
+          <div className="flex flex-col gap-2 rounded-3xl border border-lime/40 bg-ok-wash p-4 text-foreground">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold tracking-wide text-ok uppercase">
+                {t("lastScan.heading")}
+              </span>
+              {lastScanCard.category === "vip" ? (
+                <span className="rounded-full bg-nav px-2.5 py-0.5 text-[11px] font-bold text-lime">
+                  VIP
+                </span>
+              ) : null}
+            </div>
+            <p className="font-heading text-2xl leading-tight font-normal">{lastScanCard.name}</p>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-foreground/80">
+              <span className="tabular-nums">
+                {t("lastScan.paxSummary", {
+                  actual: lastScanCard.paxActual,
+                  quota: lastScanCard.paxQuota,
+                })}
+              </span>
+              {lastScanCard.notes ? <span>· {lastScanCard.notes}</span> : null}
+            </div>
+            {lastScanCard.overQuota || lastScanCard.notInvited ? (
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {lastScanCard.overQuota ? (
+                  <span className="rounded-full bg-soon-wash px-2.5 py-0.5 text-[11px] font-semibold text-soon">
+                    {t("lastScan.overQuota")}
+                  </span>
+                ) : null}
+                {lastScanCard.notInvited ? (
+                  <span className="rounded-full bg-late-wash px-2.5 py-0.5 text-[11px] font-semibold text-late">
+                    {t("notInvitedSession")}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -706,6 +880,15 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               {cameraActive ? t("scan.stopCamera") : t("scan.startCamera")}
             </Button>
 
+            <label className="flex items-center gap-2 rounded-2xl border border-nav-label/25 bg-plum-surface px-4 py-3 text-xs font-medium text-nav-text">
+              <input
+                type="checkbox"
+                checked={continuousScan}
+                onChange={(e) => setContinuousScan(e.target.checked)}
+              />
+              <span>{t("scan.continuousLabel")}</span>
+            </label>
+
             <div className="grid grid-cols-2 gap-3 rounded-2xl border border-nav-label/25 bg-plum-surface p-4">
               <div className="flex flex-col gap-1">
                 <Label htmlFor="scan-pax" className="text-xs text-nav-label">
@@ -778,9 +961,44 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               aria-label={t("search.placeholder")}
               className="h-12 rounded-full bg-card px-5 text-foreground"
             />
+            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-nav-label/25 bg-plum-surface p-3.5">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="search-pax-override" className="text-xs text-nav-label">
+                  {t("paxActual")}
+                </Label>
+                <Input
+                  id="search-pax-override"
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={searchPaxRaw}
+                  onChange={(e) => setSearchPaxRaw(e.target.value)}
+                  placeholder={t("paxOverridePlaceholder")}
+                  className="bg-card text-foreground"
+                />
+              </div>
+              <label className="flex items-center gap-2 self-end pb-2 text-xs text-nav-text">
+                <input
+                  type="checkbox"
+                  checked={withEnvelope}
+                  onChange={(e) => setWithEnvelope(e.target.checked)}
+                />
+                <span>{t("envelopeReceived")}</span>
+              </label>
+              {withEnvelope ? (
+                <Input
+                  value={envelopeLabel}
+                  onChange={(e) => setEnvelopeLabel(e.target.value)}
+                  placeholder={t("envelopeLabelPlaceholder")}
+                  aria-label={t("envelopeLabelPlaceholder")}
+                  className="col-span-2 bg-card text-foreground"
+                />
+              ) : null}
+            </div>
             <ul className="flex flex-col gap-2.5">
               {filteredGuests.map((guest) => {
                 const checked = guest.checkedInSessionIds.includes(selectedSessionId);
+                const invited = isInvitedToSession(guest, selectedSessionId);
                 return (
                   <li
                     key={guest.id}
@@ -790,12 +1008,17 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                         : "border border-nav-label/25 bg-plum-surface text-nav-text"
                     }`}
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-semibold">{guest.name}</span>
                         {guest.category === "vip" ? (
                           <span className="rounded-full bg-lime px-2 py-0.5 text-[11px] font-bold text-foreground">
                             VIP
+                          </span>
+                        ) : null}
+                        {!invited && !checked ? (
+                          <span className="rounded-full bg-soon-wash px-2 py-0.5 text-[11px] font-semibold text-soon">
+                            {t("notInvitedSession")}
                           </span>
                         ) : null}
                       </div>
@@ -807,19 +1030,31 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                       type="button"
                       variant={checked ? "outline" : "lime"}
                       disabled={checked || !selectedSessionId}
-                      onClick={() =>
+                      onClick={() => {
+                        const resolvedPax = searchPaxOverride ?? guest.paxQuota;
                         void enqueueCheckin(
                           {
                             clientOpId: newOpId(),
                             eventSessionId: selectedSessionId,
                             method: "manual",
                             guestId: guest.id,
-                            paxActual: guest.paxQuota,
+                            paxActual: resolvedPax,
                             checkedInAt: new Date().toISOString(),
+                            ...(withEnvelope
+                              ? {
+                                  giftKind: "envelope_cash" as const,
+                                  giftLabel: envelopeLabel.trim(),
+                                }
+                              : {}),
                           },
                           guest,
-                        )
-                      }
+                        ).then((ok) => {
+                          if (ok) {
+                            setSearchPaxRaw("");
+                            setEnvelopeLabel("");
+                          }
+                        });
+                      }}
                     >
                       {checked ? t("search.alreadyCheckedIn") : t("search.checkInNow")}
                     </Button>
@@ -846,9 +1081,12 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                 ...(withEnvelope
                   ? { giftKind: "envelope_cash" as const, giftLabel: envelopeLabel.trim() }
                   : {}),
+              }).then((ok) => {
+                if (ok) {
+                  setWalkInName("");
+                  setEnvelopeLabel("");
+                }
               });
-              setWalkInName("");
-              setEnvelopeLabel("");
             }}
           >
             <h2 className="font-heading text-2xl font-normal text-white">{t("walkIn.title")}</h2>
@@ -887,6 +1125,15 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               />
               <span>{t("envelopeReceived")}</span>
             </label>
+            {withEnvelope ? (
+              <Input
+                value={envelopeLabel}
+                onChange={(e) => setEnvelopeLabel(e.target.value)}
+                placeholder={t("envelopeLabelPlaceholder")}
+                aria-label={t("envelopeLabelPlaceholder")}
+                className="bg-card text-foreground"
+              />
+            ) : null}
             <Button type="submit" variant="lime" size="lg" className="min-h-13 w-full font-bold">
               {t("walkIn.submit")}
             </Button>
@@ -918,6 +1165,24 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             </Link>
           ))}
         </nav>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-nav-label">
+          <Link
+            href={`${base}/panduan`}
+            className="inline-flex items-center gap-1.5 hover:text-white"
+          >
+            <BookOpen aria-hidden="true" className="size-3.5" strokeWidth={1.8} />
+            {t("guideLink")}
+          </Link>
+          <button
+            type="button"
+            onClick={() => void handleSwitchDevice()}
+            className="inline-flex items-center gap-1.5 hover:text-white"
+          >
+            <LogOut aria-hidden="true" className="size-3.5" strokeWidth={1.8} />
+            {t("switchDevice")}
+          </button>
+        </div>
       </div>
     </div>
   );

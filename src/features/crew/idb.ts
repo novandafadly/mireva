@@ -81,3 +81,22 @@ export async function loadCheckinQueue(tokenKey: string): Promise<QueuedCheckinO
 export async function saveCheckinQueue(tokenKey: string, items: QueuedCheckinOp[]): Promise<void> {
   await idbPut(STORE_QUEUE, { tokenKey, items });
 }
+
+export async function clearCrewSession(
+  tokenKey: string,
+  options: { keepQueue?: boolean } = {},
+): Promise<void> {
+  if (typeof window === "undefined" || !window.indexedDB) return;
+  const db = await openDb();
+  const stores = options.keepQueue
+    ? [STORE_SESSIONS, STORE_GUESTS]
+    : [STORE_SESSIONS, STORE_GUESTS, STORE_QUEUE];
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(stores, "readwrite");
+    for (const store of stores) {
+      tx.objectStore(store).delete(tokenKey);
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
