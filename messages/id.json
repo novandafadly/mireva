@@ -1612,6 +1612,7 @@
     "copyFailed": "Tidak bisa menyalin. Salin nomor secara manual.",
     "accountHolder": "a.n.",
     "qrisAlt": "Kode QRIS tanda kasih",
+    "downloadQris": "Unduh QRIS",
     "guestbookPrev": "Sebelumnya",
     "guestbookNext": "Berikutnya",
     "guestbookPage": "Halaman {page} dari {total}",

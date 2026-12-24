@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { PublicEventSession, PublicGuestPersonalData } from "@/features/invitation/queries";
 import type { InvitationTemplate } from "./templates";
@@ -11,18 +12,69 @@ type SessionDraft = {
   paxCount: number;
 };
 
+async function buildQrCardDataUrl(
+  qrDataUrl: string,
+  guestName: string,
+  weddingName: string | undefined,
+  paxQuota: number,
+  accent: string,
+): Promise<string> {
+  if (typeof document === "undefined") return qrDataUrl;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = 440;
+        const h = 560;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(qrDataUrl);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, w - 36, h - 36);
+        ctx.fillStyle = accent;
+        ctx.textAlign = "center";
+        ctx.font = "600 15px sans-serif";
+        ctx.fillText((weddingName || "QR CHECK-IN").toUpperCase().slice(0, 36), w / 2, 64);
+        ctx.fillStyle = "#1f161b";
+        ctx.font = "700 26px serif";
+        ctx.fillText(guestName.slice(0, 28), w / 2, 108);
+        ctx.fillStyle = "#5c4d55";
+        ctx.font = "400 14px sans-serif";
+        ctx.fillText(`Kuota maks. ${paxQuota} orang`, w / 2, 136);
+        ctx.drawImage(img, (w - 300) / 2, 162, 300, 300);
+        ctx.fillStyle = "#5c4d55";
+        ctx.font = "500 13px sans-serif";
+        ctx.fillText("Tunjukkan kepada panitia di meja penerima tamu", w / 2, 504);
+        resolve(canvas.toDataURL("image/png"));
+      } catch {
+        resolve(qrDataUrl);
+      }
+    };
+    img.onerror = () => resolve(qrDataUrl);
+    img.src = qrDataUrl;
+  });
+}
+
 export function PublicGuestRsvpSlot({
   guest,
+  weddingName,
   sessions,
   deadlinePassed,
   template,
 }: {
   guest: PublicGuestPersonalData;
+  weddingName?: string;
   sessions: PublicEventSession[];
   deadlinePassed: boolean;
   template: InvitationTemplate;
 }) {
   const t = useTranslations("publicInvitation");
+  const router = useRouter();
   const invitedSet = new Set(guest.invitedSessionIds);
   const invitedSessions = sessions.filter((s) => invitedSet.has(s.id));
 
@@ -60,7 +112,10 @@ export function PublicGuestRsvpSlot({
     let active = true;
     // Pustaka QR dimuat saat dibutuhkan agar tidak membebani bundel undangan tamu lain.
     void import("qrcode")
-      .then(({ default: QRCode }) => QRCode.toDataURL(qrToken, { width: 220, margin: 1 }))
+      .then(({ default: QRCode }) => QRCode.toDataURL(qrToken, { width: 320, margin: 1 }))
+      .then((rawUrl) =>
+        buildQrCardDataUrl(rawUrl, displayName.trim() || guest.name, weddingName, guest.paxQuota, template.accent),
+      )
       .then((url) => {
         if (active) setQrState({ token: qrToken, url });
       })
@@ -70,7 +125,7 @@ export function PublicGuestRsvpSlot({
     return () => {
       active = false;
     };
-  }, [qrToken]);
+  }, [qrToken, displayName, guest.name, guest.paxQuota, weddingName, template.accent]);
 
   const qrDataUrl = qrToken && qrState?.token === qrToken ? qrState.url : null;
 
@@ -106,6 +161,7 @@ export function PublicGuestRsvpSlot({
         setSaved(true);
         setQrToken(json.qrToken ?? null);
         setMessage("");
+        router.refresh();
       }
     } catch {
       setErrorKey("server_error");

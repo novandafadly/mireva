@@ -4,18 +4,22 @@ import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
 import { formatClock } from "@/lib/dates";
 import { hasWatermark } from "@/lib/entitlements";
+import { ivArabic } from "../shared/arabic-font";
+import { CopyAddressButton } from "../shared/copy-address-button";
 import { Countdown } from "../shared/countdown";
 import { GateContent, GateCover, GateOpenButton, InvitationGate } from "../shared/gate";
 import { GiftToggle } from "../shared/gift";
 import { Guestbook } from "../shared/guestbook";
 import { LightboxGroup, LightboxTrigger } from "../shared/lightbox";
 import {
+  customHeroHeadline,
   firstSessionStart,
   galleryColumns,
   initialOf,
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
+import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./mm.css";
 import { mmBody, mmDisplay } from "./fonts";
@@ -82,6 +86,9 @@ async function MinimalisModernView({
   const countdownTarget = firstSessionStart(invitation.sessions);
   const date = numericDate(invitation.dateStart, invitation.timezone);
   const dateSr = date ? `${date.dd}-${date.mm}-${date.yyyy}` : null;
+  const heroSection = invitation.sections.find((s) => s.type === "hero");
+  const coverImageUrl =
+    heroSection && heroSection.type === "hero" ? heroSection.data.coverImageUrl : "";
 
   const style = {
     "--mm-bg": template.pageBg,
@@ -101,7 +108,8 @@ async function MinimalisModernView({
   const isRendered = (section: (typeof sections)[number]) => {
     if (section.type === "hero" || section.type === "couple") return true;
     if (section.type === "story") return Boolean(section.data.body);
-    if (section.type === "schedule" || section.type === "messages") return true;
+    if (section.type === "schedule") return invitation.sessions.length > 0;
+    if (section.type === "messages") return true;
     if (section.type === "gallery") return section.data.imageUrls.length > 0;
     if (section.type === "envelope")
       return section.data.bankAccounts.length > 0 || Boolean(section.data.qrisImageUrl);
@@ -129,10 +137,12 @@ async function MinimalisModernView({
     }
 
     if (section.type === "hero") {
-      const customHeadline =
-        section.data.headline && section.data.headline !== invitation.displayName
-          ? section.data.headline
-          : null;
+      const customHeadline = customHeroHeadline(
+        section.data.headline,
+        invitation.displayName,
+        invitation.partnerAName,
+        invitation.partnerBName,
+      );
       nodes.push(
         <header key={section.id} className="mm-hero">
           <div className="mm-hero-meta mm-muted">
@@ -215,7 +225,7 @@ async function MinimalisModernView({
         <section key={section.id} className="mm-section">
           <SectionHead no={noOf(section.id)} title={t("weddingOf")} />
           {section.data.quote ? (
-            <blockquote className="mm-quote mm-display">{section.data.quote}</blockquote>
+            <QuoteLines text={section.data.quote} className="mm-quote mm-display" />
           ) : null}
           <div className="mm-couple">
             {partners.map((partner) => (
@@ -257,7 +267,7 @@ async function MinimalisModernView({
       return;
     }
 
-    if (section.type === "schedule") {
+    if (section.type === "schedule" && invitation.sessions.length > 0) {
       nodes.push(
         <section key={section.id} className="mm-section">
           <SectionHead
@@ -296,15 +306,26 @@ async function MinimalisModernView({
                     {session.venueAddress ? (
                       <p className="mm-muted mm-row-address">{session.venueAddress}</p>
                     ) : null}
-                    {session.mapsUrl ? (
-                      <a
-                        href={session.mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="iv-btn"
-                      >
-                        {t("openMaps")}
-                      </a>
+                    {session.venueName || session.venueAddress || session.mapsUrl ? (
+                      <div className="iv-session-actions justify-start">
+                        <CopyAddressButton
+                          venueName={session.venueName}
+                          venueAddress={session.venueAddress}
+                          label={t("copyAddress")}
+                          copiedLabel={t("addressCopied")}
+                          failedLabel={t("addressCopyFailed")}
+                        />
+                        {session.mapsUrl ? (
+                          <a
+                            href={session.mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="iv-btn"
+                          >
+                            {t("openMaps")}
+                          </a>
+                        ) : null}
+                      </div>
                     ) : null}
                   </div>
                 </li>
@@ -381,6 +402,7 @@ async function MinimalisModernView({
               copyFailed: t("copyFailed"),
               holder: t("accountHolder"),
               qrisAlt: t("qrisAlt"),
+              downloadQris: t("downloadQris"),
             }}
           />
         </section>,
@@ -438,7 +460,7 @@ async function MinimalisModernView({
 
   return (
     <div
-      className={`mm-root ${mmDisplay.variable} ${mmBody.variable}`}
+      className={`mm-root ${mmDisplay.variable} ${mmBody.variable} ${ivArabic.variable}`}
       data-heading={template.fontClass === "font-sans" ? "sans" : "serif"}
       style={style}
     >
@@ -447,6 +469,7 @@ async function MinimalisModernView({
         trackKey={trackKey}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
+        storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}
         musicPlayLabel={t("musicPlay")}
         musicMuteLabel={t("musicMute")}
       >
@@ -456,6 +479,17 @@ async function MinimalisModernView({
             <span className="mm-label">{t("weddingOf")}</span>
             <span className="mm-no">00</span>
           </div>
+          {coverImageUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={coverImageUrl}
+              alt=""
+              width={96}
+              height={96}
+              className="iv-cover-thumb"
+              style={{ marginInline: 0 }}
+            />
+          ) : null}
           <p className="mm-cover-names mm-display">
             {invitation.partnerAName}
             <br />

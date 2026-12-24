@@ -28,16 +28,19 @@ export async function generateMetadata({ params }: PageProps<"/u/[slug]">): Prom
  */
 function GuestPersonalSlot({
   guest,
+  weddingName,
   sessions,
   template,
 }: {
   guest: NonNullable<Awaited<ReturnType<typeof getPublicGuestByToken>>>;
+  weddingName: string;
   sessions: PublicEventSession[];
   template: ReturnType<typeof getInvitationTemplate>;
 }) {
   return (
     <PublicGuestRsvpSlot
       guest={guest}
+      weddingName={weddingName}
       sessions={sessions}
       deadlinePassed={guest.deadlinePassed}
       template={template}
@@ -74,13 +77,19 @@ async function PublicInvitationContent({
       guestSlot={
         <>
           {guest ? (
-            <GuestPersonalSlot guest={guest} sessions={invitation.sessions} template={template} />
+            <GuestPersonalSlot
+              guest={guest}
+              weddingName={invitation.displayName}
+              sessions={invitation.sessions}
+              template={template}
+            />
           ) : (
             <MissingGuestLinkNotice invalid={rawTo !== ""} template={template} />
           )}
           <GuestEssentials
             invitation={invitation}
             inviteToken={guest ? rawTo : null}
+            invitedSessionIds={guest ? guest.invitedSessionIds : null}
             template={template}
           />
         </>
