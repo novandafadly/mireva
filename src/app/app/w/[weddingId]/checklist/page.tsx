@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronDown, Circle, CircleCheck } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -24,9 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type FilterKey = "all" | "open" | "overdue" | "mine";
 
-export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddingId]/checklist">) {
-  const { weddingId } = await params;
+export default async function ChecklistPage({
+  params,
+  searchParams,
+}: PageProps<"/app/w/[weddingId]/checklist">) {
+  const [{ weddingId }, query] = await Promise.all([params, searchParams]);
   const user = await requireUser(`/app/w/${weddingId}/checklist`);
   const context = UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
   if (!context) notFound();
@@ -50,12 +55,43 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
   const today = dateInZone(new Date(), wedding.timezone);
   const assignees = members.map((member) => ({ id: member.id, name: member.name || "?" }));
   const names = new Map(assignees.map((member) => [member.id, member.name]));
-  const groups = groupByStage(items);
+
+  const rawFilter = typeof query.filter === "string" ? query.filter : "all";
+  const activeFilter: FilterKey =
+    rawFilter === "open" || rawFilter === "overdue" || rawFilter === "mine" ? rawFilter : "all";
+
+  const isOpen = (i: (typeof items)[number]) => i.status !== "done" && i.status !== "skipped";
+  const isOverdue = (i: (typeof items)[number]) =>
+    isOpen(i) && i.dueDate !== null && i.dueDate < today;
+  const isMineItem = (i: (typeof items)[number]) => i.assigneeMemberId === context.memberId;
+
+  const filterCounts: Record<FilterKey, number> = {
+    all: items.length,
+    open: items.filter(isOpen).length,
+    overdue: items.filter(isOverdue).length,
+    mine: items.filter(isMineItem).length,
+  };
+
+  const filteredItems = items.filter((item) => {
+    if (activeFilter === "open") return isOpen(item);
+    if (activeFilter === "overdue") return isOverdue(item);
+    if (activeFilter === "mine") return isMineItem(item);
+    return true;
+  });
+
+  const groups = groupByStage(filteredItems);
   const hasDrafts = items.some((item) => item.needsReview);
 
   const progress = checklistProgress(items);
   const overallPercent =
     progress.total > 0 ? Math.floor((progress.done * 100) / progress.total) : 0;
+
+  const filterOptions: { key: FilterKey; label: string }[] = [
+    { key: "all", label: "Semua" },
+    { key: "open", label: "Belum selesai" },
+    { key: "overdue", label: "Terlambat" },
+    { key: "mine", label: "Tugas saya" },
+  ];
 
   return (
     <div className="flex flex-col gap-5 md:gap-6">
@@ -100,9 +136,44 @@ export default async function ChecklistPage({ params }: PageProps<"/app/w/[weddi
         </p>
       ) : null}
 
+      {items.length > 0 ? (
+        <nav aria-label="Filter checklist" className="flex flex-wrap gap-2">
+          {filterOptions.map((opt) => {
+            const selected = activeFilter === opt.key;
+            const href =
+              opt.key === "all"
+                ? `/app/w/${weddingId}/checklist`
+                : `/app/w/${weddingId}/checklist?filter=${opt.key}`;
+            return (
+              <Link
+                key={opt.key}
+                href={href}
+                aria-current={selected ? "true" : undefined}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                  selected
+                    ? "bg-nav text-nav-text"
+                    : "border border-border bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                <span>{opt.label}</span>
+                <span
+                  className={`tabular-nums ${selected ? "text-lime" : "text-muted-foreground"}`}
+                >
+                  {filterCounts[opt.key]}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
+
       {editable ? <AddItemForm weddingId={weddingId} assignees={assignees} /> : null}
 
-      {groups.length === 0 ? <p className="text-muted-foreground">{t("empty")}</p> : null}
+      {groups.length === 0 ? (
+        <p className="text-muted-foreground">
+          {activeFilter === "all" ? t("empty") : "Tidak ada tugas yang cocok dengan filter ini."}
+        </p>
+      ) : null}
 
       {groups.map((group) => {
         const complete = group.done === group.total;

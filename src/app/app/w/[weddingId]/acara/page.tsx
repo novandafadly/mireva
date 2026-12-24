@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { requireUser } from "@/features/auth/session";
 import { listEventSessions } from "@/features/guests/queries";
 import { AddEventSessionForm, EventSessionCard } from "@/features/guests/session-forms";
 import { canEdit } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
-import { formatClock, instantToLocalInput, timezoneLabel } from "@/lib/dates";
+import { formatClock, timezoneLabel } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("sessions");
@@ -21,9 +22,35 @@ export default async function EventSessionsPage({ params }: PageProps<"/app/w/[w
   const context = UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
   if (!context) notFound();
 
-  const [t, data] = await Promise.all([getTranslations("sessions"), listEventSessions(weddingId)]);
+  const supabase = await createClient();
+  const [t, format, data, guestSessionsRes, rsvpsRes] = await Promise.all([
+    getTranslations("sessions"),
+    getFormatter(),
+    listEventSessions(weddingId),
+    supabase.from("guest_sessions").select("event_session_id").eq("wedding_id", weddingId),
+    supabase
+      .from("rsvps")
+      .select("event_session_id, pax_count")
+      .eq("wedding_id", weddingId)
+      .eq("status", "attending"),
+  ]);
   if (!data) notFound();
 
+  const invitedCounts = new Map<string, number>();
+  for (const row of guestSessionsRes.data ?? []) {
+    const sid = row.event_session_id as string;
+    invitedCounts.set(sid, (invitedCounts.get(sid) ?? 0) + 1);
+  }
+  const attendingPaxBySession = new Map<string, number>();
+  for (const row of rsvpsRes.data ?? []) {
+    const sid = row.event_session_id as string;
+    attendingPaxBySession.set(
+      sid,
+      (attendingPaxBySession.get(sid) ?? 0) + Number(row.pax_count ?? 0),
+    );
+  }
+
+  // Hak tulis event_sessions pada RLS terikat modul `guests` (migrasi planning_and_budget.sql).
   const editable = canEdit(context, "guests");
 
   return (
@@ -49,11 +76,19 @@ export default async function EventSessionsPage({ params }: PageProps<"/app/w/[w
           {data.sessions.map((session) => {
             const parts: string[] = [];
             if (session.startsAt) {
-              const datePart = instantToLocalInput(session.startsAt, data.timezone).slice(0, 10);
+              const datePart = format.dateTime(new Date(session.startsAt), {
+                dateStyle: "medium",
+                timeZone: data.timezone,
+              });
               parts.push(`${datePart} · ${formatClock(session.startsAt, data.timezone)}`);
             }
             if (session.endsAt) {
               parts.push(`– ${formatClock(session.endsAt, data.timezone)}`);
+            }
+            const invited = invitedCounts.get(session.id) ?? 0;
+            const attendingPax = attendingPaxBySession.get(session.id) ?? 0;
+            if (invited > 0 || attendingPax > 0) {
+              parts.push(`(${invited} tamu diundang · ${attendingPax} pax RSVP hadir)`);
             }
             return (
               <EventSessionCard
