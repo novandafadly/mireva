@@ -13,7 +13,12 @@ import {
 import { resolveAudioContext } from "@/invitation/shared/compat";
 import { createClient } from "@/lib/supabase/client";
 import { prepareInvitationAudioUpload } from "./actions";
-import { INVITATION_MAX_AUDIO_BYTES, INVITATION_MEDIA_BUCKET, resolveAudioMime } from "./media";
+import {
+  INVITATION_MAX_AUDIO_BYTES,
+  INVITATION_MEDIA_BUCKET,
+  resolveAudioMime,
+  toAudioUploadFile,
+} from "./media";
 import type { MusicTrackKey } from "./schema";
 
 export function InvitationMusicExtras({
@@ -185,9 +190,9 @@ export function InvitationMusicExtras({
 
       const { error: uploadError } = await createClient()
         .storage.from(INVITATION_MEDIA_BUCKET)
-        .uploadToSignedUrl(ticket.path, ticket.token, file);
+        .uploadToSignedUrl(ticket.path, ticket.token, toAudioUploadFile(file, mimeType));
       if (uploadError) {
-        setError("Unggahan audio gagal. Pastikan migrasi storage terbaru sudah terpasang.");
+        setError("Unggahan audio gagal. Periksa koneksi internet, lalu coba lagi.");
         return;
       }
 

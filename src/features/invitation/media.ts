@@ -147,6 +147,15 @@ export function resolveAudioMime(file: { name: string; type: string }): Invitati
   return null;
 }
 
+/**
+ * Storage mengirim `File` apa adanya sebagai FormData, jadi yang dicek bucket adalah `file.type`
+ * dari browser. Bungkus ulang dengan MIME yang sudah dinormalisasi agar audio/x-m4a atau
+ * audio/mp3 tidak ditolak `allowed_mime_types`.
+ */
+export function toAudioUploadFile(file: File, mimeType: InvitationAudioMime): File {
+  return new File([file], file.name, { type: mimeType });
+}
+
 const PUBLIC_OBJECT_MARKER = `/storage/v1/object/public/${INVITATION_MEDIA_BUCKET}/`;
 
 function pathFromPublicUrl(value: unknown, weddingId: string): string | null {
