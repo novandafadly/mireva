@@ -36,17 +36,54 @@ export async function moderatePhoto(
     return { error: "invalidInput" };
   }
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("album_photos")
     .update({ status: parsed.data })
     .eq("id", photoId)
-    .eq("wedding_id", weddingId)
-    .select("id, path");
+    .eq("wedding_id", weddingId);
+  // Cegah re-approve foto yang sudah ditolak (berkas Storage-nya telah dihapus).
+  if (parsed.data === "approved") query = query.neq("status", "rejected");
+  const { data, error } = await query.select("id, path");
   if (error) return { error: errorFor(error) };
   if (!data?.length) return { error: "forbidden" };
   // Foto ditolak dihapus dari Storage agar tidak menyimpan data tamu tanpa guna.
   if (parsed.data === "rejected") await supabase.storage.from(ALBUM_BUCKET).remove([data[0].path]);
   revalidatePath(albumPath(weddingId));
+  return { ok: true };
+}
+
+export async function moderatePhotosBatch(
+  weddingId: string,
+  photoIds: string[],
+  status: "approved" | "rejected",
+): Promise<AlbumActionState> {
+  await requireUser(albumPath(weddingId));
+  const parsed = z
+    .object({
+      weddingId: z.uuid(),
+      photoIds: z.array(z.uuid()).min(1).max(100),
+      status: z.enum(["approved", "rejected"]),
+    })
+    .safeParse({ weddingId, photoIds, status });
+  if (!parsed.success) return { error: "invalidInput" };
+
+  const uniqueIds = [...new Set(parsed.data.photoIds)];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("album_photos")
+    .update({ status: parsed.data.status })
+    .eq("wedding_id", parsed.data.weddingId)
+    .eq("status", "pending")
+    .in("id", uniqueIds)
+    .select("id, path");
+  if (error) return { error: errorFor(error) };
+  if (!data?.length) return { error: "forbidden" };
+
+  if (parsed.data.status === "rejected") {
+    const paths = data.map((row) => row.path).filter((p): p is string => Boolean(p));
+    if (paths.length > 0) await supabase.storage.from(ALBUM_BUCKET).remove(paths);
+  }
+  revalidatePath(albumPath(parsed.data.weddingId));
   return { ok: true };
 }
 

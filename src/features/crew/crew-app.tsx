@@ -407,7 +407,8 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               if (decoded?.data) {
                 const now = Date.now();
                 const prev = lastScannedRef.current;
-                const isCooldown = prev != null && prev.code === decoded.data && now - prev.at < 2000;
+                const isCooldown =
+                  prev != null && prev.code === decoded.data && now - prev.at < 2000;
                 if (!isCooldown) {
                   lastScannedRef.current = { code: decoded.data, at: now };
                   if (!continuousScan) {

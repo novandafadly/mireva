@@ -89,7 +89,11 @@ describe("Crew offline sync (antrean 50 item & delta merge)", () => {
 
   it("menghitung progres per sesi berdasarkan tamu yang diundang ke sesi aktif", () => {
     const guests: CrewCachedGuest[] = [
-      makeGuest({ id: "g-1", sessionIds: ["s-akad", "s-resepsi"], checkedInSessionIds: ["s-akad"] }),
+      makeGuest({
+        id: "g-1",
+        sessionIds: ["s-akad", "s-resepsi"],
+        checkedInSessionIds: ["s-akad"],
+      }),
       makeGuest({ id: "g-2", sessionIds: ["s-akad"], checkedInSessionIds: [] }),
       makeGuest({ id: "g-3", sessionIds: ["s-resepsi"], checkedInSessionIds: ["s-resepsi"] }),
       makeGuest({ id: "g-4", sessionIds: ["s-resepsi"], checkedInSessionIds: [] }),

@@ -87,8 +87,7 @@ export function CreateCrewAccessForm({ weddingId, origin }: { weddingId: string;
         <div className="flex flex-col gap-3 rounded-2xl border border-lime/70 bg-ok-wash/60 p-5 text-sm">
           <p className="font-semibold text-ok">{t("crew.createdOnceNotice")}</p>
           <p>
-            <strong>{t("crew.linkLabel")}:</strong>{" "}
-            <code className="break-all">{createdUrl}</code>
+            <strong>{t("crew.linkLabel")}:</strong> <code className="break-all">{createdUrl}</code>
           </p>
           <p>
             <strong>{t("crew.pinLabel")}:</strong>{" "}
@@ -137,8 +136,7 @@ export function CrewAccessRow({
     revokeCrewAccess.bind(null, weddingId, item.id),
     {},
   );
-  const isLocked =
-    item.lockedUntil != null && Date.parse(item.lockedUntil) > Date.parse(nowIso);
+  const isLocked = item.lockedUntil != null && Date.parse(item.lockedUntil) > Date.parse(nowIso);
 
   return (
     <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
