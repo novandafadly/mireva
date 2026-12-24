@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/features/auth/session";
 import { SendGuestList } from "@/features/invitation/owner-forms";
 import { getInvitationSendData } from "@/features/invitation/queries";
-import { canView } from "@/features/members/access";
+import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { siteUrl } from "@/lib/site-url";
 
@@ -29,6 +29,7 @@ export default async function InvitationSendPage({
     return <p className="text-muted-foreground">{t("send.noAccess")}</p>;
   }
 
+  const canEditGuests = canEdit(context, "guests");
   const [data, origin] = await Promise.all([getInvitationSendData(weddingId), siteUrl()]);
 
   return (
@@ -47,6 +48,11 @@ export default async function InvitationSendPage({
         <p className="rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
           {t("send.sentDisclaimer")}
         </p>
+        {!canEditGuests ? (
+          <p className="rounded-2xl border border-border bg-muted/60 px-4 py-3 text-xs text-foreground">
+            {t("send.viewOnly")}
+          </p>
+        ) : null}
       </div>
 
       {!data.slug || data.status !== "published" ? (
@@ -61,9 +67,12 @@ export default async function InvitationSendPage({
         <SendGuestList
           weddingId={weddingId}
           guests={data.guests}
+          groups={data.groups}
+          sessions={data.sessions}
           origin={origin}
           slug={data.slug}
           waMessageTemplate={data.waMessageTemplate}
+          canEditGuests={canEditGuests}
         />
       )}
     </div>

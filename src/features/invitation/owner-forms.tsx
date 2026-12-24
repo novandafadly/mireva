@@ -16,17 +16,26 @@ import {
 import { instantToLocalInput } from "@/lib/dates";
 import { can } from "@/lib/entitlements";
 import {
-  markGuestSent,
   saveInvitation,
   saveInvitationTheme,
+  setGuestSentStatus,
   toggleMessageHidden,
   type InvitationActionState,
 } from "./actions";
 import { InvitationGalleryUploadField, InvitationImageUploadField } from "./media-upload";
 import type { InvitationSendGuest, OwnerInvitationData } from "./queries";
-import { SEND_FILTERS, filterSendGuests, summarizeSend, type SendFilter } from "./send-filter";
+import {
+  buildGuestMessageVars,
+  filterSendGuests,
+  resolveSendTemplate,
+  SEND_FILTERS,
+  summarizeSend,
+  type SendFilter,
+} from "./send-filter";
 import {
   buildWaShareUrl,
+  DEFAULT_WA_FOLLOWUP_TEMPLATE,
+  formatWaMessage,
   moveSection,
   MUSIC_TRACK_KEYS,
   type InvitationSection,
@@ -254,7 +263,9 @@ export function InvitationEditorForm({
               defaultValue={data.waMessageTemplate}
               className={textareaClass}
             />
-            <p className="text-xs text-muted-foreground">{t("editor.waTemplateHint")}</p>
+            <p className="text-xs text-muted-foreground">
+              {String(t.raw("editor.waTemplateHint"))}
+            </p>
           </div>
         </div>
       </section>
@@ -941,55 +952,135 @@ export function SendGuestRow({
   origin,
   slug,
   waMessageTemplate,
+  canEditGuests,
+  isFollowupMode,
 }: {
   weddingId: string;
   guest: InvitationSendGuest;
   origin: string;
   slug: string;
   waMessageTemplate: string;
+  canEditGuests: boolean;
+  isFollowupMode: boolean;
 }) {
   const t = useTranslations("invitation");
   const tGuests = useTranslations("guests");
-  const [copied, setCopied] = useState(false);
+  const [copiedType, setCopiedType] = useState<"link" | "message" | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState<string | null>(guest.sentAt);
   const [marking, startMark] = useTransition();
 
   const inviteUrl = `${origin}/u/${slug}?to=${encodeURIComponent(guest.inviteToken)}`;
-  const waUrl = buildWaShareUrl(guest.phoneNormalized, waMessageTemplate, guest.name, inviteUrl);
+  const vars = buildGuestMessageVars(guest);
+  const fullMessage = formatWaMessage(waMessageTemplate, guest.name, inviteUrl, vars);
+  const waUrl = buildWaShareUrl(
+    guest.phoneNormalized,
+    waMessageTemplate,
+    guest.name,
+    inviteUrl,
+    vars,
+  );
 
-  function handleWaClick() {
-    window.open(waUrl, "_blank", "noopener,noreferrer");
+  function handleUpdateSent(nextSent: boolean) {
+    if (!canEditGuests) return;
+    setActionError(null);
     startMark(async () => {
-      await markGuestSent(weddingId, guest.id);
+      const result = await setGuestSentStatus(weddingId, guest.id, nextSent);
+      if (result.ok) {
+        setSentAt(result.sentAt ?? (nextSent ? new Date().toISOString() : null));
+      } else {
+        setActionError(
+          result.error === "forbidden" ? t("send.forbiddenToggle") : t("errors.generic"),
+        );
+      }
     });
   }
 
-  async function handleCopy() {
+  function handleWaClick() {
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    if (canEditGuests && !sentAt) {
+      handleUpdateSent(true);
+    }
+  }
+
+  async function handleCopy(kind: "link" | "message", value: string) {
     try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(value);
+      setCopiedType(kind);
+      window.setTimeout(() => setCopiedType(null), 2000);
     } catch {
       // Abaikan bila clipboard ditolak browser.
     }
   }
 
+  const displayStatus =
+    sentAt && guest.status === "not_sent"
+      ? "sent"
+      : !sentAt && guest.status === "sent"
+        ? "not_sent"
+        : guest.status;
+
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-card">
-      <div className="flex flex-col gap-0.5">
-        <p className="font-semibold">{guest.name}</p>
-        <p className="text-xs text-muted-foreground">
-          {guest.phoneNormalized ?? t("send.noPhone")} ·{" "}
-          {tGuests(`statuses.${guest.status}` as "statuses.not_sent")}
+    <li className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-semibold">{guest.name}</p>
+            {guest.groupName ? (
+              <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-foreground">
+                {guest.groupName}
+              </span>
+            ) : null}
+            {guest.paxQuota ? (
+              <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground tabular-nums">
+                {guest.paxQuota} orang
+              </span>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {guest.phoneNormalized ?? t("send.noPhone")} ·{" "}
+            {tGuests(`statuses.${displayStatus}` as "statuses.not_sent")}
+            {guest.sessionSummary ? ` · ${guest.sessionSummary}` : ""}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void handleCopy("link", inviteUrl)}
+          >
+            {copiedType === "link" ? t("send.copied") : t("send.copyLink")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void handleCopy("message", fullMessage)}
+          >
+            {copiedType === "message" ? t("send.copiedMessage") : t("send.copyMessage")}
+          </Button>
+          {canEditGuests ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={marking}
+              onClick={() => handleUpdateSent(!sentAt)}
+            >
+              {sentAt ? t("send.markUnsent") : t("send.markSent")}
+            </Button>
+          ) : null}
+          <Button type="button" size="sm" disabled={marking} onClick={handleWaClick}>
+            {isFollowupMode ? t("send.openWaFollowup") : t("send.openWa")}
+          </Button>
+        </div>
+      </div>
+      {actionError ? (
+        <p role="alert" className="text-xs font-semibold text-late">
+          {actionError}
         </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" onClick={() => void handleCopy()}>
-          {copied ? t("send.copied") : t("send.copyLink")}
-        </Button>
-        <Button type="button" disabled={marking} onClick={handleWaClick}>
-          {t("send.openWa")}
-        </Button>
-      </div>
+      ) : null}
     </li>
   );
 }
@@ -997,22 +1088,37 @@ export function SendGuestRow({
 export function SendGuestList({
   weddingId,
   guests,
+  groups = [],
+  sessions = [],
   origin,
   slug,
   waMessageTemplate,
+  canEditGuests = true,
 }: {
   weddingId: string;
   guests: InvitationSendGuest[];
+  groups?: { id: string; name: string }[];
+  sessions?: { id: string; name: string }[];
   origin: string;
   slug: string;
   waMessageTemplate: string;
+  canEditGuests?: boolean;
 }) {
   const t = useTranslations("invitation");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<SendFilter>("all");
+  const [groupId, setGroupId] = useState("");
+  const [sessionId, setSessionId] = useState("");
+  const [useFollowupTemplate, setUseFollowupTemplate] = useState(false);
 
   const summary = summarizeSend(guests);
-  const visible = filterSendGuests(guests, { query, filter });
+  const visible = filterSendGuests(guests, { query, filter, groupId, sessionId });
+  const isFollowupMode = filter === "followup" || useFollowupTemplate;
+  const activeTemplate = resolveSendTemplate(
+    isFollowupMode ? "followup" : filter,
+    waMessageTemplate,
+    DEFAULT_WA_FOLLOWUP_TEMPLATE,
+  );
 
   const sentPercent =
     summary.total > 0 ? Math.min(100, Math.round((summary.sent * 100) / summary.total)) : 0;
@@ -1043,8 +1149,39 @@ export function SendGuestList({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex min-w-48 flex-1 flex-col gap-1.5">
+      <div className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-medium text-foreground">{t("send.templateModeLabel")}</p>
+          <div className="flex flex-wrap gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              variant={!isFollowupMode ? "default" : "outline"}
+              onClick={() => {
+                setUseFollowupTemplate(false);
+                if (filter === "followup") setFilter("all");
+              }}
+            >
+              {t("send.modeInvite")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={isFollowupMode ? "default" : "outline"}
+              onClick={() => setUseFollowupTemplate(true)}
+            >
+              {t("send.modeFollowup")}
+            </Button>
+          </div>
+        </div>
+        <p className="rounded-2xl bg-muted/60 px-3.5 py-2.5 text-xs whitespace-pre-line text-muted-foreground">
+          {activeTemplate}
+        </p>
+        <p className="text-[11px] text-muted-foreground">{String(t.raw("send.varsHint"))}</p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-1">
           <Label htmlFor="send-search">{t("send.searchLabel")}</Label>
           <Input
             id="send-search"
@@ -1059,12 +1196,49 @@ export function SendGuestList({
           <select
             id="send-filter"
             value={filter}
-            onChange={(event) => setFilter(event.target.value as SendFilter)}
+            onChange={(event) => {
+              const next = event.target.value as SendFilter;
+              setFilter(next);
+              if (next === "followup") setUseFollowupTemplate(true);
+            }}
             className="h-12 w-full rounded-xl border border-input bg-card px-3.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {SEND_FILTERS.map((value) => (
               <option key={value} value={value}>
                 {t(`send.filters.${value}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="send-group">{t("send.groupLabel")}</Label>
+          <select
+            id="send-group"
+            value={groupId}
+            onChange={(event) => setGroupId(event.target.value)}
+            className="h-12 w-full rounded-xl border border-input bg-card px-3.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <option value="">{t("send.allGroups")}</option>
+            <option value="none">{t("send.noGroup")}</option>
+            {groups.map((group) => (
+              <option key={group.id} value={group.id}>
+                {group.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="send-session">{t("send.sessionLabel")}</Label>
+          <select
+            id="send-session"
+            value={sessionId}
+            onChange={(event) => setSessionId(event.target.value)}
+            className="h-12 w-full rounded-xl border border-input bg-card px-3.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <option value="">{t("send.allSessions")}</option>
+            {sessions.map((session) => (
+              <option key={session.id} value={session.id}>
+                {session.name}
               </option>
             ))}
           </select>
@@ -1088,7 +1262,9 @@ export function SendGuestList({
               guest={guest}
               origin={origin}
               slug={slug}
-              waMessageTemplate={waMessageTemplate}
+              waMessageTemplate={activeTemplate}
+              canEditGuests={canEditGuests}
+              isFollowupMode={isFollowupMode}
             />
           ))}
         </ul>

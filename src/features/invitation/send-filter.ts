@@ -1,4 +1,5 @@
 import type { InvitationSendGuest } from "./queries";
+import { DEFAULT_WA_FOLLOWUP_TEMPLATE, type WaTemplateVars } from "./schema";
 
 export const SEND_FILTERS = ["all", "unsent", "followup", "nophone"] as const;
 export type SendFilter = (typeof SEND_FILTERS)[number];
@@ -16,16 +17,43 @@ function needsFollowUp(guest: InvitationSendGuest): boolean {
 
 export function filterSendGuests(
   guests: InvitationSendGuest[],
-  { query, filter }: { query: string; filter: SendFilter },
+  {
+    query,
+    filter,
+    groupId = "",
+    sessionId = "",
+  }: { query: string; filter: SendFilter; groupId?: string; sessionId?: string },
 ): InvitationSendGuest[] {
   const needle = fold(query);
   return guests.filter((guest) => {
     if (filter === "unsent" && guest.sentAt !== null) return false;
     if (filter === "followup" && !needsFollowUp(guest)) return false;
     if (filter === "nophone" && guest.phoneNormalized !== null) return false;
+    if (groupId === "none" && (guest.groupId ?? null) !== null) return false;
+    if (groupId && groupId !== "none" && guest.groupId !== groupId) return false;
+    if (sessionId && !(guest.sessionIds ?? []).includes(sessionId)) return false;
     if (needle === "") return true;
     return fold(guest.name).includes(needle) || (guest.phoneNormalized ?? "").includes(needle);
   });
+}
+
+/** Menyiapkan variabel tambahan ({sesi}, {tanggal}, {lokasi}, {kuota}) untuk pesan WhatsApp. */
+export function buildGuestMessageVars(guest: InvitationSendGuest): WaTemplateVars {
+  return {
+    sesi: guest.sessionSummary ?? "",
+    tanggal: guest.eventDateLabel ?? "",
+    lokasi: guest.venueLabel ?? "",
+    kuota: guest.paxQuota && guest.paxQuota > 0 ? `${guest.paxQuota} orang` : "",
+  };
+}
+
+/** Memilih template pengingat RSVP otomatis bila filter berada pada mode tindak lanjut. */
+export function resolveSendTemplate(
+  filter: SendFilter,
+  primaryTemplate: string,
+  followupTemplate: string = DEFAULT_WA_FOLLOWUP_TEMPLATE,
+): string {
+  return filter === "followup" ? followupTemplate : primaryTemplate;
 }
 
 export function summarizeSend(guests: InvitationSendGuest[]): {

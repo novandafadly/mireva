@@ -317,11 +317,32 @@ export function defaultInvitationSections(
 }
 
 export const DEFAULT_WA_TEMPLATE =
-  "Halo {nama}, dengan penuh kebahagiaan kami mengundang Anda ke pernikahan kami. Informasi lengkap & konfirmasi kehadiran dapat dibuka di: {link}";
+  "Halo Bapak/Ibu/Saudara/i {nama}, dengan penuh kebahagiaan kami mengundang Bapak/Ibu/Saudara/i ke pernikahan kami. Informasi lengkap & konfirmasi kehadiran dapat dibuka di: {link}";
 
-export function formatWaMessage(template: string, guestName: string, inviteUrl: string): string {
+export const DEFAULT_WA_FOLLOWUP_TEMPLATE =
+  "Halo Bapak/Ibu/Saudara/i {nama}, sekadar mengingatkan konfirmasi kehadiran (RSVP) untuk acara kami ({sesi}, {tanggal} di {lokasi}). Undangan berlaku untuk {kuota}. Mohon konfirmasi melalui tautan: {link}";
+
+export type WaTemplateVars = {
+  sesi?: string;
+  tanggal?: string;
+  lokasi?: string;
+  kuota?: string;
+};
+
+export function formatWaMessage(
+  template: string,
+  guestName: string,
+  inviteUrl: string,
+  vars?: WaTemplateVars,
+): string {
   const source = template.trim() || DEFAULT_WA_TEMPLATE;
-  return source.replaceAll("{nama}", guestName).replaceAll("{link}", inviteUrl);
+  return source
+    .replaceAll("{nama}", guestName)
+    .replaceAll("{link}", inviteUrl)
+    .replaceAll("{sesi}", vars?.sesi?.trim() || "acara kami")
+    .replaceAll("{tanggal}", vars?.tanggal?.trim() || "jadwal di undangan")
+    .replaceAll("{lokasi}", vars?.lokasi?.trim() || "lokasi di undangan")
+    .replaceAll("{kuota}", vars?.kuota?.trim() || "sesuai undangan");
 }
 
 /** Membentuk URL `https://wa.me/...` untuk kirim personal ke tamu. */
@@ -330,8 +351,9 @@ export function buildWaShareUrl(
   template: string,
   guestName: string,
   inviteUrl: string,
+  vars?: WaTemplateVars,
 ): string {
-  const text = encodeURIComponent(formatWaMessage(template, guestName, inviteUrl));
+  const text = encodeURIComponent(formatWaMessage(template, guestName, inviteUrl, vars));
   const digits = phoneNormalized ? phoneNormalized.replace(/[^0-9]/g, "") : "";
   return digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
 }

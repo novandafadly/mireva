@@ -160,22 +160,40 @@ export async function toggleMessageHidden(
   return { saved: true };
 }
 
-/** Menandai `sent_at` pada tamu saat owner mengklik tombol kirim WhatsApp (`wa.me`). */
-export async function markGuestSent(weddingId: string, guestId: string): Promise<{ ok: boolean }> {
+/** Mengubah status `sent_at` pada tamu (sudah / belum dikirim) dengan pengecekan hasil RLS. */
+export async function setGuestSentStatus(
+  weddingId: string,
+  guestId: string,
+  sent: boolean,
+): Promise<{
+  ok: boolean;
+  sentAt?: string | null;
+  error?: "forbidden" | "invalidInput" | "generic";
+}> {
   await requireUser(`${invitationPath(weddingId)}/kirim`);
-  if (!validIds(weddingId, guestId)) return { ok: false };
+  if (!validIds(weddingId, guestId)) return { ok: false, error: "invalidInput" };
 
+  const sentAt = sent ? new Date().toISOString() : null;
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("guests")
-    .update({ sent_at: new Date().toISOString() })
+    .update({ sent_at: sentAt })
     .eq("id", guestId)
-    .eq("wedding_id", weddingId);
+    .eq("wedding_id", weddingId)
+    .select("id, sent_at");
 
-  if (error) return { ok: false };
+  if (error) return { ok: false, error: error.code === "42501" ? "forbidden" : "generic" };
+  if (!data?.length) return { ok: false, error: "forbidden" };
+
   revalidatePath(`${invitationPath(weddingId)}/kirim`);
   revalidatePath(`/app/w/${weddingId}/tamu`);
-  return { ok: true };
+  return { ok: true, sentAt: (data[0]?.sent_at as string | null) ?? null };
+}
+
+/** Menandai `sent_at` pada tamu saat owner mengklik tombol kirim WhatsApp (`wa.me`). */
+export async function markGuestSent(weddingId: string, guestId: string): Promise<{ ok: boolean }> {
+  const result = await setGuestSentStatus(weddingId, guestId, true);
+  return { ok: result.ok };
 }
 
 /** Tema kustom (warna + font). Kolom kosong atau `reset` mengembalikan ke tema template. */

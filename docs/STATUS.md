@@ -1,8 +1,8 @@
 # Status Proyek dan Dokumen Serah Terima (Handoff) — Mireva
 
-**Tanggal pembaruan:** 23 Desember 2026  
+**Tanggal pembaruan:** 24 Desember 2026  
 **Branch utama:** `main` (lihat `git log` untuk commit terbaru; hash tidak dicatat di sini karena cepat basi)  
-**Posisi pengembangan:** Kode **Gate G0, Phase 1, Phase 2, dan Phase 3** telah selesai dan ter-merge ke `main`. **Phase 4 (Wedding Organizer, referral, admin panel, layar sapa, offline penuh) belum dimulai** dan tidak boleh dimulai sebelum validasi produk, gladi G1, dan gerbang komersial G3 tuntas.
+**Posisi pengembangan:** Kode **Gate G0, Phase 1, Phase 2, Phase 3, redesign D-042, Paket B (PR #86), dan Paket A (PR #87)** telah selesai dan ter-merge ke `main`. **Phase 4 (Wedding Organizer, referral, admin panel, layar sapa, offline penuh) belum dimulai** dan tidak boleh dimulai sebelum validasi produk, gladi G1, dan gerbang komersial G3 tuntas.
 
 Dokumen ini menjadi titik masuk serah terima bagi pemilik produk, insinyur, maupun sesi AI berikutnya agar dapat langsung memahami apa yang sudah jadi, apa yang masih menggantung di branch, dan keputusan/akun apa yang sedang menunggu pemilik.
 
@@ -19,6 +19,7 @@ Seluruh kode modul dari fondasi hingga Phase 3 sudah ter-merge ke `main` dengan 
 | **Phase 2 (Pembeda: Modul 2.1–2.5)** | Wishlist kado (*gift registry*) anti-klaim ganda, 8 template adat Indonesia (berstatus draf menunggu reviu manusia), keuangan lanjutan (pembagian biaya per pihak berbasis basis poin, simulasi jumlah tamu berbasis RSVP, arus kas, tabungan nikah, rekap amplop & kado, laporan biaya bersih Excel/PDF), pemindai struk AI dengan konfirmasi wajib, pengingat email harian + cron terpadu, PDF rundown & daftar tamu, panduan kru, checklist kesiapan H-1, halaman `/status`. | Issue #21–#25 |
 | **Phase 3 (Lengkap & Monetisasi: Modul 3.0–3.6)** | Audit keamanan pra-G3 (CSP, IP rate-limit tepercaya), fondasi storage & izin Phase 3 (M-19), billing & paywall (`orders`, `payment_events` idempoten, adapter Midtrans, `/harga`, `/pengaturan/paket`, saklar `paywall_enabled` default `false` + grandfathering beta), moodboard & ekstrak palet ke tema, seserahan & seragam, album bersama pasca-acara (persetujuan UU PDP, kompresi klien, uji beban 100 unggahan dari 1 IP venue) & ucapan terima kasih `wa.me`, editor blok undangan + gating template premium + tema/font kustom berpenjaga kontras, asisten AI kontekstual (halaman `/asisten` + panel geser) dengan persetujuan diff, laporan akhir PDF, serta tes `axe-core` E2E untuk album publik & halaman `/app` terautentikasi. | PR #35–#40, #42, #44, #46, #48, #50, #52; Issue #27–#34, #41, #43, #45, #47, #49, #51; `docs/runbooks/billing.md`, `album.md`, `ai-assistant.md`, `go-live-g3.md` |
 | **Discovery Produk** | Analisis pernyataan masalah, peta perjalanan pengguna per peran, kriteria sukses & pengukuran, analisis kesenjangan (termasuk evaluasi 5 template PR #54), serta rencana validasi 6–8 wawancara. | [docs/product/problem.md](./product/problem.md), [journeys.md](./product/journeys.md), [success-criteria.md](./product/success-criteria.md), [gaps.md](./product/gaps.md), [research-plan.md](./product/research-plan.md) |
+| **Audit Fitur & Pemantapan (Paket B & A)** | Perbaikan kode & P0, peningkatan Crew Offline PWA, Hari H dashboard/PDF, Album QR table-tent A5 & moderasi massal (PR #86), paritas 6 template, Unduh QRIS, modal klaim `/kado`, Lightbox `/album` & penjaga `album.enabled`, serta OG cover image aman SSRF (PR #87). | PR #85, #86, #87 |
 
 > **Catatan kesenjangan antara status kode dan kesiapan nyata:** Meski kode Phase 1–3 sudah ter-merge ke `main`, produk **belum siap dibuka untuk pelanggan berbayar** karena (1) kualitas pengalaman undangan masih memiliki kesenjangan kritis (tercatat di [docs/product/gaps.md](./product/gaps.md)), dan (2) daftar gerbang operasional/bisnis di Bagian 3 di bawah masih menunggu tindakan pemilik.
 
@@ -26,7 +27,9 @@ Seluruh kode modul dari fondasi hingga Phase 3 sudah ter-merge ke `main` dengan 
 
 ## 2. Apa yang Masih Ada di Branch (Belum Di-merge)
 
-Tidak ada PR fitur yang menunggu. PR #54 (redesign 5 template, terkait Issue #53), #56 (dokumen wedge), #57 (instrumentasi perencanaan), dan #58 (perbaikan CI Lighthouse) sudah di-merge pada 13 Desember 2026. Branch `claude/*` lama dapat dibersihkan di GitHub.
+- **`feat/paket-d-notifications-cmdk-messaging` (Paket D — tanpa migrasi DB):** Pusat notifikasi in-app nyata di header + cron pengingat per zona waktu & assignee, `CommandPalette` (`⌘K`) dengan navigasi keyboard/filter izin/pencarian data langsung, serta peningkatan `/undangan/kirim` dan `/terima-kasih` formal sopan.
+
+PR #54, #56, #57, #58, dan #84–#87 sudah ter-merge ke `main`. Branch `claude/*` lama dapat dibersihkan di GitHub.
 
 ---
 
