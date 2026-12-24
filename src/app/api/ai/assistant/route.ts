@@ -131,16 +131,22 @@ export async function POST(request: NextRequest) {
     return fail(502, "ai_failed");
   }
 
-  const { error: usageError } = await supabase.from("ai_usage").insert({
-    wedding_id: input.weddingId,
-    user_id: user.id,
-    month_wib: monthWib,
-    feature: "assistant",
-    tokens_used: result.tokens,
-  });
-  if (usageError) {
-    const isQuota = usageError.message.includes("ai_quota_exceeded");
-    return fail(isQuota ? 429 : 500, isQuota ? "ai_quota_exceeded" : "usage_record_failed");
+  const isDemoMode = result.provider === "fake";
+  const chargedTokens = isDemoMode ? 0 : result.tokens;
+
+  // Jangan potong kuota pada mode demo (penyedia palsu tanpa ANTHROPIC_API_KEY).
+  if (!isDemoMode) {
+    const { error: usageError } = await supabase.from("ai_usage").insert({
+      wedding_id: input.weddingId,
+      user_id: user.id,
+      month_wib: monthWib,
+      feature: "assistant",
+      tokens_used: chargedTokens,
+    });
+    if (usageError) {
+      const isQuota = usageError.message.includes("ai_quota_exceeded");
+      return fail(isQuota ? 429 : 500, isQuota ? "ai_quota_exceeded" : "usage_record_failed");
+    }
   }
 
   const { error: messageError } = await supabase.from("ai_messages").insert([
@@ -181,10 +187,11 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(
     {
       ok: true,
+      demoMode: isDemoMode,
       threadId,
       answer: result.reply.answer,
       actions,
-      remainingTokens: Math.max(0, monthlyQuota - usedSoFar - result.tokens),
+      remainingTokens: Math.max(0, monthlyQuota - usedSoFar - chargedTokens),
     },
     { status: 200, headers: NO_STORE },
   );

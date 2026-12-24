@@ -57,6 +57,7 @@ export default async function ReceiptScannerPage({
         budgetItems={data.budgetItems}
         scans={data.scans}
         canEditBudget={canEdit(context, "budget") && context.status === "active"}
+        isDemoMode={!process.env.ANTHROPIC_API_KEY?.trim()}
       />
     </div>
   );

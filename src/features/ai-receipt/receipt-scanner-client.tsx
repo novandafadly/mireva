@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { fieldClass } from "@/components/form-styles";
 import { ProgressBar } from "@/components/progress-bar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatRupiah } from "@/lib/money";
@@ -33,6 +34,7 @@ export function ReceiptScannerClient({
   budgetItems,
   scans,
   canEditBudget,
+  isDemoMode = false,
 }: {
   weddingId: string;
   monthlyQuota: number;
@@ -41,6 +43,7 @@ export function ReceiptScannerClient({
   budgetItems: Array<{ id: string; name: string }>;
   scans: ReceiptScanRecord[];
   canEditBudget: boolean;
+  isDemoMode?: boolean;
 }) {
   const router = useRouter();
   const [textExcerpt, setTextExcerpt] = useState("");
@@ -128,6 +131,22 @@ export function ReceiptScannerClient({
               label={`Pemakaian token AI ${usedPercent}%`}
               onBrand
             />
+          ) : null}
+          {isDemoMode ? (
+            <p className="rounded-2xl border border-lime/40 bg-lime/15 px-3.5 py-2 text-xs font-medium text-lime">
+              Mode demo aktif — pemakaian saat ini memakai pembaca simulasi dan tidak memotong kuota
+              token AI.
+            </p>
+          ) : null}
+          {monthlyQuota <= 0 || remaining <= 0 ? (
+            <div>
+              <Link
+                href={`/app/w/${weddingId}/pengaturan/paket`}
+                className={buttonVariants({ variant: "lime", size: "sm" })}
+              >
+                Lihat Paket &amp; Kuota
+              </Link>
+            </div>
           ) : null}
         </div>
       </section>

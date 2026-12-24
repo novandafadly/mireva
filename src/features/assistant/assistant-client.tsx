@@ -1,12 +1,19 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { fieldClass } from "@/components/form-styles";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { decideAction, type AssistantActionState } from "./actions";
 import type { AssistantAction, AssistantThread } from "./queries";
+
+const STARTER_PROMPTS = [
+  "Apa prioritas tugas minggu ini?",
+  "Ringkas sisa anggaran dan pembayaran terdekat",
+  "Tambah checklist fitting baju pengantin bulan depan",
+] as const;
 
 function ActionCard({
   weddingId,
@@ -90,23 +97,36 @@ export function AssistantChat({
   weddingId,
   thread,
   canApply,
+  monthlyQuota,
+  usedThisMonth = 0,
+  isDemoMode = false,
   onChanged,
 }: {
   weddingId: string;
   thread: AssistantThread | null;
   canApply: boolean;
+  monthlyQuota?: number;
+  usedThisMonth?: number;
+  isDemoMode?: boolean;
   /** Panel geser memuat ulang datanya sendiri karena tidak berada di pohon server halaman. */
   onChanged?: () => void;
 }) {
   const t = useTranslations("assistant");
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [freshThread, setFreshThread] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [remainingOverride, setRemainingOverride] = useState<number | null>(null);
 
-  async function send(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const message = String(new FormData(event.currentTarget).get("message") ?? "").trim();
+  const visibleThread = freshThread ? null : thread;
+  const remainingTokens =
+    remainingOverride ??
+    (typeof monthlyQuota === "number" ? Math.max(0, monthlyQuota - usedThisMonth) : null);
+
+  async function submitMessage(rawMessage: string) {
+    const message = rawMessage.trim();
     if (!message) return;
     setBusy(true);
     setError(null);
@@ -114,13 +134,21 @@ export function AssistantChat({
       const response = await fetch("/api/ai/assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ weddingId, threadId: thread?.id, message }),
+        body: JSON.stringify({ weddingId, threadId: visibleThread?.id, message }),
       });
-      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      const body = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        remainingTokens?: number;
+      };
       if (!response.ok || !body.ok) {
         setError(body.error ?? "generic");
         return;
       }
+      if (typeof body.remainingTokens === "number") {
+        setRemainingOverride(body.remainingTokens);
+      }
+      setFreshThread(false);
       form.current?.reset();
       router.refresh();
       onChanged?.();
@@ -131,11 +159,58 @@ export function AssistantChat({
     }
   }
 
+  function send(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = String(new FormData(event.currentTarget).get("message") ?? "");
+    void submitMessage(message);
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      {thread && thread.messages.length > 0 ? (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {remainingTokens !== null ? (
+            <span className="rounded-full bg-muted px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
+              Sisa {remainingTokens.toLocaleString("id-ID")} token bulan ini
+            </span>
+          ) : null}
+          {isDemoMode ? (
+            <span className="rounded-full bg-soon-wash px-3 py-1 text-xs font-semibold text-soon">
+              Mode demo — tidak memotong kuota
+            </span>
+          ) : null}
+        </div>
+        {visibleThread && visibleThread.messages.length > 0 ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => {
+              setFreshThread(true);
+              setError(null);
+            }}
+          >
+            Percakapan baru
+          </Button>
+        ) : null}
+      </div>
+
+      {remainingTokens !== null && remainingTokens <= 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-soon/30 bg-soon-wash px-4 py-3 text-xs text-soon">
+          <span className="font-medium">Kuota token AI bulan ini sudah habis.</span>
+          <Link
+            href={`/app/w/${weddingId}/pengaturan/paket`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Lihat Paket &amp; Kuota
+          </Link>
+        </div>
+      ) : null}
+
+      {visibleThread && visibleThread.messages.length > 0 ? (
         <ul aria-live="polite" className="flex flex-col gap-3">
-          {thread.messages.map((message) => (
+          {visibleThread.messages.map((message) => (
             <li
               key={message.id}
               className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line shadow-card ${
@@ -149,12 +224,32 @@ export function AssistantChat({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">{t("empty")}</p>
+          <div className="flex flex-wrap gap-2">
+            {STARTER_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (textareaRef.current) {
+                    textareaRef.current.value = prompt;
+                    textareaRef.current.focus();
+                  }
+                }}
+                className="rounded-full border border-border bg-card px-3.5 py-1.5 text-left text-xs font-medium text-brand-text hover:bg-muted disabled:opacity-50"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
-      {thread && thread.actions.length > 0 ? (
+      {visibleThread && visibleThread.actions.length > 0 ? (
         <ul className="flex flex-col gap-3">
-          {thread.actions.map((action) => (
+          {visibleThread.actions.map((action) => (
             <ActionCard
               key={action.id}
               weddingId={weddingId}
@@ -171,6 +266,7 @@ export function AssistantChat({
           {t("ask")}
         </label>
         <textarea
+          ref={textareaRef}
           id="assistant-message"
           name="message"
           required
