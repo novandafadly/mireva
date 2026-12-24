@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import type { PublicInvitationData } from "@/features/invitation/queries";
 import { InvitationView } from "@/invitation/invitation-view";
 import {
@@ -157,16 +158,14 @@ function buildDemoInvitation(templateKey: TemplateKey): PublicInvitationData {
   };
 }
 
-export default async function TemplateDemoPage({
-  params,
+async function DemoInvitationBody({
+  templateKey,
   searchParams,
 }: {
-  params: Promise<{ template: string }>;
+  templateKey: TemplateKey;
   searchParams: Promise<{ cover?: string }>;
 }) {
-  const [{ template }, query] = await Promise.all([params, searchParams]);
-  if (!(TEMPLATE_KEYS as readonly string[]).includes(template)) notFound();
-  const templateKey = template as TemplateKey;
+  const query = await searchParams;
   const previewCover = query.cover !== "0";
 
   return (
@@ -219,5 +218,23 @@ export default async function TemplateDemoPage({
         invitation={buildDemoInvitation(templateKey)}
       />
     </div>
+  );
+}
+
+export default async function TemplateDemoPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ template: string }>;
+  searchParams: Promise<{ cover?: string }>;
+}) {
+  const { template } = await params;
+  if (!(TEMPLATE_KEYS as readonly string[]).includes(template)) notFound();
+  const templateKey = template as TemplateKey;
+
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <DemoInvitationBody templateKey={templateKey} searchParams={searchParams} />
+    </Suspense>
   );
 }
