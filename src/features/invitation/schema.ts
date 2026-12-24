@@ -40,7 +40,16 @@ export const invitationSlugSchema = z
   .regex(/^[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])$/, "invalid_slug_format")
   .refine((slug) => !RESERVED_SLUGS.has(slug), "reserved_slug");
 
-export const MUSIC_TRACK_KEYS = ["none", "melodi-senja", "harmoni-pagi", "gamelan-lembut"] as const;
+export const MUSIC_TRACK_KEYS = [
+  "none",
+  "canon-piano",
+  "clair-de-lune",
+  "akustik-hangat",
+  "melodi-senja",
+  "harmoni-pagi",
+  "gamelan-lembut",
+  "custom",
+] as const;
 export type MusicTrackKey = (typeof MUSIC_TRACK_KEYS)[number];
 
 const optionalHttpUrl = z
@@ -105,9 +114,12 @@ export const envelopeDataSchema = z.object({
   qrisImageUrl: optionalHttpUrl.default(""),
 });
 
-/** Musik latar bawaan royalty-free, selalu opt-in tanpa autoplay (D-014, DG-10). */
+/** Musik latar bawaan bebas royalti atau unggahan MP3 milik pasangan, selalu opt-in tanpa autoplay (D-014, DG-10). */
 export const musicDataSchema = z.object({
   trackKey: z.enum(MUSIC_TRACK_KEYS).default("none"),
+  customAudioUrl: optionalHttpUrl.default(""),
+  customAudioTitle: z.string().trim().max(80).default(""),
+  audioRightsConfirmed: z.boolean().default(false),
 });
 
 export const messagesDataSchema = z.object({
@@ -305,7 +317,12 @@ export function defaultInvitationSections(
       id: "music",
       type: "music",
       visible: false,
-      data: { trackKey: "none" },
+      data: {
+        trackKey: "none",
+        customAudioUrl: "",
+        customAudioTitle: "",
+        audioRightsConfirmed: false,
+      },
     },
     {
       id: "messages",

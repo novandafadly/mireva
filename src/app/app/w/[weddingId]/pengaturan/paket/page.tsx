@@ -15,6 +15,7 @@ import {
   listAddonOptions,
   listOrders,
 } from "@/features/billing/queries";
+import { CancelOrderButton } from "@/features/billing/cancel-order-button";
 import { RefreshStatusButton } from "@/features/billing/refresh-status-button";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { can, limit } from "@/lib/entitlements";
@@ -263,6 +264,7 @@ export default async function BillingPage({
                         </a>
                       ) : null}
                       <RefreshStatusButton />
+                      <CancelOrderButton weddingId={weddingId} orderId={order.id} />
                     </>
                   ) : null}
                 </span>
@@ -272,7 +274,8 @@ export default async function BillingPage({
         )}
         {orders.some((order) => order.status === "pending") ? (
           <p className="text-xs text-muted-foreground">
-            Tagihan yang belum dibayar otomatis kedaluwarsa tanpa perlu dibatalkan manual.
+            Kamu bisa membatalkan tagihan yang menunggu pembayaran, atau membiarkannya kedaluwarsa
+            otomatis.
           </p>
         ) : null}
       </section>

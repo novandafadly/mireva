@@ -11,8 +11,11 @@ import { validateCustomTheme } from "@/invitation/templates/theme";
 import {
   extractInvitationMediaPaths,
   INVITATION_MEDIA_BUCKET,
+  invitationAudioMetaSchema,
+  invitationAudioPath,
   invitationImageMetaSchema,
   invitationMediaPath,
+  type InvitationAudioMeta,
   type InvitationImageMeta,
 } from "./media";
 import { invitationConfigSchema, type InvitationSection } from "./schema";
@@ -271,6 +274,38 @@ export async function prepareInvitationImageUpload(
 
   const supabase = await createClient();
   const path = invitationMediaPath(weddingId, parsed.data.slot, randomUUID(), parsed.data.mimeType);
+  const { data, error } = await supabase.storage
+    .from(INVITATION_MEDIA_BUCKET)
+    .createSignedUploadUrl(path);
+  if (error || !data) {
+    return {
+      error: error && /row-level security|403/i.test(error.message) ? "forbidden" : "generic",
+    };
+  }
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(INVITATION_MEDIA_BUCKET).getPublicUrl(path);
+  return { path, token: data.token, publicUrl };
+}
+
+/**
+ * Langkah 1 unggah audio latar undangan (MP3/M4A/OGG, maks. 5 MB) ke bucket `invitation-media`.
+ * Wajib menyatakan izin/hak pakai (`rightsConfirmed === true`) dan memakai sesi RLS pengguna.
+ */
+export async function prepareInvitationAudioUpload(
+  weddingId: string,
+  meta: InvitationAudioMeta,
+): Promise<
+  | { path: string; token: string; publicUrl: string }
+  | { error: "invalidInput" | "forbidden" | "generic" }
+> {
+  await requireUser(invitationPath(weddingId));
+  const parsed = invitationAudioMetaSchema.safeParse(meta);
+  if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const path = invitationAudioPath(weddingId, randomUUID(), parsed.data.mimeType);
   const { data, error } = await supabase.storage
     .from(INVITATION_MEDIA_BUCKET)
     .createSignedUploadUrl(path);

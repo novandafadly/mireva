@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { brand } from "@/config/brand";
@@ -12,6 +13,11 @@ import { createServiceClient } from "@/lib/supabase/service";
 
 export type CheckoutState = {
   error?: "invalidInput" | "forbidden" | "notAvailable" | "tooManyPending" | "gateway" | "generic";
+};
+
+export type CancelOrderResult = {
+  cancelled?: boolean;
+  error?: "invalidInput" | "forbidden" | "notPending" | "notFound" | "generic";
 };
 
 const checkoutSchema = z.object({
@@ -88,7 +94,7 @@ export async function startCheckout(
   const checkout = await createCheckout(config, {
     providerOrderId: order.provider_order_id,
     amountIdr: order.amount_idr,
-    itemName: `${parsed.data.kind === "plan" ? "Paket Berbayar" : "Add-on"} ${brand.name}`,
+    itemName: `${parsed.data.kind === "plan" ? "Paket Lengkap" : "Add-on"} ${brand.name}`,
     finishUrl: `${await siteUrl()}${returnPath}`,
   });
   if (!checkout.ok) return { error: "gateway" };
@@ -98,4 +104,32 @@ export async function startCheckout(
     p_payment_url: checkout.paymentUrl,
   });
   redirect(checkout.paymentUrl);
+}
+
+export async function cancelPendingOrder(
+  weddingId: string,
+  orderId: string,
+): Promise<CancelOrderResult> {
+  const returnPath = `/app/w/${weddingId}/pengaturan/paket`;
+  await requireUser(returnPath);
+  if (!z.uuid().safeParse(weddingId).success || !z.uuid().safeParse(orderId).success) {
+    return { error: "invalidInput" };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rpc_cancel_pending_order", {
+    p_wedding_id: weddingId,
+    p_order_id: orderId,
+  });
+  if (error) {
+    if (error.message.includes("owner_only") || error.code === "42501") {
+      return { error: "forbidden" };
+    }
+    if (error.message.includes("order_not_pending")) return { error: "notPending" };
+    if (error.message.includes("order_not_found")) return { error: "notFound" };
+    return { error: "generic" };
+  }
+
+  revalidatePath(returnPath);
+  return { cancelled: true };
 }

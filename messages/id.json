@@ -1432,9 +1432,13 @@
     },
     "tracks": {
       "none": "Tanpa musik",
-      "melodi-senja": "Melodi Senja (bawaan)",
-      "harmoni-pagi": "Harmoni Pagi (bawaan)",
-      "gamelan-lembut": "Gamelan Lembut (bawaan)"
+      "canon-piano": "Canon in D — Piano (klasik, bebas royalti)",
+      "clair-de-lune": "Clair de Lune — Piano (klasik, bebas royalti)",
+      "akustik-hangat": "Gitar Akustik Romantis (bebas royalti)",
+      "melodi-senja": "Melodi Senja — Piano hangat (bawaan)",
+      "harmoni-pagi": "Harmoni Pagi — Akustik cerah (bawaan)",
+      "gamelan-lembut": "Gamelan Lembut — Nusantara (bawaan)",
+      "custom": "Lagu sendiri (unggah MP3/M4A/OGG)"
     },
     "editor": {
       "themeTitle": "Tema dan font kustom",
@@ -1486,7 +1490,7 @@
       "bankAccountLabel": "Rekening {n}",
       "qrisImageLabel": "Gambar QRIS (opsional)",
       "qrisImageUrl": "URL gambar QRIS (opsional, https://...)",
-      "musicHint": "Musik hanya menyala jika tamu menekan tombol putar (tanpa autoplay). Trek bawaan memakai sintesis akor lembut 0 KB sambil menunggu aset rekaman akustik berlisensi.",
+      "musicHint": "Musik selalu opt-in tanpa autoplay. Pilih lagu instrumental bebas royalti atau unggah berkas MP3/M4A/OGG milikmu (maks. 5 MB).",
       "saveSubmit": "Simpan pengaturan undangan",
       "saved": "Pengaturan undangan tersimpan dan halaman publik diperbarui.",
       "premium": "Premium",
