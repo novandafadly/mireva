@@ -277,4 +277,126 @@ describe("GET /api/cron/reminders", () => {
       expect.objectContaining({ to: "dimas@example.com" }),
     );
   });
+
+  it("menyaring tenggat per zona waktu wedding dan mengirim tugas ke kolaborator assignee", async () => {
+    vi.useFakeTimers();
+    // 2026-12-01T16:30:00Z = 2026-12-01 23:30 WIB (H+3=2026-12-04) / 2026-12-02 01:30 WIT (H+3=2026-12-05)
+    vi.setSystemTime(new Date("2026-12-01T16:30:00.000Z"));
+    getUserByIdMock.mockImplementation((id: string) =>
+      Promise.resolve({
+        data: {
+          user: {
+            id,
+            email: id === "u-collab" ? "wo@example.com" : "rina@example.com",
+          },
+        },
+        error: null,
+      }),
+    );
+
+    try {
+      fromMock.mockImplementation((table: string) => {
+        if (table === "payments") {
+          return {
+            select: () => ({
+              eq: () => ({
+                lte: () => ({
+                  limit: () => Promise.resolve({ data: [], error: null }),
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === "checklist_items") {
+          return {
+            select: () => ({
+              in: () => ({
+                lte: () => ({
+                  limit: () =>
+                    Promise.resolve({
+                      data: [
+                        {
+                          id: "chk-wib-skip",
+                          wedding_id: "w-1",
+                          title: "Terlalu jauh di WIB",
+                          due_date: "2026-12-05",
+                          assignee_member_id: null,
+                          weddings: {
+                            display_name: "Rina & Dimas",
+                            status: "active",
+                            timezone: "Asia/Jakarta",
+                          },
+                        },
+                        {
+                          id: "chk-wit-send",
+                          wedding_id: "w-1",
+                          title: "Cek gladi resik",
+                          due_date: "2026-12-05",
+                          assignee_member_id: "m-collab",
+                          weddings: {
+                            display_name: "Rina & Dimas",
+                            status: "active",
+                            timezone: "Asia/Jayapura",
+                          },
+                        },
+                      ],
+                      error: null,
+                    }),
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === "wedding_members") {
+          return {
+            select: (cols: string) => ({
+              in: () =>
+                cols.startsWith("id,")
+                  ? Promise.resolve({
+                      data: [{ id: "m-collab", user_id: "u-collab", wedding_id: "w-1" }],
+                      error: null,
+                    })
+                  : {
+                      eq: () =>
+                        Promise.resolve({
+                          data: [{ wedding_id: "w-1", user_id: "u-1" }],
+                          error: null,
+                        }),
+                    },
+            }),
+          };
+        }
+        return { select: () => Promise.resolve({ data: [], error: null }) };
+      });
+
+      rpcMock
+        .mockResolvedValueOnce({ data: [{ id: "n-1", inserted: true }], error: null })
+        .mockResolvedValueOnce({ data: null, error: null })
+        .mockResolvedValueOnce({ data: [{ id: "n-2", inserted: true }], error: null })
+        .mockResolvedValueOnce({ data: null, error: null })
+        .mockResolvedValueOnce({ data: 0, error: null })
+        .mockResolvedValueOnce({ data: [], error: null })
+        .mockResolvedValueOnce({ data: "audit-4", error: null });
+
+      const res = await GET(
+        new Request("http://localhost/api/cron/reminders", {
+          headers: { authorization: "Bearer cron-secret-2026" },
+        }),
+      );
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as Record<string, unknown>;
+      expect(body.enqueued).toBe(2);
+      expect(sendEmailMock).toHaveBeenCalledTimes(2);
+      expect(sendEmailMock).toHaveBeenCalledWith(
+        expect.objectContaining({ to: "rina@example.com" }),
+      );
+      expect(sendEmailMock).toHaveBeenCalledWith(expect.objectContaining({ to: "wo@example.com" }));
+      expect(rpcMock).not.toHaveBeenCalledWith(
+        "rpc_enqueue_notification",
+        expect.objectContaining({ p_dedupe_key: expect.stringContaining("chk-wib-skip") }),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

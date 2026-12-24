@@ -1,6 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { brand } from "@/config/brand";
+import {
+  computeReminderHorizon,
+  isWithinReminderHorizon,
+  resolveChecklistRecipients,
+} from "@/features/notifications/helpers";
+import { DEFAULT_TIMEZONE, isWeddingTimezone } from "@/lib/dates";
 import { getEmailSender } from "@/lib/email";
 import { reportEmailSendFailure } from "@/lib/email/reporting";
 import { serverEnv } from "@/lib/env";
@@ -19,11 +25,6 @@ function verifyBearerSecret(authHeader: string | null, expectedSecret: string): 
   return timingSafeEqual(expectedBuf, candidateBuf);
 }
 
-function isoDateOffsetDays(days: number): string {
-  const date = new Date(Date.now() + days * 86_400_000);
-  return date.toISOString().slice(0, 10);
-}
-
 type ReminderCandidate = {
   weddingId: string;
   weddingName: string;
@@ -31,11 +32,12 @@ type ReminderCandidate = {
   kind: "payment_due" | "checklist_due";
   title: string;
   body: string;
+  assigneeMemberId: string | null;
 };
 
 /**
  * Cron harian terpadu (dipicu systemd timer di VPS OCI, D-032 / Phase 2.5):
- * 1. Pengingat pembayaran & checklist jatuh tempo <= H+3 (idempoten lewat `dedupe_key`).
+ * 1. Pengingat pembayaran & checklist jatuh tempo <= H+3 di zona waktu wedding (idempoten lewat `dedupe_key`).
  * 2. Prune `private.rate_limits` (> 24 jam) & GC objek yatim `wedding-files` (> 60 menit).
  * 3. Mencatat ringkasan ke `public.audit_logs`.
  */
@@ -57,20 +59,24 @@ export async function GET(request: Request) {
   }
 
   const service = createServiceClient();
-  const horizonDate = isoDateOffsetDays(3);
+  const now = new Date();
+  // Ambil batas paling awal di zona Indonesia (WIT, UTC+9), lalu saring presisi per zona wedding.
+  const maxHorizonDate = computeReminderHorizon(now, "Asia/Jayapura", 3);
 
   const [paymentsRes, checklistRes] = await Promise.all([
     service
       .from("payments")
-      .select("id, wedding_id, label, amount, due_date, weddings (display_name, status)")
+      .select("id, wedding_id, label, amount, due_date, weddings (display_name, status, timezone)")
       .eq("status", "scheduled")
-      .lte("due_date", horizonDate)
+      .lte("due_date", maxHorizonDate)
       .limit(200),
     service
       .from("checklist_items")
-      .select("id, wedding_id, title, due_date, weddings (display_name, status)")
+      .select(
+        "id, wedding_id, title, due_date, assignee_member_id, weddings (display_name, status, timezone)",
+      )
       .in("status", ["todo", "in_progress"])
-      .lte("due_date", horizonDate)
+      .lte("due_date", maxHorizonDate)
       .limit(200),
   ]);
 
@@ -79,6 +85,9 @@ export async function GET(request: Request) {
   for (const row of paymentsRes.data ?? []) {
     const wedding = Array.isArray(row.weddings) ? row.weddings[0] : row.weddings;
     if (!wedding || wedding.status !== "active" || !row.due_date) continue;
+    const rawTz = (wedding as { timezone?: string }).timezone ?? DEFAULT_TIMEZONE;
+    const tz = isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE;
+    if (!isWithinReminderHorizon(row.due_date, now, tz, 3)) continue;
     const nominal = typeof row.amount === "number" ? formatRupiah(row.amount) : "";
     candidates.push({
       weddingId: row.wedding_id,
@@ -87,12 +96,16 @@ export async function GET(request: Request) {
       kind: "payment_due",
       title: `Pengingat pembayaran: ${row.label}`,
       body: `${wedding.display_name} — ${row.label} (${nominal}) jatuh tempo ${row.due_date}.`,
+      assigneeMemberId: null,
     });
   }
 
   for (const row of checklistRes.data ?? []) {
     const wedding = Array.isArray(row.weddings) ? row.weddings[0] : row.weddings;
     if (!wedding || wedding.status !== "active" || !row.due_date) continue;
+    const rawTz = (wedding as { timezone?: string }).timezone ?? DEFAULT_TIMEZONE;
+    const tz = isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE;
+    if (!isWithinReminderHorizon(row.due_date, now, tz, 3)) continue;
     candidates.push({
       weddingId: row.wedding_id,
       weddingName: wedding.display_name,
@@ -100,22 +113,39 @@ export async function GET(request: Request) {
       kind: "checklist_due",
       title: `Pengingat tugas: ${row.title}`,
       body: `${wedding.display_name} — tugas "${row.title}" memiliki tenggat ${row.due_date}.`,
+      assigneeMemberId: (row as { assignee_member_id?: string | null }).assignee_member_id ?? null,
     });
   }
 
   const weddingIds = [...new Set(candidates.map((c) => c.weddingId))];
+  const assigneeMemberIds = [
+    ...new Set(
+      candidates
+        .map((c) => c.assigneeMemberId)
+        .filter((id): id is string => typeof id === "string" && id.length > 0),
+    ),
+  ];
   const ownersByWedding = new Map<string, string[]>();
+  const userByMemberId = new Map<string, string>();
   const emailByUser = new Map<string, string>();
 
   if (weddingIds.length > 0) {
-    const { data: owners } = await service
-      .from("wedding_members")
-      .select("wedding_id, user_id")
-      .in("wedding_id", weddingIds)
-      .eq("role", "owner");
+    const [ownersRes, assigneesRes] = await Promise.all([
+      service
+        .from("wedding_members")
+        .select("wedding_id, user_id")
+        .in("wedding_id", weddingIds)
+        .eq("role", "owner"),
+      assigneeMemberIds.length > 0
+        ? service
+            .from("wedding_members")
+            .select("id, user_id, wedding_id")
+            .in("id", assigneeMemberIds)
+        : Promise.resolve({ data: [] as { id: string; user_id: string; wedding_id: string }[] }),
+    ]);
 
     const userIds = new Set<string>();
-    for (const owner of owners ?? []) {
+    for (const owner of ownersRes.data ?? []) {
       const list = ownersByWedding.get(owner.wedding_id);
       if (list) {
         if (!list.includes(owner.user_id)) list.push(owner.user_id);
@@ -123,6 +153,13 @@ export async function GET(request: Request) {
         ownersByWedding.set(owner.wedding_id, [owner.user_id]);
       }
       userIds.add(owner.user_id);
+    }
+
+    for (const member of assigneesRes.data ?? []) {
+      if (member.id && member.user_id) {
+        userByMemberId.set(`${member.wedding_id}:${member.id}`, member.user_id);
+        userIds.add(member.user_id);
+      }
     }
 
     // public.profiles tidak menyimpan kolom email; ambil langsung dari Auth admin.
@@ -148,7 +185,15 @@ export async function GET(request: Request) {
 
   for (const item of candidates) {
     const ownerIds = ownersByWedding.get(item.weddingId) ?? [];
-    for (const ownerId of ownerIds) {
+    const assigneeUserId = item.assigneeMemberId
+      ? (userByMemberId.get(`${item.weddingId}:${item.assigneeMemberId}`) ?? null)
+      : null;
+    const recipientIds =
+      item.kind === "checklist_due"
+        ? resolveChecklistRecipients(ownerIds, assigneeUserId)
+        : ownerIds;
+
+    for (const ownerId of recipientIds) {
       const recipient = emailByUser.get(ownerId);
       const { data: enqueueRows, error: enqueueErr } = await service.rpc(
         "rpc_enqueue_notification",

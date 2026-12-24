@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Bell } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { BrandMark } from "@/components/brand-mark";
 import { brand } from "@/config/brand";
 import { AssistantPanel } from "@/features/assistant/assistant-panel";
 import { signOut } from "@/features/auth/actions";
 import { getUser } from "@/features/auth/session";
+import { NotificationBell } from "@/features/notifications/notification-bell";
+import { getMyNotifications } from "@/features/notifications/queries";
 import { AccountMenu } from "@/features/weddings/account-menu";
 import { CommandPalette, type CommandEntry } from "@/features/weddings/command-palette";
 import { getWeddingContext } from "@/features/weddings/queries";
@@ -16,6 +17,7 @@ import {
   type SubNavGroup,
   type TopNavItem,
 } from "@/features/weddings/wedding-nav";
+import { DEFAULT_TIMEZONE } from "@/lib/dates";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -29,7 +31,13 @@ export default async function WeddingLayout({
     getTranslations("auth"),
     getUser(),
   ]);
-  const context = user && UUID.test(weddingId) ? await getWeddingContext(weddingId, user.id) : null;
+  const validWedding = Boolean(user && UUID.test(weddingId));
+  const [context, notifications] = await Promise.all([
+    validWedding && user ? getWeddingContext(weddingId, user.id) : Promise.resolve(null),
+    validWedding && user
+      ? getMyNotifications(weddingId, user.id)
+      : Promise.resolve({ items: [], unreadCount: 0, timezone: DEFAULT_TIMEZONE }),
+  ]);
   const displayName = context?.displayName ?? brand.name;
   const base = `/app/w/${weddingId}`;
 
@@ -246,13 +254,12 @@ export default async function WeddingLayout({
 
           <div className="flex items-center gap-2">
             <CommandPalette entries={commandEntries} />
-            <Link
-              href={`${base}/anggaran/pembayaran`}
-              aria-label={t("payments")}
-              className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Bell aria-hidden="true" className="size-4" strokeWidth={1.6} />
-            </Link>
+            <NotificationBell
+              weddingId={weddingId}
+              initialItems={notifications.items}
+              initialUnreadCount={notifications.unreadCount}
+              timezone={notifications.timezone}
+            />
             <AccountMenu
               displayName={displayName}
               links={accountLinks}
