@@ -104,6 +104,7 @@ export async function updateChecklistItem(
       notes: parsed.data.notes,
       due_date: parsed.data.dueDate,
       assignee_member_id: parsed.data.assigneeMemberId,
+      needs_review: false,
     })
     .eq("id", itemId)
     .eq("wedding_id", weddingId)
@@ -111,6 +112,51 @@ export async function updateChecklistItem(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
+  revalidateChecklist(weddingId);
+  return {};
+}
+
+/** Toggle cepat 1-ketuk antara belum selesai (`todo`) dan selesai (`done`). */
+export async function toggleChecklistDone(
+  weddingId: string,
+  itemId: string,
+  done: boolean,
+): Promise<ChecklistActionState> {
+  await requireUser(checklistPath(weddingId));
+  if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(itemId).success) {
+    return { error: "invalidInput" };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("checklist_items")
+    .update({ status: done ? "done" : "todo" })
+    .eq("id", itemId)
+    .eq("wedding_id", weddingId)
+    .select("id");
+  if (error) return { error: errorKey(error) };
+  if (!data?.length) return { error: "forbidden" };
+  revalidateChecklist(weddingId);
+  return {};
+}
+
+/** Menghapus penanda draf (`needs_review`) setelah pemilik meninjau tugas. */
+export async function dismissChecklistDraft(
+  weddingId: string,
+  itemId: string,
+): Promise<ChecklistActionState> {
+  await requireUser(checklistPath(weddingId));
+  if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(itemId).success) {
+    return { error: "invalidInput" };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("checklist_items")
+    .update({ needs_review: false })
+    .eq("id", itemId)
+    .eq("wedding_id", weddingId)
+    .select("id");
+  if (error) return { error: errorKey(error) };
+  if (!data?.length) return { error: "forbidden" };
   revalidateChecklist(weddingId);
   return {};
 }

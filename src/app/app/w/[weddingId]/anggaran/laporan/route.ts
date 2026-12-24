@@ -46,6 +46,9 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
     parties: data.partyBalances,
     cashflow: data.cashflow,
     giftRecap: data.giftRecap,
+    budgetItems: data.reportBudgetItems,
+    payments: data.reportPayments,
+    gifts: data.gifts,
   };
 
   if (format === "pdf") {

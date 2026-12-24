@@ -12,6 +12,8 @@ import {
   deleteImage,
   deleteMoodboard,
   prepareImageUpload,
+  renameMoodboard,
+  updateImageCaption,
   type MoodboardActionState,
   type MoodboardError,
 } from "./actions";
@@ -52,21 +54,82 @@ async function prepareImage(
 function Swatch({
   color,
   selected,
-  onClick,
+  selectable,
+  copied,
+  onToggle,
+  onCopy,
 }: {
   color: string;
   selected?: boolean;
-  onClick?: () => void;
+  selectable?: boolean;
+  copied?: boolean;
+  onToggle?: () => void;
+  onCopy: () => void;
 }) {
+  const hex = color.toUpperCase();
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={color}
-      aria-pressed={selected}
-      style={{ backgroundColor: color }}
-      className={`size-11 rounded-lg border ${selected ? "ring-3 ring-ring" : ""}`}
-    />
+    <div className="flex flex-col items-center gap-1">
+      <button
+        type="button"
+        onClick={selectable ? onToggle : onCopy}
+        aria-label={selectable ? color : `Salin ${hex}`}
+        aria-pressed={selectable ? selected : undefined}
+        style={{ backgroundColor: color }}
+        className={`size-11 rounded-xl border border-border ${selected ? "ring-3 ring-ring" : ""}`}
+      />
+      <button
+        type="button"
+        onClick={onCopy}
+        className="rounded-full px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+        title={`Salin ${hex}`}
+      >
+        {copied ? "Disalin" : hex}
+      </button>
+    </div>
+  );
+}
+
+function ImageCaptionForm({
+  weddingId,
+  imageId,
+  initialCaption,
+  pending,
+  onRun,
+}: {
+  weddingId: string;
+  imageId: string;
+  initialCaption: string;
+  pending: boolean;
+  onRun: (task: () => Promise<MoodboardActionState>, okMessage?: string) => void;
+}) {
+  const [caption, setCaption] = useState(initialCaption);
+
+  return (
+    <form
+      className="flex items-center gap-1"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onRun(() => updateImageCaption(weddingId, imageId, caption), "Keterangan foto disimpan.");
+      }}
+    >
+      <input
+        type="text"
+        value={caption}
+        maxLength={200}
+        disabled={pending}
+        placeholder="Keterangan foto…"
+        aria-label="Keterangan foto"
+        onChange={(event) => setCaption(event.target.value)}
+        className="min-w-0 flex-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+      />
+      <button
+        type="submit"
+        disabled={pending || caption.trim() === initialCaption.trim()}
+        className="shrink-0 rounded-full border border-border px-2 py-1 text-[11px] font-semibold text-brand-text hover:bg-muted disabled:opacity-40"
+      >
+        Simpan
+      </button>
+    </form>
   );
 }
 
@@ -86,6 +149,9 @@ function BoardView({
   const [error, setError] = useState<MoodboardError | "upload" | "type" | "tooLarge" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
+  const [renaming, setRenaming] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(board.title);
+  const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const boardPalette = [...new Set(board.images.flatMap((image) => image.palette))].slice(0, 12);
@@ -123,25 +189,95 @@ function BoardView({
     });
   }
 
+  async function copyText(text: string, marker: string, okMessage: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedHex(marker);
+      setMessage(okMessage);
+      window.setTimeout(() => {
+        setCopiedHex((current) => (current === marker ? null : current));
+      }, 1500);
+    } catch {
+      setMessage(`Kode warna: ${text}`);
+    }
+  }
+
+  const paletteToCopy = (selected.length ? selected : boardPalette.slice(0, 6))
+    .map((color) => color.toUpperCase())
+    .join(", ");
+
   return (
     <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
-          {board.title}
-        </h2>
-        {editable ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={pending}
-            onClick={() => {
-              if (window.confirm(t("confirmDeleteBoard")))
-                run(() => deleteMoodboard(weddingId, board.id));
+        {renaming && editable ? (
+          <form
+            className="flex flex-1 flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              run(async () => {
+                const res = await renameMoodboard(weddingId, board.id, draftTitle);
+                if (!res.error) setRenaming(false);
+                return res;
+              }, "Nama papan diperbarui.");
             }}
           >
-            {t("deleteBoard")}
-          </Button>
+            <Input
+              value={draftTitle}
+              onChange={(event) => setDraftTitle(event.target.value)}
+              maxLength={80}
+              required
+              disabled={pending}
+              aria-label={t("newTitle")}
+              className="min-w-44 flex-1"
+            />
+            <Button type="submit" size="sm" disabled={pending}>
+              Simpan
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={pending}
+              onClick={() => {
+                setDraftTitle(board.title);
+                setRenaming(false);
+              }}
+            >
+              Batal
+            </Button>
+          </form>
+        ) : (
+          <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+            {board.title}
+          </h2>
+        )}
+        {editable && !renaming ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={pending}
+              onClick={() => {
+                setDraftTitle(board.title);
+                setRenaming(true);
+              }}
+            >
+              Ubah nama
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pending}
+              onClick={() => {
+                if (window.confirm(t("confirmDeleteBoard")))
+                  run(() => deleteMoodboard(weddingId, board.id));
+              }}
+            >
+              {t("deleteBoard")}
+            </Button>
+          </div>
         ) : null}
       </header>
 
@@ -155,30 +291,56 @@ function BoardView({
                 // eslint-disable-next-line @next/next/no-img-element -- URL bertanda tangan sementara
                 <img
                   src={image.url}
-                  alt={image.caption}
+                  alt={image.caption || board.title}
                   className="aspect-square w-full rounded-2xl object-cover"
                 />
               ) : (
                 <div className="aspect-square w-full rounded-2xl bg-muted" />
               )}
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
                 {image.palette.map((color) => (
-                  <span
+                  <button
                     key={color}
+                    type="button"
+                    title={`Salin ${color.toUpperCase()}`}
+                    aria-label={`Salin ${color.toUpperCase()}`}
+                    onClick={() =>
+                      void copyText(
+                        color.toUpperCase(),
+                        `${image.id}-${color}`,
+                        `Warna ${color.toUpperCase()} disalin.`,
+                      )
+                    }
                     style={{ backgroundColor: color }}
                     className="size-4 rounded-full border border-border"
                   />
                 ))}
               </div>
               {editable ? (
-                <button
-                  type="button"
-                  className="min-h-9 text-left text-xs font-semibold text-late transition-opacity hover:opacity-80"
-                  disabled={pending}
-                  onClick={() => run(() => deleteImage(weddingId, image.id))}
-                >
-                  {t("delete")}
-                </button>
+                <>
+                  <ImageCaptionForm
+                    key={`${image.id}:${image.caption}`}
+                    weddingId={weddingId}
+                    imageId={image.id}
+                    initialCaption={image.caption}
+                    pending={pending}
+                    onRun={run}
+                  />
+                  <button
+                    type="button"
+                    className="min-h-8 text-left text-xs font-semibold text-late transition-opacity hover:opacity-80"
+                    disabled={pending}
+                    onClick={() => {
+                      if (window.confirm("Hapus foto ini?")) {
+                        run(() => deleteImage(weddingId, image.id));
+                      }
+                    }}
+                  >
+                    {t("delete")}
+                  </button>
+                </>
+              ) : image.caption ? (
+                <p className="text-xs text-muted-foreground">{image.caption}</p>
               ) : null}
             </li>
           ))}
@@ -211,17 +373,26 @@ function BoardView({
         </div>
       ) : null}
 
-      {boardPalette.length > 0 && canApply ? (
+      {boardPalette.length > 0 ? (
         <div className="flex flex-col gap-2">
           <h3 className="font-semibold">{t("palette")}</h3>
-          <p className="text-xs text-muted-foreground">{t("pickHint")}</p>
-          <div className="flex flex-wrap gap-2">
+          <p className="text-xs text-muted-foreground">
+            {canApply
+              ? t("pickHint")
+              : "Klik kode warna untuk menyalin #HEX dan bagikan ke vendor dekorasi."}
+          </p>
+          <div className="flex flex-wrap gap-3">
             {boardPalette.map((color) => (
               <Swatch
                 key={color}
                 color={color}
+                selectable={canApply}
                 selected={selected.includes(color)}
-                onClick={() =>
+                copied={copiedHex === color}
+                onCopy={() =>
+                  void copyText(color.toUpperCase(), color, `Warna ${color.toUpperCase()} disalin.`)
+                }
+                onToggle={() =>
                   setSelected((current) =>
                     current.includes(color)
                       ? current.filter((c) => c !== color)
@@ -231,20 +402,35 @@ function BoardView({
               />
             ))}
           </div>
-          <Button
-            type="button"
-            disabled={pending}
-            className="sm:self-start"
-            onClick={() =>
-              run(
-                () =>
-                  applyPalette(weddingId, selected.length ? selected : boardPalette.slice(0, 6)),
-                t("applied"),
-              )
-            }
-          >
-            {t("apply")}
-          </Button>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {canApply ? (
+              <Button
+                type="button"
+                disabled={pending}
+                onClick={() =>
+                  run(
+                    () =>
+                      applyPalette(
+                        weddingId,
+                        selected.length ? selected : boardPalette.slice(0, 6),
+                      ),
+                    t("applied"),
+                  )
+                }
+              >
+                {t("apply")}
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                void copyText(paletteToCopy, "palette-all", `Palet disalin: ${paletteToCopy}`)
+              }
+            >
+              {copiedHex === "palette-all" ? "Palet disalin" : "Salin palet (#HEX)"}
+            </Button>
+          </div>
         </div>
       ) : null}
 

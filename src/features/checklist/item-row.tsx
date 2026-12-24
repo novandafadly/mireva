@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Circle, CircleCheck, CircleDot, CircleMinus } from "lucide-react";
 import { HTag } from "@/components/h-tag";
@@ -12,7 +12,9 @@ import { AttachmentList } from "@/features/attachments/attachment-list";
 import type { Attachment } from "@/features/attachments/schema";
 import {
   deleteChecklistItem,
+  dismissChecklistDraft,
   setChecklistStatus,
+  toggleChecklistDone,
   updateChecklistItem,
   type ChecklistActionState,
 } from "./actions";
@@ -57,7 +59,9 @@ export function ItemRow({
     deleteChecklistItem.bind(null, weddingId, item.id),
     {},
   );
-  const error = statusState.error ?? editState.error ?? deleteState.error;
+  const [quickError, setQuickError] = useState<ChecklistActionState["error"]>();
+  const [toggling, startToggle] = useTransition();
+  const error = quickError ?? statusState.error ?? editState.error ?? deleteState.error;
   const finished = item.status === "done" || item.status === "skipped";
 
   const StatusIcon = {
@@ -68,14 +72,51 @@ export function ItemRow({
   }[item.status];
   const late = overdue && !finished;
 
+  function handleQuickToggle() {
+    setQuickError(undefined);
+    startToggle(async () => {
+      const res = await toggleChecklistDone(weddingId, item.id, item.status !== "done");
+      if (res.error) setQuickError(res.error);
+    });
+  }
+
+  function handleDismissDraft() {
+    setQuickError(undefined);
+    startToggle(async () => {
+      const res = await dismissChecklistDraft(weddingId, item.id);
+      if (res.error) setQuickError(res.error);
+    });
+  }
+
   return (
     <li className="flex flex-col gap-3 border-t border-line-2 px-4 py-3 md:px-6">
       <div className="flex items-start gap-3">
-        <StatusIcon
-          aria-hidden="true"
-          className={`mt-0.5 size-6 shrink-0 ${item.status === "done" ? "text-ok" : "text-muted-foreground"}`}
-          strokeWidth={1.5}
-        />
+        {canSetStatus ? (
+          <button
+            type="button"
+            disabled={toggling}
+            aria-label={
+              item.status === "done"
+                ? `Tandai "${item.title}" belum selesai`
+                : `Tandai "${item.title}" selesai`
+            }
+            aria-pressed={item.status === "done"}
+            onClick={handleQuickToggle}
+            className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          >
+            <StatusIcon
+              aria-hidden="true"
+              className={`size-6 ${item.status === "done" ? "text-ok" : "text-muted-foreground"}`}
+              strokeWidth={1.5}
+            />
+          </button>
+        ) : (
+          <StatusIcon
+            aria-hidden="true"
+            className={`mt-0.5 size-6 shrink-0 ${item.status === "done" ? "text-ok" : "text-muted-foreground"}`}
+            strokeWidth={1.5}
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p
             className={
@@ -99,8 +140,20 @@ export function ItemRow({
             {assigneeName ? <span>{t("assignee", { name: assigneeName })}</span> : null}
             {isMine ? <span className="font-semibold text-foreground">{t("mine")}</span> : null}
             {item.needsReview ? (
-              <span className="rounded-full bg-soon-wash px-2.5 py-0.5 text-xs font-semibold text-soon">
-                {t("draft")}
+              <span className="inline-flex items-center gap-2">
+                <span className="rounded-full bg-soon-wash px-2.5 py-0.5 text-xs font-semibold text-soon">
+                  {t("draft")}
+                </span>
+                {canEdit ? (
+                  <button
+                    type="button"
+                    disabled={toggling}
+                    onClick={handleDismissDraft}
+                    className="text-xs font-medium text-brand-text underline underline-offset-2 disabled:opacity-50"
+                  >
+                    Tandai ditinjau
+                  </button>
+                ) : null}
               </span>
             ) : null}
           </p>

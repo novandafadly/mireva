@@ -56,6 +56,7 @@ export default async function PaymentsPage({
     name: `${categoryNames.get(item.categoryId) ?? ""}: ${item.name}`,
   }));
   const itemNames = new Map(itemOptions.map((item) => [item.id, item.name]));
+  const partyNames = new Map(data.parties.map((party) => [party.id, party.name]));
 
   const totalsByStatus = {
     scheduled: sumRupiah(
@@ -70,6 +71,7 @@ export default async function PaymentsPage({
   const details = (payment: Payment) => {
     const overdue =
       payment.status === "scheduled" && payment.dueDate !== null && payment.dueDate < today;
+    const partyName = payment.paidByPartyId ? partyNames.get(payment.paidByPartyId) : null;
     return (
       <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
         <span>{t(`kinds.${payment.kind}`)}</span>
@@ -82,6 +84,7 @@ export default async function PaymentsPage({
           </span>
         )}
         {payment.method ? <span>{t("method", { method: payment.method })}</span> : null}
+        {partyName ? <span>Pihak: {partyName}</span> : null}
       </p>
     );
   };
@@ -130,7 +133,7 @@ export default async function PaymentsPage({
 
       {editable ? (
         itemOptions.length > 0 ? (
-          <AddPaymentForm weddingId={weddingId} items={itemOptions} />
+          <AddPaymentForm weddingId={weddingId} items={itemOptions} parties={data.parties} />
         ) : (
           <p className="text-sm text-muted-foreground">{t("noItems")}</p>
         )
@@ -173,6 +176,7 @@ export default async function PaymentsPage({
                       weddingId={weddingId}
                       payment={payment}
                       items={itemOptions}
+                      parties={data.parties}
                       today={today}
                     />
                   ) : null}

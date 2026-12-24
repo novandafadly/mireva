@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildUniformsCsv,
   isSeserahanPhotoPath,
   itemInputSchema,
   personInputSchema,
   seserahanPhotoPath,
+  summarizeUniforms,
 } from "./schema";
 
 describe("itemInputSchema", () => {
@@ -37,7 +39,7 @@ describe("itemInputSchema", () => {
 describe("personInputSchema", () => {
   it("accepts a person with optional fields blank", () => {
     expect(personInputSchema.parse({ name: "Sinta", role: "", size: "", color: "" })).toMatchObject(
-      { name: "Sinta" },
+      { name: "Sinta", notes: "" },
     );
   });
   it("rejects a blank name", () => {
@@ -60,5 +62,36 @@ describe("photo paths", () => {
     expect(isSeserahanPhotoPath(`${wedding}/moodboard/${file}.jpg`, wedding)).toBe(false);
     expect(isSeserahanPhotoPath(`${wedding}/seserahan/${file}.exe`, wedding)).toBe(false);
     expect(isSeserahanPhotoPath(`${wedding}/seserahan/../x.jpg`, wedding)).toBe(false);
+  });
+});
+
+describe("uniform recap & CSV", () => {
+  it("summarizes sizes and colors case-insensitively and exports formula-safe CSV", () => {
+    const summary = summarizeUniforms([
+      { size: "m", color: "Sage" },
+      { size: "M", color: "Sage" },
+      { size: "", color: "" },
+    ]);
+    expect(summary.bySize).toEqual([
+      ["Belum diisi", 1],
+      ["M", 2],
+    ]);
+    expect(summary.byColor).toEqual([
+      ["Sage", 2],
+      ["Belum diisi", 1],
+    ]);
+    const csv = buildUniformsCsv([
+      {
+        name: "=Bad",
+        role: "Ibu",
+        size: "XL",
+        color: "Plum",
+        status: "ready",
+        notes: "Lengan panjang",
+      },
+    ]);
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv).toContain('"\'=Bad"');
+    expect(csv).toContain('"Siap"');
   });
 });

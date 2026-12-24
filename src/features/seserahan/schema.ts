@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { csvCell } from "@/features/finance/labels";
 import { parseRupiah } from "@/lib/money";
 
 export const SESERAHAN_BUCKET = "wedding-files";
@@ -44,6 +45,7 @@ export const personInputSchema = z.object({
   role: z.string().trim().max(80).default(""),
   size: z.string().trim().max(20).default(""),
   color: z.string().trim().max(40).default(""),
+  notes: z.string().trim().max(500).default(""),
 });
 
 export const photoMetaSchema = z.object({
@@ -60,4 +62,48 @@ export function isSeserahanPhotoPath(path: string, weddingId: string): boolean {
   return (
     path.startsWith(prefix) && /^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path.slice(prefix.length))
   );
+}
+
+/** Rekap jumlah seragam per ukuran dan per warna untuk memudahkan pemesanan ke penjahit. */
+export function summarizeUniforms(people: readonly { size: string; color: string }[]): {
+  bySize: [string, number][];
+  byColor: [string, number][];
+} {
+  const sizeCounts = new Map<string, number>();
+  const colorCounts = new Map<string, number>();
+  for (const person of people) {
+    const sizeKey = person.size.trim().toUpperCase() || "Belum diisi";
+    sizeCounts.set(sizeKey, (sizeCounts.get(sizeKey) ?? 0) + 1);
+    const colorKey = person.color.trim() || "Belum diisi";
+    colorCounts.set(colorKey, (colorCounts.get(colorKey) ?? 0) + 1);
+  }
+  return {
+    bySize: [...sizeCounts.entries()].sort((a, b) => a[0].localeCompare(b[0])),
+    byColor: [...colorCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+  };
+}
+
+export function buildUniformsCsv(
+  people: readonly {
+    name: string;
+    role: string;
+    size: string;
+    color: string;
+    status: string;
+    notes?: string;
+  }[],
+): string {
+  const statusLabels: Record<string, string> = {
+    pending: "Belum diukur",
+    measured: "Sudah diukur",
+    ready: "Siap",
+    delivered: "Sudah diserahkan",
+  };
+  const header = ["Nama", "Peran", "Ukuran", "Warna", "Status", "Catatan"].map(csvCell);
+  const rows = people.map((p) =>
+    [p.name, p.role, p.size, p.color, statusLabels[p.status] ?? p.status, p.notes ?? ""]
+      .map(csvCell)
+      .join(","),
+  );
+  return `\uFEFF${[header.join(","), ...rows].join("\r\n")}`;
 }

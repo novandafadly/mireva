@@ -6,7 +6,7 @@ import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { fieldClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatRupiah } from "@/lib/money";
+import { amountInput, formatRupiah } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
 import {
   confirmPhoto,
@@ -15,6 +15,7 @@ import {
   linkBudget,
   preparePhotoUpload,
   setItemStatus,
+  updateItem,
   type SeserahanActionState,
   type SeserahanError,
 } from "./actions";
@@ -40,6 +41,10 @@ function ItemRow({
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<ClientError | null>(null);
   const [pending, startTransition] = useTransition();
+  const [editState, editAction, saving] = useActionState<SeserahanActionState, FormData>(
+    updateItem.bind(null, weddingId, item.id),
+    {},
+  );
 
   function run(task: () => Promise<SeserahanActionState | ClientError | null>) {
     setError(null);
@@ -135,36 +140,92 @@ function ItemRow({
         </div>
 
         {editable ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={input}
-              type="file"
-              accept={PHOTO_MIME_TYPES.join(",")}
-              aria-label={t("photo")}
-              disabled={pending}
-              className="text-sm file:mr-3 file:h-9 file:cursor-pointer file:rounded-full file:border file:border-border file:bg-muted file:px-3.5 file:text-xs file:font-semibold hover:file:bg-btn-soft"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (!file) return;
-                run(async () => {
-                  const result = await upload(file);
-                  if (input.current) input.current.value = "";
-                  return result;
-                });
-              }}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={pending}
-              onClick={() => {
-                if (window.confirm(t("confirmDelete"))) run(() => deleteItem(weddingId, item.id));
-              }}
-            >
-              {t("delete")}
-            </Button>
-          </div>
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={input}
+                type="file"
+                accept={PHOTO_MIME_TYPES.join(",")}
+                aria-label={t("photo")}
+                disabled={pending}
+                className="text-sm file:mr-3 file:h-9 file:cursor-pointer file:rounded-full file:border file:border-border file:bg-muted file:px-3.5 file:text-xs file:font-semibold hover:file:bg-btn-soft"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  run(async () => {
+                    const result = await upload(file);
+                    if (input.current) input.current.value = "";
+                    return result;
+                  });
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={pending}
+                onClick={() => {
+                  if (window.confirm(t("confirmDelete"))) run(() => deleteItem(weddingId, item.id));
+                }}
+              >
+                {t("delete")}
+              </Button>
+            </div>
+
+            <details className="pt-1">
+              <summary className="cursor-pointer text-xs font-medium text-brand-text underline underline-offset-4">
+                Ubah rincian item
+              </summary>
+              <form
+                action={editAction}
+                className="mt-2 grid gap-2 rounded-2xl border border-border bg-background p-3 sm:grid-cols-[2fr_5rem_1fr]"
+              >
+                <Input
+                  name="name"
+                  required
+                  maxLength={120}
+                  defaultValue={item.name}
+                  aria-label={t("name")}
+                />
+                <Input
+                  name="quantity"
+                  type="number"
+                  min={1}
+                  max={999}
+                  defaultValue={item.quantity}
+                  aria-label={t("quantity")}
+                />
+                <Input
+                  name="amount"
+                  inputMode="numeric"
+                  defaultValue={item.estimatedAmount > 0 ? amountInput(item.estimatedAmount) : ""}
+                  placeholder="0"
+                  aria-label={t("amount")}
+                />
+                <Input
+                  name="notes"
+                  maxLength={500}
+                  defaultValue={item.notes}
+                  placeholder="Catatan (mis. baki, sisi CPP/CPW, toko)"
+                  className="sm:col-span-3"
+                />
+                <div className="flex items-center gap-2 sm:col-span-3">
+                  <Button type="submit" size="sm" disabled={saving}>
+                    Simpan perubahan
+                  </Button>
+                  {editState.error ? (
+                    <span role="alert" className="text-xs font-semibold text-late">
+                      {t(`errors.${editState.error}`)}
+                    </span>
+                  ) : editState.ok ? (
+                    <span role="status" className="text-xs font-medium text-brand-text">
+                      Tersimpan
+                    </span>
+                  ) : null}
+                </div>
+              </form>
+            </details>
+          </>
         ) : null}
         {error ? (
           <p role="alert" className="text-sm font-semibold text-late">
@@ -250,6 +311,18 @@ export function SeserahanWorkspace({
           <Button type="submit" disabled={pending}>
             {t("add")}
           </Button>
+          <div className="flex flex-col gap-1.5 sm:col-span-4">
+            <label htmlFor="seserahan-notes" className="text-sm font-medium">
+              Catatan (opsional)
+            </label>
+            <Input
+              id="seserahan-notes"
+              name="notes"
+              maxLength={500}
+              placeholder="Mis. baki 1, sisi CPP/CPW, ukuran, atau toko"
+              disabled={pending}
+            />
+          </div>
           {state.error ? (
             <p role="alert" className="text-sm font-semibold text-late sm:col-span-4">
               {t(`errors.${state.error}`)}

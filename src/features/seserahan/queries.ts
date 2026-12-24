@@ -19,6 +19,7 @@ export type UniformPerson = {
   role: string;
   size: string;
   color: string;
+  notes: string;
   status: PersonStatus;
 };
 
@@ -62,11 +63,15 @@ export async function getUniformPeople(weddingId: string): Promise<UniformPerson
   const supabase = await createClient();
   const { data } = await supabase
     .from("uniform_people")
-    .select("id, name, role, size, color, status")
+    .select("id, name, role, size, color, notes, status")
     .eq("wedding_id", weddingId)
     .order("sort_order")
     .order("created_at");
-  return (data ?? []).map((row) => ({ ...row, status: row.status as PersonStatus }));
+  return (data ?? []).map((row) => ({
+    ...row,
+    notes: row.notes ?? "",
+    status: row.status as PersonStatus,
+  }));
 }
 
 /** Pilihan item anggaran untuk ditautkan; kosong bila pengguna tak boleh melihat anggaran (RLS). */

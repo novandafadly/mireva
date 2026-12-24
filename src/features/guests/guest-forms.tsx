@@ -370,10 +370,12 @@ export function AddGuestGroupForm({ weddingId }: { weddingId: string }) {
 export function GuestGroupRow({
   weddingId,
   group,
+  guestCount = 0,
   canEdit,
 }: {
   weddingId: string;
   group: GuestGroup;
+  guestCount?: number;
   canEdit: boolean;
 }) {
   const t = useTranslations("guests");
@@ -388,8 +390,11 @@ export function GuestGroupRow({
 
   if (!canEdit) {
     return (
-      <li className="rounded-3xl border border-border bg-card px-5 py-4 font-medium shadow-card">
-        {group.name}
+      <li className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-border bg-card px-5 py-4 font-medium shadow-card">
+        <span>{group.name}</span>
+        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
+          {guestCount} tamu
+        </span>
       </li>
     );
   }
@@ -406,6 +411,9 @@ export function GuestGroupRow({
             aria-label={t("groups.name")}
             className="min-w-44 flex-1"
           />
+          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground tabular-nums">
+            {guestCount} tamu
+          </span>
           <Button type="submit" variant="secondary" disabled={renaming}>
             {t("groups.rename")}
           </Button>

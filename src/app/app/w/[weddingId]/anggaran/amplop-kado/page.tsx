@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
+import { GiftsManager } from "@/features/finance/gifts-client";
 import { getAdvancedFinanceData } from "@/features/finance/queries";
-import { canView } from "@/features/members/access";
+import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { formatRupiah } from "@/lib/money";
 
@@ -35,6 +36,7 @@ export default async function GiftRecapPage({
   if (!data) notFound();
 
   const { giftRecap } = data;
+  const editable = canEdit(context, "budget") && context.status === "active";
 
   return (
     <div className="flex flex-col gap-6">
@@ -44,8 +46,8 @@ export default async function GiftRecapPage({
             Rekap Amplop &amp; Kado
           </h1>
           <p className="text-sm text-muted-foreground">
-            Ringkasan amplop tunai, transfer/dana digital, kado barang (dari Hari-H &amp; Wishlist),
-            dan estimasi biaya bersih pernikahan.
+            Catat dan pantau amplop tunai, transfer/dana digital, kado barang (dari Hari H, manual,
+            &amp; Wishlist), dan estimasi biaya bersih pernikahan.
           </p>
         </div>
         <Link
@@ -88,40 +90,12 @@ export default async function GiftRecapPage({
         </dl>
       </section>
 
-      <section className="rounded-3xl border border-border bg-card p-6 shadow-card">
-        <h2 className="mb-4 font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
-          Daftar Amplop &amp; Kado Tercatat
-        </h2>
-        {data.gifts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Belum ada catatan amplop atau kado dari check-in Hari-H maupun Wishlist Kado.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2.5 text-sm">
-            {data.gifts.map((g) => (
-              <li
-                key={g.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-background px-4 py-3"
-              >
-                <div className="flex flex-col gap-1">
-                  <p className="font-semibold">{g.label || "Amplop / Kado"}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
-                      {g.kind}
-                    </span>
-                    <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
-                      {g.source}
-                    </span>
-                  </div>
-                </div>
-                <span className="font-semibold tabular-nums">
-                  {g.amount !== null ? formatRupiah(g.amount) : "Kado fisik"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <GiftsManager
+        weddingId={weddingId}
+        gifts={data.gifts}
+        guests={data.guests}
+        editable={editable}
+      />
     </div>
   );
 }

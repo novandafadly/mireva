@@ -18,12 +18,30 @@ import {
   type PartyBalanceSummary,
 } from "./calc";
 
+export type ContributionDetail = {
+  id: string;
+  partyId: string;
+  partyName: string;
+  amount: number;
+  notes: string;
+  contributedAt: string;
+};
+
+export type SavingsDepositView = {
+  id: string;
+  goalId: string;
+  amount: number;
+  depositedAt: string;
+  notes: string;
+};
+
 export type SavingsGoalView = {
   id: string;
   title: string;
   targetAmount: number;
   targetDate: string | null;
   depositedTotal: number;
+  deposits: SavingsDepositView[];
 };
 
 export type GuestSimulationView = {
@@ -31,6 +49,27 @@ export type GuestSimulationView = {
   label: string;
   simulatedPax: number;
   projectedTotal: number;
+};
+
+export type GiftDetailView = FinanceGift & {
+  guestId: string | null;
+  guestName: string | null;
+  description: string;
+};
+
+export type ReportBudgetItemView = {
+  categoryName: string;
+  name: string;
+  effectiveEstimate: number;
+};
+
+export type ReportPaymentView = {
+  label: string;
+  itemName: string;
+  amount: number;
+  status: string;
+  date: string | null;
+  partyName: string | null;
 };
 
 export type AdvancedFinanceData = {
@@ -42,12 +81,16 @@ export type AdvancedFinanceData = {
   totalPaid: number;
   parties: FinanceParty[];
   partyBalances: PartyBalanceSummary[];
+  contributions: ContributionDetail[];
   items: FinanceBudgetItem[];
+  reportBudgetItems: ReportBudgetItemView[];
+  reportPayments: ReportPaymentView[];
   shares: FinanceShare[];
   cashflow: MonthlyCashflowRow[];
   simulations: GuestSimulationView[];
   savingsGoals: SavingsGoalView[];
-  gifts: FinanceGift[];
+  gifts: GiftDetailView[];
+  guests: { id: string; name: string }[];
   giftRecap: GiftRecapSummary;
 };
 
@@ -66,7 +109,7 @@ export async function getAdvancedFinanceData(
   const { limits } = wedding;
   const hasAdvancedFinance = can({ limits }, "finance.advanced");
 
-  const [catsRes, itemsRes, paymentsRes, rsvpsRes, giftsRes] = await Promise.all([
+  const [catsRes, itemsRes, paymentsRes, rsvpsRes, giftsRes, guestsRes] = await Promise.all([
     supabase.from("budget_categories").select("id, name").eq("wedding_id", weddingId),
     supabase
       .from("budget_items")
@@ -77,8 +120,9 @@ export async function getAdvancedFinanceData(
       .order("sort_order", { ascending: true }),
     supabase
       .from("payments")
-      .select("id, amount, status, due_date, paid_at, paid_by_party_id")
-      .eq("wedding_id", weddingId),
+      .select("id, budget_item_id, label, amount, status, due_date, paid_at, paid_by_party_id")
+      .eq("wedding_id", weddingId)
+      .order("due_date", { ascending: true, nullsFirst: false }),
     supabase
       .from("rsvps")
       .select("guest_id, pax_count")
@@ -86,9 +130,16 @@ export async function getAdvancedFinanceData(
       .eq("status", "attending"),
     supabase
       .from("gifts")
-      .select("id, kind, amount, label, source")
+      .select("id, guest_id, kind, amount, label, description, source, guests (name)")
       .eq("wedding_id", weddingId)
       .order("created_at", { ascending: false }),
+    // Kosong bila kolaborator tak punya izin guests:view (RLS).
+    supabase
+      .from("guests")
+      .select("id, name")
+      .eq("wedding_id", weddingId)
+      .order("name")
+      .limit(1000),
   ]);
 
   const catName = new Map<string, string>();
@@ -111,6 +162,7 @@ export async function getAdvancedFinanceData(
     paxBasis: row.pax_basis as FinanceBudgetItem["paxBasis"],
     paxManual: row.pax_manual,
   }));
+  const itemNameMap = new Map(items.map((item) => [item.id, item.name]));
 
   const payments: FinancePayment[] = (paymentsRes.data ?? []).map((p) => ({
     id: p.id,
@@ -121,23 +173,30 @@ export async function getAdvancedFinanceData(
     paidByPartyId: p.paid_by_party_id,
   }));
 
-  const gifts: FinanceGift[] = (giftsRes.data ?? []).map((g) => ({
-    id: g.id,
-    kind: g.kind as FinanceGift["kind"],
-    amount: g.amount,
-    label: g.label,
-    source: g.source as FinanceGift["source"],
+  const gifts: GiftDetailView[] = (giftsRes.data ?? []).map((g) => {
+    const guestRow = Array.isArray(g.guests) ? g.guests[0] : g.guests;
+    return {
+      id: g.id,
+      guestId: (g.guest_id as string | null) ?? null,
+      guestName: (guestRow as { name?: string } | null)?.name ?? null,
+      kind: g.kind as FinanceGift["kind"],
+      amount: g.amount,
+      label: g.label,
+      description: (g.description as string) ?? "",
+      source: g.source as FinanceGift["source"],
+    };
+  });
+
+  const reportBudgetItems: ReportBudgetItemView[] = items.map((item) => ({
+    categoryName: item.categoryName,
+    name: item.name,
+    effectiveEstimate: resolveEffectiveEstimate(item, {
+      guestEstimate: wedding.guest_estimate,
+      rsvpAttendingPax,
+    }),
   }));
 
-  const totalEstimate = items.reduce(
-    (sum, item) =>
-      sum +
-      resolveEffectiveEstimate(item, {
-        guestEstimate: wedding.guest_estimate,
-        rsvpAttendingPax,
-      }),
-    0,
-  );
+  const totalEstimate = reportBudgetItems.reduce((sum, item) => sum + item.effectiveEstimate, 0);
   const totalPaid = payments
     .filter((p) => p.status === "paid")
     .reduce((sum, p) => sum + p.amount, 0);
@@ -145,6 +204,7 @@ export async function getAdvancedFinanceData(
   let parties: FinanceParty[] = [];
   let shares: FinanceShare[] = [];
   let contributions: FinanceContribution[] = [];
+  let contributionDetails: ContributionDetail[] = [];
   let simulations: GuestSimulationView[] = [];
   let savingsGoals: SavingsGoalView[] = [];
 
@@ -161,8 +221,9 @@ export async function getAdvancedFinanceData(
         .eq("wedding_id", weddingId),
       supabase
         .from("contributions")
-        .select("id, party_id, amount, contributed_at")
-        .eq("wedding_id", weddingId),
+        .select("id, party_id, amount, notes, contributed_at")
+        .eq("wedding_id", weddingId)
+        .order("contributed_at", { ascending: false }),
       supabase
         .from("guest_simulations")
         .select("id, label, simulated_pax")
@@ -173,10 +234,16 @@ export async function getAdvancedFinanceData(
         .select("id, title, target_amount, target_date")
         .eq("wedding_id", weddingId)
         .order("created_at"),
-      supabase.from("savings_deposits").select("goal_id, amount").eq("wedding_id", weddingId),
+      supabase
+        .from("savings_deposits")
+        .select("id, goal_id, amount, deposited_at, notes")
+        .eq("wedding_id", weddingId)
+        .order("deposited_at", { ascending: false }),
     ]);
 
     parties = (partiesRes.data ?? []).map((p) => ({ id: p.id, name: p.name, role: p.role }));
+    const partyNameMap = new Map(parties.map((p) => [p.id, p.name]));
+
     shares = (sharesRes.data ?? []).map((s) => ({
       budgetItemId: s.budget_item_id,
       partyId: s.party_id,
@@ -188,6 +255,14 @@ export async function getAdvancedFinanceData(
       amount: c.amount,
       contributedAt: c.contributed_at,
     }));
+    contributionDetails = (contribRes.data ?? []).map((c) => ({
+      id: c.id,
+      partyId: c.party_id,
+      partyName: partyNameMap.get(c.party_id) ?? "Pihak",
+      amount: c.amount,
+      notes: (c.notes as string) ?? "",
+      contributedAt: c.contributed_at,
+    }));
     simulations = (simRes.data ?? []).map((s) => ({
       id: s.id,
       label: s.label,
@@ -195,18 +270,40 @@ export async function getAdvancedFinanceData(
       projectedTotal: simulateBudgetForPax(items, s.simulated_pax),
     }));
 
-    const depositSumByGoal = new Map<string, number>();
+    const depositsByGoal = new Map<string, SavingsDepositView[]>();
     for (const d of depositsRes.data ?? []) {
-      depositSumByGoal.set(d.goal_id, (depositSumByGoal.get(d.goal_id) ?? 0) + d.amount);
+      const list = depositsByGoal.get(d.goal_id) ?? [];
+      list.push({
+        id: d.id,
+        goalId: d.goal_id,
+        amount: d.amount,
+        depositedAt: d.deposited_at,
+        notes: (d.notes as string) ?? "",
+      });
+      depositsByGoal.set(d.goal_id, list);
     }
-    savingsGoals = (goalsRes.data ?? []).map((g) => ({
-      id: g.id,
-      title: g.title,
-      targetAmount: g.target_amount,
-      targetDate: g.target_date,
-      depositedTotal: depositSumByGoal.get(g.id) ?? 0,
-    }));
+    savingsGoals = (goalsRes.data ?? []).map((g) => {
+      const deposits = depositsByGoal.get(g.id) ?? [];
+      return {
+        id: g.id,
+        title: g.title,
+        targetAmount: g.target_amount,
+        targetDate: g.target_date,
+        depositedTotal: deposits.reduce((sum, d) => sum + d.amount, 0),
+        deposits,
+      };
+    });
   }
+
+  const partyNameMap = new Map(parties.map((p) => [p.id, p.name]));
+  const reportPayments: ReportPaymentView[] = (paymentsRes.data ?? []).map((p) => ({
+    label: p.label,
+    itemName: itemNameMap.get(p.budget_item_id) ?? "Pos",
+    amount: p.amount,
+    status: p.status,
+    date: p.paid_at ?? p.due_date ?? null,
+    partyName: p.paid_by_party_id ? (partyNameMap.get(p.paid_by_party_id) ?? null) : null,
+  }));
 
   return {
     weddingName: wedding.display_name,
@@ -225,12 +322,16 @@ export async function getAdvancedFinanceData(
       guestEstimate: wedding.guest_estimate,
       rsvpAttendingPax,
     }),
+    contributions: contributionDetails,
     items,
+    reportBudgetItems,
+    reportPayments,
     shares,
     cashflow: computeMonthlyCashflow(payments),
     simulations,
     savingsGoals,
     gifts,
+    guests: (guestsRes.data ?? []).map((g) => ({ id: g.id as string, name: g.name as string })),
     giftRecap: computeGiftRecap(gifts, totalPaid),
   };
 }

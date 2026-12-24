@@ -263,6 +263,7 @@ export async function deleteBudgetItem(
 function paymentFromForm(formData: FormData) {
   return paymentSchema.safeParse({
     budgetItemId: text(formData, "budgetItemId"),
+    paidByPartyId: text(formData, "paidByPartyId"),
     label: text(formData, "label"),
     kind: text(formData, "kind"),
     amount: text(formData, "amount"),
@@ -275,6 +276,7 @@ function paymentFromForm(formData: FormData) {
 function paymentRow(input: PaymentInput) {
   return {
     budget_item_id: input.budgetItemId,
+    paid_by_party_id: input.paidByPartyId ?? null,
     label: input.label,
     kind: input.kind,
     amount: input.amount,

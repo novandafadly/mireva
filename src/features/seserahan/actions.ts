@@ -189,6 +189,45 @@ export async function confirmPhoto(
   return { ok: true };
 }
 
+export async function updateItem(
+  weddingId: string,
+  itemId: string,
+  _state: SeserahanActionState,
+  formData: FormData,
+): Promise<SeserahanActionState> {
+  await requireUser(itemsPath(weddingId));
+  const parsed = itemInputSchema.safeParse({
+    name: formData.get("name"),
+    notes: formData.get("notes") ?? "",
+    quantity: formData.get("quantity") ?? "1",
+    amount: formData.get("amount") ?? "",
+  });
+  if (
+    !idSchema.safeParse(weddingId).success ||
+    !idSchema.safeParse(itemId).success ||
+    !parsed.success
+  ) {
+    return { error: "invalidInput" };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("seserahan_items")
+    .update({
+      name: parsed.data.name,
+      notes: parsed.data.notes,
+      quantity: parsed.data.quantity,
+      estimated_amount: parsed.data.estimatedAmount,
+    })
+    .eq("id", itemId)
+    .eq("wedding_id", weddingId)
+    .select("id");
+  if (error) return { error: errorFor(error) };
+  if (!data?.length) return { error: "forbidden" };
+  revalidatePath(itemsPath(weddingId));
+  return { ok: true };
+}
+
 export async function createPerson(
   weddingId: string,
   _state: SeserahanActionState,
@@ -200,6 +239,7 @@ export async function createPerson(
     role: formData.get("role") ?? "",
     size: formData.get("size") ?? "",
     color: formData.get("color") ?? "",
+    notes: formData.get("notes") ?? "",
   });
   if (!idSchema.safeParse(weddingId).success || !parsed.success) return { error: "invalidInput" };
   const supabase = await createClient();
@@ -207,6 +247,40 @@ export async function createPerson(
     .from("uniform_people")
     .insert({ wedding_id: weddingId, ...parsed.data });
   if (error) return { error: errorFor(error) };
+  revalidatePath(peoplePath(weddingId));
+  return { ok: true };
+}
+
+export async function updatePerson(
+  weddingId: string,
+  personId: string,
+  _state: SeserahanActionState,
+  formData: FormData,
+): Promise<SeserahanActionState> {
+  await requireUser(peoplePath(weddingId));
+  const parsed = personInputSchema.safeParse({
+    name: formData.get("name"),
+    role: formData.get("role") ?? "",
+    size: formData.get("size") ?? "",
+    color: formData.get("color") ?? "",
+    notes: formData.get("notes") ?? "",
+  });
+  if (
+    !idSchema.safeParse(weddingId).success ||
+    !idSchema.safeParse(personId).success ||
+    !parsed.success
+  ) {
+    return { error: "invalidInput" };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("uniform_people")
+    .update(parsed.data)
+    .eq("id", personId)
+    .eq("wedding_id", weddingId)
+    .select("id");
+  if (error) return { error: errorFor(error) };
+  if (!data?.length) return { error: "forbidden" };
   revalidatePath(peoplePath(weddingId));
   return { ok: true };
 }
@@ -226,12 +300,14 @@ export async function setPersonStatus(
     return { error: "invalidInput" };
   }
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("uniform_people")
     .update({ status: parsed.data })
     .eq("id", personId)
-    .eq("wedding_id", weddingId);
+    .eq("wedding_id", weddingId)
+    .select("id");
   if (error) return { error: errorFor(error) };
+  if (!data?.length) return { error: "forbidden" };
   revalidatePath(peoplePath(weddingId));
   return { ok: true };
 }
@@ -245,12 +321,14 @@ export async function deletePerson(
     return { error: "invalidInput" };
   }
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("uniform_people")
     .delete()
     .eq("id", personId)
-    .eq("wedding_id", weddingId);
+    .eq("wedding_id", weddingId)
+    .select("id");
   if (error) return { error: errorFor(error) };
+  if (!data?.length) return { error: "forbidden" };
   revalidatePath(peoplePath(weddingId));
   return { ok: true };
 }

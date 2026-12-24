@@ -1,4 +1,7 @@
+import ExcelJS from "exceljs";
+import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
+import { buildGiftsCsv, formatGiftKind, formatGiftSource } from "./labels";
 import { buildFinancialReportPdf, buildFinancialReportXlsx } from "./reports";
 
 const SAMPLE = {
@@ -32,19 +35,72 @@ const SAMPLE = {
     },
     netWeddingCost: 40_000_000,
   },
+  budgetItems: Array.from({ length: 30 }, (_, i) => ({
+    categoryName: "Katering",
+    name: `Pos Anggaran ${i + 1}`,
+    effectiveEstimate: 2_500_000,
+  })),
+  payments: Array.from({ length: 25 }, (_, i) => ({
+    label: `Termin ${i + 1}`,
+    itemName: "Katering",
+    amount: 3_000_000,
+    status: i % 2 === 0 ? "paid" : "scheduled",
+    date: "2027-01-15",
+    partyName: "Keluarga Rina",
+  })),
+  gifts: [
+    {
+      label: "Budi Santoso",
+      kind: "envelope_cash",
+      source: "checkin",
+      amount: 500_000,
+      guestName: "Budi Santoso",
+    },
+  ],
 };
 
 describe("laporan keuangan Excel & PDF (tanpa Chromium, DG-16)", () => {
-  it("menghasilkan workbook .xlsx valid (header ZIP PK)", async () => {
+  it("menghasilkan workbook .xlsx valid dengan sheet rincian pos, transaksi, dan amplop", async () => {
     const bytes = await buildFinancialReportXlsx(SAMPLE);
     expect(bytes[0]).toBe(0x50); // P
     expect(bytes[1]).toBe(0x4b); // K
-    expect(bytes.byteLength).toBeGreaterThan(2000);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(new Uint8Array(bytes).buffer);
+    expect(wb.worksheets.map((w) => w.name)).toEqual([
+      "Ringkasan",
+      "Patungan Pihak",
+      "Arus Kas Bulanan",
+      "Pos Anggaran",
+      "Transaksi",
+      "Amplop & Kado",
+    ]);
   });
 
-  it("menghasilkan dokumen .pdf valid (header %PDF-)", async () => {
+  it("menghasilkan dokumen .pdf valid multi-halaman ketika rincian panjang", async () => {
     const bytes = await buildFinancialReportPdf(SAMPLE);
     expect(Buffer.from(bytes.slice(0, 5)).toString("ascii")).toBe("%PDF-");
-    expect(bytes.byteLength).toBeGreaterThan(800);
+    const doc = await PDFDocument.load(bytes);
+    expect(doc.getPageCount()).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("label dan CSV amplop/kado", () => {
+  it("menerjemahkan enum ke Bahasa Indonesia dan menetralkan formula CSV", () => {
+    expect(formatGiftKind("envelope_cash")).toBe("Amplop Tunai");
+    expect(formatGiftSource("checkin")).toBe("Check-in Hari H");
+    const csv = buildGiftsCsv([
+      {
+        label: "=SUM(A1)",
+        kind: "envelope_digital",
+        source: "manual",
+        amount: 250000,
+        guestName: "Siti",
+        description: "Transfer BCA",
+      },
+    ]);
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv).toContain('"\'=SUM(A1)"');
+    expect(csv).toContain('"Amplop Digital"');
+    expect(csv).toContain('"Manual"');
   });
 });

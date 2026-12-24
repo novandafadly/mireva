@@ -50,6 +50,33 @@ export async function createMoodboard(
   return { ok: true };
 }
 
+export async function renameMoodboard(
+  weddingId: string,
+  boardId: string,
+  title: string,
+): Promise<MoodboardActionState> {
+  await requireUser(pagePath(weddingId));
+  const parsedTitle = titleSchema.safeParse(title);
+  if (
+    !idSchema.safeParse(weddingId).success ||
+    !idSchema.safeParse(boardId).success ||
+    !parsedTitle.success
+  ) {
+    return { error: "invalidInput" };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("moodboards")
+    .update({ title: parsedTitle.data })
+    .eq("id", boardId)
+    .eq("wedding_id", weddingId)
+    .select("id");
+  if (error) return { error: errorFor(error) };
+  if (!data || data.length === 0) return { error: "forbidden" };
+  revalidatePath(pagePath(weddingId));
+  return { ok: true };
+}
+
 export async function deleteMoodboard(
   weddingId: string,
   boardId: string,
@@ -143,6 +170,33 @@ export async function confirmImage(
       error: error.message.includes("moodboard_image_limit") ? "invalidInput" : errorFor(error),
     };
   }
+  revalidatePath(pagePath(weddingId));
+  return { ok: true };
+}
+
+export async function updateImageCaption(
+  weddingId: string,
+  imageId: string,
+  caption: string,
+): Promise<MoodboardActionState> {
+  await requireUser(pagePath(weddingId));
+  const text = captionSchema.safeParse(caption);
+  if (
+    !idSchema.safeParse(weddingId).success ||
+    !idSchema.safeParse(imageId).success ||
+    !text.success
+  ) {
+    return { error: "invalidInput" };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("moodboard_images")
+    .update({ caption: text.data })
+    .eq("id", imageId)
+    .eq("wedding_id", weddingId)
+    .select("id");
+  if (error) return { error: errorFor(error) };
+  if (!data || data.length === 0) return { error: "forbidden" };
   revalidatePath(pagePath(weddingId));
   return { ok: true };
 }

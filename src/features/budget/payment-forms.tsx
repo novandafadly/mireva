@@ -34,10 +34,12 @@ function PaymentError({ states }: { states: BudgetActionState[] }) {
 function PaymentFields({
   idPrefix,
   items,
+  parties = [],
   payment,
 }: {
   idPrefix: string;
   items: ItemOption[];
+  parties?: { id: string; name: string }[];
   payment?: Payment;
 }) {
   const t = useTranslations("payments");
@@ -102,6 +104,26 @@ function PaymentFields({
         <Label htmlFor={id("method")}>{t("fields.method")}</Label>
         <Input id={id("method")} name="method" maxLength={80} defaultValue={payment?.method} />
       </div>
+      {parties.length > 0 ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={id("party")}>Dibayar oleh pihak (opsional)</Label>
+          <select
+            id={id("party")}
+            name="paidByPartyId"
+            className={`${fieldClass} h-12`}
+            defaultValue={payment?.paidByPartyId ?? ""}
+          >
+            <option value="">Belum ditentukan</option>
+            {parties.map((party) => (
+              <option key={party.id} value={party.id}>
+                {party.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <input type="hidden" name="paidByPartyId" value={payment?.paidByPartyId ?? ""} />
+      )}
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor={id("notes")}>{t("fields.notes")}</Label>
         <textarea
@@ -117,7 +139,15 @@ function PaymentFields({
   );
 }
 
-export function AddPaymentForm({ weddingId, items }: { weddingId: string; items: ItemOption[] }) {
+export function AddPaymentForm({
+  weddingId,
+  items,
+  parties = [],
+}: {
+  weddingId: string;
+  items: ItemOption[];
+  parties?: { id: string; name: string }[];
+}) {
   const t = useTranslations("payments");
   const [state, action, pending] = useActionState<BudgetActionState, FormData>(
     addPayment.bind(null, weddingId),
@@ -129,7 +159,7 @@ export function AddPaymentForm({ weddingId, items }: { weddingId: string; items:
         {t("add")}
       </summary>
       <form action={action} className="flex flex-col gap-4 border-t border-line-2 p-5 md:p-6">
-        <PaymentFields idPrefix="new-payment" items={items} />
+        <PaymentFields idPrefix="new-payment" items={items} parties={parties} />
         <PaymentError states={[state]} />
         <Button type="submit" className="sm:self-start" disabled={pending}>
           {t("addSubmit")}
@@ -143,11 +173,13 @@ export function PaymentControls({
   weddingId,
   payment,
   items,
+  parties = [],
   today,
 }: {
   weddingId: string;
   payment: Payment;
   items: ItemOption[];
+  parties?: { id: string; name: string }[];
   /** Tanggal hari ini di zona wedding, sebagai isian awal tanggal bayar. */
   today: string;
 }) {
@@ -204,7 +236,12 @@ export function PaymentControls({
         <summary className={summaryClass}>{t("edit")}</summary>
         <div className="flex flex-col gap-4 pt-2">
           <form action={editAction} className="flex flex-col gap-4">
-            <PaymentFields idPrefix={id("edit")} items={items} payment={payment} />
+            <PaymentFields
+              idPrefix={id("edit")}
+              items={items}
+              parties={parties}
+              payment={payment}
+            />
             <Button type="submit" className="sm:self-start" disabled={saving}>
               {t("save")}
             </Button>

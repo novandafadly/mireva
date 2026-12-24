@@ -11,6 +11,7 @@ import { getVendorsListData } from "@/features/vendors/queries";
 import { VENDOR_STATUSES, type VendorStatus } from "@/features/vendors/schema";
 import { AddVendorForm } from "@/features/vendors/vendor-forms";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { vendorTelHref, vendorWaHref } from "@/features/vendors/contact-links";
 import { formatRupiah } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,17 +45,34 @@ export default async function VendorsPage({
 
   const data = await getVendorsListData(weddingId);
   const editable = canEdit(context, "vendors");
+  const searchQuery = typeof query.q === "string" ? query.q.trim() : "";
+  const normalizedSearch = searchQuery.toLowerCase();
   const categoryFilter = typeof query.kategori === "string" ? query.kategori : "";
   const statusFilter =
     typeof query.status === "string" &&
     (VENDOR_STATUSES as readonly string[]).includes(query.status)
       ? (query.status as VendorStatus)
       : "";
+  const hasFilters = Boolean(searchQuery || categoryFilter || statusFilter);
 
   const categoriesById = new Map(data.categories.map((cat) => [cat.id, cat.name]));
   const filtered = data.vendors.filter((vendor) => {
     if (categoryFilter && vendor.categoryId !== categoryFilter) return false;
     if (statusFilter && vendor.status !== statusFilter) return false;
+    if (normalizedSearch) {
+      const categoryName = categoriesById.get(vendor.categoryId) ?? "";
+      const haystack = [
+        vendor.name,
+        vendor.contactName,
+        vendor.phone,
+        vendor.email,
+        vendor.instagram,
+        categoryName,
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!haystack.includes(normalizedSearch)) return false;
+    }
     return true;
   });
 
@@ -125,6 +143,19 @@ export default async function VendorsPage({
         aria-label={t("filters.label")}
         className="flex flex-wrap items-end gap-3 rounded-3xl border border-border bg-card p-5 shadow-card"
       >
+        <div className="flex min-w-48 flex-1 flex-col gap-1">
+          <label htmlFor="filter-q" className="text-sm font-medium">
+            Cari vendor
+          </label>
+          <input
+            id="filter-q"
+            name="q"
+            type="search"
+            defaultValue={searchQuery}
+            placeholder="Nama, kontak, nomor, atau kategori…"
+            className={`${fieldClass} h-12`}
+          />
+        </div>
         <div className="flex min-w-44 flex-1 flex-col gap-1">
           <label htmlFor="filter-kategori" className="text-sm font-medium">
             {t("form.category")}
@@ -164,6 +195,14 @@ export default async function VendorsPage({
         <button type="submit" className={buttonVariants({ variant: "secondary" })}>
           {t("filters.apply")}
         </button>
+        {hasFilters ? (
+          <Link
+            href={`/app/w/${weddingId}/vendor`}
+            className={buttonVariants({ variant: "ghost" })}
+          >
+            Reset
+          </Link>
+        ) : null}
       </form>
 
       {editable ? <AddVendorForm weddingId={weddingId} categories={data.categories} /> : null}
@@ -182,6 +221,8 @@ export default async function VendorsPage({
             const offers = data.offersByVendor.get(vendor.id) ?? [];
             const selectedOffer = offers.find((offer) => offer.isSelected);
             const lowestPrice = offers.length > 0 ? Math.min(...offers.map((o) => o.price)) : null;
+            const waHref = vendor.phone ? vendorWaHref(vendor.phone) : null;
+            const telHref = vendor.phone ? vendorTelHref(vendor.phone) : null;
 
             return (
               <li
@@ -211,9 +252,27 @@ export default async function VendorsPage({
                   </div>
 
                   {vendor.contactName || vendor.phone ? (
-                    <p className="text-sm text-muted-foreground">
-                      {[vendor.contactName, vendor.phone].filter(Boolean).join(" · ")}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                      <span>{[vendor.contactName, vendor.phone].filter(Boolean).join(" · ")}</span>
+                      {waHref ? (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-muted"
+                        >
+                          WhatsApp
+                        </a>
+                      ) : null}
+                      {telHref ? (
+                        <a
+                          href={telHref}
+                          className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-semibold text-foreground hover:bg-muted"
+                        >
+                          Telepon
+                        </a>
+                      ) : null}
+                    </div>
                   ) : null}
 
                   <div className="flex flex-wrap items-center gap-3 text-sm">

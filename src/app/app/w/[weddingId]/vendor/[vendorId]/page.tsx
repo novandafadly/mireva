@@ -5,6 +5,13 @@ import { getTranslations } from "next-intl/server";
 import { AttachmentList } from "@/features/attachments/attachment-list";
 import { requireUser } from "@/features/auth/session";
 import { canEdit, canView } from "@/features/members/access";
+import {
+  vendorInstagramHref,
+  vendorMailHref,
+  vendorTelHref,
+  vendorWaHref,
+  vendorWebsiteHref,
+} from "@/features/vendors/contact-links";
 import { getVendorDetailData } from "@/features/vendors/queries";
 import { canLinkVendorToBudget, type VendorStatus } from "@/features/vendors/schema";
 import {
@@ -54,6 +61,24 @@ export default async function VendorDetailPage({
   const canLinkBudget = canLinkVendorToBudget(context);
   const categoryName = data.categories.find((cat) => cat.id === data.vendor.categoryId)?.name ?? "";
 
+  const quickLinks = [
+    data.vendor.phone
+      ? { label: "WhatsApp", href: vendorWaHref(data.vendor.phone), ext: true }
+      : null,
+    data.vendor.phone
+      ? { label: "Telepon", href: vendorTelHref(data.vendor.phone), ext: false }
+      : null,
+    data.vendor.email
+      ? { label: "Email", href: vendorMailHref(data.vendor.email), ext: false }
+      : null,
+    data.vendor.instagram
+      ? { label: "Instagram", href: vendorInstagramHref(data.vendor.instagram), ext: true }
+      : null,
+    data.vendor.website
+      ? { label: "Website", href: vendorWebsiteHref(data.vendor.website), ext: true }
+      : null,
+  ].filter((item): item is { label: string; href: string; ext: boolean } => Boolean(item?.href));
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -78,7 +103,22 @@ export default async function VendorDetailPage({
           {data.vendor.rating !== null
             ? ` · ${t("ratingValue", { rating: data.vendor.rating })}`
             : ""}
+          {data.vendor.contactName ? ` · ${data.vendor.contactName}` : ""}
         </p>
+        {quickLinks.length > 0 ? (
+          <div className="mt-1 flex flex-wrap gap-2">
+            {quickLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                {...(item.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="inline-flex min-h-9 items-center rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-brand-text shadow-card hover:bg-muted"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {editable ? (
