@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -135,29 +135,59 @@ export function InvitationThemeForm({
   );
 }
 
+function normalizeSectionsJson(sections: InvitationSection[]): string {
+  return JSON.stringify(
+    sections.map((section) =>
+      section.type === "envelope"
+        ? {
+            ...section,
+            data: {
+              ...section.data,
+              bankAccounts: section.data.bankAccounts.filter(
+                (row) =>
+                  row.bankName.trim() || row.accountNumber.trim() || row.accountHolder.trim(),
+              ),
+            },
+          }
+        : section,
+    ),
+  );
+}
+
 export function InvitationEditorForm({
   data,
   canEdit,
   controlledTemplateKey,
   onTemplateKeyChange,
   onSectionsChange,
+  formId,
+  hideTemplatePicker = false,
+  onDirtyChange,
 }: {
   data: OwnerInvitationData;
   canEdit: boolean;
   controlledTemplateKey?: TemplateKey;
   onTemplateKeyChange?: (key: TemplateKey) => void;
   onSectionsChange?: (sections: InvitationSection[]) => void;
+  formId?: string;
+  hideTemplatePicker?: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const t = useTranslations("invitation");
   const [sections, setSections] = useState<InvitationSection[]>(data.sections);
   const [internalTemplateKey, setInternalTemplateKey] = useState<TemplateKey>(data.templateKey);
+  const [basicDirty, setBasicDirty] = useState(false);
   const templateKey = controlledTemplateKey ?? internalTemplateKey;
   const setTemplateKey = (key: TemplateKey) => {
     setInternalTemplateKey(key);
     onTemplateKeyChange?.(key);
   };
   const [state, action, pending] = useActionState<InvitationActionState, FormData>(
-    saveInvitation.bind(null, data.weddingId),
+    async (prev, formData) => {
+      const result = await saveInvitation(data.weddingId, prev, formData);
+      if (result.saved) setBasicDirty(false);
+      return result;
+    },
     {},
   );
 
@@ -188,25 +218,43 @@ export function InvitationEditorForm({
   const messages = sections.find((s) => s.type === "messages")!;
 
   const bankAccounts = envelope.data.bankAccounts;
-  const serializedSections = JSON.stringify(
-    sections.map((section) =>
-      section.type === "envelope"
-        ? {
-            ...section,
-            data: {
-              ...section.data,
-              bankAccounts: section.data.bankAccounts.filter(
-                (row) =>
-                  row.bankName.trim() || row.accountNumber.trim() || row.accountHolder.trim(),
-              ),
-            },
-          }
-        : section,
-    ),
-  );
+  const savedSectionsJson = useMemo(() => normalizeSectionsJson(data.sections), [data.sections]);
+  const serializedSections = useMemo(() => normalizeSectionsJson(sections), [sections]);
+  const isDirty =
+    canEdit &&
+    (basicDirty || serializedSections !== savedSectionsJson || templateKey !== data.templateKey);
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form
+      id={formId}
+      action={action}
+      onChange={(event) => {
+        const target = event.target as HTMLElement | null;
+        if (
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLSelectElement ||
+          target instanceof HTMLTextAreaElement
+        ) {
+          if (["slug", "status", "rsvpDeadline", "waMessageTemplate"].includes(target.name)) {
+            setBasicDirty(true);
+          }
+        }
+      }}
+      className="flex flex-col gap-6"
+    >
       <input type="hidden" name="sectionsJson" value={serializedSections} />
       <input type="hidden" name="templateKey" value={templateKey} />
 
@@ -270,68 +318,70 @@ export function InvitationEditorForm({
         </div>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
-        <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
-          {t("editor.templateTitle")}
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {INVITATION_TEMPLATE_LIST.map((tpl) => {
-            const selected = templateKey === tpl.key;
-            const locked = isPremiumTemplate(tpl.key) && !premiumAllowed;
-            return (
-              <div key={tpl.key} className="flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  disabled={!canEdit || locked}
-                  aria-pressed={selected}
-                  onClick={() => setTemplateKey(tpl.key)}
-                  className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition ${
-                    selected ? "border-primary ring-2 ring-primary/40" : "border-border"
-                  }`}
-                  style={{ backgroundColor: tpl.pageBg, color: tpl.textPrimary }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-heading text-xl font-normal">
-                      {tpl.name}
-                      {isPremiumTemplate(tpl.key) ? (
-                        <span className="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase">
-                          {locked ? t("editor.premiumLocked") : t("editor.premium")}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="size-4 rounded-full border"
-                      style={{ backgroundColor: tpl.accent, borderColor: tpl.border }}
-                    />
-                  </div>
-                  <p className="text-xs" style={{ color: tpl.textMuted }}>
-                    {tpl.description}
-                  </p>
-                </button>
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={`/app/w/${data.weddingId}/undangan/pratinjau?template=${tpl.key}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium text-brand-text underline underline-offset-4"
+      {!hideTemplatePicker ? (
+        <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+          <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+            {t("editor.templateTitle")}
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {INVITATION_TEMPLATE_LIST.map((tpl) => {
+              const selected = templateKey === tpl.key;
+              const locked = isPremiumTemplate(tpl.key) && !premiumAllowed;
+              return (
+                <div key={tpl.key} className="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    disabled={!canEdit || locked}
+                    aria-pressed={selected}
+                    onClick={() => setTemplateKey(tpl.key)}
+                    className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition ${
+                      selected ? "border-foreground ring-2 ring-lime" : "border-border"
+                    }`}
+                    style={{ backgroundColor: tpl.pageBg, color: tpl.textPrimary }}
                   >
-                    {t("editor.tryTemplate", { name: tpl.name })}
-                  </a>
-                  {locked ? (
-                    <Link
-                      href={`/app/w/${data.weddingId}/pengaturan/paket`}
-                      className="text-xs font-semibold text-brand-text underline underline-offset-4"
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-heading text-xl font-normal">
+                        {tpl.name}
+                        {isPremiumTemplate(tpl.key) ? (
+                          <span className="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase">
+                            {locked ? t("editor.premiumLocked") : t("editor.premium")}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="size-4 rounded-full border"
+                        style={{ backgroundColor: tpl.accent, borderColor: tpl.border }}
+                      />
+                    </div>
+                    <p className="text-xs" style={{ color: tpl.textMuted }}>
+                      {tpl.description}
+                    </p>
+                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href={`/app/w/${data.weddingId}/undangan/pratinjau?template=${tpl.key}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-medium text-brand-text underline underline-offset-4"
                     >
-                      {t("editor.upgradeTemplate")}
-                    </Link>
-                  ) : null}
+                      {t("editor.tryTemplate", { name: tpl.name })}
+                    </a>
+                    {locked ? (
+                      <Link
+                        href={`/app/w/${data.weddingId}/pengaturan/paket`}
+                        className="text-xs font-semibold text-brand-text underline underline-offset-4"
+                      >
+                        {t("editor.upgradeTemplate")}
+                      </Link>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <section className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5">
         <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
@@ -877,24 +927,43 @@ export function InvitationEditorForm({
         </fieldset>
       </section>
 
-      {state.error ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
-          {t(`errors.${state.error}`)}
-        </p>
-      ) : null}
-      {state.saved ? (
-        <p role="status" className="text-sm font-semibold text-brand-text">
-          {t("editor.saved")}
-        </p>
-      ) : null}
-
       {canEdit ? (
-        <div>
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-card backdrop-blur">
+          <div className="flex flex-col gap-0.5 text-xs">
+            {state.error ? (
+              <p role="alert" className="font-semibold text-soon">
+                {t(`errors.${state.error}`)}
+              </p>
+            ) : isDirty ? (
+              <p role="status" className="font-semibold text-soon">
+                Ada perubahan belum disimpan
+              </p>
+            ) : state.saved ? (
+              <p role="status" className="font-semibold text-brand-text">
+                {t("editor.saved")}
+              </p>
+            ) : (
+              <p className="text-muted-foreground">Semua perubahan sudah tersimpan.</p>
+            )}
+          </div>
           <Button type="submit" disabled={pending}>
-            {t("editor.saveSubmit")}
+            {pending ? "Menyimpan…" : t("editor.saveSubmit")}
           </Button>
         </div>
-      ) : null}
+      ) : (
+        <>
+          {state.error ? (
+            <p role="alert" className="text-sm font-semibold text-soon">
+              {t(`errors.${state.error}`)}
+            </p>
+          ) : null}
+          {state.saved ? (
+            <p role="status" className="text-sm font-semibold text-brand-text">
+              {t("editor.saved")}
+            </p>
+          ) : null}
+        </>
+      )}
     </form>
   );
 }

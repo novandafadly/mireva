@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getInvitationTemplate } from "@/invitation/templates";
 import { validateCustomTheme } from "@/invitation/templates/theme";
 import {
+  extractInvitationMediaPaths,
   INVITATION_MEDIA_BUCKET,
   invitationImageMetaSchema,
   invitationMediaPath,
@@ -82,7 +83,7 @@ export async function saveInvitation(
     supabase.from("weddings").select("timezone").eq("id", weddingId).maybeSingle(),
     supabase
       .from("invitations")
-      .select("id, slug, published_at")
+      .select("id, slug, published_at, sections")
       .eq("wedding_id", weddingId)
       .maybeSingle(),
   ]);
@@ -116,6 +117,18 @@ export async function saveInvitation(
 
   if (response.error) return { error: errorKey(response.error) };
   if (!response.data?.length) return { error: "forbidden" };
+
+  if (existing?.sections) {
+    const oldPaths = extractInvitationMediaPaths(existing.sections, weddingId);
+    const keepPaths = new Set(extractInvitationMediaPaths(parsed.data.sections, weddingId));
+    const orphanPaths = oldPaths.filter((path) => !keepPaths.has(path));
+    if (orphanPaths.length > 0) {
+      await supabase.storage
+        .from(INVITATION_MEDIA_BUCKET)
+        .remove(orphanPaths)
+        .catch(() => undefined);
+    }
+  }
 
   const oldSlug = existing?.slug ? String(existing.slug).toLowerCase() : null;
   const newSlug = parsed.data.slug.toLowerCase();

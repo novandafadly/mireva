@@ -11,12 +11,14 @@ import {
   INVITATION_IMAGE_MIME_TYPES,
   INVITATION_MAX_IMAGE_BYTES,
   INVITATION_MEDIA_BUCKET,
+  isHeicFile,
   pickImageCompressionProfile,
   type InvitationImageMime,
   type InvitationImageSlot,
 } from "./media";
 
-type UploadErrorCode = "invalidInput" | "forbidden" | "generic" | "type" | "tooLarge" | "upload";
+type UploadErrorCode =
+  "invalidInput" | "forbidden" | "generic" | "type" | "heic" | "tooLarge" | "upload";
 
 async function canvasToBlob(
   canvas: HTMLCanvasElement,
@@ -69,7 +71,9 @@ async function uploadInvitationImage(
   slot: InvitationImageSlot,
   file: File,
 ): Promise<{ publicUrl: string } | { error: UploadErrorCode }> {
+  const heic = isHeicFile(file);
   if (
+    !heic &&
     !INVITATION_IMAGE_MIME_TYPES.includes(file.type as InvitationImageMime) &&
     !file.type.startsWith("image/")
   ) {
@@ -80,7 +84,7 @@ async function uploadInvitationImage(
   }
 
   const prepared = await compressInvitationImage(file, slot);
-  if (!prepared) return { error: "type" };
+  if (!prepared) return { error: heic ? "heic" : "type" };
   if (prepared.blob.size > INVITATION_MAX_IMAGE_BYTES) return { error: "tooLarge" };
 
   const ticket = await prepareInvitationImageUpload(weddingId, {
@@ -103,7 +107,10 @@ async function uploadInvitationImage(
   return { publicUrl: ticket.publicUrl };
 }
 
-function errorMessageKey(error: UploadErrorCode) {
+const HEIC_GUIDANCE =
+  "Format foto HEIC/iPhone belum dapat dibaca browser ini. Ubah ke JPG/PNG dulu (Pengaturan iPhone → Kamera → Format → Paling Kompatibel) atau kirim lewat WhatsApp lalu unggah ulang.";
+
+function errorMessageKey(error: Exclude<UploadErrorCode, "heic">) {
   switch (error) {
     case "type":
       return "editor.uploadErrorType" as const;
@@ -170,7 +177,7 @@ export function InvitationImageUploadField({
             <input
               ref={fileRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
               disabled={uploading}
               aria-label={t("editor.uploadImageFor", { label })}
               className="sr-only"
@@ -218,7 +225,7 @@ export function InvitationImageUploadField({
 
       {error ? (
         <p role="alert" className="text-xs font-semibold text-soon">
-          {t(errorMessageKey(error))}
+          {error === "heic" ? HEIC_GUIDANCE : t(errorMessageKey(error))}
         </p>
       ) : null}
 
@@ -300,7 +307,7 @@ export function InvitationGalleryUploadField({
               ref={fileRef}
               type="file"
               multiple
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
               disabled={uploading || remaining === 0}
               aria-label={t("editor.uploadGalleryImages")}
               className="sr-only"
@@ -353,7 +360,7 @@ export function InvitationGalleryUploadField({
 
       {error ? (
         <p role="alert" className="text-xs font-semibold text-soon">
-          {t(errorMessageKey(error))}
+          {error === "heic" ? HEIC_GUIDANCE : t(errorMessageKey(error))}
         </p>
       ) : null}
 
