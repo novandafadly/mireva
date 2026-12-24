@@ -5,6 +5,7 @@ export type CheckinFeedItem = {
   id: string;
   guestId: string;
   guestName: string;
+  guestCategory: "vip" | "family" | "regular";
   paxQuota: number;
   eventSessionId: string;
   sessionName: string;
@@ -12,6 +13,13 @@ export type CheckinFeedItem = {
   method: "qr" | "manual" | "walk_in";
   checkedInAt: string;
   voidedAt: string | null;
+};
+
+export type EventDayGuestOption = {
+  id: string;
+  name: string;
+  paxQuota: number;
+  category: "vip" | "family" | "regular";
 };
 
 export type EventDayDashboardData = {
@@ -23,6 +31,7 @@ export type EventDayDashboardData = {
     overQuotaCount: number;
   };
   sessions: { id: string; name: string }[];
+  guests: EventDayGuestOption[];
   checkins: CheckinFeedItem[];
 };
 
@@ -49,7 +58,11 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
       .select("id, name")
       .eq("wedding_id", weddingId)
       .order("sort_order", { ascending: true }),
-    supabase.from("guests").select("id, name, pax_quota").eq("wedding_id", weddingId),
+    supabase
+      .from("guests")
+      .select("id, name, pax_quota, category")
+      .eq("wedding_id", weddingId)
+      .order("name_normalized", { ascending: true }),
     supabase
       .from("rsvps")
       .select("guest_id, pax_count")
@@ -79,7 +92,11 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
   const guestMap = new Map(
     (guestsRes.data ?? []).map((g) => [
       g.id as string,
-      { name: g.name as string, paxQuota: Number(g.pax_quota) },
+      {
+        name: g.name as string,
+        paxQuota: Number(g.pax_quota),
+        category: ((g.category as string) || "regular") as "vip" | "family" | "regular",
+      },
     ]),
   );
   const sessionMap = new Map(
@@ -114,12 +131,19 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
       id: s.id as string,
       name: s.name as string,
     })),
+    guests: (guestsRes.data ?? []).map((g) => ({
+      id: g.id as string,
+      name: g.name as string,
+      paxQuota: Number(g.pax_quota),
+      category: ((g.category as string) || "regular") as "vip" | "family" | "regular",
+    })),
     checkins: (checkinsRes.data ?? []).map((row) => {
       const guest = guestMap.get(row.guest_id as string);
       return {
         id: row.id as string,
         guestId: row.guest_id as string,
         guestName: guest?.name ?? "Tamu",
+        guestCategory: guest?.category ?? "regular",
         paxQuota: guest?.paxQuota ?? 1,
         eventSessionId: row.event_session_id as string,
         sessionName: sessionMap.get(row.event_session_id as string) ?? "",

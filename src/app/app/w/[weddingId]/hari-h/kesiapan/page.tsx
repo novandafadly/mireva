@@ -9,6 +9,7 @@ import { requireUser } from "@/features/auth/session";
 import { computeEventDayReadiness, type ReadinessCheckItem } from "@/features/event-day/readiness";
 import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { dateInZone, DEFAULT_TIMEZONE, isWeddingTimezone } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -90,7 +91,14 @@ export default async function EventDayReadinessPage({
   if (!context || !canView(context, "event_day")) notFound();
 
   const supabase = await createClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const { data: weddingRow } = await supabase
+    .from("weddings")
+    .select("timezone")
+    .eq("id", weddingId)
+    .maybeSingle();
+  const rawTz = (weddingRow?.timezone as string | undefined) ?? DEFAULT_TIMEZONE;
+  const timezone = isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE;
+  const today = dateInZone(new Date(), timezone);
 
   const [sessions, rundown, guests, invitation, crewLinks, overduePayments] = await Promise.all([
     supabase

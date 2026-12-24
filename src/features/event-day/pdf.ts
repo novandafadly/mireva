@@ -16,7 +16,12 @@ export type GuestPdfRow = {
   paxQuota: number;
   rsvpSummary: string;
   notes: string;
+  groupName?: string;
+  sessionsLabel?: string;
 };
+
+// D-042 royal plum (#2E0B22)
+const PLUM_ACCENT = rgb(0.18, 0.043, 0.133);
 
 /**
  * StandardFonts pdf-lib memakai encoding WinAnsi (ISO-8859-1 / CP1252).
@@ -62,7 +67,7 @@ export async function buildRundownPdf(input: {
       y,
       size: 15,
       font: bold,
-      color: rgb(0.18, 0.35, 0.27),
+      color: PLUM_ACCENT,
     });
     y -= 18;
     page.drawText(truncate(`Tanggal: ${input.dateLabel}`, 72), {
@@ -104,7 +109,7 @@ export async function buildRundownPdf(input: {
         y,
         size: 12,
         font: bold,
-        color: rgb(0.18, 0.35, 0.27),
+        color: PLUM_ACCENT,
       });
       y -= 16;
     }
@@ -169,7 +174,7 @@ export async function buildGuestListPdf(input: {
       y,
       size: 14,
       font: bold,
-      color: rgb(0.18, 0.35, 0.27),
+      color: PLUM_ACCENT,
     });
     page.drawText(`Hal ${pageNum}`, {
       x: pageWidth - margin - 42,
@@ -220,7 +225,15 @@ export async function buildGuestListPdf(input: {
   };
 
   sorted.forEach((guest, index) => {
-    if (y < margin + 24) {
+    const detailParts = [
+      guest.groupName?.trim() ? `Grup: ${guest.groupName.trim()}` : "",
+      guest.sessionsLabel?.trim() ? `Sesi: ${guest.sessionsLabel.trim()}` : "",
+      guest.notes?.trim() ? `Catatan: ${guest.notes.trim()}` : "",
+    ].filter(Boolean);
+    const hasDetail = detailParts.length > 0;
+    const rowHeight = hasDetail ? 26 : 15;
+
+    if (y < margin + rowHeight + 8) {
       pageNum += 1;
       page = doc.addPage([pageWidth, pageHeight]);
       y = pageHeight - margin;
@@ -241,7 +254,16 @@ export async function buildGuestListPdf(input: {
     page.drawText(`${guest.paxQuota} pax`, { x: margin + 320, y, size: 8.5, font });
     page.drawText(truncate(guest.rsvpSummary, 16), { x: margin + 362, y, size: 8.5, font });
     page.drawText("[   ]", { x: margin + 462, y, size: 8.5, font });
-    y -= 15;
+    if (hasDetail) {
+      page.drawText(truncate(detailParts.join(" | "), 96), {
+        x: margin + 28,
+        y: y - 10,
+        size: 7.5,
+        font,
+        color: rgb(0.4, 0.36, 0.38),
+      });
+    }
+    y -= rowHeight;
   });
 
   return doc.save();

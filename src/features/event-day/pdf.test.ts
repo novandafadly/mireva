@@ -38,7 +38,9 @@ describe("generator PDF Hari-H (pdf-lib, tanpa Chromium)", () => {
       side: i % 2 === 0 ? "bride" : "groom",
       paxQuota: 2,
       rsvpSummary: "Hadir 2",
-      notes: i === 0 ? "Meja VIP 1" : "",
+      notes: i === 0 ? "Meja VIP 1 — kursi bayi" : "",
+      groupName: i % 3 === 0 ? "Keluarga Besar" : undefined,
+      sessionsLabel: i % 2 === 0 ? "Akad, Resepsi" : "Resepsi",
     }));
 
     const bytes = await buildGuestListPdf({

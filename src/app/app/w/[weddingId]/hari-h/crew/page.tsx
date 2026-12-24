@@ -7,7 +7,9 @@ import { CreateCrewAccessForm, CrewAccessRow } from "@/features/event-day/crew-f
 import { listCrewAccess } from "@/features/event-day/queries";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { DEFAULT_TIMEZONE, isWeddingTimezone } from "@/lib/dates";
 import { siteUrl } from "@/lib/site-url";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("eventDay");
@@ -29,7 +31,15 @@ export default async function EventDayCrewPage({
     return <p className="text-muted-foreground">{t("noAccess")}</p>;
   }
 
-  const [items, origin] = await Promise.all([listCrewAccess(weddingId), siteUrl()]);
+  const supabase = await createClient();
+  const [items, origin, weddingRes] = await Promise.all([
+    listCrewAccess(weddingId),
+    siteUrl(),
+    supabase.from("weddings").select("timezone").eq("id", weddingId).maybeSingle(),
+  ]);
+  const rawTz = (weddingRes.data?.timezone as string | undefined) ?? DEFAULT_TIMEZONE;
+  const timezone = isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE;
+  const nowIso = new Date().toISOString();
   const editable = canEdit(context, "event_day");
 
   return (
@@ -56,7 +66,14 @@ export default async function EventDayCrewPage({
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((item) => (
-            <CrewAccessRow key={item.id} weddingId={weddingId} item={item} canEdit={editable} />
+            <CrewAccessRow
+              key={item.id}
+              weddingId={weddingId}
+              item={item}
+              canEdit={editable}
+              nowIso={nowIso}
+              timezone={timezone}
+            />
           ))}
         </ul>
       )}

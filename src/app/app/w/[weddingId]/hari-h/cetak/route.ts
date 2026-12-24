@@ -127,13 +127,40 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
     });
   }
 
-  const [guestsRes, rsvpsRes] = await Promise.all([
+  const [guestsRes, rsvpsRes, groupsRes, guestSessionsRes, sessionsRes] = await Promise.all([
     supabase
       .from("guests")
-      .select("id, name, category, side, pax_quota, notes")
+      .select("id, name, category, side, pax_quota, notes, group_id")
       .eq("wedding_id", weddingId),
     supabase.from("rsvps").select("guest_id, status, pax_count").eq("wedding_id", weddingId),
+    supabase.from("guest_groups").select("id, name").eq("wedding_id", weddingId),
+    supabase
+      .from("guest_sessions")
+      .select("guest_id, event_session_id")
+      .eq("wedding_id", weddingId),
+    supabase
+      .from("event_sessions")
+      .select("id, name")
+      .eq("wedding_id", weddingId)
+      .order("sort_order", { ascending: true }),
   ]);
+
+  const groupNameById = new Map<string, string>();
+  for (const grp of groupsRes.data ?? []) {
+    groupNameById.set(grp.id, grp.name);
+  }
+  const sessionNameById = new Map<string, string>();
+  for (const s of sessionsRes.data ?? []) {
+    sessionNameById.set(s.id, s.name);
+  }
+  const sessionNamesByGuest = new Map<string, string[]>();
+  for (const gs of guestSessionsRes.data ?? []) {
+    const label = sessionNameById.get(gs.event_session_id);
+    if (!label) continue;
+    const list = sessionNamesByGuest.get(gs.guest_id);
+    if (list) list.push(label);
+    else sessionNamesByGuest.set(gs.guest_id, [label]);
+  }
 
   const rsvpByGuest = new Map<string, { attending: number; pax: number; declined: number }>();
   for (const r of rsvpsRes.data ?? []) {
@@ -153,6 +180,7 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
     guests: (guestsRes.data ?? []).map((g) => {
       const r = rsvpByGuest.get(g.id);
       const rsvpSummary = !r ? "Belum RSVP" : r.attending > 0 ? `Hadir (${r.pax})` : "Tidak hadir";
+      const assignedSessions = sessionNamesByGuest.get(g.id) ?? [];
       return {
         name: g.name,
         category: g.category,
@@ -160,6 +188,8 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
         paxQuota: g.pax_quota,
         rsvpSummary,
         notes: g.notes,
+        groupName: g.group_id ? groupNameById.get(g.group_id) : undefined,
+        sessionsLabel: assignedSessions.length > 0 ? assignedSessions.join(", ") : undefined,
       };
     }),
   });
