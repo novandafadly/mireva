@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { fieldClass } from "@/components/form-styles";
+import { GuestQuotaForm } from "@/features/guests/quota-form";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import { AddGuestForm, GuestRowCard } from "@/features/guests/guest-forms";
@@ -124,6 +125,14 @@ export default async function GuestsPage({
           </div>
         </dl>
       </section>
+
+      {context.role === "owner" && context.status === "active" ? (
+        <GuestQuotaForm
+          weddingId={weddingId}
+          groomQuota={data.quotas.groom}
+          brideQuota={data.quotas.bride}
+        />
+      ) : null}
 
       <form
         method="get"

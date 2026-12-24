@@ -112,6 +112,46 @@ export async function setWeddingStatus(
   return { saved: true };
 }
 
+export async function updateGuestQuotas(
+  weddingId: string,
+  _state: SettingsActionState,
+  formData: FormData,
+): Promise<SettingsActionState> {
+  await requireUser(`/app/w/${weddingId}/tamu`);
+  if (!idSchema.safeParse(weddingId).success) return { error: "invalidInput" };
+
+  const parseOptionalQuota = (key: string) => {
+    const raw = String(formData.get(key) ?? "").trim();
+    if (raw === "") return { ok: true as const, value: null as number | null };
+    if (!/^\d+$/.test(raw)) return { ok: false as const, value: null };
+    const n = Number(raw);
+    if (!Number.isSafeInteger(n) || n < 0 || n > 100_000) {
+      return { ok: false as const, value: null };
+    }
+    return { ok: true as const, value: n };
+  };
+
+  const groom = parseOptionalQuota("guestQuotaGroom");
+  const bride = parseOptionalQuota("guestQuotaBride");
+  if (!groom.ok || !bride.ok) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("weddings")
+    .update({
+      guest_quota_groom: groom.value,
+      guest_quota_bride: bride.value,
+    })
+    .eq("id", weddingId)
+    .select("id");
+  if (error) return { error: errorKey(error) };
+  if (!data?.length) return { error: "forbidden" };
+
+  revalidatePath(`/app/w/${weddingId}/tamu`);
+  revalidateWedding(weddingId);
+  return { saved: true };
+}
+
 export async function deleteWeddingPermanently(
   weddingId: string,
   _state: PermanentDeleteActionState,
