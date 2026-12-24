@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { generatePin, generateToken, hashPin, hashToken } from "@/lib/tokens";
 
 export type EventDayActionState = {
-  error?: "invalidInput" | "forbidden" | "generic";
+  error?: "invalidInput" | "forbidden" | "alreadyCheckedIn" | "generic";
   created?: {
     label: string;
     token: string;
@@ -157,6 +157,55 @@ export async function voidCheckin(
 
   if (error) return { error: error.code === "42501" ? "forbidden" : "generic" };
   if (!data?.length) return { error: "forbidden" };
+
+  revalidateEventDay(weddingId);
+  return { saved: true };
+}
+
+/** Check-in manual langsung dari dasbor Hari-H (owner atau kolaborator berizin event_day:edit). */
+export async function recordManualCheckin(
+  weddingId: string,
+  _state: EventDayActionState,
+  formData: FormData,
+): Promise<EventDayActionState> {
+  const user = await requireUser(`/app/w/${weddingId}/hari-h`);
+  const parsed = z
+    .object({
+      guestId: z.uuid(),
+      eventSessionId: z.uuid(),
+      paxActual: z.coerce.number().int().min(1).max(50),
+    })
+    .safeParse({
+      guestId: formData.get("guestId"),
+      eventSessionId: formData.get("eventSessionId"),
+      paxActual: formData.get("paxActual"),
+    });
+  if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const { data: member } = await supabase
+    .from("wedding_members")
+    .select("id")
+    .eq("wedding_id", weddingId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  const { error } = await supabase.from("checkins").insert({
+    wedding_id: weddingId,
+    guest_id: parsed.data.guestId,
+    event_session_id: parsed.data.eventSessionId,
+    pax_actual: parsed.data.paxActual,
+    method: "manual",
+    checked_in_at: new Date().toISOString(),
+    member_id: (member?.id as string | undefined) ?? null,
+    client_op_id: crypto.randomUUID(),
+  });
+
+  if (error) {
+    if (error.code === "23505") return { error: "alreadyCheckedIn" };
+    if (error.code === "42501") return { error: "forbidden" };
+    return { error: "generic" };
+  }
 
   revalidateEventDay(weddingId);
   return { saved: true };

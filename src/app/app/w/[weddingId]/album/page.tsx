@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AlbumModeration } from "@/features/album/album-client";
 import { getAlbumPhotos } from "@/features/album/queries";
+import { AlbumShareCard } from "@/features/album/share-card";
 import { requireUser } from "@/features/auth/session";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { can } from "@/lib/entitlements";
+import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,13 +31,16 @@ export default async function AlbumPage({ params }: PageProps<"/app/w/[weddingId
   }
 
   const supabase = await createClient();
-  const [photos, { data: invitation }] = await Promise.all([
+  const [photos, { data: invitation }, origin] = await Promise.all([
     getAlbumPhotos(weddingId),
     supabase.from("invitations").select("slug, status").eq("wedding_id", weddingId).maybeSingle(),
+    siteUrl(),
   ]);
   const enabled = can(context.entitlements, "album.enabled");
-  const publicPath =
-    invitation?.status === "published" ? `/u/${String(invitation.slug).toLowerCase()}/album` : null;
+  const fullUrl =
+    invitation?.status === "published"
+      ? `${origin}/u/${String(invitation.slug).toLowerCase()}/album`
+      : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,17 +52,18 @@ export default async function AlbumPage({ params }: PageProps<"/app/w/[weddingId
         <p className="text-sm text-muted-foreground">{t("lead")}</p>
       </header>
       {!enabled ? (
-        <p className="rounded-2xl bg-soon-wash px-4 py-3 text-sm font-semibold text-soon">
-          {t("notEnabled")}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-soon-wash px-4 py-3 text-sm font-semibold text-soon">
+          <span>{t("notEnabled")}</span>
+          <Link
+            href={`/app/w/${weddingId}/pengaturan/paket`}
+            className="text-brand-text underline underline-offset-4"
+          >
+            {t("upgradeCta")}
+          </Link>
+        </div>
       ) : null}
-      {publicPath ? (
-        <p className="rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-card">
-          {t("shareLink")}:{" "}
-          <code className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs">
-            {publicPath}
-          </code>
-        </p>
+      {fullUrl ? (
+        <AlbumShareCard weddingId={weddingId} fullUrl={fullUrl} />
       ) : (
         <p className="text-sm text-muted-foreground">{t("needsPublished")}</p>
       )}

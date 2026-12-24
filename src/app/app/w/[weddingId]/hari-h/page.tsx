@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import { getEventDayDashboardData } from "@/features/event-day/queries";
 import { EventDayRealtimeDashboard } from "@/features/event-day/realtime-dashboard";
-import { canView } from "@/features/members/access";
+import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,6 +59,7 @@ export default async function EventDayPage({ params }: PageProps<"/app/w/[weddin
         weddingId={weddingId}
         initial={data}
         isOwner={context.role === "owner" && context.status === "active"}
+        canEdit={canEdit(context, "event_day")}
       />
     </div>
   );

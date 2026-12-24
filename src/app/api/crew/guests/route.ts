@@ -47,7 +47,14 @@ export async function GET(request: NextRequest) {
     .is("voided_at", null);
   if (sinceDate) checkinsQuery = checkinsQuery.gte("received_at", sinceDate);
 
-  const [sessionsRes, guestsRes, guestSessionsRes, checkinsRes] = await Promise.all([
+  let voidedQuery = supabase
+    .from("checkins")
+    .select("guest_id, event_session_id")
+    .eq("wedding_id", device.weddingId)
+    .not("voided_at", "is", null);
+  if (sinceDate) voidedQuery = voidedQuery.gte("voided_at", sinceDate);
+
+  const [sessionsRes, guestsRes, guestSessionsRes, checkinsRes, voidedRes] = await Promise.all([
     supabase
       .from("event_sessions")
       .select("id, name, kind")
@@ -59,10 +66,15 @@ export async function GET(request: NextRequest) {
       .select("guest_id, event_session_id")
       .eq("wedding_id", device.weddingId),
     checkinsQuery,
+    voidedQuery,
   ]);
 
   const failed =
-    sessionsRes.error ?? guestsRes.error ?? guestSessionsRes.error ?? checkinsRes.error;
+    sessionsRes.error ??
+    guestsRes.error ??
+    guestSessionsRes.error ??
+    checkinsRes.error ??
+    voidedRes.error;
   if (failed) {
     return NextResponse.json({ error: "server_error" }, { status: 500, headers: NO_STORE });
   }
@@ -76,6 +88,11 @@ export async function GET(request: NextRequest) {
   }
 
   const activeCheckins = (checkinsRes.data ?? []).map((row) => ({
+    guestId: row.guest_id as string,
+    eventSessionId: row.event_session_id as string,
+  }));
+
+  const voidedCheckins = (voidedRes.data ?? []).map((row) => ({
     guestId: row.guest_id as string,
     eventSessionId: row.event_session_id as string,
   }));
@@ -108,6 +125,7 @@ export async function GET(request: NextRequest) {
         checkedInSessionIds: checkedInByGuest.get(row.id as string) ?? [],
       })),
       activeCheckins,
+      voidedCheckins,
     },
     { status: 200, headers: NO_STORE },
   );

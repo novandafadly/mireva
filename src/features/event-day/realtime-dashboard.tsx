@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
-import { voidCheckin, type EventDayActionState } from "./actions";
+import { recordManualCheckin, voidCheckin, type EventDayActionState } from "./actions";
 import type { EventDayDashboardData } from "./queries";
 
 function VoidButton({ weddingId, checkinId }: { weddingId: string; checkinId: string }) {
@@ -25,12 +27,107 @@ function VoidButton({ weddingId, checkinId }: { weddingId: string; checkinId: st
       <Button type="submit" variant="ghost" size="sm" disabled={pending}>
         {t("voidAction")}
       </Button>
-      {state.error ? (
+      {state.error && state.error !== "alreadyCheckedIn" ? (
         <span role="alert" className="ml-2 text-xs text-soon">
           {t(`errors.${state.error}`)}
         </span>
       ) : null}
     </form>
+  );
+}
+
+function ManualCheckinForm({
+  weddingId,
+  guests,
+  sessions,
+}: {
+  weddingId: string;
+  guests: EventDayDashboardData["guests"];
+  sessions: EventDayDashboardData["sessions"];
+}) {
+  const t = useTranslations("eventDay");
+  const [state, action, pending] = useActionState<EventDayActionState, FormData>(
+    recordManualCheckin.bind(null, weddingId),
+    {},
+  );
+  const [selectedGuestId, setSelectedGuestId] = useState(guests[0]?.id ?? "");
+  const [pax, setPax] = useState(guests[0]?.paxQuota ?? 1);
+
+  return (
+    <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
+      <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
+        {t("manualCheckin.title")}
+      </h2>
+      <form action={action} className="grid gap-3 sm:grid-cols-[1fr_1fr_7rem_auto] sm:items-end">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="manual-checkin-guest">{t("manualCheckin.guestLabel")}</Label>
+          <select
+            id="manual-checkin-guest"
+            name="guestId"
+            required
+            value={selectedGuestId}
+            onChange={(e) => {
+              const id = e.target.value;
+              setSelectedGuestId(id);
+              const found = guests.find((g) => g.id === id);
+              if (found) setPax(found.paxQuota);
+            }}
+            className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+          >
+            {guests.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+                {g.category === "vip" ? " (VIP)" : ""} — {g.paxQuota} pax
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="manual-checkin-session">{t("manualCheckin.sessionLabel")}</Label>
+          <select
+            id="manual-checkin-session"
+            name="eventSessionId"
+            required
+            defaultValue={sessions[0]?.id ?? ""}
+            className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+          >
+            {sessions.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="manual-checkin-pax">{t("manualCheckin.paxLabel")}</Label>
+          <Input
+            id="manual-checkin-pax"
+            name="paxActual"
+            type="number"
+            min={1}
+            max={50}
+            required
+            value={pax}
+            onChange={(e) => setPax(Math.max(1, Number(e.target.value) || 1))}
+          />
+        </div>
+        <Button type="submit" disabled={pending}>
+          {t("manualCheckin.submit")}
+        </Button>
+      </form>
+      {state.saved ? (
+        <p role="status" className="text-sm font-semibold text-ok">
+          {t("manualCheckin.saved")}
+        </p>
+      ) : null}
+      {state.error ? (
+        <p role="alert" className="text-sm font-semibold text-soon">
+          {state.error === "alreadyCheckedIn"
+            ? t("manualCheckin.alreadyCheckedIn")
+            : t(`errors.${state.error}`)}
+        </p>
+      ) : null}
+    </section>
   );
 }
 
@@ -42,14 +139,18 @@ export function EventDayRealtimeDashboard({
   weddingId,
   initial,
   isOwner,
+  canEdit = false,
 }: {
   weddingId: string;
   initial: EventDayDashboardData;
   isOwner: boolean;
+  canEdit?: boolean;
 }) {
   const t = useTranslations("eventDay");
   const router = useRouter();
   const [connected, setConnected] = useState(false);
+  const [sessionFilter, setSessionFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const supabase = createClient();
@@ -83,6 +184,15 @@ export function EventDayRealtimeDashboard({
       void supabase.removeChannel(channel);
     };
   }, [weddingId, router]);
+
+  const filteredCheckins = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return initial.checkins.filter((item) => {
+      if (sessionFilter !== "all" && item.eventSessionId !== sessionFilter) return false;
+      if (q && !item.guestName.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [initial.checkins, sessionFilter, searchQuery]);
 
   const { checkedInGuests, checkedInPax, overQuotaCount } = initial.summary;
 
@@ -129,15 +239,52 @@ export function EventDayRealtimeDashboard({
         </dl>
       </section>
 
+      {canEdit && initial.guests.length > 0 && initial.sessions.length > 0 ? (
+        <ManualCheckinForm
+          weddingId={weddingId}
+          guests={initial.guests}
+          sessions={initial.sessions}
+        />
+      ) : null}
+
       <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-card">
-        <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
-          {t("feedTitle")}
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+            {t("feedTitle")}
+          </h2>
+          {initial.checkins.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label={t("manualCheckin.sessionLabel")}
+                value={sessionFilter}
+                onChange={(e) => setSessionFilter(e.target.value)}
+                className="h-9 rounded-full border border-input bg-background px-3 text-xs font-medium"
+              >
+                <option value="all">{t("filterAllSessions")}</option>
+                {initial.sessions.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <Input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t("filterSearchPlaceholder")}
+                aria-label={t("filterSearchPlaceholder")}
+                className="h-9 w-52 rounded-full px-3 text-xs"
+              />
+            </div>
+          ) : null}
+        </div>
         {initial.checkins.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("feedEmpty")}</p>
+        ) : filteredCheckins.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("feedNoMatch")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {initial.checkins.map((item) => {
+            {filteredCheckins.map((item) => {
               const over = item.paxActual > item.paxQuota;
               return (
                 <li
@@ -148,6 +295,11 @@ export function EventDayRealtimeDashboard({
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{item.guestName}</span>
+                    {item.guestCategory === "vip" ? (
+                      <span className="rounded-full bg-nav px-2 py-0.5 text-[11px] font-bold text-lime">
+                        {t("vipBadge")}
+                      </span>
+                    ) : null}
                     <span className="text-xs text-muted-foreground">
                       {item.sessionName} · {item.paxActual} pax ({t(`methods.${item.method}`)})
                     </span>
