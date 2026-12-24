@@ -1,4 +1,5 @@
 import "server-only";
+import { can } from "@/lib/entitlements";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { ALBUM_BUCKET, type AlbumStatus } from "./schema";
@@ -24,6 +25,7 @@ export type PublicAlbum = {
   displayName: string;
   templateKey: string;
   theme: unknown;
+  uploadEnabled: boolean;
   photos: { url: string; uploaderName: string }[];
 };
 
@@ -84,7 +86,7 @@ export async function getPublicAlbum(slug: string): Promise<PublicAlbum | null> 
   const rows: { path: string; uploader_name: string }[] = data ?? [];
   const { data: info } = await service
     .from("invitations")
-    .select("template_key, theme, weddings (display_name, status)")
+    .select("template_key, theme, weddings (display_name, status, limits)")
     .eq("slug", slug.trim().toLowerCase())
     .eq("status", "published")
     .maybeSingle();
@@ -105,6 +107,7 @@ export async function getPublicAlbum(slug: string): Promise<PublicAlbum | null> 
     displayName: wedding.display_name,
     templateKey: info?.template_key ?? "kertas-klasik",
     theme: info?.theme ?? null,
+    uploadEnabled: can({ limits: wedding.limits }, "album.enabled"),
     photos: rows.flatMap((row) => {
       const url = urls.get(row.path);
       return url ? [{ url, uploaderName: row.uploader_name }] : [];

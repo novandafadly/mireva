@@ -1,4 +1,5 @@
 import "server-only";
+import { parseSections, visibleSections } from "@/features/invitation/schema";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { RegistryMode } from "./schema";
@@ -43,11 +44,19 @@ export type PublicRegistryItem = {
   isFullyClaimed: boolean;
 };
 
+export type PublicRegistryGiftInfo = {
+  accounts: { bankName: string; accountNumber: string; accountHolder: string }[];
+  qrisImageUrl: string;
+  note: string;
+};
+
 export type PublicRegistryViewData = {
+  weddingId: string;
   slug: string;
   weddingName: string;
   templateKey: string;
   theme: unknown;
+  giftInfo: PublicRegistryGiftInfo;
   items: PublicRegistryItem[];
 };
 
@@ -130,7 +139,9 @@ export async function getPublicRegistryBySlug(
 
   const { data: inv } = await service
     .from("invitations")
-    .select("wedding_id, slug, status, template_key, theme, weddings (display_name, status)")
+    .select(
+      "wedding_id, slug, status, template_key, theme, sections, weddings (display_name, partner_a_name, partner_b_name, status)",
+    )
     .eq("slug", normalizedSlug)
     .eq("status", "published")
     .maybeSingle();
@@ -138,6 +149,19 @@ export async function getPublicRegistryBySlug(
   if (!inv) return null;
   const wedding = Array.isArray(inv.weddings) ? inv.weddings[0] : inv.weddings;
   if (!wedding || wedding.status !== "active") return null;
+
+  // Hanya baca rekening/QRIS bila blok envelope terlihat di undangan publik.
+  const envelope = visibleSections(
+    parseSections(inv.sections, wedding.partner_a_name ?? "", wedding.partner_b_name ?? ""),
+  ).find((section) => section.type === "envelope");
+  const giftInfo: PublicRegistryGiftInfo =
+    envelope && envelope.type === "envelope"
+      ? {
+          accounts: envelope.data.bankAccounts,
+          qrisImageUrl: envelope.data.qrisImageUrl,
+          note: envelope.data.note,
+        }
+      : { accounts: [], qrisImageUrl: "", note: "" };
 
   const [itemsRes, claimsRes] = await Promise.all([
     service
@@ -191,10 +215,12 @@ export async function getPublicRegistryBySlug(
   });
 
   return {
+    weddingId: inv.wedding_id,
     slug: inv.slug,
     weddingName: wedding.display_name,
     templateKey: inv.template_key ?? "kertas-klasik",
     theme: inv.theme ?? null,
+    giftInfo,
     items,
   };
 }

@@ -91,7 +91,7 @@ const DEMO_INVITATION = {
     date_start: "2027-06-12",
     timezone: "Asia/Jakarta",
     status: "active",
-    limits: { "invitation.watermark": true },
+    limits: { "invitation.watermark": true, "album.enabled": true },
   },
 };
 
