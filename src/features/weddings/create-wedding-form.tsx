@@ -21,7 +21,7 @@ const legendClass =
 
 type DateMode = (typeof DATE_MODES)[number];
 
-export function CreateWeddingForm() {
+export function CreateWeddingForm({ initialDateStart }: { initialDateStart?: string } = {}) {
   const t = useTranslations("weddings.create");
   const [state, formAction, pending] = useActionState(createWedding, {});
   const [dateMode, setDateMode] = useState<DateMode>("exact");
@@ -68,7 +68,13 @@ export function CreateWeddingForm() {
           {dateMode === "exact" ? (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="dateStart">{t("dateStart")}</Label>
-              <Input id="dateStart" name="dateStart" type="date" required />
+              <Input
+                id="dateStart"
+                name="dateStart"
+                type="date"
+                defaultValue={initialDateStart ?? ""}
+                required
+              />
             </div>
           ) : null}
           {dateMode === "range" ? (
@@ -76,7 +82,13 @@ export function CreateWeddingForm() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="dateStart">{t("dateRangeStart")}</Label>
-                  <Input id="dateStart" name="dateStart" type="date" required />
+                  <Input
+                    id="dateStart"
+                    name="dateStart"
+                    type="date"
+                    defaultValue={initialDateStart ?? ""}
+                    required
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="dateEnd">{t("dateRangeEnd")}</Label>

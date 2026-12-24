@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -19,18 +19,23 @@ import {
 import { useTranslations } from "next-intl";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { buttonVariants } from "@/components/ui/button";
+import { themeSchema } from "@/features/moodboard/palette";
 import {
   getInvitationTemplate,
   INVITATION_TEMPLATE_LIST,
   isPremiumTemplate,
   type TemplateKey,
 } from "@/invitation/templates";
+import { applyThemeOverride } from "@/invitation/templates/theme";
 import { can } from "@/lib/entitlements";
+import { saveInvitationTheme } from "./actions";
 import { InvitationEditorForm, InvitationThemeForm, MessageModerationRow } from "./owner-forms";
 import type { OwnerInvitationData } from "./queries";
 import type { InvitationSection } from "./schema";
+import { accentPresetsForTemplate, type AccentPreset } from "./theme-presets";
 
 type StudioTab = "cover" | "inner" | "rsvp" | "kado";
+const STUDIO_EDITOR_FORM_ID = "studio-invitation-editor-form";
 
 function monogramOf(a: string, b: string): string {
   const first = (a.trim()[0] ?? "N").toUpperCase();
@@ -49,10 +54,31 @@ export function StudioWorkspace({
   const [tab, setTab] = useState<StudioTab>("cover");
   const [templateKey, setTemplateKey] = useState<TemplateKey>(data.templateKey);
   const [sections, setSections] = useState<InvitationSection[]>(data.sections);
+  const [isDirty, setIsDirty] = useState(false);
+  const [themeOverride, setThemeOverride] = useState<unknown>(data.theme);
+  const [themeFeedback, setThemeFeedback] = useState<{
+    kind: "saved" | "error";
+    text: string;
+  } | null>(null);
+  const [savingTheme, startThemeTransition] = useTransition();
   const editorRef = useRef<HTMLDivElement | null>(null);
 
+  const handleDirtyChange = useCallback((dirty: boolean) => {
+    setIsDirty(dirty);
+  }, []);
+
   const premiumAllowed = can(data.entitlements, "invitation.premium_templates");
-  const activeTemplate = getInvitationTemplate(templateKey);
+  const baseTemplate = getInvitationTemplate(templateKey);
+  const activeTemplate =
+    templateKey === data.templateKey
+      ? applyThemeOverride(baseTemplate, themeOverride)
+      : baseTemplate;
+  const parsedTheme = themeSchema.safeParse(themeOverride);
+  const activeAccentHex = (
+    parsedTheme.success ? parsedTheme.data.accent : activeTemplate.accent
+  ).toLowerCase();
+  const accentPresets = accentPresetsForTemplate(templateKey);
+
   const hero = sections.find((s) => s.type === "hero");
   const couple = sections.find((s) => s.type === "couple");
   const schedule = sections.find((s) => s.type === "schedule");
@@ -77,6 +103,7 @@ export function StudioWorkspace({
     : "Tanggal belum diatur";
 
   const isDarkTemplate = templateKey === "sinema-hangat";
+  const templateChangedUnsaved = templateKey !== data.templateKey;
 
   const tabs: { key: StudioTab; label: string; icon: typeof BookOpen }[] = [
     { key: "cover", label: "Sampul", icon: BookOpen },
@@ -89,6 +116,56 @@ export function StudioWorkspace({
     editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function applyPreset(preset: AccentPreset) {
+    if (!canEdit || !data.exists) return;
+    if (templateChangedUnsaved) {
+      setThemeFeedback({
+        kind: "error",
+        text: "Simpan perubahan nuansa template dulu sebelum mengganti warna aksen.",
+      });
+      return;
+    }
+    const nextTheme = {
+      accent: preset.accent,
+      accentSoft: preset.accentSoft,
+      pageBg: (parsedTheme.success ? parsedTheme.data.pageBg : baseTemplate.pageBg).toLowerCase(),
+      ...(parsedTheme.success && parsedTheme.data.font ? { font: parsedTheme.data.font } : {}),
+    };
+    setThemeFeedback(null);
+    setThemeOverride(nextTheme);
+    startThemeTransition(async () => {
+      const fd = new FormData();
+      fd.set("accent", nextTheme.accent);
+      fd.set("accentSoft", nextTheme.accentSoft);
+      fd.set("pageBg", nextTheme.pageBg);
+      if ("font" in nextTheme && nextTheme.font) fd.set("font", nextTheme.font);
+      const res = await saveInvitationTheme(data.weddingId, {}, fd);
+      if (res.error) {
+        setThemeOverride(data.theme);
+        setThemeFeedback({ kind: "error", text: t(`errors.${res.error}`) });
+      } else {
+        setThemeFeedback({ kind: "saved", text: `Warna aksen ${preset.label} disimpan.` });
+      }
+    });
+  }
+
+  function resetThemePreset() {
+    if (!canEdit || !data.exists) return;
+    setThemeFeedback(null);
+    setThemeOverride({});
+    startThemeTransition(async () => {
+      const fd = new FormData();
+      fd.set("intent", "reset");
+      const res = await saveInvitationTheme(data.weddingId, {}, fd);
+      if (res.error) {
+        setThemeOverride(data.theme);
+        setThemeFeedback({ kind: "error", text: t(`errors.${res.error}`) });
+      } else {
+        setThemeFeedback({ kind: "saved", text: "Warna dikembalikan ke bawaan template." });
+      }
+    });
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {/* Bar atas Studio */}
@@ -97,13 +174,37 @@ export function StudioWorkspace({
           <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-[2.6rem]">
             Studio Undangan
           </h1>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <CloudCheck aria-hidden="true" className="size-4 text-ok" strokeWidth={1.7} />
-            {data.exists && data.status === "published" ? "Terbit" : "Draf tersimpan"}
+          <span
+            className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+              isDirty ? "text-soon" : "text-muted-foreground"
+            }`}
+          >
+            <CloudCheck
+              aria-hidden="true"
+              className={`size-4 ${isDirty ? "text-soon" : "text-ok"}`}
+              strokeWidth={1.7}
+            />
+            {isDirty
+              ? "Perubahan belum disimpan"
+              : data.exists && data.status === "published"
+                ? "Terbit"
+                : "Draf tersimpan"}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {canEdit ? (
+            <button
+              type="submit"
+              form={STUDIO_EDITOR_FORM_ID}
+              className={buttonVariants({
+                variant: isDirty ? "default" : "outline",
+                size: "default",
+              })}
+            >
+              Simpan
+            </button>
+          ) : null}
           {data.exists && data.status === "published" ? (
             <a
               href={`/u/${data.slug}`}
@@ -114,7 +215,10 @@ export function StudioWorkspace({
               /u/{data.slug}
             </a>
           ) : null}
-          <Link href={`${base}/undangan/kirim`} className={buttonVariants({ variant: "default" })}>
+          <Link
+            href={`${base}/undangan/kirim`}
+            className={buttonVariants({ variant: "secondary" })}
+          >
             {t("sendLink")}
             <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.6} />
           </Link>
@@ -425,7 +529,10 @@ export function StudioWorkspace({
                       type="button"
                       disabled={!canEdit || locked}
                       aria-pressed={selected}
-                      onClick={() => setTemplateKey(tpl.key)}
+                      onClick={() => {
+                        setTemplateKey(tpl.key);
+                        setThemeFeedback(null);
+                      }}
                       className={`relative flex h-20 flex-col items-center justify-center rounded-2xl border p-2 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-65 ${
                         selected
                           ? "border-foreground ring-2 ring-lime"
@@ -446,9 +553,19 @@ export function StudioWorkspace({
                         {monogramOf(data.partnerAName, data.partnerBName)}
                       </span>
                     </button>
-                    <span className="text-center text-xs font-medium text-foreground">
-                      {tpl.name}
-                    </span>
+                    <div className="flex items-center justify-between gap-1 px-0.5">
+                      <span className="truncate text-xs font-medium text-foreground">
+                        {tpl.name}
+                      </span>
+                      <a
+                        href={`${base}/undangan/pratinjau?template=${tpl.key}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 text-[11px] font-medium text-brand-text underline underline-offset-2"
+                      >
+                        Lihat
+                      </a>
+                    </div>
                     {locked ? (
                       <Link
                         href={`${base}/pengaturan/paket`}
@@ -466,34 +583,62 @@ export function StudioWorkspace({
           <div className="border-t border-border pt-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-heading text-2xl leading-none font-normal">Warna</h2>
-              <button
-                type="button"
-                onClick={scrollToEditor}
-                className="text-xs font-semibold text-brand-text underline"
-              >
-                Atur tema
-              </button>
+              {parsedTheme.success && canEdit && data.exists ? (
+                <button
+                  type="button"
+                  disabled={savingTheme}
+                  onClick={resetThemePreset}
+                  className="text-xs font-semibold text-brand-text underline disabled:opacity-50"
+                >
+                  Reset
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={scrollToEditor}
+                  className="text-xs font-semibold text-brand-text underline"
+                >
+                  Kustom
+                </button>
+              )}
             </div>
-            <div className="mt-3 flex items-center gap-3">
-              {INVITATION_TEMPLATE_LIST.slice(0, 4).map((tpl) => {
-                const selected = templateKey === tpl.key;
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {!data.exists
+                ? "Simpan draf undangan dulu untuk mengganti warna aksen."
+                : "Mengubah warna aksen undangan (teruji kontras AA)."}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              {accentPresets.map((preset) => {
+                const selected = activeAccentHex === preset.accent.toLowerCase();
                 return (
                   <button
-                    key={tpl.key}
+                    key={preset.id}
                     type="button"
-                    aria-label={`Pilih palet ${tpl.name}`}
-                    disabled={!canEdit || (isPremiumTemplate(tpl.key) && !premiumAllowed)}
-                    onClick={() => setTemplateKey(tpl.key)}
-                    className={`size-9 rounded-full border transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${
+                    aria-label={`Pilih warna aksen ${preset.label}`}
+                    aria-pressed={selected}
+                    title={preset.label}
+                    disabled={!canEdit || !data.exists || savingTheme}
+                    onClick={() => applyPreset(preset)}
+                    className={`size-9 rounded-full border transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45 ${
                       selected
                         ? "scale-105 border-foreground ring-2 ring-lime ring-offset-2"
                         : "border-border"
                     }`}
-                    style={{ backgroundColor: tpl.accent }}
+                    style={{ backgroundColor: preset.accent }}
                   />
                 );
               })}
             </div>
+            {themeFeedback ? (
+              <p
+                role={themeFeedback.kind === "error" ? "alert" : "status"}
+                className={`mt-2 text-xs font-medium ${
+                  themeFeedback.kind === "error" ? "text-soon" : "text-brand-text"
+                }`}
+              >
+                {themeFeedback.text}
+              </p>
+            ) : null}
           </div>
 
           <div className="border-t border-border pt-4">
@@ -537,8 +682,17 @@ export function StudioWorkspace({
           controlledTemplateKey={templateKey}
           onTemplateKeyChange={setTemplateKey}
           onSectionsChange={setSections}
+          formId={STUDIO_EDITOR_FORM_ID}
+          hideTemplatePicker
+          onDirtyChange={handleDirtyChange}
         />
-        {data.exists ? <InvitationThemeForm data={data} canEdit={canEdit} /> : null}
+        {data.exists ? (
+          <InvitationThemeForm
+            key={JSON.stringify(themeOverride ?? {})}
+            data={{ ...data, theme: themeOverride as OwnerInvitationData["theme"] }}
+            canEdit={canEdit}
+          />
+        ) : null}
       </div>
 
       <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">

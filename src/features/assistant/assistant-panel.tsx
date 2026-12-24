@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { buttonVariants } from "@/components/ui/button";
 import { loadAssistantPanel, type AssistantPanelData } from "./actions";
 import { AssistantChat } from "./assistant-client";
 
@@ -54,44 +56,62 @@ export function AssistantPanel({ weddingId }: { weddingId: string }) {
         {t("panelOpen")}
       </button>
       {open ? (
-        <aside
-          id="assistant-panel"
-          aria-label={t("title")}
-          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-l border-border bg-background p-5 shadow-xl"
-        >
-          <div className="flex items-center justify-between border-b border-line-2 pb-3">
-            <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
-              {t("title")}
-            </h2>
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label={t("panelClose")}
-              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <X aria-hidden="true" className="size-5" />
-            </button>
-          </div>
-          {data === null ? (
-            <p className="text-sm text-muted-foreground">{t("panelLoading")}</p>
-          ) : data.state === "ready" ? (
-            <AssistantChat
-              weddingId={weddingId}
-              thread={data.thread}
-              canApply={data.canApply}
-              onChanged={() => void load()}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {data.state === "noAccess"
-                ? t("noAccess")
-                : data.state === "notIncluded"
-                  ? t("notIncluded")
-                  : t("errors.generic")}
-            </p>
-          )}
-        </aside>
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-nav/40 backdrop-blur-[1px]"
+          />
+          <aside
+            id="assistant-panel"
+            aria-label={t("title")}
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-l border-border bg-background p-5 shadow-xl"
+          >
+            <div className="flex items-center justify-between border-b border-line-2 pb-3">
+              <h2 className="font-heading text-3xl leading-none font-normal tracking-[-0.015em]">
+                {t("title")}
+              </h2>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={t("panelClose")}
+                className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <X aria-hidden="true" className="size-5" />
+              </button>
+            </div>
+            {data === null ? (
+              <p className="text-sm text-muted-foreground">{t("panelLoading")}</p>
+            ) : data.state === "ready" ? (
+              <AssistantChat
+                weddingId={weddingId}
+                thread={data.thread}
+                canApply={data.canApply}
+                onChanged={() => void load()}
+              />
+            ) : (
+              <div className="flex flex-col items-start gap-3">
+                <p className="text-sm text-muted-foreground">
+                  {data.state === "noAccess"
+                    ? t("noAccess")
+                    : data.state === "notIncluded"
+                      ? t("notIncluded")
+                      : t("errors.generic")}
+                </p>
+                {data.state === "notIncluded" ? (
+                  <Link
+                    href={`/app/w/${weddingId}/pengaturan/paket`}
+                    onClick={() => setOpen(false)}
+                    className={buttonVariants({ variant: "default", size: "sm" })}
+                  >
+                    Lihat Paket &amp; Kuota
+                  </Link>
+                ) : null}
+              </div>
+            )}
+          </aside>
+        </>
       ) : null}
     </>
   );

@@ -40,6 +40,17 @@ export default async function SignUpPage({ searchParams }: PageProps<"/daftar">)
       />
       <p className="text-center text-muted-foreground">{t("or")}</p>
       <GoogleButton nextPath={nextPath} />
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        Dengan membuat akun, kamu menyetujui{" "}
+        <Link href="/syarat" className="font-medium text-brand-text underline underline-offset-4">
+          Syarat &amp; Ketentuan
+        </Link>{" "}
+        dan{" "}
+        <Link href="/privasi" className="font-medium text-brand-text underline underline-offset-4">
+          Kebijakan Privasi
+        </Link>
+        .
+      </p>
     </AuthShell>
   );
 }

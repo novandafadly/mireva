@@ -437,14 +437,16 @@
       "fullName": "Nama lengkap",
       "email": "Email",
       "password": "Sandi",
-      "newPassword": "Sandi baru"
+      "newPassword": "Sandi baru",
+      "confirmPassword": "Ulangi sandi baru"
     },
     "google": "Lanjut dengan Google",
     "or": "atau",
     "signOut": "Keluar",
     "notices": {
       "checkEmail": "Cek email kamu, lalu buka link konfirmasinya buat menyelesaikan pendaftaran.",
-      "resetSent": "Jika email itu terdaftar, link untuk membuat sandi baru sudah dikirim."
+      "resetSent": "Jika email itu terdaftar, link untuk membuat sandi baru sudah dikirim.",
+      "confirmResent": "Jika email itu terdaftar dan belum terkonfirmasi, tautan konfirmasi baru sudah dikirim."
     },
     "errors": {
       "invalidCredentials": "Email atau sandi salah.",
@@ -454,7 +456,8 @@
       "rateLimited": "Kebanyakan percobaan nih. Tunggu sebentar, lalu coba lagi.",
       "invalidInput": "Cek lagi isian kamu ya.",
       "linkInvalid": "Link tidak berlaku atau sudah kedaluwarsa. Minta link baru.",
-      "generic": "Ada yang error. Coba lagi ya."
+      "generic": "Ada yang error. Coba lagi ya.",
+      "passwordMismatch": "Konfirmasi sandi belum sama. Coba ketik ulang ya."
     },
     "subtitle": {
       "signIn": "Lanjutkan rencana pernikahan kamu.",
@@ -1843,7 +1846,7 @@
       ]
     },
     "paid": {
-      "name": "Berbayar",
+      "name": "Paket Lengkap",
       "once": "Sekali bayar per wedding, tanpa langganan.",
       "features": [
         "Hingga 500 tamu dan 4 sesi acara",

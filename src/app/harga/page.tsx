@@ -33,6 +33,65 @@ async function PaidPrice() {
   );
 }
 
+const ADDON_LIMIT_LABELS: Record<string, (inc: number) => string> = {
+  "album.max_storage_mb": (inc) =>
+    `+${inc >= 1024 ? `${Math.round(inc / 1024)} GB` : `${inc} MB`} penyimpanan album`,
+  "album.max_photos": (inc) => `+${inc} kuota foto album`,
+  "ai.monthly_tokens": (inc) => `+${Math.round(inc / 1000)} rb token AI / bulan`,
+  "guests.max": (inc) => `+${inc} kuota tamu`,
+  "sessions.max": (inc) => `+${inc} sesi acara`,
+};
+
+async function AddonPricingSection() {
+  await connection();
+  const { data } = await createServiceClient()
+    .from("addon_catalog")
+    .select("key, name, price_idr, limit_key, increment")
+    .eq("is_active", true)
+    .order("price_idr", { ascending: true });
+  if (!data || data.length === 0) return null;
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div>
+        <h2 className="lp-display text-2xl font-normal" style={{ color: "var(--lp-ink)" }}>
+          Add-on opsional
+        </h2>
+        <p className="mt-1 text-sm" style={{ color: "var(--lp-ink-2)" }}>
+          Bisa dibeli kapan saja setelah upgrade bila butuh ruang atau kuota tambahan.
+        </p>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {data.map((addon) => {
+          const desc =
+            ADDON_LIMIT_LABELS[addon.limit_key]?.(Number(addon.increment)) ?? `+${addon.increment}`;
+          return (
+            <li
+              key={addon.key}
+              className="lp-card flex flex-col justify-between gap-2 rounded-2xl p-5"
+            >
+              <div>
+                <p className="text-sm font-semibold" style={{ color: "var(--lp-ink)" }}>
+                  {addon.name}
+                </p>
+                <p className="mt-0.5 text-xs" style={{ color: "var(--lp-ink-muted)" }}>
+                  {desc}
+                </p>
+              </div>
+              <p
+                className="font-mono text-lg font-medium tabular-nums"
+                style={{ color: "var(--lp-accent-ink)" }}
+              >
+                {formatRupiah(Number(addon.price_idr))}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export default async function PricingPage() {
   const [t, tHome] = await Promise.all([
     getTranslations("pricing"),
@@ -159,6 +218,10 @@ export default async function PricingPage() {
             </Link>
           </section>
         </div>
+
+        <Suspense fallback={null}>
+          <AddonPricingSection />
+        </Suspense>
 
         <p className="max-w-3xl text-xs leading-relaxed" style={{ color: "var(--lp-ink-muted)" }}>
           {t("note")}

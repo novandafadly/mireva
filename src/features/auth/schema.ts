@@ -26,6 +26,7 @@ export type AuthErrorKey =
   | "invalidCredentials"
   | "emailTaken"
   | "weakPassword"
+  | "passwordMismatch"
   | "emailNotConfirmed"
   | "rateLimited"
   | "invalidInput"

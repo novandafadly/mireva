@@ -148,26 +148,29 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const totalTokens = Math.min(
-    scanResult.inputTokens + scanResult.outputTokens,
-    MAX_TOKENS_PER_SCAN,
-  );
+  const isDemoMode = scanResult.provider === "fake";
+  const chargedTokens = isDemoMode
+    ? 0
+    : Math.min(scanResult.inputTokens + scanResult.outputTokens, MAX_TOKENS_PER_SCAN);
 
-  // Catat pemakaian token lewat sesi RLS user (trigger DB juga memvalidasi batas kuota).
-  const { error: usageErr } = await supabase.from("ai_usage").insert({
-    wedding_id: input.weddingId,
-    user_id: user.id,
-    month_wib: monthWib,
-    feature: "receipt_scan",
-    tokens_used: totalTokens,
-  });
+  // Jangan potong kuota pada mode demo (penyedia palsu tanpa ANTHROPIC_API_KEY).
+  if (!isDemoMode) {
+    // Catat pemakaian token lewat sesi RLS user (trigger DB juga memvalidasi batas kuota).
+    const { error: usageErr } = await supabase.from("ai_usage").insert({
+      wedding_id: input.weddingId,
+      user_id: user.id,
+      month_wib: monthWib,
+      feature: "receipt_scan",
+      tokens_used: chargedTokens,
+    });
 
-  if (usageErr) {
-    const isQuota = usageErr.message.includes("ai_quota_exceeded");
-    return NextResponse.json(
-      { ok: false, error: isQuota ? "ai_quota_exceeded" : "usage_record_failed" },
-      { status: isQuota ? 429 : 500, headers: NO_STORE },
-    );
+    if (usageErr) {
+      const isQuota = usageErr.message.includes("ai_quota_exceeded");
+      return NextResponse.json(
+        { ok: false, error: isQuota ? "ai_quota_exceeded" : "usage_record_failed" },
+        { status: isQuota ? 429 : 500, headers: NO_STORE },
+      );
+    }
   }
 
   // Simpan HANYA sebagai usulan (`extracted`), tidak pernah menulis ke `payments` (D-021).
@@ -179,8 +182,8 @@ export async function POST(request: NextRequest) {
       status: "extracted",
       provider: scanResult.provider,
       extracted_json: scanResult.proposal,
-      input_tokens: scanResult.inputTokens,
-      output_tokens: scanResult.outputTokens,
+      input_tokens: isDemoMode ? 0 : scanResult.inputTokens,
+      output_tokens: isDemoMode ? 0 : scanResult.outputTokens,
     })
     .select("id, status, extracted_json")
     .single();
@@ -195,11 +198,12 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(
     {
       ok: true,
+      demoMode: isDemoMode,
       scanId: scanRow.id,
       status: scanRow.status,
       proposal: scanResult.proposal,
-      tokensUsed: totalTokens,
-      remainingTokens: Math.max(0, monthlyQuota - (usedSoFar + totalTokens)),
+      tokensUsed: chargedTokens,
+      remainingTokens: Math.max(0, monthlyQuota - (usedSoFar + chargedTokens)),
     },
     { status: 200, headers: NO_STORE },
   );

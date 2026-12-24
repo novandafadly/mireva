@@ -90,3 +90,51 @@ export function pickImageCompressionProfile(slot: InvitationImageSlot): ImageCom
     quality: 0.84,
   };
 }
+
+export function isHeicFile(file: { name: string; type: string }): boolean {
+  const type = file.type.toLowerCase();
+  if (type === "image/heic" || type === "image/heif") return true;
+  return /\.hei[cf]$/i.test(file.name);
+}
+
+const PUBLIC_OBJECT_MARKER = `/storage/v1/object/public/${INVITATION_MEDIA_BUCKET}/`;
+
+function pathFromPublicUrl(value: unknown, weddingId: string): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const idx = value.indexOf(PUBLIC_OBJECT_MARKER);
+  if (idx === -1) return null;
+  const rawPath = value.slice(idx + PUBLIC_OBJECT_MARKER.length).split(/[?#]/)[0] ?? "";
+  let decoded = rawPath;
+  try {
+    decoded = decodeURIComponent(rawPath);
+  } catch {
+    return null;
+  }
+  return isInvitationMediaPath(decoded, weddingId) ? decoded : null;
+}
+
+/**
+ * Mengekstrak seluruh path objek `invitation-media` milik wedding tertentu dari daftar blok
+ * undangan agar berkas yang sudah diganti/dihapus dapat dibersihkan secara aman.
+ */
+export function extractInvitationMediaPaths(sections: unknown, weddingId: string): string[] {
+  if (!Array.isArray(sections)) return [];
+  const found = new Set<string>();
+  const add = (candidate: unknown) => {
+    const path = pathFromPublicUrl(candidate, weddingId);
+    if (path) found.add(path);
+  };
+  for (const section of sections) {
+    if (!section || typeof section !== "object") continue;
+    const data = (section as { data?: Record<string, unknown> }).data;
+    if (!data || typeof data !== "object") continue;
+    add(data.coverImageUrl);
+    add(data.partnerAPhotoUrl);
+    add(data.partnerBPhotoUrl);
+    add(data.qrisImageUrl);
+    if (Array.isArray(data.imageUrls)) {
+      for (const url of data.imageUrls) add(url);
+    }
+  }
+  return [...found];
+}
