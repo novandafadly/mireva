@@ -346,13 +346,13 @@ export function InvitationEditorForm({
                       type="checkbox"
                       checked={section.visible}
                       disabled={!canEdit}
-                      onChange={(event) =>
-                        setSections((prev) =>
-                          prev.map((s) =>
-                            s.id === section.id ? { ...s, visible: event.target.checked } : s,
-                          ),
-                        )
-                      }
+                      onChange={(event) => {
+                        const next = sections.map((s) =>
+                          s.id === section.id ? { ...s, visible: event.target.checked } : s,
+                        );
+                        setSections(next);
+                        onSectionsChange?.(next);
+                      }}
                     />
                     {t("editor.visible")}
                   </label>
@@ -361,7 +361,11 @@ export function InvitationEditorForm({
                     variant="outline"
                     disabled={!canEdit || index === 0}
                     aria-label={t("editor.moveUp", { name: t(`sections.${section.type}`) })}
-                    onClick={() => setSections((prev) => moveSection(prev, section.id, -1))}
+                    onClick={() => {
+                      const next = moveSection(sections, section.id, -1);
+                      setSections(next);
+                      onSectionsChange?.(next);
+                    }}
                   >
                     ↑
                   </Button>
@@ -370,7 +374,11 @@ export function InvitationEditorForm({
                     variant="outline"
                     disabled={!canEdit || index === sections.length - 1}
                     aria-label={t("editor.moveDown", { name: t(`sections.${section.type}`) })}
-                    onClick={() => setSections((prev) => moveSection(prev, section.id, 1))}
+                    onClick={() => {
+                      const next = moveSection(sections, section.id, 1);
+                      setSections(next);
+                      onSectionsChange?.(next);
+                    }}
                   >
                     ↓
                   </Button>

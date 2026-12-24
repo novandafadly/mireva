@@ -94,4 +94,22 @@ describe("POST /api/public/registry/claim", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
   });
+
+  it("menyaring pesan galat Postgres tak dikenal menjadi claim_failed", async () => {
+    rpcMock.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'violates constraint "secret_internal_idx" on table "registry_claims"' },
+    });
+
+    const res = await POST(
+      makeReq({
+        slug: "rina-dimas",
+        itemId: "11111111-1111-4111-8111-111111111111",
+        claimerName: "Budi",
+      }),
+    );
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toBe("claim_failed");
+  });
 });

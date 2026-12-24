@@ -76,7 +76,7 @@ export function StudioWorkspace({
       }).format(new Date(`${data.dateStart}T00:00:00Z`))
     : "Tanggal belum diatur";
 
-  const isDarkTemplate = templateKey === "sinema-hangat" || templateKey === "adat-anggun";
+  const isDarkTemplate = templateKey === "sinema-hangat";
 
   const tabs: { key: StudioTab; label: string; icon: typeof BookOpen }[] = [
     { key: "cover", label: "Sampul", icon: BookOpen },

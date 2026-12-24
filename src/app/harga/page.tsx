@@ -155,7 +155,7 @@ export default async function PricingPage() {
               href="/daftar"
               className="lp-btn-lime relative mt-8 inline-flex h-11 items-center justify-center text-sm font-semibold"
             >
-              {tHome("free.cta")}
+              {t("paid.cta")}
             </Link>
           </section>
         </div>

@@ -152,10 +152,11 @@ export class AnthropicReceiptAiProvider implements ReceiptAiProvider {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-3-5-haiku-latest",
+        model: process.env.ANTHROPIC_MODEL?.trim() || "claude-haiku-5-5",
         max_tokens: 400,
         messages: [{ role: "user", content }],
       }),
+      signal: AbortSignal.timeout(25_000),
     });
 
     if (!response.ok) {

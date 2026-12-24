@@ -122,7 +122,7 @@ export async function buildFinalReportPdf(report: FinalReport): Promise<Uint8Arr
 
   const body = sections(report);
   if (body.length === 0) {
-    page.drawText("Tidak ada data yang dapat ditampilkan untuk peran Anda.", {
+    page.drawText("Tidak ada data yang dapat ditampilkan untuk peran kamu.", {
       x: margin,
       y,
       size: 11,

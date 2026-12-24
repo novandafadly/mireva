@@ -41,7 +41,9 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
           <p className="text-xs font-semibold tracking-wider text-brand-text uppercase">
             Mode Crew
           </p>
-          <h1 className="font-heading text-2xl font-extrabold">Panduan Singkat Hari-H</h1>
+          <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em]">
+            Panduan Singkat Hari H
+          </h1>
         </div>
         <div className="flex gap-2">
           <Link href={`/crew/${token}/gladi`} className={buttonVariants({ variant: "outline" })}>
@@ -53,7 +55,7 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
         </div>
       </header>
 
-      <figure className="rounded-2xl border bg-card p-5 shadow-card">
+      <figure className="rounded-3xl border border-border bg-card p-5 shadow-card">
         <svg
           role="img"
           aria-label="Alur check-in crew: Scan QR, Antrean Offline, Sinkron ke Dasbor Owner"
@@ -61,33 +63,48 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
           className="h-auto w-full"
           fill="none"
         >
-          <rect x="10" y="20" width="165" height="90" rx="14" stroke="#D3166B" strokeWidth="2" />
-          <text x="92" y="58" textAnchor="middle" fill="#D3166B" fontSize="14" fontWeight="700">
+          <rect x="10" y="20" width="165" height="90" rx="14" stroke="var(--nav)" strokeWidth="2" />
+          <text x="92" y="58" textAnchor="middle" fill="var(--nav)" fontSize="14" fontWeight="700">
             1. Scan QR / Cari
           </text>
-          <text x="92" y="80" textAnchor="middle" fill="#555" fontSize="11">
+          <text x="92" y="80" textAnchor="middle" fill="var(--muted-foreground)" fontSize="11">
             Kamera atau ketik nama
           </text>
 
-          <path d="M185 65 H215" stroke="#D3166B" strokeWidth="2" />
-          <path d="M208 59 L216 65 L208 71" stroke="#D3166B" strokeWidth="2" />
+          <path d="M185 65 H215" stroke="var(--nav)" strokeWidth="2" />
+          <path d="M208 59 L216 65 L208 71" stroke="var(--nav)" strokeWidth="2" />
 
-          <rect x="220" y="20" width="165" height="90" rx="14" stroke="#D3166B" strokeWidth="2" />
-          <text x="302" y="58" textAnchor="middle" fill="#D3166B" fontSize="14" fontWeight="700">
+          <rect
+            x="220"
+            y="20"
+            width="165"
+            height="90"
+            rx="14"
+            stroke="var(--nav)"
+            strokeWidth="2"
+          />
+          <text x="302" y="58" textAnchor="middle" fill="var(--nav)" fontSize="14" fontWeight="700">
             2. Antrean Lokal
           </text>
-          <text x="302" y="80" textAnchor="middle" fill="#555" fontSize="11">
+          <text x="302" y="80" textAnchor="middle" fill="var(--muted-foreground)" fontSize="11">
             Aman offline (IndexedDB)
           </text>
 
-          <path d="M395 65 H425" stroke="#D3166B" strokeWidth="2" />
-          <path d="M418 59 L426 65 L418 71" stroke="#D3166B" strokeWidth="2" />
+          <path d="M395 65 H425" stroke="var(--nav)" strokeWidth="2" />
+          <path d="M418 59 L426 65 L418 71" stroke="var(--nav)" strokeWidth="2" />
 
-          <rect x="430" y="20" width="160" height="90" rx="14" fill="#D3166B" />
-          <text x="510" y="58" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">
+          <rect x="430" y="20" width="160" height="90" rx="14" fill="var(--nav)" />
+          <text
+            x="510"
+            y="58"
+            textAnchor="middle"
+            fill="var(--nav-text)"
+            fontSize="14"
+            fontWeight="700"
+          >
             3. Dasbor Live
           </text>
-          <text x="510" y="80" textAnchor="middle" fill="#E6F2EC" fontSize="11">
+          <text x="510" y="80" textAnchor="middle" fill="var(--nav-label)" fontSize="11">
             Anti-duplikat &amp; Realtime
           </text>
         </svg>
@@ -97,12 +114,12 @@ async function CrewGuideContent({ params }: { params: Promise<{ token: string }>
         {STEPS.map((step) => (
           <li
             key={step.num}
-            className="flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card"
+            className="flex flex-col gap-1.5 rounded-3xl border border-border bg-card p-5 shadow-card"
           >
             <span className="font-mono text-xs font-semibold text-brand-text">
               LANGKAH {step.num}
             </span>
-            <h2 className="font-heading text-lg font-extrabold">{step.title}</h2>
+            <h2 className="font-heading text-2xl leading-tight font-normal">{step.title}</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
           </li>
         ))}

@@ -10,6 +10,7 @@ import {
   MAX_TOKENS_PER_SCAN,
 } from "@/lib/ai/receipt";
 import { limit } from "@/lib/entitlements";
+import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -79,6 +80,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { ok: false, error: "unauthorized" },
       { status: 401, headers: NO_STORE },
+    );
+  }
+
+  const rate = await checkRateLimit({
+    key: `ai:receipt:user:${user.id}`,
+    ...RATE_LIMIT_POLICIES.aiReceiptScanUser,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { ok: false, error: "rate_limited" },
+      {
+        status: 429,
+        headers: { ...NO_STORE, "Retry-After": String(rate.retryAfterSeconds) },
+      },
     );
   }
 

@@ -22,7 +22,7 @@ describe("buildIcs", () => {
 
   it("meloloskan koma, titik koma, garis miring terbalik, dan baris baru", () => {
     const ics = buildIcs({ ...event, title: "A, B; C\\D\nE" });
-    expect(ics).toContain("SUMMARY:A\\, B\; C\\\\D\\nE\r\n");
+    expect(ics).toContain("SUMMARY:A\\, B\\; C\\\\D\\nE\r\n");
     expect(ics).toContain("LOCATION:Masjid Al-Ikhlas\\, Jl. Merdeka 1\\, Bandung\r\n");
   });
 

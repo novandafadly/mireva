@@ -325,14 +325,14 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                   <>
                     <p className="flex items-baseline gap-1.5 leading-none tabular-nums">
                       <span className="text-4xl font-bold tracking-[-0.03em] md:text-5xl">
-                        {rsvpSummary.attendingPax}
+                        {rsvpSummary.attendingGuests}
                       </span>
                       <span className="text-xl font-medium text-foreground/70">
                         / {rsvpSummary.totalGuests}
                       </span>
                     </p>
-                    <p className="text-sm font-medium text-foreground/85">
-                      {t("bento.rsvpAttending")}
+                    <p className="text-sm font-medium text-foreground/85 tabular-nums">
+                      {rsvpSummary.attendingPax} {t("bento.rsvpAttending")}
                     </p>
                   </>
                 )}

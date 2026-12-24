@@ -7,7 +7,7 @@ import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { voidCheckin, type EventDayActionState } from "./actions";
-import type { CheckinFeedItem, EventDayDashboardData } from "./queries";
+import type { EventDayDashboardData } from "./queries";
 
 function VoidButton({ weddingId, checkinId }: { weddingId: string; checkinId: string }) {
   const t = useTranslations("eventDay");
@@ -84,9 +84,7 @@ export function EventDayRealtimeDashboard({
     };
   }, [weddingId, router]);
 
-  const activeCheckins: CheckinFeedItem[] = initial.checkins.filter((c) => !c.voidedAt);
-  const totalCheckedInPax = activeCheckins.reduce((sum, c) => sum + c.paxActual, 0);
-  const overQuotaCount = activeCheckins.filter((c) => c.paxActual > c.paxQuota).length;
+  const { checkedInGuests, checkedInPax, overQuotaCount } = initial.summary;
 
   return (
     <div className="flex flex-col gap-6">
@@ -103,13 +101,13 @@ export function EventDayRealtimeDashboard({
           <div className="lg:pr-6">
             <dt className="text-xs text-nav-label">{t("stats.checkedInGuests")}</dt>
             <dd className="mt-1 text-3xl leading-none font-bold text-white tabular-nums md:text-4xl">
-              {activeCheckins.length}
+              {checkedInGuests}
             </dd>
           </div>
           <div className="lg:border-l lg:border-nav-text/15 lg:px-6">
             <dt className="text-xs text-nav-label">{t("stats.checkedInPax")}</dt>
             <dd className="mt-1 text-3xl leading-none font-bold text-lime tabular-nums md:text-4xl">
-              {totalCheckedInPax}
+              {checkedInPax}
             </dd>
           </div>
           <div className="lg:border-l lg:border-nav-text/15 lg:px-6">

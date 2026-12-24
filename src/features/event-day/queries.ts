@@ -17,6 +17,11 @@ export type CheckinFeedItem = {
 export type EventDayDashboardData = {
   totalInvitedGuests: number;
   rsvpAttendingPax: number;
+  summary: {
+    checkedInGuests: number;
+    checkedInPax: number;
+    overQuotaCount: number;
+  };
   sessions: { id: string; name: string }[];
   checkins: CheckinFeedItem[];
 };
@@ -38,7 +43,7 @@ export type CrewAccessItem = {
 
 export async function getEventDayDashboardData(weddingId: string): Promise<EventDayDashboardData> {
   const supabase = await createClient();
-  const [sessionsRes, guestsRes, rsvpsRes, checkinsRes] = await Promise.all([
+  const [sessionsRes, guestsRes, rsvpsRes, allCheckinsRes, checkinsRes] = await Promise.all([
     supabase
       .from("event_sessions")
       .select("id, name")
@@ -47,9 +52,14 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
     supabase.from("guests").select("id, name, pax_quota").eq("wedding_id", weddingId),
     supabase
       .from("rsvps")
-      .select("pax_count, status")
+      .select("guest_id, pax_count")
       .eq("wedding_id", weddingId)
       .eq("status", "attending"),
+    supabase
+      .from("checkins")
+      .select("guest_id, pax_actual")
+      .eq("wedding_id", weddingId)
+      .is("voided_at", null),
     supabase
       .from("checkins")
       .select("id, guest_id, event_session_id, pax_actual, method, checked_in_at, voided_at")
@@ -58,7 +68,12 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
       .limit(200),
   ]);
 
-  const failed = sessionsRes.error ?? guestsRes.error ?? rsvpsRes.error ?? checkinsRes.error;
+  const failed =
+    sessionsRes.error ??
+    guestsRes.error ??
+    rsvpsRes.error ??
+    allCheckinsRes.error ??
+    checkinsRes.error;
   if (failed) throw new Error(`Gagal memuat data Hari-H: ${failed.message}`);
 
   const guestMap = new Map(
@@ -71,14 +86,30 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
     (sessionsRes.data ?? []).map((s) => [s.id as string, s.name as string]),
   );
 
-  const rsvpAttendingPax = (rsvpsRes.data ?? []).reduce(
-    (sum, row) => sum + Number(row.pax_count),
-    0,
-  );
+  // Gunakan nilai pax tertinggi per tamu agar tamu lintas sesi tidak dihitung ganda.
+  const rsvpMaxByGuest = new Map<string, number>();
+  for (const row of rsvpsRes.data ?? []) {
+    const guestId = row.guest_id as string;
+    const pax = Number(row.pax_count);
+    rsvpMaxByGuest.set(guestId, Math.max(rsvpMaxByGuest.get(guestId) ?? 0, pax));
+  }
+  const rsvpAttendingPax = [...rsvpMaxByGuest.values()].reduce((sum, pax) => sum + pax, 0);
+
+  const activeRows = allCheckinsRes.data ?? [];
+  const checkedInPax = activeRows.reduce((sum, row) => sum + Number(row.pax_actual), 0);
+  const overQuotaCount = activeRows.filter((row) => {
+    const quota = guestMap.get(row.guest_id as string)?.paxQuota ?? 1;
+    return Number(row.pax_actual) > quota;
+  }).length;
 
   return {
     totalInvitedGuests: (guestsRes.data ?? []).length,
     rsvpAttendingPax,
+    summary: {
+      checkedInGuests: activeRows.length,
+      checkedInPax,
+      overQuotaCount,
+    },
     sessions: (sessionsRes.data ?? []).map((s) => ({
       id: s.id as string,
       name: s.name as string,

@@ -83,7 +83,7 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
       name: row.name as string,
       pricingMode: row.pricing_mode as BudgetItem["pricingMode"],
       estimatedAmount: Number(row.estimated_amount),
-      unitPrice: row.unit_price === null ? null : Number(row.unit_price),
+      unitPrice: row.unit_price == null ? null : Number(row.unit_price),
       paxBasis: (row.pax_basis as BudgetItem["paxBasis"]) ?? null,
       paxManual: (row.pax_manual as number | null) ?? null,
       notes: row.notes as string,

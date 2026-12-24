@@ -60,7 +60,7 @@ export default async function TermsPage() {
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h2 className="text-lg font-medium" style={{ color: "var(--lp-ink)" }}>
-                  {section.title}
+                  {section.title.replace(/^\d+\.\s*/, "")}
                 </h2>
               </div>
               <p

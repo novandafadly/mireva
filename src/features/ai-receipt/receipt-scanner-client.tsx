@@ -231,7 +231,12 @@ export function ReceiptScannerClient({
                           : "bg-muted text-muted-foreground"
                     }`}
                   >
-                    {scan.status} ({scan.inputTokens + scan.outputTokens} token)
+                    {scan.status === "confirmed"
+                      ? "Tersimpan"
+                      : scan.status === "extracted"
+                        ? "Perlu konfirmasi"
+                        : "Diabaikan"}{" "}
+                    ({scan.inputTokens + scan.outputTokens} token)
                   </span>
                 </div>
 
@@ -302,6 +307,7 @@ export function ReceiptScannerClient({
                       <Button
                         type="submit"
                         formAction={discardReceiptScan.bind(null, weddingId, scan.id)}
+                        formNoValidate
                         variant="outline"
                         size="sm"
                       >

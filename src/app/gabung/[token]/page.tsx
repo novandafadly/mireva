@@ -34,6 +34,7 @@ async function Join({ params }: PageProps<"/gabung/[token]">) {
               {t("join.signedInAs", { email: user.email })}
             </span>
             <form action={signOut}>
+              <input type="hidden" name="lanjut" value={`/gabung/${token}`} />
               <button type="submit" className={authLinkClass}>
                 {t("auth.signOut")}
               </button>

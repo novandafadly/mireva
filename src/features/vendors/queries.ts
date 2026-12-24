@@ -80,7 +80,7 @@ function mapVendor(row: Record<string, unknown>): Vendor {
     website: row.website as string,
     status: row.status as VendorStatus,
     notes: row.notes as string,
-    rating: row.rating === null ? null : Number(row.rating),
+    rating: row.rating == null ? null : Number(row.rating),
   };
 }
 

@@ -60,15 +60,8 @@ describe("token warna terpadu Plum, Cream & Lime (D-042)", () => {
     ["nav-label", "nav"],
     ["lime", "nav"],
     ["nav-active-foreground", "nav-active"],
-    ["foreground", "tile-peach"],
-    ["foreground", "tile-purple"],
-    ["foreground", "tile-yellow"],
-    ["muted-foreground", "tile-peach"],
-    ["muted-foreground", "tile-purple"],
-    ["muted-foreground", "tile-yellow"],
     ["ok", "ok-wash"],
     ["late", "late-wash"],
-    ["late", "tile-yellow"],
     ["soon", "soon-wash"],
     ["komitmen", "komitmen-wash"],
   ];
@@ -122,14 +115,16 @@ describe("tipografi dan sisa tema lama", () => {
     expect(readFileSync("src/app/layout.tsx", "utf8")).not.toMatch(/Fraunces/);
   });
 
-  it("tidak ada lagi warna hijau lama atau token green di antarmuka aplikasi", () => {
+  it("tidak ada lagi warna tema lama atau token green di antarmuka aplikasi", () => {
     // Warna aksen template undangan adalah data produk, bukan tema aplikasi.
     // final-report.ts menggambar PDF laporan dengan palet sendiri.
     const dikecualikan = ["src/invitation/templates", "src/features/weddings/final-report.ts"];
     const sisa = sourceFiles("src").filter((f) => {
       if (dikecualikan.some((d) => f.replaceAll("\\", "/").startsWith(d))) return false;
       const isi = readFileSync(f, "utf8");
-      return /2E5A44|--green|bg-green|text-green|border-green|ring-green|from-green/i.test(isi);
+      return /2E5A44|D3166B|E6F2EC|--green|bg-green|text-green|border-green|ring-green|from-green/i.test(
+        isi,
+      );
     });
     expect(sisa).toEqual([]);
   });

@@ -4,15 +4,53 @@ import { checkRateLimits, clientIpFromHeaders, RATE_LIMIT_POLICIES } from "@/lib
 import { createServiceClient } from "@/lib/supabase/service";
 
 const NO_STORE = { "Cache-Control": "no-store" };
+const MAX_BODY_BYTES = 8_192;
+
+function mapClaimError(rawMessage: string): { status: number; code: string } {
+  if (rawMessage.includes("item_already_claimed")) {
+    return { status: 409, code: "item_already_claimed" };
+  }
+  if (rawMessage.includes("amount_exceeds_target")) {
+    return { status: 409, code: "amount_exceeds_target" };
+  }
+  if (rawMessage.includes("not_found")) {
+    return { status: 404, code: "not_found" };
+  }
+  if (rawMessage.includes("unavailable")) {
+    return { status: 404, code: "unavailable" };
+  }
+  if (rawMessage.includes("invalid_amount")) {
+    return { status: 400, code: "invalid_amount" };
+  }
+  if (rawMessage.includes("invalid_invite_token")) {
+    return { status: 400, code: "invalid_invite_token" };
+  }
+  return { status: 400, code: "claim_failed" };
+}
 
 /**
  * Klaim kado/wishlist dari tamu. Platform TIDAK pernah memegang dana (D-022).
  * Jalur tanpa `inviteToken` dikenakan batas laju lebih ketat per IP + slug.
  */
 export async function POST(request: NextRequest) {
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (declaredLength > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { ok: false, error: "payload_too_large" },
+      { status: 413, headers: NO_STORE },
+    );
+  }
+
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    const rawText = await request.text();
+    if (rawText.length > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { ok: false, error: "payload_too_large" },
+        { status: 413, headers: NO_STORE },
+      );
+    }
+    rawBody = JSON.parse(rawText);
   } catch {
     return NextResponse.json(
       { ok: false, error: "invalid_json" },
@@ -71,14 +109,11 @@ export async function POST(request: NextRequest) {
   });
 
   if (error) {
-    const msg = error.message || "claim_failed";
-    const status =
-      msg.includes("item_already_claimed") || msg.includes("amount_exceeds_target")
-        ? 409
-        : msg.includes("not_found") || msg.includes("unavailable")
-          ? 404
-          : 400;
-    return NextResponse.json({ ok: false, error: msg }, { status, headers: NO_STORE });
+    const mapped = mapClaimError(error.message ?? "");
+    return NextResponse.json(
+      { ok: false, error: mapped.code },
+      { status: mapped.status, headers: NO_STORE },
+    );
   }
 
   return NextResponse.json({ ok: true, claim: data }, { status: 200, headers: NO_STORE });

@@ -56,7 +56,7 @@ function PhotoCard({
       </span>
       {editable ? (
         <div className="flex flex-wrap gap-1.5 pt-1">
-          {photo.status !== "approved" ? (
+          {photo.status === "pending" ? (
             <Button
               type="button"
               size="sm"

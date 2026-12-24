@@ -219,7 +219,7 @@
           "name": "Nusantara Klasik",
           "tag": "ornamen netral",
           "date": "Sabtu, 12 Juni 2027 · Surakarta",
-          "note": "Nusantara Klasik — Nama netral untuk tata letak ornamen geometri orisinal berlabel draf sampai ditinjau penutur adat."
+          "note": "Nusantara Klasik — Tata letak bernuansa klasik Nusantara dengan ornamen geometri hangat dan komposisi rapi di layar ponsel."
         },
         "sinema-hangat": {
           "name": "Sinema Hangat",
@@ -546,6 +546,7 @@
       "guests": "Tamu",
       "invitation": "Undangan",
       "event_day": "Hari H",
+      "registry": "Wishlist kado",
       "moodboard": "Moodboard",
       "seserahan": "Seserahan dan seragam",
       "album": "Album dan terima kasih"
@@ -1797,7 +1798,8 @@
         "Keuangan lanjutan, template premium, tanpa watermark",
         "Album bersama pasca-acara (500 foto / 2 GB)",
         "Pemindai struk AI"
-      ]
+      ],
+      "cta": "Mulai & upgrade kapan saja"
     },
     "note": "Pembayaran lewat QRIS, GoPay, dan Virtual Account. Add-on storage dan AI tersedia setelah upgrade. Platform tidak memegang dana kado tamu.",
     "terms": "Syarat & ketentuan",
