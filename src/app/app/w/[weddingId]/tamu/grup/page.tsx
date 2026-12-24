@@ -7,6 +7,7 @@ import { AddGuestGroupForm, GuestGroupRow } from "@/features/guests/guest-forms"
 import { listGuestGroups } from "@/features/guests/queries";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("guests");
@@ -28,7 +29,20 @@ export default async function GuestGroupsPage({
     return <p className="text-muted-foreground">{t("noAccess")}</p>;
   }
 
-  const groups = await listGuestGroups(weddingId);
+  const supabase = await createClient();
+  const [groups, guestsRes] = await Promise.all([
+    listGuestGroups(weddingId),
+    supabase.from("guests").select("group_id").eq("wedding_id", weddingId),
+  ]);
+  if (guestsRes.error) {
+    throw new Error(`Gagal memuat hitungan grup tamu: ${guestsRes.error.message}`);
+  }
+  const countsByGroup = new Map<string, number>();
+  for (const row of guestsRes.data ?? []) {
+    const groupId = row.group_id as string | null;
+    if (!groupId) continue;
+    countsByGroup.set(groupId, (countsByGroup.get(groupId) ?? 0) + 1);
+  }
   const editable = canEdit(context, "guests");
 
   return (
@@ -55,7 +69,13 @@ export default async function GuestGroupsPage({
       ) : (
         <ul className="flex flex-col gap-3">
           {groups.map((group) => (
-            <GuestGroupRow key={group.id} weddingId={weddingId} group={group} canEdit={editable} />
+            <GuestGroupRow
+              key={group.id}
+              weddingId={weddingId}
+              group={group}
+              guestCount={countsByGroup.get(group.id) ?? 0}
+              canEdit={editable}
+            />
           ))}
         </ul>
       )}

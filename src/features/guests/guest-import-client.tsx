@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
+import { csvCell } from "@/features/finance/labels";
 import { importGuestsBatch, type GuestActionState } from "./actions";
 import {
   guessColumnMapping,
@@ -26,6 +27,25 @@ const MAPPING_FIELDS: ColumnField[] = [
   "paxQuota",
   "notes",
 ];
+
+function buildSampleGuestCsv(): string {
+  const header = ["Nama", "Nomor HP", "Pihak", "Kategori", "Kuota", "Grup"].map(csvCell);
+  const rows = [
+    ["Budi Santoso & Keluarga", "081234567890", "pria", "keluarga", 2, "Keluarga Besar"],
+    ["Rina Wijaya", "081298765432", "wanita", "reguler", 1, "Teman Kuliah"],
+  ].map((row) => row.map(csvCell).join(","));
+  return `\uFEFF${[header.join(","), ...rows].join("\r\n")}`;
+}
+
+function downloadSampleGuestCsv() {
+  const blob = new Blob([buildSampleGuestCsv()], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "contoh-impor-tamu.csv";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export function GuestImportClient({
   weddingId,
@@ -159,9 +179,14 @@ export function GuestImportClient({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
-        <label htmlFor="guest-import-file" className="text-sm font-semibold">
-          {t("import.selectFile")}
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="guest-import-file" className="text-sm font-semibold">
+            {t("import.selectFile")}
+          </label>
+          <Button type="button" variant="outline" size="sm" onClick={downloadSampleGuestCsv}>
+            Unduh contoh CSV
+          </Button>
+        </div>
         <input
           id="guest-import-file"
           type="file"
@@ -271,6 +296,16 @@ export function GuestImportClient({
                 </div>
               ) : null}
             </div>
+
+            {mapped.length > 200 ? (
+              <p
+                role="status"
+                className="rounded-2xl border border-soon/30 bg-soon-wash px-4 py-3 text-xs font-medium text-soon"
+              >
+                Pratinjau hanya menampilkan 200 baris pertama dari {mapped.length} baris. Semua{" "}
+                {counts.ready} baris valid yang dicentang tetap akan diimpor.
+              </p>
+            ) : null}
 
             <div className="max-h-96 overflow-auto rounded-2xl border border-border">
               <table className="w-full border-collapse text-left text-sm">
