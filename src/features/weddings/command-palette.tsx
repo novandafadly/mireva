@@ -1,24 +1,47 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
+import type { ModuleKey } from "@/features/members/schema";
+import { stepActiveIndex, type LiveSearchResult } from "./command-helpers";
 
 export type CommandEntry = {
   href: string;
   label: string;
   group: string;
   keywords?: string;
+  requiredModules?: readonly ModuleKey[];
+};
+
+type FlatOption = {
+  id: string;
+  href: string;
+  label: string;
+  subtitle?: string;
+  group: string;
 };
 
 /**
- * Pencarian cepat ⌘K / Ctrl+K untuk melompat ke semua rute utama & sekunder ruang kerja (D-042).
+ * Pencarian cepat ⌘K / Ctrl+K dengan navigasi keyboard penuh (ArrowUp/ArrowDown/Enter/Escape)
+ * dan pencarian data langsung (tamu, vendor, checklist, anggaran) sesuai izin modul (D-042).
  */
-export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
+export function CommandPalette({
+  weddingId,
+  entries,
+}: {
+  weddingId?: string;
+  entries: CommandEntry[];
+}) {
   const router = useRouter();
+  const listboxId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [liveResults, setLiveResults] = useState<LiveSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -26,7 +49,11 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
         event.preventDefault();
         setOpen((prev) => {
           const next = !prev;
-          if (next) setQuery("");
+          if (next) {
+            setQuery("");
+            setLiveResults([]);
+            setActiveIndex(0);
+          }
           return next;
         });
       } else if (event.key === "Escape") {
@@ -44,28 +71,118 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
     }
   }, [open]);
 
-  const filtered = useMemo(() => {
+  // Pencarian langsung data ruang kerja (debounce 250ms, minimal 2 karakter).
+  useEffect(() => {
+    if (!open || !weddingId) {
+      setLiveResults([]);
+      setSearching(false);
+      return;
+    }
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setLiveResults([]);
+      setSearching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setSearching(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/workspace/${encodeURIComponent(weddingId)}/search?q=${encodeURIComponent(trimmed)}`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) {
+          setLiveResults([]);
+          return;
+        }
+        const data = (await res.json()) as { results?: LiveSearchResult[] };
+        setLiveResults(Array.isArray(data.results) ? data.results : []);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setLiveResults([]);
+      } finally {
+        if (!controller.signal.aborted) setSearching(false);
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [open, weddingId, query]);
+
+  const filteredEntries = useMemo<FlatOption[]>(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return entries;
-    return entries.filter((entry) =>
-      `${entry.label} ${entry.group} ${entry.keywords ?? ""}`.toLowerCase().includes(q),
-    );
+    const list = !q
+      ? entries
+      : entries.filter((entry) =>
+          `${entry.label} ${entry.group} ${entry.keywords ?? ""}`.toLowerCase().includes(q),
+        );
+    return list.map((entry) => ({
+      id: `page:${entry.href}`,
+      href: entry.href,
+      label: entry.label,
+      group: entry.group,
+    }));
   }, [entries, query]);
 
   const groups = useMemo(() => {
-    const map = new Map<string, CommandEntry[]>();
-    for (const item of filtered) {
-      const list = map.get(item.group) ?? [];
-      list.push(item);
-      map.set(item.group, list);
-    }
-    return [...map.entries()];
-  }, [filtered]);
+    const map = new Map<string, { option: FlatOption; index: number }[]>();
+    const allOptions: FlatOption[] = [
+      ...liveResults.map((item) => ({
+        id: item.id,
+        href: item.href,
+        label: item.label,
+        subtitle: item.subtitle,
+        group: `Data · ${item.group}`,
+      })),
+      ...filteredEntries,
+    ];
+    allOptions.forEach((option, index) => {
+      const list = map.get(option.group) ?? [];
+      list.push({ option, index });
+      map.set(option.group, list);
+    });
+    return { entries: [...map.entries()], flat: allOptions };
+  }, [liveResults, filteredEntries]);
+
+  useEffect(() => {
+    setActiveIndex((prev) => {
+      if (groups.flat.length === 0) return -1;
+      if (prev < 0 || prev >= groups.flat.length) return 0;
+      return prev;
+    });
+  }, [groups.flat.length]);
+
+  useEffect(() => {
+    if (!open || activeIndex < 0) return;
+    optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
+  }, [open, activeIndex]);
 
   function navigate(href: string) {
     setOpen(false);
     router.push(href);
   }
+
+  function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((prev) => stepActiveIndex(prev, 1, groups.flat.length));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((prev) => stepActiveIndex(prev, -1, groups.flat.length));
+    } else if (event.key === "Enter" && activeIndex >= 0 && groups.flat[activeIndex]) {
+      event.preventDefault();
+      navigate(groups.flat[activeIndex]!.href);
+    }
+  }
+
+  const activeOptionId =
+    open && activeIndex >= 0 && groups.flat[activeIndex]
+      ? `${listboxId}-opt-${activeIndex}`
+      : undefined;
 
   return (
     <>
@@ -73,6 +190,8 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
         type="button"
         onClick={() => {
           setQuery("");
+          setLiveResults([]);
+          setActiveIndex(0);
           setOpen(true);
         }}
         className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3 text-xs font-medium text-muted-foreground outline-none hover:border-input hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
@@ -97,15 +216,24 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+          <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-card">
             <div className="flex items-center gap-2 border-b border-border px-4">
               <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               <input
                 ref={inputRef}
                 type="search"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls={listboxId}
+                aria-activedescendant={activeOptionId}
+                aria-autocomplete="list"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Cari halaman, anggaran, adat, studio, kru..."
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setActiveIndex(0);
+                }}
+                onKeyDown={handleInputKeyDown}
+                placeholder="Cari halaman, tamu, vendor, tugas, anggaran..."
                 className="h-13 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
               />
               <button
@@ -117,33 +245,83 @@ export function CommandPalette({ entries }: { entries: CommandEntry[] }) {
                 <X aria-hidden="true" className="size-4" />
               </button>
             </div>
-            <div className="max-h-80 overflow-y-auto p-2">
-              {groups.length === 0 ? (
+            <div id={listboxId} role="listbox" className="max-h-80 overflow-y-auto p-2">
+              {searching ? (
+                <p role="status" className="px-3 py-2 text-xs text-muted-foreground">
+                  Mencari data ruang kerja...
+                </p>
+              ) : null}
+              {groups.entries.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                  Tidak ada halaman yang cocok.
+                  {searching
+                    ? "Menunggu hasil pencarian..."
+                    : "Tidak ada halaman atau data yang cocok."}
                 </p>
               ) : (
-                groups.map(([group, items]) => (
-                  <div key={group} className="mb-2 last:mb-0">
-                    <p className="px-3 pt-2 pb-1 font-mono text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                      {group}
-                    </p>
-                    <ul className="flex flex-col">
-                      {items.map((item) => (
-                        <li key={item.href}>
-                          <button
-                            type="button"
-                            onClick={() => navigate(item.href)}
-                            className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium text-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
-                          >
-                            <span>{item.label}</span>
-                            <span className="font-mono text-xs text-muted-foreground">↵</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))
+                groups.entries.map(([group, items], groupIdx) => {
+                  const groupLabelId = `${listboxId}-grp-${groupIdx}`;
+                  return (
+                    <div
+                      key={group}
+                      role="group"
+                      aria-labelledby={groupLabelId}
+                      className="mb-2 last:mb-0"
+                    >
+                      <p
+                        id={groupLabelId}
+                        className="px-3 pt-2 pb-1 font-mono text-[11px] font-medium tracking-wide text-muted-foreground uppercase"
+                      >
+                        {group}
+                      </p>
+                      <ul className="flex flex-col">
+                        {items.map(({ option, index }) => {
+                          const active = index === activeIndex;
+                          return (
+                            <li
+                              key={option.id}
+                              id={`${listboxId}-opt-${index}`}
+                              role="option"
+                              aria-selected={active}
+                              ref={(el) => {
+                                optionRefs.current[index] = el;
+                              }}
+                              onMouseEnter={() => setActiveIndex(index)}
+                              onClick={() => navigate(option.href)}
+                              className={`flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                                active
+                                  ? "bg-nav-active font-semibold text-nav-active-foreground"
+                                  : "font-medium text-foreground hover:bg-muted"
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate">{option.label}</p>
+                                {option.subtitle ? (
+                                  <p
+                                    className={`truncate text-xs ${
+                                      active
+                                        ? "text-nav-active-foreground/80"
+                                        : "text-muted-foreground"
+                                    }`}
+                                  >
+                                    {option.subtitle}
+                                  </p>
+                                ) : null}
+                              </div>
+                              <span
+                                aria-hidden="true"
+                                className={`font-mono text-xs ${
+                                  active ? "text-nav-active-foreground" : "text-muted-foreground"
+                                }`}
+                              >
+                                ↵
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  );
+                })
               )}
             </div>
           </div>
