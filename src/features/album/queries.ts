@@ -103,11 +103,12 @@ export async function getPublicAlbum(slug: string): Promise<PublicAlbum | null> 
       if (entry.path && entry.signedUrl) urls.set(entry.path, entry.signedUrl);
     }
   }
+  const { limits } = wedding as { limits: unknown };
   return {
     displayName: wedding.display_name,
     templateKey: info?.template_key ?? "kertas-klasik",
     theme: info?.theme ?? null,
-    uploadEnabled: can({ limits: wedding.limits }, "album.enabled"),
+    uploadEnabled: can({ limits }, "album.enabled"),
     photos: rows.flatMap((row) => {
       const url = urls.get(row.path);
       return url ? [{ url, uploaderName: row.uploader_name }] : [];

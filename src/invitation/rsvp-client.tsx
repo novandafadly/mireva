@@ -114,7 +114,13 @@ export function PublicGuestRsvpSlot({
     void import("qrcode")
       .then(({ default: QRCode }) => QRCode.toDataURL(qrToken, { width: 320, margin: 1 }))
       .then((rawUrl) =>
-        buildQrCardDataUrl(rawUrl, displayName.trim() || guest.name, weddingName, guest.paxQuota, template.accent),
+        buildQrCardDataUrl(
+          rawUrl,
+          displayName.trim() || guest.name,
+          weddingName,
+          guest.paxQuota,
+          template.accent,
+        ),
       )
       .then((url) => {
         if (active) setQrState({ token: qrToken, url });

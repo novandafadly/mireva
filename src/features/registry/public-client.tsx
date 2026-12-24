@@ -402,7 +402,10 @@ export function PublicRegistryClient({
               <span>Tandai klaim ini sebagai anonim (catatan hanya terlihat oleh mempelai)</span>
             </label>
             {feedback?.kind === "err" ? (
-              <p role="alert" className="rounded-xl bg-late-wash px-3 py-2 text-xs font-semibold text-late">
+              <p
+                role="alert"
+                className="rounded-xl bg-late-wash px-3 py-2 text-xs font-semibold text-late"
+              >
                 {feedback.text}
               </p>
             ) : null}
