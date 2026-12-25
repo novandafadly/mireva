@@ -20,6 +20,7 @@ import {
 } from "./actions";
 import { fieldClass, ItemFields, type AssigneeOption } from "./item-fields";
 import { STATUSES, type ChecklistItem } from "./schema";
+import { submitWithoutReset } from "@/lib/form-submit";
 
 export function ItemRow({
   weddingId,
@@ -175,7 +176,7 @@ export function ItemRow({
 
       {canSetStatus ? (
         <form
-          action={statusAction}
+          onSubmit={submitWithoutReset(statusAction)}
           className="flex flex-col gap-3 sm:flex-row sm:items-end sm:pl-9"
         >
           <div className="flex flex-col gap-1.5">
@@ -216,7 +217,7 @@ export function ItemRow({
         <details className="sm:pl-9">
           <summary className={summaryClass}>{t("edit")}</summary>
           <div className="flex flex-col gap-4 pt-2">
-            <form action={editAction} className="flex flex-col gap-4">
+            <form onSubmit={submitWithoutReset(editAction)} className="flex flex-col gap-4">
               <ItemFields idPrefix={`edit-${item.id}`} item={item} assignees={assignees} />
               <Button type="submit" className="sm:self-start" disabled={saving}>
                 {t("save")}

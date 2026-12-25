@@ -1681,7 +1681,7 @@
     "manualCheckin": {
       "title": "Check-in manual oleh pemilik / panitia",
       "guestLabel": "Pilih tamu",
-      "guestPlaceholder": "Pilih tamu…",
+      "guestPlaceholder": "Pilih tamu",
       "sessionLabel": "Sesi",
       "paxLabel": "Pax hadir",
       "submit": "Catat hadir",

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { removeMember, updateMemberPermissions, type MemberActionState } from "./actions";
 import { PermissionFields } from "./permission-fields";
 import type { Permissions } from "./schema";
+import { submitWithoutReset } from "@/lib/form-submit";
 
 /** Kontrol owner atas satu kolaborator: ubah izin dan keluarkan. */
 export function MemberControls({
@@ -32,7 +33,7 @@ export function MemberControls({
 
   return (
     <div className="flex flex-col gap-3">
-      <form action={saveAction} className="flex flex-col gap-3">
+      <form onSubmit={submitWithoutReset(saveAction)} className="flex flex-col gap-3">
         <PermissionFields idPrefix={`perm-${memberId}`} defaults={permissions} />
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" variant="outline" disabled={saving}>

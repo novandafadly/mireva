@@ -295,6 +295,19 @@ function readJsonBody(req) {
   });
 }
 
+// Undangan milik pemilik uji: stateful agar alur simpan (PATCH) bisa diuji end-to-end.
+let ownerInvitation = {
+  ...DEMO_INVITATION,
+  id: "99999999-9999-4999-8999-999999999999",
+  slug: "rina-dimas-pemilik",
+  status: "draft",
+  published_at: null,
+  sections: [],
+  theme: {},
+  wa_message_template: "",
+};
+let ownerInvitationSaves = 0;
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://127.0.0.1:${PORT}`);
   const pathname = url.pathname;
@@ -396,7 +409,31 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "GET" && pathname === "/__e2e/owner-invitation") {
+    sendJson(res, 200, { status: ownerInvitation.status, saves: ownerInvitationSaves });
+    return;
+  }
+  if (
+    (req.method === "PATCH" || req.method === "POST") &&
+    pathname === "/rest/v1/invitations" &&
+    bearerSub(req) === E2E_USER_ID
+  ) {
+    const body = await readJsonBody(req);
+    ownerInvitation = { ...ownerInvitation, ...body };
+    ownerInvitationSaves += 1;
+    sendJson(res, 200, [{ slug: ownerInvitation.slug }]);
+    return;
+  }
+
   // PostgREST table reads
+  if (
+    req.method === "GET" &&
+    pathname === "/rest/v1/invitations" &&
+    url.searchParams.get("wedding_id") === `eq.${WEDDING_ID}`
+  ) {
+    sendMaybeSingle(res, req, ownerInvitation);
+    return;
+  }
   if (req.method === "GET" && pathname === "/rest/v1/invitations") {
     const slugParam = url.searchParams.get("slug");
     const match =

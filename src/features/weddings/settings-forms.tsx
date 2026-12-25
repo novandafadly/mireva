@@ -15,6 +15,7 @@ import {
   type PermanentDeleteActionState,
   type SettingsActionState,
 } from "./settings-actions";
+import { submitWithoutReset } from "@/lib/form-submit";
 
 function initialDateMode(wedding: WeddingDetails): "exact" | "range" | "unknown" {
   if (!wedding.dateStart) return "unknown";
@@ -35,7 +36,7 @@ export function WeddingMetadataForm({ wedding }: { wedding: WeddingDetails }) {
 
   return (
     <form
-      action={action}
+      onSubmit={submitWithoutReset(action)}
       className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-6 shadow-card"
     >
       <div className="grid gap-4 sm:grid-cols-2">
