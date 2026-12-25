@@ -25,6 +25,8 @@ export type MemberErrorKey =
   | "limitReached"
   | "maxOwners"
   | "lastOwner"
+  | "rateLimited"
+  | "tooManyPending"
   | "forbidden"
   | "generic";
 
