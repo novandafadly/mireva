@@ -164,3 +164,8 @@ export function detectImportDuplicates(
     return flag;
   });
 }
+
+export const bulkSessionsSchema = z.object({
+  guestIds: z.array(z.uuid()).min(1).max(2000),
+  sessionIds: z.array(z.uuid()).min(1).max(50),
+});
