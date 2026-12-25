@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fieldClass, summaryClass } from "@/components/form-styles";
+import { NetworkNotice } from "@/components/network-notice";
+import { submitWithoutReset } from "@/lib/form-submit";
 import { amountInput } from "@/lib/money";
+import { guardNetwork, type NetworkAware } from "@/lib/network-guard";
+import { useResetOnSuccess } from "@/lib/use-reset-on-success";
 import {
   addBudgetItem,
   addCategory,
@@ -21,8 +25,9 @@ import { ICON_GROUPS } from "./icons";
 import { availablePresets, type CategoryPreset } from "./presets";
 import type { BudgetCategory, BudgetItem } from "./queries";
 
-function ActionError({ state }: { state: BudgetActionState }) {
+function ActionError({ state }: { state: NetworkAware<BudgetActionState> }) {
   const t = useTranslations("budget.errors");
+  if (state.networkLost) return <NetworkNotice show />;
   if (!state.error) return null;
   return (
     <p role="alert" className="font-semibold text-soon">
@@ -54,12 +59,12 @@ export function AddCategoryForm({
   const tIcon = useTranslations("budget.icon");
   const tGroup = useTranslations("budget.iconGroup");
   const [draft, setDraft] = useState<CategoryDraft>(EMPTY_DRAFT);
-  const [state, action, pending] = useActionState<BudgetActionState, FormData>(
-    async (previous, formData) => {
+  const [state, action, pending] = useActionState<NetworkAware<BudgetActionState>, FormData>(
+    guardNetwork(async (previous: BudgetActionState, formData: FormData) => {
       const next = await addCategory(weddingId, previous, formData);
       if (!next.error) setDraft(EMPTY_DRAFT);
       return next;
-    },
+    }),
     {},
   );
   const presets = availablePresets(existingNames);
@@ -74,7 +79,7 @@ export function AddCategoryForm({
 
   return (
     <form
-      action={action}
+      onSubmit={submitWithoutReset(action)}
       className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card"
     >
       {presets.length > 0 ? (
@@ -361,14 +366,19 @@ export function AddItemForm({
   guestEstimate: number;
 }) {
   const t = useTranslations("budget.item");
-  const [state, action, pending] = useActionState<BudgetActionState, FormData>(
-    addBudgetItem.bind(null, weddingId),
+  const [state, action, pending] = useActionState<NetworkAware<BudgetActionState>, FormData>(
+    guardNetwork(addBudgetItem.bind(null, weddingId)),
     {},
   );
+  const formRef = useResetOnSuccess(state, (s) => !s.error && !s.networkLost);
   return (
     <details>
       <summary className={summaryClass}>{t("add")}</summary>
-      <form action={action} className="flex flex-col gap-4 pt-2">
+      <form
+        ref={formRef}
+        onSubmit={submitWithoutReset(action)}
+        className="flex flex-col gap-4 pt-2"
+      >
         <ItemFields
           idPrefix={`new-item-${categoryId}`}
           categories={categories}
@@ -396,8 +406,8 @@ export function ItemControls({
   guestEstimate: number;
 }) {
   const t = useTranslations("budget.item");
-  const [editState, editAction, saving] = useActionState<BudgetActionState, FormData>(
-    updateBudgetItem.bind(null, weddingId, item.id),
+  const [editState, editAction, saving] = useActionState<NetworkAware<BudgetActionState>, FormData>(
+    guardNetwork(updateBudgetItem.bind(null, weddingId, item.id)),
     {},
   );
   const [deleteState, deleteAction, deleting] = useActionState<BudgetActionState>(
@@ -408,7 +418,7 @@ export function ItemControls({
     <details>
       <summary className={summaryClass}>{t("edit")}</summary>
       <div className="flex flex-col gap-4 pt-2">
-        <form action={editAction} className="flex flex-col gap-4">
+        <form onSubmit={submitWithoutReset(editAction)} className="flex flex-col gap-4">
           <ItemFields
             idPrefix={`item-${item.id}`}
             item={item}

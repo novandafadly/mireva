@@ -41,4 +41,26 @@ test.describe("Editor undangan: simpan berulang", () => {
     await expect(slug).toHaveValue("ab");
     await expect(page.locator("#inv-wa-template")).toHaveValue("Halo {nama}");
   });
+
+  test("jaringan putus saat menyimpan: isian tetap ada dan pesan tampil", async ({ page }) => {
+    await page.goto(`/app/w/${E2E_WEDDING_ID}/undangan`);
+    await page.waitForLoadState("networkidle");
+    const template = page.locator("#inv-wa-template");
+    await expect(template).toBeVisible();
+    await template.fill("Halo {nama}, sampai jumpa");
+
+    // Putuskan hanya pengiriman server action (header next-action).
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+      if (request.method() === "POST" && request.headers()["next-action"]) {
+        await route.abort("internetdisconnected");
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.getByRole("button", { name: "Simpan pengaturan undangan" }).first().click();
+    await expect(page.getByText("Koneksi terputus, isian masih ada").first()).toBeVisible();
+    await expect(template).toHaveValue("Halo {nama}, sampai jumpa");
+  });
 });

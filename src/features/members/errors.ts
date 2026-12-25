@@ -21,6 +21,7 @@ export function joinErrorKey(error: DbError): JoinErrorKey {
 
 export type MemberErrorKey =
   | "invalidInput"
+  | "noPermissions"
   | "alreadyInvited"
   | "limitReached"
   | "maxOwners"

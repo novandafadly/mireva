@@ -17,6 +17,7 @@ import {
 } from "./import-parser";
 import type { EventSessionDetail } from "./queries";
 import { detectImportDuplicates } from "./schema";
+import { initialSessionSelection, needsSessionChoice } from "./session-choice";
 
 const MAPPING_FIELDS: ColumnField[] = [
   "name",
@@ -60,8 +61,8 @@ export function GuestImportClient({
   const [sheet, setSheet] = useState<ParsedSheet | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping | null>(null);
   const [excludedIndexes, setExcludedIndexes] = useState<Set<number>>(new Set());
-  const [selectedSessions, setSelectedSessions] = useState<Set<string>>(
-    () => new Set(sessions.map((s) => s.id)),
+  const [selectedSessions, setSelectedSessions] = useState<Set<string>>(() =>
+    initialSessionSelection(sessions.map((s) => s.id)),
   );
   const [parseError, setParseError] = useState(false);
   const [parsing, setParsing] = useState(false);
@@ -156,7 +157,11 @@ export function GuestImportClient({
     setExcludedIndexes(next);
   }
 
+  const sessionChoiceMissing = needsSessionChoice(sessions.length, selectedSessions.size);
+  const chosenSessionNames = sessions.filter((s) => selectedSessions.has(s.id)).map((s) => s.name);
+
   function submitImport() {
+    if (sessionChoiceMissing) return;
     const rowsToSubmit = mapped
       .filter((row, idx) => !row.error && !excludedIndexes.has(idx))
       .map((row) => row.data);
@@ -256,6 +261,9 @@ export function GuestImportClient({
               <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
                 {t("import.sessionsTitle")}
               </h2>
+              {sessions.length > 1 ? (
+                <p className="text-sm text-muted-foreground">{t("import.sessionsRequiredHint")}</p>
+              ) : null}
               <div className="flex flex-wrap gap-4">
                 {sessions.map((session) => (
                   <label key={session.id} className="flex items-center gap-2 text-sm">
@@ -274,6 +282,14 @@ export function GuestImportClient({
                   </label>
                 ))}
               </div>
+              <p role="status" className="text-sm font-semibold">
+                {sessionChoiceMissing
+                  ? t("import.sessionsNone")
+                  : t("import.sessionsSummary", {
+                      count: counts.ready,
+                      sessions: chosenSessionNames.join(", "),
+                    })}
+              </p>
             </section>
           ) : null}
 
@@ -378,7 +394,7 @@ export function GuestImportClient({
             <div>
               <Button
                 type="button"
-                disabled={importing || counts.ready === 0}
+                disabled={importing || counts.ready === 0 || sessionChoiceMissing}
                 onClick={submitImport}
               >
                 {importing ? t("import.importing") : t("import.submit", { count: counts.ready })}
