@@ -90,6 +90,25 @@ describe("POST /api/ai/assistant", () => {
     });
   });
 
+  it("returns 503 ai_unavailable in production without an API key, before touching the database", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    try {
+      const response = await POST(
+        new Request("http://localhost/api/ai/assistant", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ weddingId: wedding, message: "halo" }),
+        }) as unknown as NextRequest,
+      );
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({ ok: false, error: "ai_unavailable" });
+      expect(getUserMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("requires a signed-in user and planning access", async () => {
     getUserMock.mockResolvedValueOnce({ data: { user: null } });
     expect((await POST(req({ weddingId: wedding, message: "hai" }))).status).toBe(401);

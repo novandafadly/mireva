@@ -2085,6 +2085,7 @@
     "title": "Asisten AI",
     "lead": "Tanyakan rencana pernikahan kamu. Asisten hanya mengusulkan perubahan; tidak ada yang berubah sebelum kamu menyetujui.",
     "notIncluded": "Paket wedding ini belum mencakup asisten AI.",
+    "unavailable": "Asisten AI belum tersedia saat ini. Fitur lain tetap bisa dipakai seperti biasa.",
     "noAccess": "Kamu tidak memiliki izin melihat modul ini.",
     "empty": "Belum ada percakapan. Coba tanyakan apa yang perlu disiapkan bulan ini.",
     "ask": "Pertanyaan kamu",

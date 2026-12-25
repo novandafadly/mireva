@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BrandMark } from "@/components/brand-mark";
 import { brand } from "@/config/brand";
+import { isAiAvailable } from "@/lib/ai/availability";
 import { AssistantPanel } from "@/features/assistant/assistant-panel";
 import { signOut } from "@/features/auth/actions";
 import { getUser } from "@/features/auth/session";
@@ -190,8 +191,13 @@ export default async function WeddingLayout({
     },
   ];
 
+  const aiOn = isAiAvailable();
+  const isAiHref = (href: string) => href.endsWith("/asisten") || href.endsWith("/pindai-struk");
   const subGroups: SubNavGroup[] = rawSubGroups
-    .map((group) => ({ ...group, links: filterByAccess(group.links, context) }))
+    .map((group) => ({
+      ...group,
+      links: filterByAccess(group.links, context).filter((l) => aiOn || !isAiHref(l.href)),
+    }))
     .filter((group) => group.links.length > 0);
 
   const rawCommandEntries: CommandEntry[] = [
@@ -378,7 +384,9 @@ export default async function WeddingLayout({
     { href: `${base}/pengaturan/paket`, label: "Paket & Kuota", group: "Pengaturan" },
   ];
 
-  const commandEntries = filterByAccess(rawCommandEntries, context);
+  const commandEntries = filterByAccess(rawCommandEntries, context).filter(
+    (entry) => aiOn || !isAiHref(entry.href),
+  );
 
   const accountLinks = filterByAccess(
     [
@@ -390,7 +398,7 @@ export default async function WeddingLayout({
       { href: `${base}/pengaturan/paket`, label: "Paket & Kuota" },
     ],
     context,
-  );
+  ).filter((link) => aiOn || !isAiHref(link.href));
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-background">
@@ -433,7 +441,7 @@ export default async function WeddingLayout({
       <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pt-5 pb-10 md:px-8 md:py-8">
         {children}
       </main>
-      <AssistantPanel weddingId={weddingId} />
+      {aiOn ? <AssistantPanel weddingId={weddingId} /> : null}
       <BottomNav items={topItems} label={t("label")} />
     </div>
   );

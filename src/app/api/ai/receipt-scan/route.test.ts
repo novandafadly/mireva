@@ -51,6 +51,21 @@ function makeReq(body: unknown) {
   }) as unknown as NextRequest;
 }
 
+describe("POST /api/ai/receipt-scan: ketersediaan", () => {
+  it("membalas 503 ai_unavailable di produksi tanpa kunci API, sebelum menyentuh database", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    try {
+      const response = await POST(makeReq({ weddingId: WEDDING_ID, textExcerpt: "Total 100000" }));
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({ ok: false, error: "ai_unavailable" });
+      expect(getUserMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
 describe("POST /api/ai/receipt-scan (D-020, D-021)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
