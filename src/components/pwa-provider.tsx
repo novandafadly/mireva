@@ -5,7 +5,11 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 
 export function PwaProvider({ children }: { children: ReactNode }) {
   return (
-    <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV !== "production"}>
+    <SerwistProvider
+      swUrl="/serwist/sw.js"
+      disable={process.env.NODE_ENV !== "production"}
+      reloadOnOnline={false}
+    >
       {children}
     </SerwistProvider>
   );

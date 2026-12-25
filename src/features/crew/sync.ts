@@ -4,6 +4,8 @@ export type CrewSessionInfo = {
   deviceId: string;
   deviceName: string;
   weddingName: string;
+  /** Dipakai untuk membawa antrean lama ke tautan baru wedding yang sama. */
+  weddingId?: string;
   sessions: { id: string; name: string; kind: string }[];
   lastSyncAt: string | null;
 };
@@ -19,6 +21,8 @@ export type CrewCachedGuest = {
   qrToken: string;
   sessionIds: string[];
   checkedInSessionIds: string[];
+  /** Jumlah hadir menurut RSVP "hadir" per sesi acara (opsional: cache lama belum memilikinya). */
+  rsvpPax?: Record<string, number>;
 };
 
 export type QueuedCheckinOp = {
@@ -67,7 +71,51 @@ export type RejectedCheckin = {
 export type CrewQueueState = {
   items: QueuedCheckinOp[];
   rejected: RejectedCheckin[];
+  /** Wedding pemilik antrean; dipakai untuk menggabungkan antrean antar tautan kru. */
+  weddingId?: string;
 };
+
+/** Menggabungkan antrean tautan lama ke antrean tautan baru; op yang sama tidak digandakan. */
+export function mergeQueueStates(
+  current: CrewQueueState,
+  incoming: CrewQueueState,
+): CrewQueueState {
+  const seen = new Set(current.items.map((i) => i.clientOpId));
+  const items = [...current.items];
+  for (const op of incoming.items) {
+    if (!seen.has(op.clientOpId)) {
+      seen.add(op.clientOpId);
+      items.push(op);
+    }
+  }
+  const seenRejected = new Set(current.rejected.map((r) => r.op.clientOpId));
+  const rejected = [...current.rejected];
+  for (const r of incoming.rejected) {
+    if (!seenRejected.has(r.op.clientOpId)) {
+      seenRejected.add(r.op.clientOpId);
+      rejected.push(r);
+    }
+  }
+  return { ...current, items, rejected };
+}
+
+/**
+ * Sesi acara awal: pilihan tersimpan bila masih ada; satu-satunya sesi bila hanya ada satu;
+ * selain itu kosong, sehingga kru wajib memilih (tidak diam-diam jatuh ke sesi pertama).
+ */
+export function pickInitialSessionId(
+  sessions: readonly { id: string }[],
+  stored: string | null,
+): string {
+  if (stored && sessions.some((s) => s.id === stored)) return stored;
+  return sessions.length === 1 ? sessions[0]!.id : "";
+}
+
+/** Jumlah hadir awal: RSVP hadir untuk sesi itu, lalu kuota undangan, lalu 1. Batas 1 sampai 50. */
+export function defaultPaxFor(guest: CrewCachedGuest | undefined, eventSessionId: string): number {
+  const raw = guest?.rsvpPax?.[eventSessionId] ?? guest?.paxQuota ?? 1;
+  return Math.min(50, Math.max(1, Math.trunc(raw) || 1));
+}
 
 /** Token QR tamu: base64url dari 16 byte (22 karakter), batas atas selaras skema server. */
 const QR_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22,64}$/;
@@ -233,10 +281,15 @@ export function mergeDeltaGuests(
   incomingGuests: readonly CrewCachedGuest[],
   activeCheckins: readonly { guestId: string; eventSessionId: string }[],
   voidedCheckins: readonly VoidedCheckinRef[] = [],
+  rsvps: readonly { guestId: string; eventSessionId: string; pax: number }[] = [],
 ): CrewCachedGuest[] {
   const byId = new Map<string, CrewCachedGuest>();
   for (const guest of current) {
-    byId.set(guest.id, { ...guest, checkedInSessionIds: [...guest.checkedInSessionIds] });
+    byId.set(guest.id, {
+      ...guest,
+      checkedInSessionIds: [...guest.checkedInSessionIds],
+      ...(guest.rsvpPax ? { rsvpPax: { ...guest.rsvpPax } } : {}),
+    });
   }
   for (const guest of incomingGuests) {
     const existing = byId.get(guest.id);
@@ -244,7 +297,17 @@ export function mergeDeltaGuests(
       ...(existing?.checkedInSessionIds ?? []),
       ...guest.checkedInSessionIds,
     ]);
-    byId.set(guest.id, { ...guest, checkedInSessionIds: [...mergedChecked] });
+    byId.set(guest.id, {
+      ...guest,
+      checkedInSessionIds: [...mergedChecked],
+      ...(existing?.rsvpPax || guest.rsvpPax
+        ? { rsvpPax: { ...existing?.rsvpPax, ...guest.rsvpPax } }
+        : {}),
+    });
+  }
+  for (const rsvp of rsvps) {
+    const target = byId.get(rsvp.guestId);
+    if (target) target.rsvpPax = { ...target.rsvpPax, [rsvp.eventSessionId]: rsvp.pax };
   }
   const activeKeys = new Set<string>();
   for (const checkin of activeCheckins) {

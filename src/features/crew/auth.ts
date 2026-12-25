@@ -152,16 +152,20 @@ export type ResolvedCrewDevice = {
   weddingId: string;
 };
 
+export type CrewDeviceLookup =
+  | { status: "ok"; device: ResolvedCrewDevice }
+  | { status: "unauthorized" }
+  /** Database tidak bisa dijangkau: sementara, klien harus mencoba lagi (bukan sesi dicabut). */
+  | { status: "unavailable" };
+
 /** Resolusi `Authorization: Bearer <sessionToken>` pada endpoint crew. */
-export async function resolveCrewDevice(
-  authHeader: string | null,
-): Promise<ResolvedCrewDevice | null> {
-  if (!authHeader?.startsWith("Bearer ")) return null;
+export async function resolveCrewDevice(authHeader: string | null): Promise<CrewDeviceLookup> {
+  if (!authHeader?.startsWith("Bearer ")) return { status: "unauthorized" };
   const rawToken = authHeader.slice(7).trim();
-  if (rawToken.length < 22 || rawToken.length > 64) return null;
+  if (rawToken.length < 22 || rawToken.length > 64) return { status: "unauthorized" };
 
   const supabase = createServiceClient();
-  const { data: device } = await supabase
+  const { data: device, error } = await supabase
     .from("crew_devices")
     .select(
       "id, wedding_id, device_name, revoked_at, crew_access (expires_at, revoked_at), weddings (status)",
@@ -169,12 +173,15 @@ export async function resolveCrewDevice(
     .eq("session_token_hash", hashToken(rawToken))
     .maybeSingle();
 
-  if (!device || device.revoked_at) return null;
+  if (error) return { status: "unavailable" };
+  if (!device || device.revoked_at) return { status: "unauthorized" };
   const access = Array.isArray(device.crew_access) ? device.crew_access[0] : device.crew_access;
   const wedding = Array.isArray(device.weddings) ? device.weddings[0] : device.weddings;
-  if (!access || access.revoked_at) return null;
-  if (new Date(access.expires_at as string).getTime() <= Date.now()) return null;
-  if (!wedding || wedding.status !== "active") return null;
+  if (!access || access.revoked_at) return { status: "unauthorized" };
+  if (new Date(access.expires_at as string).getTime() <= Date.now()) {
+    return { status: "unauthorized" };
+  }
+  if (!wedding || wedding.status !== "active") return { status: "unauthorized" };
 
   // Pembaruan last_seen_at secara best-effort.
   void supabase
@@ -183,8 +190,11 @@ export async function resolveCrewDevice(
     .eq("id", device.id as string);
 
   return {
-    deviceId: device.id as string,
-    deviceName: device.device_name as string,
-    weddingId: device.wedding_id as string,
+    status: "ok",
+    device: {
+      deviceId: device.id as string,
+      deviceName: device.device_name as string,
+      weddingId: device.wedding_id as string,
+    },
   };
 }

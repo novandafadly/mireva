@@ -8,10 +8,17 @@ import { createServiceClient } from "@/lib/supabase/service";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: NextRequest) {
-  const device = await resolveCrewDevice(request.headers.get("authorization"));
-  if (!device) {
+  const lookup = await resolveCrewDevice(request.headers.get("authorization"));
+  if (lookup.status === "unavailable") {
+    return NextResponse.json(
+      { error: "unavailable" },
+      { status: 503, headers: { ...NO_STORE, "Retry-After": "5" } },
+    );
+  }
+  if (lookup.status !== "ok") {
     return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: NO_STORE });
   }
+  const device = lookup.device;
 
   // Rate limit berbasis device (bukan IP venue NAT).
   const limit = await checkRateLimit({

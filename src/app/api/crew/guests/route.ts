@@ -6,10 +6,17 @@ import { createServiceClient } from "@/lib/supabase/service";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: NextRequest) {
-  const device = await resolveCrewDevice(request.headers.get("authorization"));
-  if (!device) {
+  const lookup = await resolveCrewDevice(request.headers.get("authorization"));
+  if (lookup.status === "unavailable") {
+    return NextResponse.json(
+      { error: "unavailable" },
+      { status: 503, headers: { ...NO_STORE, "Retry-After": "5" } },
+    );
+  }
+  if (lookup.status !== "ok") {
     return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: NO_STORE });
   }
+  const device = lookup.device;
 
   // Rate limit berbasis device (bukan IP venue NAT, Vol. 02 §4).
   const limit = await checkRateLimit({
@@ -54,27 +61,37 @@ export async function GET(request: NextRequest) {
     .not("voided_at", "is", null);
   if (sinceDate) voidedQuery = voidedQuery.gte("voided_at", sinceDate);
 
-  const [sessionsRes, guestsRes, guestSessionsRes, checkinsRes, voidedRes] = await Promise.all([
-    supabase
-      .from("event_sessions")
-      .select("id, name, kind")
-      .eq("wedding_id", device.weddingId)
-      .order("sort_order", { ascending: true }),
-    guestsQuery,
-    supabase
-      .from("guest_sessions")
-      .select("guest_id, event_session_id")
-      .eq("wedding_id", device.weddingId),
-    checkinsQuery,
-    voidedQuery,
-  ]);
+  let rsvpsQuery = supabase
+    .from("rsvps")
+    .select("guest_id, event_session_id, pax_count")
+    .eq("wedding_id", device.weddingId)
+    .eq("status", "attending");
+  if (sinceDate) rsvpsQuery = rsvpsQuery.gte("updated_at", sinceDate);
+
+  const [sessionsRes, guestsRes, guestSessionsRes, checkinsRes, voidedRes, rsvpsRes] =
+    await Promise.all([
+      supabase
+        .from("event_sessions")
+        .select("id, name, kind")
+        .eq("wedding_id", device.weddingId)
+        .order("sort_order", { ascending: true }),
+      guestsQuery,
+      supabase
+        .from("guest_sessions")
+        .select("guest_id, event_session_id")
+        .eq("wedding_id", device.weddingId),
+      checkinsQuery,
+      voidedQuery,
+      rsvpsQuery,
+    ]);
 
   const failed =
     sessionsRes.error ??
     guestsRes.error ??
     guestSessionsRes.error ??
     checkinsRes.error ??
-    voidedRes.error;
+    voidedRes.error ??
+    rsvpsRes.error;
   if (failed) {
     return NextResponse.json({ error: "server_error" }, { status: 500, headers: NO_STORE });
   }
@@ -126,6 +143,12 @@ export async function GET(request: NextRequest) {
       })),
       activeCheckins,
       voidedCheckins,
+      rsvps: (rsvpsRes.data ?? []).map((row) => ({
+        guestId: row.guest_id as string,
+        eventSessionId: row.event_session_id as string,
+        pax: Number(row.pax_count),
+      })),
+      weddingId: device.weddingId,
     },
     { status: 200, headers: NO_STORE },
   );
