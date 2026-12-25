@@ -1,6 +1,6 @@
 "use client";
 
-import type { CrewCachedGuest, CrewSessionInfo, QueuedCheckinOp } from "./sync";
+import type { CrewCachedGuest, CrewQueueState, CrewSessionInfo } from "./sync";
 
 const DB_NAME = "crew_pwa_v1";
 const DB_VERSION = 1;
@@ -66,20 +66,67 @@ export async function loadCachedGuests(tokenKey: string): Promise<CrewCachedGues
   return record?.items ?? [];
 }
 
-export async function saveCachedGuests(tokenKey: string, items: CrewCachedGuest[]): Promise<void> {
-  await idbPut(STORE_GUESTS, { tokenKey, items });
+/**
+ * Baca-ubah-tulis atomik dalam satu transaksi IndexedDB. Transaksi pada store yang sama berjalan
+ * berurutan, jadi dua pemindaian cepat atau dua tab tidak saling menimpa (tidak ada "last write wins"
+ * dari salinan lama yang ditangkap sebelum request jaringan).
+ */
+async function idbUpdate<R extends { tokenKey: string }>(
+  storeName: string,
+  key: string,
+  fallback: R,
+  update: (current: R) => R,
+): Promise<R> {
+  if (typeof window === "undefined" || !window.indexedDB) return update(fallback);
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    const store = tx.objectStore(storeName);
+    let next = fallback;
+    const req = store.get(key);
+    req.onsuccess = () => {
+      next = update((req.result as R | undefined) ?? fallback);
+      store.put(next);
+    };
+    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => resolve(next);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
 }
 
-export async function loadCheckinQueue(tokenKey: string): Promise<QueuedCheckinOp[]> {
-  const record = await idbGet<{ tokenKey: string; items: QueuedCheckinOp[] }>(
-    STORE_QUEUE,
+type QueueRecord = { tokenKey: string } & Partial<CrewQueueState>;
+
+function toQueueState(record: QueueRecord | null): CrewQueueState {
+  return { items: record?.items ?? [], rejected: record?.rejected ?? [] };
+}
+
+export async function loadCrewQueueState(tokenKey: string): Promise<CrewQueueState> {
+  return toQueueState(await idbGet<QueueRecord>(STORE_QUEUE, tokenKey));
+}
+
+export async function updateCrewQueue(
+  tokenKey: string,
+  update: (current: CrewQueueState) => CrewQueueState,
+): Promise<CrewQueueState> {
+  const next = await idbUpdate<QueueRecord>(STORE_QUEUE, tokenKey, { tokenKey }, (record) => ({
     tokenKey,
-  );
-  return record?.items ?? [];
+    ...update(toQueueState(record)),
+  }));
+  return toQueueState(next);
 }
 
-export async function saveCheckinQueue(tokenKey: string, items: QueuedCheckinOp[]): Promise<void> {
-  await idbPut(STORE_QUEUE, { tokenKey, items });
+export async function updateCachedGuests(
+  tokenKey: string,
+  update: (current: CrewCachedGuest[]) => CrewCachedGuest[],
+): Promise<CrewCachedGuest[]> {
+  const next = await idbUpdate<{ tokenKey: string; items: CrewCachedGuest[] }>(
+    STORE_GUESTS,
+    tokenKey,
+    { tokenKey, items: [] },
+    (record) => ({ tokenKey, items: update(record.items ?? []) }),
+  );
+  return next.items;
 }
 
 export async function clearCrewSession(

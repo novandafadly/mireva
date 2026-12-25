@@ -1,28 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { z } from "zod";
 import { resolveCrewDevice } from "@/features/crew/auth";
+import { parseCheckinBatch, permanentRpcError } from "@/features/crew/batch";
 import type { CheckinSyncItemResult } from "@/features/crew/sync";
 import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/service";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
-
-const checkinOpSchema = z.object({
-  clientOpId: z.uuid(),
-  eventSessionId: z.uuid(),
-  method: z.enum(["qr", "manual", "walk_in"]),
-  guestId: z.uuid().optional(),
-  qrToken: z.string().trim().min(22).max(64).optional(),
-  walkInName: z.string().trim().min(1).max(120).optional(),
-  paxActual: z.number().int().min(1).max(50),
-  checkedInAt: z.string().datetime().optional(),
-  giftKind: z.enum(["envelope_cash", "envelope_digital", "gift_item"]).optional(),
-  giftLabel: z.string().trim().max(120).optional(),
-});
-
-const batchSchema = z.object({
-  items: z.array(checkinOpSchema).min(1).max(200),
-});
 
 export async function POST(request: NextRequest) {
   const device = await resolveCrewDevice(request.headers.get("authorization"));
@@ -53,15 +36,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400, headers: NO_STORE });
   }
 
-  const parsed = batchSchema.safeParse(body);
-  if (!parsed.success) {
+  const parsed = parseCheckinBatch(body);
+  if (!parsed) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400, headers: NO_STORE });
   }
 
   const supabase = createServiceClient();
-  const results: CheckinSyncItemResult[] = [];
+  // Item yang tidak lolos skema dilaporkan per item (ditolak permanen) agar tidak memblokir sisanya.
+  const results: CheckinSyncItemResult[] = parsed.invalid.map((item) => ({
+    clientOpId: item.clientOpId,
+    status: "rejected",
+    reason: "invalid_op",
+  }));
 
-  for (const op of parsed.data.items) {
+  for (const op of parsed.valid) {
     const { data, error } = await supabase.rpc("rpc_crew_check_in", {
       p_wedding_id: device.weddingId,
       p_crew_device_id: device.deviceId,
@@ -79,7 +67,12 @@ export async function POST(request: NextRequest) {
     });
 
     if (error || !data) {
-      results.push({ clientOpId: op.clientOpId, status: "error" });
+      const permanent = permanentRpcError(error?.message);
+      results.push(
+        permanent
+          ? { clientOpId: op.clientOpId, status: "rejected", reason: permanent }
+          : { clientOpId: op.clientOpId, status: "error" },
+      );
       continue;
     }
 

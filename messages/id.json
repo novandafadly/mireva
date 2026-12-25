@@ -1775,7 +1775,8 @@
       "stopCamera": "Matikan kamera",
       "continuousLabel": "Mode scan kontinu (tetap menyala setelah scan)",
       "manualQrPlaceholder": "Atau tempel kode QR di sini…",
-      "manualSubmit": "Check-in"
+      "manualSubmit": "Check-in",
+      "unknownCode": "Kode ini bukan QR tamu undangan. Pindai QR dari undangan tamu, atau cari namanya di tab Cari."
     },
     "search": {
       "placeholder": "Cari nama tamu (bekerja offline)…",
@@ -1799,6 +1800,22 @@
       "expired": "Tautan crew ini sudah kedaluwarsa.",
       "revoked": "Tautan crew ini telah dicabut oleh pemilik acara.",
       "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
+    },
+    "rejectedNotice": "{count} check-in ditolak server dan tidak akan dicoba lagi. Lihat daftarnya di atas.",
+    "rejected": {
+      "title": "{count} check-in tidak bisa diproses",
+      "hint": "Check-in ini ditolak dan tidak akan dicoba lagi. Cari nama tamunya di tab Cari lalu check-in ulang, atau catat manual.",
+      "dismiss": "Tutup",
+      "dismissOne": "Tutup catatan check-in ini",
+      "dismissAll": "Tutup semua",
+      "qrLabel": "Kode QR berakhiran {suffix}",
+      "reason": {
+        "guest_not_found": "Tamu tidak ditemukan",
+        "invalid_qr": "Bukan QR tamu undangan",
+        "invalid_session": "Sesi acara tidak valid",
+        "invalid_op": "Data check-in tidak lengkap",
+        "other": "Ditolak server"
+      }
     }
   },
   "billing": {
