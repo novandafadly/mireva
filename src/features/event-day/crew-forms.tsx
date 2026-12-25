@@ -159,7 +159,12 @@ export function CrewAccessRow({
           </p>
         </div>
         {canEdit && !item.revokedAt ? (
-          <form action={revokeAction}>
+          <form
+            action={revokeAction}
+            onSubmit={(event) => {
+              if (!window.confirm(t("crew.revokeLinkConfirm"))) event.preventDefault();
+            }}
+          >
             <Button type="submit" variant="outline" size="sm" disabled={revoking}>
               {t("crew.revokeLink")}
             </Button>

@@ -1718,6 +1718,7 @@
       "revoked": "Dicabut",
       "activeDevice": "Aktif",
       "revokeLink": "Cabut link",
+      "revokeLinkConfirm": "Cabut link crew ini? Semua perangkat yang memakainya langsung kehilangan akses.",
       "revokeDevice": "Cabut perangkat"
     },
     "errors": {
