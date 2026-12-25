@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import { writeAuditLog } from "@/lib/audit";
-import { deleteAllWeddingStorageObjects } from "@/lib/storage-buckets";
+import { collectWeddingStoragePaths, removeWeddingStoragePaths } from "@/lib/storage-buckets";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { executePermanentWeddingDelete } from "./permanent-delete";
@@ -187,10 +187,13 @@ export async function deleteWeddingPermanently(
     await executePermanentWeddingDelete({
       weddingId,
       userId: user.id,
-      deleteStorageObjects: (id) => deleteAllWeddingStorageObjects(service, id),
+      collectStoragePaths: (id) => collectWeddingStoragePaths(service, id),
       deleteWeddingRow: async (id) => {
         const { error } = await supabase.from("weddings").delete().eq("id", id);
         if (error) throw new Error(error.code ?? error.message);
+      },
+      removeStoragePaths: async (refs) => {
+        await removeWeddingStoragePaths(service, refs);
       },
       writeAudit: (entry) => writeAuditLog(entry),
     });
