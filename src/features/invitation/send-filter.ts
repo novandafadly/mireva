@@ -10,9 +10,9 @@ function fold(value: string): string {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
-/** Tamu yang sudah membuka undangan tetapi belum menjawab RSVP. */
+/** Tamu yang sudah dikirimi undangan tetapi belum menjawab RSVP, dibuka atau belum. */
 function needsFollowUp(guest: InvitationSendGuest): boolean {
-  return guest.openedAt !== null && !RESPONDED.has(guest.status);
+  return guest.sentAt !== null && !RESPONDED.has(guest.status);
 }
 
 export function filterSendGuests(

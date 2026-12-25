@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { fieldClass } from "@/components/form-styles";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -178,6 +179,20 @@ export function WeddingMetadataForm({ wedding }: { wedding: WeddingDetails }) {
         <p role="status" className="text-sm text-brand-text">
           {t("saved")}
         </p>
+      ) : null}
+      {state.saved && state.dateChanged ? (
+        <div role="status" className="rounded-2xl border border-border bg-muted/50 p-4 text-sm">
+          <p className="font-semibold">{t("dateChanged.title")}</p>
+          <p className="mt-1 text-muted-foreground">{t("dateChanged.body")}</p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            <Link href={`/app/w/${wedding.id}/acara`} className="font-medium underline">
+              {t("dateChanged.sessions")}
+            </Link>
+            <Link href={`/app/w/${wedding.id}/checklist`} className="font-medium underline">
+              {t("dateChanged.checklist")}
+            </Link>
+          </p>
+        </div>
       ) : null}
 
       <Button type="submit" className="sm:self-start" disabled={disabled}>

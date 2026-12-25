@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { AccessContext } from "@/features/members/access";
-import { filterByAccess, sanitizeSearchQuery, stepActiveIndex } from "./command-helpers";
+import {
+  filterByAccess,
+  filterTopNavByAccess,
+  sanitizeSearchQuery,
+  stepActiveIndex,
+} from "./command-helpers";
 
 const ownerCtx: AccessContext = { role: "owner", status: "active", permissions: {} };
 const guestOnlyCtx: AccessContext = {
@@ -60,5 +65,53 @@ describe("stepActiveIndex", () => {
     expect(stepActiveIndex(-1, -1, 3)).toBe(2);
     expect(stepActiveIndex(-1, 1, 3)).toBe(0);
     expect(stepActiveIndex(0, 1, 0)).toBe(-1);
+  });
+});
+
+describe("filterTopNavByAccess", () => {
+  const top = [
+    { key: "dashboard" },
+    { key: "checklist" },
+    { key: "budget" },
+    { key: "vendors" },
+    { key: "guests" },
+  ];
+  const groupOf = { checklist: "agenda", budget: "budget", vendors: "vendors", guests: "guests" };
+  const groups = [
+    { key: "agenda", links: [{ requiredModules: ["planning"] as const }] },
+    { key: "budget", links: [{ requiredModules: ["budget"] as const }] },
+    { key: "vendors", links: [{ requiredModules: ["vendors"] as const }] },
+    {
+      key: "guests",
+      links: [
+        { requiredModules: ["guests"] as const },
+        { requiredModules: ["invitation"] as const },
+        { requiredModules: ["event_day"] as const },
+      ],
+    },
+  ];
+  const keys = (ctx: AccessContext | null) =>
+    filterTopNavByAccess(top, groupOf, groups, ctx).map((i) => i.key);
+
+  it("kolaborator dengan izin tamu saja hanya melihat Beranda dan Tamu", () => {
+    expect(
+      keys({ role: "collaborator", status: "active", permissions: { guests: "view" } }),
+    ).toEqual(["dashboard", "guests"]);
+  });
+
+  it("pemilik melihat semua menu", () => {
+    expect(keys(ownerCtx)).toEqual(["dashboard", "checklist", "budget", "vendors", "guests"]);
+  });
+
+  it("izin hari H saja tetap memunculkan menu Tamu & Hari H", () => {
+    expect(
+      keys({ role: "collaborator", status: "active", permissions: { event_day: "edit" } }),
+    ).toEqual(["dashboard", "guests"]);
+  });
+
+  it("tanpa izin apa pun hanya Beranda", () => {
+    expect(keys({ role: "collaborator", status: "active", permissions: {} })).toEqual([
+      "dashboard",
+    ]);
   });
 });

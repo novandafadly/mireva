@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checklistProgress, focusThisWeek, type ChecklistRow } from "./summary";
+import { checklistProgress, focusTasks, focusThisWeek, type ChecklistRow } from "./summary";
 
 const row = (overrides: Partial<ChecklistRow>): ChecklistRow => ({
   id: "1",
@@ -73,5 +73,31 @@ describe("focusThisWeek", () => {
     );
     expect(focusThisWeek(items, today)).toHaveLength(5);
     expect(focusThisWeek(items, today, 8)).toHaveLength(8);
+  });
+});
+
+describe("focusTasks", () => {
+  const six = Array.from({ length: 7 }, (_, i) =>
+    row({ id: String(i), title: `Tugas ${i}`, status: i === 0 ? "done" : "todo" }),
+  );
+
+  it("tanpa tanggal pernikahan menampilkan lima tugas pertama yang belum selesai", () => {
+    const result = focusTasks(six, "2027-01-01", false);
+    expect(result.map((r) => r.title)).toEqual([
+      "Tugas 1",
+      "Tugas 2",
+      "Tugas 3",
+      "Tugas 4",
+      "Tugas 5",
+    ]);
+    expect(result.every((r) => !r.overdue)).toBe(true);
+  });
+
+  it("dengan tanggal tetap memakai fokus 7 hari", () => {
+    expect(focusTasks(six, "2027-01-01", true)).toEqual([]);
+  });
+
+  it("tanpa tanggal dan semua selesai tetap kosong", () => {
+    expect(focusTasks([row({ status: "done" })], "2027-01-01", false)).toEqual([]);
   });
 });

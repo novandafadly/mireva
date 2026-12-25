@@ -9,20 +9,51 @@ export type ReadinessOptions = {
   now?: () => number;
 };
 
-/**
- * Memeriksa kesiapan dependensi inti (gateway + Auth + DB Supabase) dengan
- * timeout singkat tanpa membuka detail galat ke publik.
- */
-export async function probeSupabaseHealth(): Promise<boolean> {
+type Fetcher = typeof fetch;
+
+/** Gateway + Auth: `/auth/v1/health` tidak menyentuh database. */
+export async function probeAuthHealth(fetcher: Fetcher = fetch): Promise<boolean> {
   const env = publicEnv();
   const url = `${env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, "")}/auth/v1/health`;
-  const response = await fetch(url, {
+  const response = await fetcher(url, {
     method: "GET",
     headers: { apikey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
     cache: "no-store",
     signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
   });
+  await response.body?.cancel();
   return response.ok;
+}
+
+/**
+ * Satu kueri ringan lewat REST (`limit=1`) supaya database ikut diperiksa. Kunci publik
+ * tanpa sesi boleh ditolak RLS (401/403) atau mengembalikan daftar kosong: keduanya berarti
+ * Postgres menjawab. Yang dianggap gagal hanya 5xx dari PostgREST (database mati atau tidak
+ * terjangkau) atau galat jaringan dan timeout.
+ */
+export async function probeDatabase(fetcher: Fetcher = fetch): Promise<boolean> {
+  const env = publicEnv();
+  const url = `${env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/weddings?select=id&limit=1`;
+  const response = await fetcher(url, {
+    method: "GET",
+    headers: {
+      apikey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      Accept: "application/json",
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+  });
+  await response.body?.cancel();
+  return response.status < 500;
+}
+
+/**
+ * Memeriksa kesiapan dependensi inti (gateway, Auth, dan database Supabase) dengan
+ * timeout singkat tanpa membuka detail galat ke publik.
+ */
+export async function probeSupabaseHealth(): Promise<boolean> {
+  const [auth, database] = await Promise.all([probeAuthHealth(), probeDatabase()]);
+  return auth && database;
 }
 
 /**

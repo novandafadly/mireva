@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inviteSchema, MODULE_KEYS, permissionsSchema } from "./schema";
+import { hasAnyPermission, inviteSchema, MODULE_KEYS, permissionsSchema } from "./schema";
 
 describe("permissionsSchema", () => {
   it("menerima izin per modul yang dikenal", () => {
@@ -60,5 +60,16 @@ describe("inviteSchema", () => {
       permissions: { budget: "view" },
     });
     expect(parsed.permissions).toEqual({});
+  });
+});
+
+describe("hasAnyPermission", () => {
+  it("false untuk izin kosong atau hanya none", () => {
+    expect(hasAnyPermission({})).toBe(false);
+    expect(hasAnyPermission({ guests: "none" })).toBe(false);
+  });
+  it("true bila ada modul dengan lihat atau ubah", () => {
+    expect(hasAnyPermission({ guests: "view" })).toBe(true);
+    expect(hasAnyPermission({ budget: "none", planning: "edit" })).toBe(true);
   });
 });
