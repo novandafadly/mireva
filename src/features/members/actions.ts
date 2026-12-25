@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { generateToken, hashToken } from "@/lib/tokens";
 import { joinErrorKey, memberErrorKey, type JoinErrorKey, type MemberErrorKey } from "./errors";
 import { guardInviteCreation } from "./invite-limits";
-import { inviteSchema, MODULE_KEYS, permissionsSchema } from "./schema";
+import { hasAnyPermission, inviteSchema, MODULE_KEYS, permissionsSchema } from "./schema";
 
 const idSchema = z.uuid();
 
@@ -52,6 +52,11 @@ export async function createInvite(
 
   const wedding = await getWeddingContext(weddingId, user.id);
   if (!wedding || wedding.role !== "owner") return { error: "forbidden" };
+
+  // Izin bawaan tetap tertutup; undangan panitia tanpa satu pun izin tidak berguna.
+  if (parsed.data.role === "collaborator" && !hasAnyPermission(parsed.data.permissions)) {
+    return { error: "noPermissions" };
+  }
 
   const supabase = await createClient();
 

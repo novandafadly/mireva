@@ -6,7 +6,10 @@ import { requireUser } from "@/features/auth/session";
 import { DEFAULT_TIMEZONE, isWeddingTimezone, localInputToInstant } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { generateToken } from "@/lib/tokens";
+import { applyBulkSessions } from "./bulk-sessions";
+import { countWeddingSessions, needsSessionChoice } from "./session-choice";
 import {
+  bulkSessionsSchema,
   eventSessionSchema,
   guestGroupSchema,
   guestSchema,
@@ -15,7 +18,8 @@ import {
 } from "./schema";
 
 export type GuestActionState = {
-  error?: "invalidInput" | "forbidden" | "duplicate" | "limitExceeded" | "generic";
+  error?:
+    "invalidInput" | "forbidden" | "duplicate" | "limitExceeded" | "sessionsRequired" | "generic";
   saved?: boolean;
   importedCount?: number;
 };
@@ -89,6 +93,11 @@ export async function createGuest(
   if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
 
   const supabase = await createClient();
+  const sessionTotal = await countWeddingSessions(supabase.from.bind(supabase) as never, weddingId);
+  if (sessionTotal === null) return { error: "generic" };
+  if (needsSessionChoice(sessionTotal, parsed.data.sessionIds.length)) {
+    return { error: "sessionsRequired" };
+  }
   const { data, error } = await supabase
     .from("guests")
     .insert({
@@ -243,6 +252,12 @@ export async function importGuestsBatch(
 
   const supabase = await createClient();
 
+  const sessionTotal = await countWeddingSessions(supabase.from.bind(supabase) as never, weddingId);
+  if (sessionTotal === null) return { error: "generic" };
+  if (needsSessionChoice(sessionTotal, parsed.data.sessionIds.length)) {
+    return { error: "sessionsRequired" };
+  }
+
   // Pastikan grup baru yang disebut di file tersedia (berdasarkan nama case-insensitive).
   const wantedGroupNames = new Map<string, string>();
   for (const row of parsed.data.rows) {
@@ -321,6 +336,30 @@ export async function importGuestsBatch(
 
   revalidateGuests(weddingId);
   return { saved: true, importedCount: inserted.length };
+}
+
+// --- Sesi massal ----------------------------------------------------------
+
+/** Atur sesi yang diundang untuk sekumpulan tamu (hasil saringan Daftar tamu). */
+export async function setSessionsForGuests(
+  weddingId: string,
+  payload: unknown,
+): Promise<GuestActionState> {
+  await requireUser(guestsPath(weddingId));
+  const parsed = bulkSessionsSchema.safeParse(payload);
+  if (!validIds(weddingId) || !parsed.success) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const failure = await applyBulkSessions(
+    supabase.from("guest_sessions") as never,
+    weddingId,
+    parsed.data.guestIds,
+    parsed.data.sessionIds,
+  );
+  if (failure) return { error: errorKey(failure) };
+
+  revalidateGuests(weddingId);
+  return { saved: true };
 }
 
 // --- Grup tamu -------------------------------------------------------------

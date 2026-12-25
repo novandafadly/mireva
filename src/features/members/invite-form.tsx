@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createInvite, type InviteState } from "./actions";
+import { InviteLinkActions } from "./invite-link-actions";
 import { PermissionFields } from "./permission-fields";
 import type { MemberRole } from "./schema";
 
-export function InviteForm({ weddingId }: { weddingId: string }) {
+export function InviteForm({ weddingId, weddingName }: { weddingId: string; weddingName: string }) {
   const t = useTranslations("members");
   const [role, setRole] = useState<MemberRole>("collaborator");
   const [state, formAction, pending] = useActionState<InviteState, FormData>(
@@ -70,6 +71,7 @@ export function InviteForm({ weddingId }: { weddingId: string }) {
             <code className="rounded bg-muted px-2 py-1 text-xs break-all select-all">
               {state.created.link}
             </code>
+            <InviteLinkActions link={state.created.link} weddingName={weddingName} />
             <span>
               {t(state.created.emailed ? "invite.emailed" : "invite.notEmailed", {
                 email: state.created.email,

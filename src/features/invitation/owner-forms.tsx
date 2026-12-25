@@ -43,6 +43,8 @@ import {
   type MusicTrackKey,
 } from "./schema";
 import { submitWithoutReset } from "@/lib/form-submit";
+import { guardNetwork, type NetworkAware } from "@/lib/network-guard";
+import { NetworkNotice } from "@/components/network-notice";
 
 const textareaClass =
   "min-h-24 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -184,12 +186,12 @@ export function InvitationEditorForm({
     setInternalTemplateKey(key);
     onTemplateKeyChange?.(key);
   };
-  const [state, action, pending] = useActionState<InvitationActionState, FormData>(
-    async (prev, formData) => {
+  const [state, action, pending] = useActionState<NetworkAware<InvitationActionState>, FormData>(
+    guardNetwork(async (prev: InvitationActionState, formData: FormData) => {
       const result = await saveInvitation(data.weddingId, prev, formData);
       if (result.saved) setBasicDirty(false);
       return result;
-    },
+    }),
     {},
   );
 
@@ -946,7 +948,9 @@ export function InvitationEditorForm({
       {canEdit ? (
         <div className="sticky bottom-24 z-20 md:bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-card backdrop-blur">
           <div className="flex flex-col gap-0.5 text-xs">
-            {state.error ? (
+            {state.networkLost ? (
+              <NetworkNotice show />
+            ) : state.error ? (
               <p role="alert" className="font-semibold text-soon">
                 {t(`errors.${state.error}`)}
               </p>
