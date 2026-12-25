@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { groupBySession, rundownItemSchema, type RundownItem } from "./schema";
+import {
+  groupBySession,
+  orderRundownForPrint,
+  rundownItemSchema,
+  type RundownItem,
+} from "./schema";
 
 const valid = {
   title: " Ijab kabul ",
@@ -105,5 +110,46 @@ describe("groupBySession", () => {
   it("sesi tanpa acara tetap ditampilkan, kelompok tanpa sesi hanya bila ada isinya", () => {
     const groups = groupBySession(sessions, []);
     expect(groups.map((group) => group.session?.id ?? null)).toEqual(["s1", "s2"]);
+  });
+});
+
+describe("orderRundownForPrint", () => {
+  const sessions = [
+    { id: "s1", name: "Akad", sortOrder: 0 },
+    { id: "s2", name: "Resepsi", sortOrder: 1 },
+  ];
+  const item = (
+    id: string,
+    sessionId: string | null,
+    startsAt: string | null,
+    sortOrder: number,
+  ) => ({
+    id,
+    eventSessionId: sessionId,
+    title: id,
+    startsAt,
+    durationMin: null,
+    picText: "",
+    picMemberId: null,
+    location: "",
+    notes: "",
+    sortOrder,
+  });
+
+  it("mengurutkan per sesi lalu per waktu, sama dengan tampilan layar, bukan sort_order", () => {
+    const ordered = orderRundownForPrint(sessions, [
+      item("resepsi-malam", "s2", "2027-06-12T12:00:00.000Z", 0),
+      item("akad-siang", "s1", "2027-06-12T03:00:00.000Z", 5),
+      item("akad-pagi", "s1", "2027-06-12T01:00:00.000Z", 9),
+      item("tanpa-jam", "s1", null, 1),
+      item("umum", null, "2027-06-12T00:00:00.000Z", 2),
+    ]);
+    expect(ordered.map((o) => [o.sessionName, o.item.id])).toEqual([
+      ["Akad", "akad-pagi"],
+      ["Akad", "akad-siang"],
+      ["Akad", "tanpa-jam"],
+      ["Resepsi", "resepsi-malam"],
+      ["Umum", "umum"],
+    ]);
   });
 });
