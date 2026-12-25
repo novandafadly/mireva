@@ -1029,6 +1029,12 @@
     },
     "save": "Simpan perubahan",
     "saved": "Pengaturan disimpan.",
+    "dateChanged": {
+      "title": "Tanggal pernikahan berubah.",
+      "body": "Tanggal sesi acara, rundown, dan tenggat checklist tidak ikut bergeser. Periksa lagi supaya undangan tidak menampilkan dua tanggal.",
+      "sessions": "Periksa sesi acara",
+      "checklist": "Periksa checklist"
+    },
     "errors": {
       "invalidInput": "Periksa lagi isian kamu. Nama tampilan maksimal 120 karakter.",
       "forbidden": "Kamu nggak punya izin buat mengubah pengaturan ini.",
@@ -1571,7 +1577,8 @@
       "slugTaken": "Slug URL ini sudah digunakan wedding lain. Pilih slug berbeda.",
       "generic": "Terjadi kesalahan. Coba lagi.",
       "premiumRequired": "Template ini khusus paket berbayar. Pilih template lain atau tingkatkan paket.",
-      "lowContrast": "Warna terlalu pudar sehingga teks sulit dibaca. Pilih aksen lebih gelap atau latar lebih terang."
+      "lowContrast": "Warna terlalu pudar sehingga teks sulit dibaca. Pilih aksen lebih gelap atau latar lebih terang.",
+      "sessionsOutsideDates": "Undangan belum bisa diterbitkan: tanggal sesi acara ada di luar tanggal pernikahan. Periksa dulu sesi acara kamu."
     }
   },
   "publicInvitation": {

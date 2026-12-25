@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
+import { sessionsOutsideWeddingDates } from "@/features/weddings/date-check";
 import { requireUser } from "@/features/auth/session";
 import { DEFAULT_TIMEZONE, isWeddingTimezone, localInputToInstant } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +23,13 @@ import { invitationConfigSchema, type InvitationSection } from "./schema";
 
 export type InvitationActionState = {
   error?:
-    "invalidInput" | "forbidden" | "slugTaken" | "premiumRequired" | "lowContrast" | "generic";
+    | "invalidInput"
+    | "forbidden"
+    | "slugTaken"
+    | "premiumRequired"
+    | "lowContrast"
+    | "sessionsOutsideDates"
+    | "generic";
   saved?: boolean;
 };
 
@@ -83,10 +90,14 @@ export async function saveInvitation(
 
   const supabase = await createClient();
   const [{ data: wedding }, { data: existing }] = await Promise.all([
-    supabase.from("weddings").select("timezone").eq("id", weddingId).maybeSingle(),
+    supabase
+      .from("weddings")
+      .select("timezone, date_start, date_end")
+      .eq("id", weddingId)
+      .maybeSingle(),
     supabase
       .from("invitations")
-      .select("id, slug, published_at, sections")
+      .select("id, slug, status, published_at, sections")
       .eq("wedding_id", weddingId)
       .maybeSingle(),
   ]);
@@ -97,6 +108,28 @@ export async function saveInvitation(
     ? localInputToInstant(parsed.data.rsvpDeadline, tz)
     : null;
   if (parsed.data.rsvpDeadline && !rsvpDeadline) return { error: "invalidInput" };
+
+  // Menerbitkan undangan saat tanggal sesi tidak cocok dengan tanggal pernikahan akan
+  // menampilkan dua tanggal kepada tamu, jadi tahan dulu sampai sesinya diperiksa.
+  if (parsed.data.status === "published" && existing?.status !== "published") {
+    const { data: sessionRows, error: sessionsError } = await supabase
+      .from("event_sessions")
+      .select("name, starts_at")
+      .eq("wedding_id", weddingId);
+    if (sessionsError) return { error: "generic" };
+    const outside = sessionsOutsideWeddingDates(
+      (sessionRows ?? []).map((row) => ({
+        name: row.name as string,
+        startsAt: (row.starts_at as string | null) ?? null,
+      })),
+      {
+        dateStart: (wedding?.date_start as string | null | undefined) ?? null,
+        dateEnd: (wedding?.date_end as string | null | undefined) ?? null,
+      },
+      tz,
+    );
+    if (outside.length > 0) return { error: "sessionsOutsideDates" };
+  }
 
   const publishedAt =
     parsed.data.status === "published"

@@ -15,7 +15,7 @@ import {
   getRsvpSummary,
   listChecklistRows,
 } from "@/features/dashboard/queries";
-import { focusThisWeek } from "@/features/dashboard/summary";
+import { focusTasks } from "@/features/dashboard/summary";
 import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { dateInZone, daysBetween, daysUntil } from "@/lib/dates";
@@ -65,7 +65,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
     });
 
   const daysLeft = wedding.dateStart ? daysUntil(wedding.dateStart, now, wedding.timezone) : null;
-  const focus = checklist ? focusThisWeek(checklist, today) : null;
+  const focus = checklist ? focusTasks(checklist, today, Boolean(wedding.dateStart)) : null;
   const totals = budget ? summarizeBudget(budget).totals : null;
   const due = budget ? upcomingPayments(budget.payments, today) : [];
   const paymentLabels = new Map(budget?.payments.map((payment) => [payment.id, payment.label]));
@@ -227,7 +227,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
               ) : (
                 <ul className="divide-y divide-border border-t border-border">
                   {focus.map((item) => {
-                    const isToday = item.dueDate === today;
+                    const isToday = item.dueDate !== null && item.dueDate === today;
                     return (
                       <li
                         key={item.id}
@@ -243,7 +243,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                             {item.title}
                           </span>
                         </span>
-                        {item.overdue ? (
+                        {item.dueDate === null ? null : item.overdue ? (
                           <LateLabel>
                             {t("lateDays", { days: daysBetween(item.dueDate, today) })}
                           </LateLabel>

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import { writeAuditLog } from "@/lib/audit";
 import { collectWeddingStoragePaths, removeWeddingStoragePaths } from "@/lib/storage-buckets";
+import { weddingDatesChanged } from "./date-check";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { executePermanentWeddingDelete } from "./permanent-delete";
@@ -14,6 +15,8 @@ import { weddingSettingsSchema } from "./settings-schema";
 export type SettingsActionState = {
   error?: "invalidInput" | "forbidden" | "generic";
   saved?: boolean;
+  /** Tanggal pernikahan berubah: sesi, rundown, dan tenggat belum ikut bergeser. */
+  dateChanged?: boolean;
 };
 
 export type PermanentDeleteActionState = {
@@ -66,6 +69,11 @@ export async function updateWeddingSettings(
 
   const input = parsed.data;
   const supabase = await createClient();
+  const { data: before } = await supabase
+    .from("weddings")
+    .select("date_start, date_end")
+    .eq("id", weddingId)
+    .maybeSingle();
   const { data, error } = await supabase
     .from("weddings")
     .update({
@@ -86,7 +94,16 @@ export async function updateWeddingSettings(
   if (!data?.length) return { error: "forbidden" };
 
   revalidateWedding(weddingId);
-  return { saved: true };
+  const dateChanged = before
+    ? weddingDatesChanged(
+        {
+          dateStart: (before.date_start as string | null) ?? null,
+          dateEnd: (before.date_end as string | null) ?? null,
+        },
+        { dateStart: input.dateStart, dateEnd: input.dateEnd },
+      )
+    : false;
+  return dateChanged ? { saved: true, dateChanged: true } : { saved: true };
 }
 
 export async function setWeddingStatus(
