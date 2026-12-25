@@ -1311,6 +1311,7 @@
       "paxQuota": "Kuota orang (pax)",
       "notes": "Catatan (mis. VIP / meja khusus, tampil di mode crew)",
       "sessions": "Sesi acara yang diundang",
+      "sessionsRequiredHint": "Pilih sesi yang mengundang tamu ini. Tamu hanya melihat jadwal sesi yang dipilih.",
       "noSessions": "Belum ada sesi acara.",
       "addSubmit": "Tambah tamu",
       "saveSubmit": "Simpan",
@@ -1349,6 +1350,9 @@
         "notes": "Catatan"
       },
       "sessionsTitle": "2. Sesi acara untuk semua tamu impor",
+      "sessionsRequiredHint": "Pilih sesi yang mengundang tamu-tamu ini. Tamu hanya akan melihat jadwal sesi yang kamu pilih.",
+      "sessionsNone": "Belum ada sesi dipilih.",
+      "sessionsSummary": "{count, plural, other {# tamu}} akan diundang ke: {sessions}",
       "previewTitle": "3. Pratinjau & deteksi duplikat",
       "summary": "{total} baris dibaca · {ready} siap diimpor · {duplicates} duplikat terdeteksi · {invalid} tidak valid",
       "skipAllDuplicates": "Lewati semua duplikat",
@@ -1367,7 +1371,18 @@
       "forbidden": "Kamu tidak memiliki izin mengubah data tamu atau wedding sedang diarsipkan.",
       "duplicate": "Nama tersebut sudah ada.",
       "limitExceeded": "Jumlah tamu akan melampaui batas paket kamu. Seluruh batch dibatalkan secara utuh.",
+      "sessionsRequired": "Pilih minimal satu sesi acara untuk tamu ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
+    },
+    "bulkSessions": {
+      "title": "Atur sesi untuk hasil saringan",
+      "lead": "Sesi yang kamu pilih akan dipasang ke {count, plural, other {# tamu}} yang tampil di bawah. Sesi lain yang tidak kamu pilih dilepas dari tamu-tamu itu. Tautan undangan mereka tidak berubah.",
+      "review": "Tinjau perubahan",
+      "confirm": "Ubah sesi untuk {count, plural, other {# tamu}}?",
+      "apply": "Ya, ubah sesi",
+      "applying": "Menyimpan…",
+      "cancel": "Batal",
+      "saved": "Sesi tamu hasil saringan sudah diperbarui."
     }
   },
   "sessions": {
@@ -1400,6 +1415,7 @@
       "forbidden": "Kamu tidak memiliki izin mengubah sesi acara atau wedding sedang diarsipkan.",
       "limitExceeded": "Jumlah sesi acara sudah mencapai batas paket kamu.",
       "duplicate": "Sesi sudah ada.",
+      "sessionsRequired": "Pilih minimal satu sesi acara.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
   },

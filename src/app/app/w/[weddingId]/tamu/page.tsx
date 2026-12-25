@@ -7,7 +7,7 @@ import { fieldClass } from "@/components/form-styles";
 import { GuestQuotaForm } from "@/features/guests/quota-form";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
-import { AddGuestForm, GuestRowCard } from "@/features/guests/guest-forms";
+import { AddGuestForm, BulkSessionsForm, GuestRowCard } from "@/features/guests/guest-forms";
 import { getGuestsPageData } from "@/features/guests/queries";
 import { isAwaitingRsvp } from "@/features/guests/rsvp-filter";
 import { GUEST_CATEGORIES, GUEST_SIDES } from "@/features/guests/schema";
@@ -206,6 +206,14 @@ export default async function GuestsPage({
 
       {editable ? (
         <AddGuestForm weddingId={weddingId} groups={data.groups} sessions={data.sessions} />
+      ) : null}
+
+      {editable && data.sessions.length > 1 && data.guests.length > 0 ? (
+        <BulkSessionsForm
+          weddingId={weddingId}
+          guestIds={data.guests.map((guest) => guest.id)}
+          sessions={data.sessions}
+        />
       ) : null}
 
       <p className="text-sm text-muted-foreground">{t("count", { count: guests.length })}</p>
