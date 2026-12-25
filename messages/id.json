@@ -4,6 +4,7 @@
     "back": "Kembali",
     "save": "Simpan",
     "cancel": "Batal",
+    "networkLost": "Koneksi terputus, isian masih ada. Coba simpan lagi setelah tersambung.",
     "genericError": "Terjadi kesalahan. Coba lagi."
   },
   "meta": {
