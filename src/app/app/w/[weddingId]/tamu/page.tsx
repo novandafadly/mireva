@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import { AddGuestForm, GuestRowCard } from "@/features/guests/guest-forms";
 import { getGuestsPageData } from "@/features/guests/queries";
+import { isAwaitingRsvp } from "@/features/guests/rsvp-filter";
 import { GUEST_CATEGORIES, GUEST_SIDES } from "@/features/guests/schema";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
@@ -40,8 +41,11 @@ export default async function GuestsPage({
   const category = typeof query.kategori === "string" ? query.kategori : "";
   const groupId = typeof query.grup === "string" && UUID.test(query.grup) ? query.grup : "";
 
+  const awaiting = query.jawaban === "belum";
+
   const data = await getGuestsPageData(weddingId, { q, side, category, groupId });
   if (!data) notFound();
+  const guests = awaiting ? data.guests.filter((g) => isAwaitingRsvp(g.status)) : data.guests;
 
   const editable = canEdit(context, "guests");
   const quotaSummary = summarizeSideQuotas(data.allGuestsForQuota, data.quotas);
@@ -137,7 +141,7 @@ export default async function GuestsPage({
       <form
         method="get"
         aria-label={t("filters.label")}
-        className="grid gap-3 rounded-3xl border border-border bg-card p-5 shadow-card sm:grid-cols-2 lg:grid-cols-5"
+        className="grid gap-3 rounded-3xl border border-border bg-card p-5 shadow-card sm:grid-cols-2 lg:grid-cols-6"
       >
         <input
           type="search"
@@ -186,6 +190,15 @@ export default async function GuestsPage({
             </option>
           ))}
         </select>
+        <select
+          name="jawaban"
+          defaultValue={awaiting ? "belum" : ""}
+          aria-label={t("filters.awaitingAnswer")}
+          className={`${fieldClass} h-12`}
+        >
+          <option value="">{t("filters.allAnswers")}</option>
+          <option value="belum">{t("filters.awaitingAnswer")}</option>
+        </select>
         <button type="submit" className={buttonVariants({ variant: "secondary" })}>
           {t("filters.apply")}
         </button>
@@ -195,15 +208,15 @@ export default async function GuestsPage({
         <AddGuestForm weddingId={weddingId} groups={data.groups} sessions={data.sessions} />
       ) : null}
 
-      <p className="text-sm text-muted-foreground">{t("count", { count: data.guests.length })}</p>
+      <p className="text-sm text-muted-foreground">{t("count", { count: guests.length })}</p>
 
-      {data.guests.length === 0 ? (
+      {guests.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-border bg-card/60 p-8 text-center text-muted-foreground">
           {t("empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {data.guests.map((guest) => (
+          {guests.map((guest) => (
             <GuestRowCard
               key={guest.id}
               weddingId={weddingId}

@@ -1277,6 +1277,8 @@
       "allSides": "Semua pihak",
       "allCategories": "Semua kategori",
       "allGroups": "Semua grup",
+      "allAnswers": "Semua jawaban",
+      "awaitingAnswer": "Belum menjawab",
       "apply": "Cari"
     },
     "sides": {
@@ -1559,7 +1561,7 @@
       "filters": {
         "all": "Semua tamu",
         "unsent": "Belum dikirimi",
-        "followup": "Sudah dibuka, belum RSVP",
+        "followup": "Belum menjawab",
         "nophone": "Tanpa nomor HP"
       },
       "showing": "Menampilkan {shown} dari {total} tamu",
