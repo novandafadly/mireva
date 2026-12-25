@@ -575,7 +575,12 @@
       "created": "Undangan dibuat. Link ini hanya ditampilkan sekali:",
       "emailed": "Link juga sudah dikirim ke {email}.",
       "notEmailed": "Email belum dikonfigurasi. Salin link ini dan kirim sendiri ke {email}.",
-      "expires": "Berlaku 7 hari. Penerima harus masuk dengan email tersebut."
+      "expires": "Berlaku 7 hari. Penerima harus masuk dengan email tersebut.",
+      "copy": "Salin link",
+      "copied": "Link tersalin.",
+      "copyFailed": "Tidak bisa menyalin. Pilih teks link lalu salin manual.",
+      "shareWhatsapp": "Kirim lewat WhatsApp",
+      "shareMessage": "Kamu diundang ikut mengelola persiapan {wedding}. Buka link ini dan masuk dengan email yang sama:"
     },
     "pending": {
       "title": "Undangan menunggu",
@@ -586,6 +591,7 @@
     },
     "errors": {
       "invalidInput": "Periksa lagi email dan izin yang dipilih.",
+      "noPermissions": "Pilih minimal satu modul untuk dilihat atau diubah. Undangan tanpa izin tidak bisa dibuat.",
       "alreadyInvited": "Email ini sudah punya undangan aktif. Cabut dulu yang lama.",
       "limitReached": "Jumlah panitia sudah mencapai batas paket.",
       "maxOwners": "Wedding ini sudah punya dua owner.",

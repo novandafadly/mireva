@@ -146,7 +146,7 @@ export default async function MembersPage({
             >
               {t("invite.title")}
             </h2>
-            <InviteForm weddingId={weddingId} />
+            <InviteForm weddingId={weddingId} weddingName={wedding.displayName} />
           </section>
         </>
       ) : null}
