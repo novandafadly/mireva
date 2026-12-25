@@ -9,6 +9,7 @@ import {
 } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { resolveMapsUrl } from "./maps-link";
 import type { TemplateKey } from "@/invitation/templates";
 import {
   DEFAULT_WA_TEMPLATE,
@@ -133,7 +134,10 @@ export async function getCachedPublicInvitation(
     .eq("status", "published")
     .maybeSingle();
 
-  if (invErr || !inv) return null;
+  // Galat database dilempar, bukan dikembalikan sebagai null: hasil null ikut tersimpan di
+  // cache dan membuat undangan yang ada tampil "tidak ditemukan" sampai cache kedaluwarsa.
+  if (invErr) throw new Error("invitation_query_failed");
+  if (!inv) return null;
   const wedding = Array.isArray(inv.weddings) ? inv.weddings[0] : inv.weddings;
   if (!wedding || wedding.status !== "active") return null;
 
@@ -153,6 +157,7 @@ export async function getCachedPublicInvitation(
       .limit(50),
     supabase.rpc("rpc_public_rsvp_stats", { p_slug: normalizedSlug }),
   ]);
+  if (sessionsRes.error || messagesRes.error) throw new Error("invitation_query_failed");
   const statsRow = Array.isArray(statsRes.data) ? statsRes.data[0] : null;
 
   const rawTz = (wedding.timezone as string) ?? DEFAULT_TIMEZONE;
@@ -186,7 +191,11 @@ export async function getCachedPublicInvitation(
       endsAt: (row.ends_at as string | null) ?? null,
       venueName: row.venue_name as string,
       venueAddress: row.venue_address as string,
-      mapsUrl: row.maps_url as string,
+      mapsUrl: resolveMapsUrl(
+        (row.maps_url as string) ?? "",
+        (row.venue_name as string) ?? "",
+        (row.venue_address as string) ?? "",
+      ),
     })),
     messages: (messagesRes.data ?? []).map((row) => ({
       id: row.id as string,

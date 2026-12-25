@@ -24,6 +24,12 @@ export function completionPercent(done: number, total: number): number {
 
 type Row = readonly [label: string, value: string];
 
+/** Amplop yang melebihi pembayaran menghasilkan selisih negatif; Rupiah tidak boleh negatif. */
+export function netCostRow(totalPaid: number, monetaryGifts: number): Row {
+  const net = totalPaid - monetaryGifts;
+  return net >= 0 ? ["Biaya bersih", formatRupiah(net)] : ["Kelebihan amplop", formatRupiah(-net)];
+}
+
 function sections(report: FinalReport): { title: string; rows: Row[] }[] {
   const out: { title: string; rows: Row[] }[] = [];
   if (report.guests) {
@@ -46,7 +52,7 @@ function sections(report: FinalReport): { title: string; rows: Row[] }[] {
         ["Total estimasi", formatRupiah(b.totalEstimate)],
         ["Total realisasi dibayar", formatRupiah(b.totalPaid)],
         ["Total amplop uang", formatRupiah(b.monetaryGifts)],
-        ["Biaya bersih", formatRupiah(b.totalPaid - b.monetaryGifts)],
+        netCostRow(b.totalPaid, b.monetaryGifts),
       ],
     });
   }

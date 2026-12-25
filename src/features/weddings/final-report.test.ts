@@ -1,6 +1,11 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { buildFinalReportPdf, completionPercent, type FinalReport } from "./final-report";
+import {
+  buildFinalReportPdf,
+  completionPercent,
+  netCostRow,
+  type FinalReport,
+} from "./final-report";
 
 const FULL: FinalReport = {
   weddingName: "Rina & Dimas",
@@ -47,5 +52,24 @@ describe("buildFinalReportPdf", () => {
   it("survives emoji and non-latin characters in names", async () => {
     const bytes = await buildFinalReportPdf({ ...FULL, weddingName: "Rina 💍 & Dimas 花" });
     expect(bytes.byteLength).toBeGreaterThan(500);
+  });
+});
+
+describe("netCostRow", () => {
+  it("shows net cost when payments exceed gifts", () => {
+    expect(netCostRow(100_000_000, 40_000_000)).toEqual(["Biaya bersih", "Rp\u00a060.000.000"]);
+  });
+  it("shows the surplus instead of a negative amount when gifts exceed payments", () => {
+    expect(netCostRow(40_000_000, 100_000_000)).toEqual(["Kelebihan amplop", "Rp\u00a060.000.000"]);
+  });
+});
+
+describe("buildFinalReportPdf with gifts above payments", () => {
+  it("does not throw", async () => {
+    const bytes = await buildFinalReportPdf({
+      ...FULL,
+      budget: { totalEstimate: 50_000_000, totalPaid: 40_000_000, monetaryGifts: 61_000_000 },
+    });
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
   });
 });
