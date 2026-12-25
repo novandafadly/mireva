@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass, summaryClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
@@ -17,11 +17,13 @@ import {
   deleteGuestGroup,
   renameGuestGroup,
   rotateGuestTokens,
+  setSessionsForGuests,
   updateGuest,
   type GuestActionState,
 } from "./actions";
 import type { EventSessionDetail, GuestGroup, GuestRow } from "./queries";
 import { GUEST_CATEGORIES, GUEST_SIDES } from "./schema";
+import { initialSessionSelection } from "./session-choice";
 
 const selectClass = `${fieldClass} h-12`;
 
@@ -47,7 +49,7 @@ function GuestFields({
 }) {
   const t = useTranslations("guests");
   const selectedSessions = new Set(
-    guest ? guest.sessionIds : sessions.map((session) => session.id),
+    guest ? guest.sessionIds : initialSessionSelection(sessions.map((session) => session.id)),
   );
 
   return (
@@ -141,6 +143,9 @@ function GuestFields({
       </div>
       <fieldset className="flex flex-col gap-2 sm:col-span-2">
         <legend className="text-sm font-medium">{t("form.sessions")}</legend>
+        {!guest && sessions.length > 1 ? (
+          <p className="text-xs text-muted-foreground">{t("form.sessionsRequiredHint")}</p>
+        ) : null}
         {sessions.length === 0 ? (
           <p className="text-xs text-muted-foreground">{t("form.noSessions")}</p>
         ) : (
@@ -447,5 +452,102 @@ export function GuestGroupRow({
         </p>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * Atur sesi untuk semua tamu hasil saringan. Hanya jadwal yang berubah: tautan undangan tiap
+ * tamu tetap sama.
+ */
+export function BulkSessionsForm({
+  weddingId,
+  guestIds,
+  sessions,
+}: {
+  weddingId: string;
+  guestIds: string[];
+  sessions: EventSessionDetail[];
+}) {
+  const t = useTranslations("guests");
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set());
+  const [state, setState] = useState<GuestActionState | null>(null);
+  const [pending, startTransition] = useTransition();
+  const [confirming, setConfirming] = useState(false);
+
+  function apply() {
+    setState(null);
+    startTransition(async () => {
+      const result = await setSessionsForGuests(weddingId, {
+        guestIds,
+        sessionIds: [...chosen],
+      });
+      setState(result);
+      setConfirming(false);
+    });
+  }
+
+  return (
+    <details className="rounded-3xl border border-border bg-card p-5 shadow-card">
+      <summary className="cursor-pointer text-sm font-semibold">{t("bulkSessions.title")}</summary>
+      <div className="mt-3 flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">
+          {t("bulkSessions.lead", { count: guestIds.length })}
+        </p>
+        <fieldset className="flex flex-wrap gap-4">
+          <legend className="sr-only">{t("form.sessions")}</legend>
+          {sessions.map((session) => (
+            <label key={session.id} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={chosen.has(session.id)}
+                onChange={(event) => {
+                  const next = new Set(chosen);
+                  if (event.target.checked) next.add(session.id);
+                  else next.delete(session.id);
+                  setChosen(next);
+                  setConfirming(false);
+                }}
+                className="size-4 accent-primary"
+              />
+              <span>{session.name}</span>
+            </label>
+          ))}
+        </fieldset>
+        {confirming ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm font-semibold">
+              {t("bulkSessions.confirm", { count: guestIds.length })}
+            </p>
+            <Button type="button" disabled={pending} onClick={apply}>
+              {pending ? t("bulkSessions.applying") : t("bulkSessions.apply")}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
+              {t("bulkSessions.cancel")}
+            </Button>
+          </div>
+        ) : (
+          <div>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={chosen.size === 0 || guestIds.length === 0}
+              onClick={() => setConfirming(true)}
+            >
+              {t("bulkSessions.review")}
+            </Button>
+          </div>
+        )}
+        {state?.error ? (
+          <p role="alert" className="text-sm font-semibold text-soon">
+            {t(`errors.${state.error}`)}
+          </p>
+        ) : null}
+        {state?.saved ? (
+          <p role="status" className="text-sm font-semibold text-brand-text">
+            {t("bulkSessions.saved")}
+          </p>
+        ) : null}
+      </div>
+    </details>
   );
 }
