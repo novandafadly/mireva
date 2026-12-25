@@ -82,3 +82,16 @@ export function groupBySession(
   if (loose.length > 0) groups.push({ session: null, items: loose });
   return groups;
 }
+
+/**
+ * Urutan cetak rundown: per sesi (urutan sesi) lalu per waktu, persis seperti tampilan layar.
+ * Acara tanpa sesi ikut kelompok "Umum" di akhir.
+ */
+export function orderRundownForPrint(
+  sessions: readonly RundownSession[],
+  items: readonly RundownItem[],
+): { sessionName: string; item: RundownItem }[] {
+  return groupBySession(sessions, items).flatMap((group) =>
+    group.items.map((item) => ({ sessionName: group.session?.name ?? "Umum", item })),
+  );
+}

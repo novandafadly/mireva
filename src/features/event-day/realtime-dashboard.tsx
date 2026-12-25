@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { recordManualCheckin, voidCheckin, type EventDayActionState } from "./actions";
 import type { EventDayDashboardData } from "./queries";
 import { submitWithoutReset } from "@/lib/form-submit";
+import { createThrottledRefresh } from "@/lib/throttle";
 
 function VoidButton({ weddingId, checkinId }: { weddingId: string; checkinId: string }) {
   const t = useTranslations("eventDay");
@@ -170,6 +171,8 @@ export function EventDayRealtimeDashboard({
 
   useEffect(() => {
     const supabase = createClient();
+    // Banyak check-in sekaligus tidak boleh memicu refresh server berulang: gabung per 3 detik.
+    const refresh = createThrottledRefresh(() => router.refresh(), 3000);
     const channel = supabase
       .channel(`event-day-${weddingId}`)
       .on(
@@ -180,7 +183,7 @@ export function EventDayRealtimeDashboard({
           table: "checkins",
           filter: `wedding_id=eq.${weddingId}`,
         },
-        () => router.refresh(),
+        () => refresh.trigger(),
       )
       .on(
         "postgres_changes",
@@ -190,13 +193,14 @@ export function EventDayRealtimeDashboard({
           table: "rsvps",
           filter: `wedding_id=eq.${weddingId}`,
         },
-        () => router.refresh(),
+        () => refresh.trigger(),
       )
       .subscribe((status) => {
         setConnected(status === "SUBSCRIBED");
       });
 
     return () => {
+      refresh.cancel();
       void supabase.removeChannel(channel);
     };
   }, [weddingId, router]);

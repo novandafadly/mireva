@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { canView } from "@/features/members/access";
 import { buildGuestListPdf, buildRundownPdf } from "@/features/event-day/pdf";
+import { orderRundownForPrint, type RundownItem } from "@/features/rundown/schema";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { DEFAULT_TIMEZONE, formatClock, isWeddingTimezone } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -52,10 +53,9 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
       supabase
         .from("rundown_items")
         .select(
-          "event_session_id, title, starts_at, duration_min, pic_text, pic_member_id, location, sort_order",
+          "id, event_session_id, title, starts_at, duration_min, pic_text, pic_member_id, location, notes, sort_order",
         )
-        .eq("wedding_id", weddingId)
-        .order("sort_order", { ascending: true }),
+        .eq("wedding_id", weddingId),
     ]);
 
     const memberIds = [
@@ -97,23 +97,36 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
       }
     }
 
-    const sessionMap = new Map<string, string>();
-    for (const s of sessionsRes.data ?? []) sessionMap.set(s.id, s.name);
+    const rundownItems: RundownItem[] = (itemsRes.data ?? []).map((row) => ({
+      id: row.id,
+      eventSessionId: row.event_session_id ?? null,
+      title: row.title,
+      startsAt: row.starts_at ? new Date(row.starts_at).toISOString() : null,
+      durationMin: row.duration_min ?? null,
+      picText: row.pic_text ?? "",
+      picMemberId: row.pic_member_id ?? null,
+      location: row.location ?? "",
+      notes: row.notes ?? "",
+      sortOrder: row.sort_order,
+    }));
+    const ordered = orderRundownForPrint(
+      (sessionsRes.data ?? []).map((s) => ({ id: s.id, name: s.name, sortOrder: s.sort_order })),
+      rundownItems,
+    );
 
     const bytes = await buildRundownPdf({
       weddingName: wedding.display_name,
       dateLabel,
-      items: (itemsRes.data ?? []).map((item) => ({
-        sessionName:
-          (item.event_session_id ? sessionMap.get(item.event_session_id) : null) ?? "Umum",
-        timeLabel: item.starts_at ? formatClock(item.starts_at, timezone) : "--:--",
+      items: ordered.map(({ sessionName, item }) => ({
+        sessionName,
+        timeLabel: item.startsAt ? formatClock(item.startsAt, timezone) : "--:--",
         title: item.title,
-        durationMin: item.duration_min,
+        durationMin: item.durationMin,
         pic:
-          item.pic_text?.trim() ||
-          (item.pic_member_id ? picNameByMemberId.get(item.pic_member_id) : "") ||
+          item.picText.trim() ||
+          (item.picMemberId ? picNameByMemberId.get(item.picMemberId) : "") ||
           "",
-        location: item.location ?? "",
+        location: item.location,
       })),
     });
 
