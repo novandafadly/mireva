@@ -10,7 +10,10 @@ import { Label } from "@/components/ui/label";
 import { CEREMONY_KEYS, CUSTOM_KEYS, DATE_MODES } from "@/features/onboarding/schema";
 import { timezoneLabel, WEDDING_TIMEZONES } from "@/lib/dates";
 import { BUDGET_TEMPLATE } from "@/templates/general";
-import { createWedding } from "./actions";
+import { NetworkNotice } from "@/components/network-notice";
+import { submitWithoutReset } from "@/lib/form-submit";
+import { guardNetwork, type NetworkAware } from "@/lib/network-guard";
+import { createWedding, type CreateWeddingState } from "./actions";
 
 const selectClass = `${fieldClass} h-12`;
 const choiceClass =
@@ -23,7 +26,10 @@ type DateMode = (typeof DATE_MODES)[number];
 
 export function CreateWeddingForm({ initialDateStart }: { initialDateStart?: string } = {}) {
   const t = useTranslations("weddings.create");
-  const [state, formAction, pending] = useActionState(createWedding, {});
+  const [state, formAction, pending] = useActionState<NetworkAware<CreateWeddingState>, FormData>(
+    guardNetwork(createWedding),
+    {},
+  );
   const [dateMode, setDateMode] = useState<DateMode>("exact");
   const [customs, setCustoms] = useState<string[]>([]);
 
@@ -32,7 +38,7 @@ export function CreateWeddingForm({ initialDateStart }: { initialDateStart?: str
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form onSubmit={submitWithoutReset(formAction)} className="flex flex-col gap-6">
       <fieldset className={fieldsetClass}>
         <legend className={legendClass}>{t("sections.couple")}</legend>
         <div className="clear-both flex flex-col gap-4">
@@ -230,6 +236,7 @@ export function CreateWeddingForm({ initialDateStart }: { initialDateStart?: str
         </div>
       </fieldset>
 
+      <NetworkNotice show={state.networkLost} />
       {state.error ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{t(`errors.${state.error}`)}</AlertDescription>

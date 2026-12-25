@@ -57,3 +57,8 @@ export const inviteSchema = z
   .transform((invite) => (invite.role === "owner" ? { ...invite, permissions: {} } : invite));
 
 export type InviteInput = z.infer<typeof inviteSchema>;
+
+/** True bila setidaknya satu modul diberi izin lihat atau ubah. */
+export function hasAnyPermission(permissions: Permissions): boolean {
+  return Object.values(permissions).some((level) => level === "view" || level === "edit");
+}

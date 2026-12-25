@@ -12,6 +12,7 @@ import { GuestEssentials } from "@/invitation/guest-essentials";
 import { InvitationView } from "@/invitation/invitation-view";
 import { MissingGuestLinkNotice } from "@/invitation/missing-guest-link";
 import { PublicGuestRsvpSlot } from "@/invitation/rsvp-client";
+import { invitationForGuest } from "@/invitation/guest-sessions";
 import { getInvitationTemplate } from "@/invitation/templates";
 import { applyThemeOverride } from "@/invitation/templates/theme";
 
@@ -70,9 +71,11 @@ async function PublicInvitationContent({
     invitation.theme,
   );
 
+  const viewInvitation = invitationForGuest(invitation, guest ? guest.invitedSessionIds : null);
+
   return (
     <InvitationView
-      invitation={invitation}
+      invitation={viewInvitation}
       guestName={guest?.name ?? null}
       guestSlot={
         <>
@@ -80,14 +83,14 @@ async function PublicInvitationContent({
             <GuestPersonalSlot
               guest={guest}
               weddingName={invitation.displayName}
-              sessions={invitation.sessions}
+              sessions={viewInvitation.sessions}
               template={template}
             />
           ) : (
             <MissingGuestLinkNotice invalid={rawTo !== ""} template={template} />
           )}
           <GuestEssentials
-            invitation={invitation}
+            invitation={viewInvitation}
             inviteToken={guest ? rawTo : null}
             invitedSessionIds={guest ? guest.invitedSessionIds : null}
             template={template}

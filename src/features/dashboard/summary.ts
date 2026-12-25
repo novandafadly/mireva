@@ -17,7 +17,7 @@ export function checklistProgress(items: readonly ChecklistRow[]): ChecklistProg
   return { done, total, percent: total === 0 ? 0 : Math.floor((done * 100) / total) };
 }
 
-export type FocusItem = ChecklistRow & { dueDate: string; overdue: boolean };
+export type FocusItem = ChecklistRow & { overdue: boolean };
 
 /**
  * "Fokus minggu ini": tugas belum selesai yang terlambat atau jatuh tempo dalam
@@ -35,4 +35,21 @@ export function focusThisWeek(items: readonly ChecklistRow[], today: string, max
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, max)
     .map((item) => ({ ...item, overdue: item.dueDate < today }));
+}
+
+/**
+ * Fokus di dasbor. Tanpa tanggal pernikahan tenggat belum bermakna, jadi tampilkan lima tugas
+ * pertama yang belum selesai (urutan checklist) daripada menyatakan tidak ada tugas.
+ */
+export function focusTasks(
+  items: readonly ChecklistRow[],
+  today: string,
+  hasWeddingDate: boolean,
+  max = 5,
+): FocusItem[] {
+  if (hasWeddingDate) return focusThisWeek(items, today, max);
+  return items
+    .filter((item) => item.status === "todo" || item.status === "in_progress")
+    .slice(0, max)
+    .map((item) => ({ ...item, overdue: false }));
 }

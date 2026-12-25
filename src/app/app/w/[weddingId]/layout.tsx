@@ -9,7 +9,7 @@ import { getUser } from "@/features/auth/session";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { getMyNotifications } from "@/features/notifications/queries";
 import { AccountMenu } from "@/features/weddings/account-menu";
-import { filterByAccess } from "@/features/weddings/command-helpers";
+import { filterByAccess, filterTopNavByAccess } from "@/features/weddings/command-helpers";
 import { CommandPalette, type CommandEntry } from "@/features/weddings/command-palette";
 import { getWeddingContext } from "@/features/weddings/queries";
 import {
@@ -44,7 +44,7 @@ export default async function WeddingLayout({
   const displayName = context?.displayName ?? brand.name;
   const base = `/app/w/${weddingId}`;
 
-  const topItems: TopNavItem[] = [
+  const allTopItems: TopNavItem[] = [
     {
       key: "dashboard",
       href: `${base}/dasbor`,
@@ -104,7 +104,7 @@ export default async function WeddingLayout({
     {
       key: "agenda",
       label: "Submenu Agenda",
-      matchPrefixes: topItems[1]!.matchPrefixes!,
+      matchPrefixes: allTopItems[1]!.matchPrefixes!,
       links: [
         { href: `${base}/checklist`, label: t("checklist"), requiredModules: ["planning"] },
         { href: `${base}/acara`, label: t("sessions"), requiredModules: ["planning"] },
@@ -156,7 +156,7 @@ export default async function WeddingLayout({
     {
       key: "guests",
       label: "Submenu Tamu & Hari H",
-      matchPrefixes: topItems[4]!.matchPrefixes!,
+      matchPrefixes: allTopItems[4]!.matchPrefixes!,
       links: [
         { href: `${base}/tamu`, label: "Daftar Tamu", exact: true, requiredModules: ["guests"] },
         { href: `${base}/tamu/grup`, label: "Grup", requiredModules: ["guests"] },
@@ -190,6 +190,13 @@ export default async function WeddingLayout({
       ],
     },
   ];
+
+  const topItems = filterTopNavByAccess(
+    allTopItems,
+    { checklist: "agenda", budget: "budget", vendors: "vendors", guests: "guests" },
+    rawSubGroups,
+    context,
+  );
 
   const aiOn = isAiAvailable();
   const isAiHref = (href: string) => href.endsWith("/asisten") || href.endsWith("/pindai-struk");

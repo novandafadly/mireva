@@ -27,6 +27,24 @@ export function filterByAccess<T extends AccessGuarded>(
   });
 }
 
+/**
+ * Menu utama mengikuti submenu: sebuah item tampil bila submenunya masih punya tautan yang boleh
+ * dilihat. Item tanpa submenu (mis. Beranda) selalu tampil.
+ */
+export function filterTopNavByAccess<T extends { key: string }>(
+  items: readonly T[],
+  groupOf: Readonly<Record<string, string>>,
+  groups: readonly { key: string; links: readonly AccessGuarded[] }[],
+  context: AccessContext | null,
+): T[] {
+  return items.filter((item) => {
+    const groupKey = groupOf[item.key];
+    if (!groupKey) return true;
+    const group = groups.find((g) => g.key === groupKey);
+    return group ? filterByAccess(group.links, context).length > 0 : false;
+  });
+}
+
 /** Membersihkan query pencarian agar aman untuk `.ilike()` PostgREST (tanpa wildcard/sintaks). */
 export function sanitizeSearchQuery(raw: string): string {
   return raw
