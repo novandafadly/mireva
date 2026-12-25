@@ -47,5 +47,5 @@ Isi baris sampai 24 Desember 2026 dipindahkan apa adanya; baris yang ditandai op
 | 25 Des 2026 | #97 | Penghapusan permanen wedding: baris database dihapus dulu, baru berkas Storage; galat database berarti 0 berkas terhapus, sisa berkas dicatat di audit. Tanpa migrasi | - |
 | 25 Des 2026 | #98 | Undangan anggota: batas laju per pengguna dan per wedding, batas 20 undangan tertunda, nama di email dibersihkan dan dipendekkan. Tanpa migrasi | - |
 | 25 Des 2026 | #99 | RSVP tamu mulai tanpa pilihan, wajib menjawab tiap acara, jumlah orang wajib dipilih bila kuota lebih dari 1, jawaban lama tetap terisi. Tanpa migrasi | - |
-| 25 Des 2026 | #100 | Fitur AI (asisten dan pindai struk) disembunyikan dan route membalas 503 bila tidak ada `ANTHROPIC_API_KEY` di produksi. Tanpa migrasi. Status saat dicatat: belum di-merge | Pasang kunci API bila fitur AI mau dibuka |
-| 25 Des 2026 | #101 | PDF rundown hari-H diurutkan per sesi lalu per waktu seperti di layar; refresh realtime dasbor hari-H digabung paling sering sekali per 3 detik. Tanpa migrasi. Status saat dicatat: belum di-merge | - |
+| 25 Des 2026 | #100 | Fitur AI (asisten dan pindai struk) disembunyikan dan route membalas 503 bila tidak ada `ANTHROPIC_API_KEY` di produksi. Tanpa migrasi. | Pasang kunci API bila fitur AI mau dibuka |
+| 25 Des 2026 | #101 | PDF rundown hari-H diurutkan per sesi lalu per waktu seperti di layar; refresh realtime dasbor hari-H digabung paling sering sekali per 3 detik. Tanpa migrasi. | - |
