@@ -9,10 +9,12 @@ import { getEmailSender } from "@/lib/email";
 import { reportEmailSendFailure } from "@/lib/email/reporting";
 import { memberInviteEmail } from "@/lib/email/templates";
 import { assertWithinLimit, EntitlementError } from "@/lib/entitlements";
+import { checkRateLimits } from "@/lib/rate-limit";
 import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { generateToken, hashToken } from "@/lib/tokens";
 import { joinErrorKey, memberErrorKey, type JoinErrorKey, type MemberErrorKey } from "./errors";
+import { guardInviteCreation } from "./invite-limits";
 import { inviteSchema, MODULE_KEYS, permissionsSchema } from "./schema";
 
 const idSchema = z.uuid();
@@ -52,6 +54,24 @@ export async function createInvite(
   if (!wedding || wedding.role !== "owner") return { error: "forbidden" };
 
   const supabase = await createClient();
+
+  const blocked = await guardInviteCreation({
+    userId: user.id,
+    weddingId,
+    checkLimits: checkRateLimits,
+    countPending: async () => {
+      const { count, error: pendingError } = await supabase
+        .from("wedding_invites")
+        .select("id", { count: "exact", head: true })
+        .eq("wedding_id", weddingId)
+        .is("accepted_at", null)
+        .is("revoked_at", null)
+        .gt("expires_at", new Date().toISOString());
+      if (pendingError) throw new Error(pendingError.message);
+      return count ?? 0;
+    },
+  });
+  if (blocked) return { error: blocked };
 
   if (parsed.data.role === "collaborator") {
     const { count, error: countError } = await supabase

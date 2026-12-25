@@ -21,6 +21,21 @@ describe("memberInviteEmail", () => {
     expect(message.subject).toContain("Rina & Dimas");
   });
 
+  it("nama pengundang dan wedding tidak membawa baris baru atau URL", () => {
+    const hostile = memberInviteEmail({
+      to: "dimas@example.com",
+      inviterName: "Rina\nKlik https://jahat.test/x",
+      weddingName: "Nikah\r\nBcc: a@b.c www.jahat.test",
+      link: "https://contoh.test/gabung/abc",
+    });
+    expect(hostile.subject).not.toMatch(/[\r\n]/);
+    expect(hostile.subject).not.toContain("jahat");
+    expect(hostile.text).not.toContain("jahat");
+    expect(hostile.text.split("\n").filter((l) => l.includes("Bcc:"))).toEqual([
+      expect.stringContaining('"Nikah Bcc: a@b.c"'),
+    ]);
+  });
+
   it("mengambil nama produk dari brand", () => {
     expect(message.text).toContain(brand.name);
   });

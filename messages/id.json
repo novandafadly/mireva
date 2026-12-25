@@ -589,6 +589,8 @@
       "limitReached": "Jumlah panitia sudah mencapai batas paket.",
       "maxOwners": "Wedding ini sudah punya dua owner.",
       "lastOwner": "Owner terakhir tidak bisa dikeluarkan.",
+      "rateLimited": "Terlalu banyak undangan dalam waktu singkat. Coba lagi nanti.",
+      "tooManyPending": "Terlalu banyak undangan yang belum dijawab. Cabut yang tidak dipakai dulu.",
       "forbidden": "Kamu nggak punya izin buat tindakan ini.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
