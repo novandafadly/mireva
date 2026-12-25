@@ -1,6 +1,6 @@
 # Runbook Go-Live Gate G3 (Komersial)
 
-Dokumen ini merangkum syarat G3 di `docs/plan/07-quality-cicd-and-golive.md` §6 dan status Phase 3 per 2026-12-12. Gate adalah syarat, bukan saran: jangan mengaktifkan paywall sebelum seluruh butir bertanda "Wajib" selesai.
+Dokumen ini merangkum syarat G3 di `docs/plan/07-quality-cicd-and-golive.md` §6 dan status Phase 3 (diperbarui 2026-12-25; posisi terkini ada di `docs/STATUS.md`). Gate adalah syarat, bukan saran: jangan mengaktifkan paywall sebelum seluruh butir bertanda "Wajib" selesai.
 
 ## 1. Status kode (selesai dan ter-merge)
 
@@ -20,10 +20,10 @@ Dokumen ini merangkum syarat G3 di `docs/plan/07-quality-cicd-and-golive.md` §6
 2. **Harga**: konfirmasi harga paket berbayar dan add-on (baseline rencana Rp149.000 sampai Rp199.000 per wedding).
 3. **Kebijakan refund dan pajak**: tentukan, lalu tulis di `/syarat`. Perlu peninjauan hukum.
 4. **Legal**: perbarui `/privasi` untuk foto album (persetujuan UU PDP) dan data asisten AI.
-5. **Domain dan email**: domain produksi, dan Resend untuk email transaksional.
+5. **Domain dan email**: Resend dan SMTP sudah aktif di produksi (pengirim di domain utama) dan pendaftaran sudah dibuka dan diuji. Sisa: putuskan domain khusus produk dan atur DNS email (SPF, DKIM, DMARC) bila dipakai.
 6. **`ANTHROPIC_API_KEY`**: tanpa kunci ini asisten memakai penyedia palsu.
 7. **Penyimpanan album**: saat ini Supabase Storage. Putuskan tetap atau pindah ke R2 (D-033, DG-04). Rencana G3 menyebut R2.
-8. **Pembagian template premium**: kode mengasumsikan 3 premium (`daun-botani`, `senja-terakota`, `adat-anggun`) dan 2 gratis. Konfirmasi.
+8. **Pembagian template premium**: kode mengasumsikan 4 premium (`daun-botani`, `senja-terakota`, `adat-anggun`, `sinema-hangat`) dan 2 gratis (`kertas-klasik`, `minimalis-modern`). Konfirmasi.
 
 ## 3. Butir opsional yang disarankan
 
