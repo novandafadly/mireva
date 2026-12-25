@@ -6,6 +6,10 @@ import { fieldClass, summaryClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NetworkNotice } from "@/components/network-notice";
+import { submitWithoutReset } from "@/lib/form-submit";
+import { guardNetwork, type NetworkAware } from "@/lib/network-guard";
+import { useResetOnSuccess } from "@/lib/use-reset-on-success";
 import {
   createGuest,
   createGuestGroup,
@@ -170,16 +174,22 @@ export function AddGuestForm({
   sessions: EventSessionDetail[];
 }) {
   const t = useTranslations("guests");
-  const [state, action, pending] = useActionState<GuestActionState, FormData>(
-    createGuest.bind(null, weddingId),
+  const [state, action, pending] = useActionState<NetworkAware<GuestActionState>, FormData>(
+    guardNetwork(createGuest.bind(null, weddingId)),
     {},
   );
+  const formRef = useResetOnSuccess(state);
 
   return (
     <details className="rounded-3xl border border-border bg-card p-5 shadow-card">
       <summary className={summaryClass}>{t("form.addTitle")}</summary>
-      <form action={action} className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4">
+      <form
+        ref={formRef}
+        onSubmit={submitWithoutReset(action)}
+        className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4"
+      >
         <GuestFields groups={groups} sessions={sessions} idPrefix="new-guest" />
+        <NetworkNotice show={state.networkLost} />
         {state.error ? (
           <p role="alert" className="text-sm font-semibold text-soon">
             {t(`errors.${state.error}`)}
