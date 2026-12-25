@@ -16,7 +16,7 @@ Catatan: nama service `db` dan role `supabase_admin` berasal dari `infra/supabas
 
 ## Daftar migrasi yang menunggu
 
-Tidak ada. Semua 30 migrasi di `supabase/migrations/` sudah terpasang di produksi; yang terbaru adalah `20261224000100_audio_upload_cancel_order_and_acl.sql` (24 Desember 2026, setelah backup, diverifikasi). Tambahkan entri di bagian ini setiap kali sebuah PR membawa migrasi baru, lengkap dengan isi, perintah verifikasi, dan rollback, lalu hapus entri setelah terpasang.
+Tidak ada. Semua 31 migrasi di `supabase/migrations/` sudah terpasang di produksi; yang terbaru adalah `20261225000100_storage_read_scope_and_audit_fk.sql` (25 Desember 2026, setelah backup). Sebelumnya: `20261224000100_audio_upload_cancel_order_and_acl.sql` (24 Desember 2026). Tambahkan entri di bagian ini setiap kali sebuah PR membawa migrasi baru, lengkap dengan isi, perintah verifikasi, dan rollback, lalu hapus entri setelah terpasang.
 
 ## Pola verifikasi untuk migrasi bucket dan hak fungsi
 
