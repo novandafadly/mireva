@@ -91,9 +91,20 @@ describe("filterSendGuests", () => {
     ]);
   });
 
-  it("filter tindak lanjut: sudah dikirim, dibuka, belum RSVP", () => {
+  it("belum menjawab: sudah dikirim, dibuka atau belum, tanpa jawaban RSVP", () => {
     const hasil = filterSendGuests(guests, { query: "", filter: "followup" });
-    expect(hasil.map((g) => g.id)).toEqual(["3"]);
+    expect(hasil.map((g) => g.id)).toEqual(["2", "3"]);
+  });
+
+  it("belum menjawab tidak memuat tamu yang belum dikirimi, hadir, atau berhalangan", () => {
+    const more = [
+      ...guests,
+      guest({ id: "5", sentAt: "2026-12-01T00:00:00Z", status: "rsvp_declined" }),
+    ];
+    const ids = filterSendGuests(more, { query: "", filter: "followup" }).map((g) => g.id);
+    expect(ids).not.toContain("1");
+    expect(ids).not.toContain("4");
+    expect(ids).not.toContain("5");
   });
 
   it("filter tanpa nomor HP", () => {
