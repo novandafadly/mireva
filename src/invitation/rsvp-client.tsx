@@ -4,13 +4,16 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { PublicEventSession, PublicGuestPersonalData } from "@/features/invitation/queries";
+import {
+  chooseAttending,
+  chooseDeclined,
+  choosePax,
+  draftsComplete,
+  draftsToPayload,
+  initialDrafts,
+  type SessionDraft,
+} from "./rsvp-draft";
 import type { InvitationTemplate } from "./templates";
-
-type SessionDraft = {
-  eventSessionId: string;
-  status: "attending" | "declined";
-  paxCount: number;
-};
 
 async function buildQrCardDataUrl(
   qrDataUrl: string,
@@ -79,14 +82,10 @@ export function PublicGuestRsvpSlot({
   const invitedSessions = sessions.filter((s) => invitedSet.has(s.id));
 
   const [drafts, setDrafts] = useState<SessionDraft[]>(() =>
-    invitedSessions.map((session) => {
-      const existing = guest.rsvps.find((r) => r.eventSessionId === session.id);
-      return {
-        eventSessionId: session.id,
-        status: existing?.status ?? "attending",
-        paxCount: existing ? (existing.status === "declined" ? 0 : existing.paxCount) : 1,
-      };
-    }),
+    initialDrafts(
+      invitedSessions.map((session) => session.id),
+      guest.rsvps,
+    ),
   );
   const [displayName, setDisplayName] = useState(guest.name);
   const [message, setMessage] = useState("");
@@ -138,6 +137,11 @@ export function PublicGuestRsvpSlot({
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (drafts.length === 0) return;
+    if (!draftsComplete(drafts)) {
+      setErrorKey("incomplete");
+      setSaved(false);
+      return;
+    }
     setSubmitting(true);
     setErrorKey(null);
     setSaved(false);
@@ -147,11 +151,7 @@ export function PublicGuestRsvpSlot({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           token: guest.inviteToken,
-          responses: drafts.map((d) => ({
-            eventSessionId: d.eventSessionId,
-            status: d.status,
-            paxCount: d.status === "declined" ? 0 : d.paxCount,
-          })),
+          responses: draftsToPayload(drafts),
           displayName: displayName.trim() || undefined,
           message: message.trim() || undefined,
         }),
@@ -222,15 +222,10 @@ export function PublicGuestRsvpSlot({
                         name={`rsvp-${session.id}`}
                         checked={draft.status === "attending"}
                         onChange={() => {
+                          setErrorKey(null);
                           setDrafts((prev) =>
                             prev.map((item, i) =>
-                              i === idx
-                                ? {
-                                    ...item,
-                                    status: "attending",
-                                    paxCount: Math.max(1, item.paxCount || 1),
-                                  }
-                                : item,
+                              i === idx ? chooseAttending(item, guest.paxQuota) : item,
                             ),
                           );
                         }}
@@ -243,32 +238,35 @@ export function PublicGuestRsvpSlot({
                         name={`rsvp-${session.id}`}
                         checked={draft.status === "declined"}
                         onChange={() => {
+                          setErrorKey(null);
                           setDrafts((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, status: "declined", paxCount: 0 } : item,
-                            ),
+                            prev.map((item, i) => (i === idx ? chooseDeclined(item) : item)),
                           );
                         }}
                       />
                       <span>{t("declined")}</span>
                     </label>
 
-                    {draft.status === "attending" ? (
+                    {draft.status === "attending" && guest.paxQuota > 1 ? (
                       <label className="ml-auto flex items-center gap-2 text-sm">
                         <span>{t("paxLabel")}</span>
                         <select
-                          value={String(draft.paxCount)}
+                          value={draft.paxCount > 0 ? String(draft.paxCount) : ""}
                           onChange={(event) => {
                             const count = Number(event.target.value);
+                            setErrorKey(null);
                             setDrafts((prev) =>
                               prev.map((item, i) =>
-                                i === idx ? { ...item, paxCount: count } : item,
+                                i === idx ? choosePax(item, count, guest.paxQuota) : item,
                               ),
                             );
                           }}
                           style={{ borderColor: template.border }}
                           className="h-10 rounded-lg border bg-white px-2 text-sm"
                         >
+                          <option value="" disabled>
+                            {t("paxChoose")}
+                          </option>
                           {Array.from({ length: guest.paxQuota }, (_, n) => n + 1).map((n) => (
                             <option key={n} value={String(n)}>
                               {n}
@@ -317,11 +315,13 @@ export function PublicGuestRsvpSlot({
           {errorKey ? (
             <p role="alert" className="text-sm font-semibold text-red-700">
               {t(
-                (errorKey === "rsvp_deadline_passed"
-                  ? "errors.deadline"
-                  : errorKey === "rate_limited"
-                    ? "errors.rateLimited"
-                    : "errors.generic") as "errors.generic",
+                (errorKey === "incomplete"
+                  ? "errors.incomplete"
+                  : errorKey === "rsvp_deadline_passed"
+                    ? "errors.deadline"
+                    : errorKey === "rate_limited"
+                      ? "errors.rateLimited"
+                      : "errors.generic") as "errors.generic",
               )}
             </p>
           ) : null}

@@ -115,6 +115,18 @@ test.describe("Alur 2: Undangan Publik & RSVP Tamu (/u/[slug])", () => {
 
     const submitButton = page.locator('form button[type="submit"]');
     await expect(submitButton).toBeVisible();
+
+    // Tidak ada jawaban bawaan: kirim tanpa memilih ditolak di klien.
+    await expect(page.getByRole("radio", { name: "Hadir" }).first()).not.toBeChecked();
+    await submitButton.click();
+    await expect(page.getByText("Jawab dulu untuk setiap acara")).toBeVisible();
+
+    for (const radio of await page.getByRole("radio", { name: "Hadir" }).all()) {
+      await radio.check();
+    }
+    for (const select of await page.locator("form select").all()) {
+      await select.selectOption("2");
+    }
     await submitButton.click();
 
     await expect(page.getByText("Tautan ini khusus untuk Tamu Demo")).toBeVisible();
