@@ -1732,7 +1732,7 @@
     "checkedInSession": "Sudah check-in sesi ini",
     "progressLabel": "tamu sesi ini hadir",
     "paxActual": "Jumlah orang hadir",
-    "paxOverridePlaceholder": "Kosong = sesuai kuota",
+    "paxOverridePlaceholder": "Kosong = sesuai RSVP atau kuota",
     "envelopeReceived": "Amplop / kado diterima",
     "envelopeLabelPlaceholder": "Nomor / tanda amplop (opsional)",
     "queuedNotice": "Check-in dicatat lokal dan disinkronkan ke server.",
@@ -1816,7 +1816,10 @@
         "invalid_op": "Data check-in tidak lengkap",
         "other": "Ditolak server"
       }
-    }
+    },
+    "chooseSession": "Pilih sesi acara",
+    "chooseSessionFirst": "Pilih sesi acara dulu di bagian atas, lalu pindai lagi.",
+    "saveFailed": "Check-in gagal disimpan di perangkat ini dan belum tercatat. Coba lagi; bila terus gagal, catat manual."
   },
   "billing": {
     "title": "Paket & tagihan",

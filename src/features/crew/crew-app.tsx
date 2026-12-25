@@ -11,17 +11,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { brand } from "@/config/brand";
 import {
+  adoptQueuesForWedding,
   clearCrewSession,
   loadCachedGuests,
   loadCrewQueueState,
   loadCrewSession,
+  loadSessionChoice,
   saveCrewSession,
+  saveSessionChoice,
   updateCachedGuests,
   updateCrewQueue,
 } from "./idb";
 import {
   applySyncResults,
   classifyScan,
+  defaultPaxFor,
   dismissRejected,
   enqueueOp,
   filterLocalGuests,
@@ -29,6 +33,7 @@ import {
   isInvitedToSession,
   markGuestCheckedIn,
   mergeDeltaGuests,
+  pickInitialSessionId,
   rejectInvalidOps,
   sessionProgress,
   type CheckinSyncItemResult,
@@ -136,6 +141,8 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   const [searchPaxRaw, setSearchPaxRaw] = useState("");
   const [manualQr, setManualQr] = useState("");
   const [paxActual, setPaxActual] = useState(1);
+  // Selama belum diubah kru, jumlah hadir mengikuti RSVP atau kuota tamu yang dipindai.
+  const [paxEdited, setPaxEdited] = useState(false);
   const [withEnvelope, setWithEnvelope] = useState(false);
   const [envelopeLabel, setEnvelopeLabel] = useState("");
   const [walkInName, setWalkInName] = useState("");
@@ -166,8 +173,8 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       setGuests(savedGuests);
       setQueue(savedQueue.items);
       setRejected(savedQueue.rejected);
-      if (savedSession?.sessions[0]) {
-        setSelectedSessionId(savedSession.sessions[0].id);
+      if (savedSession) {
+        setSelectedSessionId(pickInitialSessionId(savedSession.sessions, loadSessionChoice(token)));
       }
       setReady(true);
     });
@@ -257,6 +264,8 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             guests: CrewCachedGuest[];
             activeCheckins: { guestId: string; eventSessionId: string }[];
             voidedCheckins?: VoidedCheckinRef[];
+            rsvps?: { guestId: string; eventSessionId: string; pax: number }[];
+            weddingId?: string;
           };
           // Gabung ke cache TERBARU (bukan salinan sebelum request) agar tanda check-in lokal
           // yang dibuat selama sinkronisasi tidak tertimpa.
@@ -266,14 +275,24 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               delta.guests,
               delta.activeCheckins,
               delta.voidedCheckins ?? [],
+              delta.rsvps ?? [],
             ),
           );
           setGuests(merged);
+          const deltaWeddingId = delta.weddingId;
+          if (deltaWeddingId) {
+            const adopted = await adoptQueuesForWedding(token, deltaWeddingId).catch(() => null);
+            if (adopted) {
+              setQueue(adopted.items);
+              setRejected(adopted.rejected);
+            }
+          }
 
           const updatedSession: CrewSessionInfo = {
             ...activeSession,
             sessions: delta.sessions.length > 0 ? delta.sessions : activeSession.sessions,
             lastSyncAt: delta.serverTime,
+            ...(delta.weddingId ? { weddingId: delta.weddingId } : {}),
           };
           setSession(updatedSession);
           await saveCrewSession(updatedSession);
@@ -323,20 +342,24 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       if (!ok) return false;
     }
 
-    // Tandai lokal secara optimistik, lalu catat op. Keduanya baca-ubah-tulis atomik terhadap
-    // penyimpanan terbaru, jadi dua pemindaian cepat atau sinkronisasi yang sedang berjalan
-    // tidak menimpa satu sama lain.
+    // Catat op di antrean LEBIH DULU. Tamu baru ditandai hadir setelah antrean tersimpan, jadi
+    // layar tidak pernah menyatakan "tersimpan" untuk check-in yang gagal ditulis.
+    try {
+      const state = await updateCrewQueue(token, (current) => enqueueOp(current, op));
+      setQueue(state.items);
+      setRejected(state.rejected);
+    } catch {
+      setBanner({ kind: "error", text: t("saveFailed") });
+      return false;
+    }
+
     const guestId = op.guestId;
     if (guestId) {
       const updatedGuests = await updateCachedGuests(token, (current) =>
         markGuestCheckedIn(current, guestId, op.eventSessionId),
-      );
-      setGuests(updatedGuests);
+      ).catch(() => null);
+      if (updatedGuests) setGuests(updatedGuests);
     }
-
-    const state = await updateCrewQueue(token, (current) => enqueueOp(current, op));
-    setQueue(state.items);
-    setRejected(state.rejected);
     playCheckinFeedback();
     setLastScanCard({
       name: guestForWarning?.name ?? op.walkInName ?? t("lastScan.unknownGuest"),
@@ -350,6 +373,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     setBanner({ kind: "info", text: t("queuedNotice") });
     // Nilai dari tamu sebelumnya tidak boleh terbawa ke pemindaian berikutnya.
     setPaxActual(1);
+    setPaxEdited(false);
     setSearchPaxRaw("");
     setWithEnvelope(false);
     setEnvelopeLabel("");
@@ -408,7 +432,10 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
 
   // Camera QR scan loop via jsQR
   function handleQrDetected(rawCode: string) {
-    if (!selectedSessionId) return;
+    if (!selectedSessionId) {
+      setBanner({ kind: "warn", text: t("chooseSessionFirst") });
+      return;
+    }
     const code = rawCode.trim();
     const scan = classifyScan(code, guests);
     if (scan.kind === "invalid") {
@@ -427,7 +454,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         method: "qr",
         guestId: found?.id,
         qrToken: code,
-        paxActual,
+        paxActual: paxEdited ? paxActual : defaultPaxFor(found, selectedSessionId),
         checkedInAt: new Date().toISOString(),
         ...(withEnvelope
           ? { giftKind: "envelope_cash" as const, giftLabel: envelopeLabel.trim() }
@@ -521,6 +548,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         sessionToken?: string;
         deviceId?: string;
         weddingName?: string;
+        weddingId?: string;
         sessions?: { id: string; name: string; kind: string }[];
         error?: string;
       };
@@ -534,12 +562,21 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         deviceId: json.deviceId,
         deviceName: deviceName.trim(),
         weddingName: json.weddingName ?? "",
+        ...(json.weddingId ? { weddingId: json.weddingId } : {}),
         sessions: json.sessions ?? [],
         lastSyncAt: null,
       };
       setSession(nextSession);
       await saveCrewSession(nextSession);
-      if (nextSession.sessions[0]) setSelectedSessionId(nextSession.sessions[0].id);
+      setSelectedSessionId(pickInitialSessionId(nextSession.sessions, loadSessionChoice(token)));
+      if (json.weddingId) {
+        // Bawa antrean dari tautan lama wedding yang sama agar check-in tertunda tidak tertinggal.
+        const adopted = await adoptQueuesForWedding(token, json.weddingId).catch(() => null);
+        if (adopted) {
+          setQueue(adopted.items);
+          setRejected(adopted.rejected);
+        }
+      }
       void syncWithServer(nextSession);
     } catch {
       setAuthError("server_error");
@@ -818,9 +855,17 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               <select
                 id="crew-active-session"
                 value={selectedSessionId}
-                onChange={(e) => setSelectedSessionId(e.target.value)}
+                onChange={(e) => {
+                  setSelectedSessionId(e.target.value);
+                  saveSessionChoice(token, e.target.value);
+                }}
                 className="h-10 flex-1 rounded-full border border-nav-label/30 bg-plum-surface px-4 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-lime"
               >
+                {selectedSessionId === "" ? (
+                  <option value="" disabled className="bg-nav text-white">
+                    {t("chooseSession")}
+                  </option>
+                ) : null}
                 {session.sessions.map((s) => (
                   <option key={s.id} value={s.id} className="bg-nav text-white">
                     {s.name}
@@ -1015,7 +1060,10 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                   min={1}
                   max={50}
                   value={paxActual}
-                  onChange={(e) => setPaxActual(Math.max(1, Number(e.target.value) || 1))}
+                  onChange={(e) => {
+                    setPaxEdited(true);
+                    setPaxActual(Math.max(1, Number(e.target.value) || 1));
+                  }}
                   className="bg-card text-foreground"
                 />
               </div>
@@ -1146,7 +1194,8 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                       variant={checked ? "outline" : "lime"}
                       disabled={checked || !selectedSessionId}
                       onClick={() => {
-                        const resolvedPax = searchPaxOverride ?? guest.paxQuota;
+                        const resolvedPax =
+                          searchPaxOverride ?? defaultPaxFor(guest, selectedSessionId);
                         void enqueueCheckin(
                           {
                             clientOpId: newOpId(),
@@ -1180,7 +1229,11 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             className="flex flex-col gap-4 rounded-3xl border border-nav-label/25 bg-plum-surface p-5"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!walkInName.trim() || !selectedSessionId) return;
+              if (!walkInName.trim()) return;
+              if (!selectedSessionId) {
+                setBanner({ kind: "warn", text: t("chooseSessionFirst") });
+                return;
+              }
               void enqueueCheckin({
                 clientOpId: newOpId(),
                 eventSessionId: selectedSessionId,

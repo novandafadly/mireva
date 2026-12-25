@@ -1,6 +1,11 @@
 "use client";
 
-import type { CrewCachedGuest, CrewQueueState, CrewSessionInfo } from "./sync";
+import {
+  mergeQueueStates,
+  type CrewCachedGuest,
+  type CrewQueueState,
+  type CrewSessionInfo,
+} from "./sync";
 
 const DB_NAME = "crew_pwa_v1";
 const DB_VERSION = 1;
@@ -76,8 +81,13 @@ async function idbUpdate<R extends { tokenKey: string }>(
   key: string,
   fallback: R,
   update: (current: R) => R,
+  options: { requirePersist?: boolean } = {},
 ): Promise<R> {
-  if (typeof window === "undefined" || !window.indexedDB) return update(fallback);
+  if (typeof window === "undefined" || !window.indexedDB) {
+    // Tanpa IndexedDB tidak ada yang tersimpan; untuk antrean itu harus terlihat sebagai galat.
+    if (options.requirePersist) throw new Error("storage_unavailable");
+    return update(fallback);
+  }
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readwrite");
@@ -98,7 +108,11 @@ async function idbUpdate<R extends { tokenKey: string }>(
 type QueueRecord = { tokenKey: string } & Partial<CrewQueueState>;
 
 function toQueueState(record: QueueRecord | null): CrewQueueState {
-  return { items: record?.items ?? [], rejected: record?.rejected ?? [] };
+  return {
+    items: record?.items ?? [],
+    rejected: record?.rejected ?? [],
+    ...(record?.weddingId ? { weddingId: record.weddingId } : {}),
+  };
 }
 
 export async function loadCrewQueueState(tokenKey: string): Promise<CrewQueueState> {
@@ -109,11 +123,66 @@ export async function updateCrewQueue(
   tokenKey: string,
   update: (current: CrewQueueState) => CrewQueueState,
 ): Promise<CrewQueueState> {
-  const next = await idbUpdate<QueueRecord>(STORE_QUEUE, tokenKey, { tokenKey }, (record) => ({
+  const next = await idbUpdate<QueueRecord>(
+    STORE_QUEUE,
     tokenKey,
-    ...update(toQueueState(record)),
-  }));
+    { tokenKey },
+    (record) => ({ tokenKey, ...update(toQueueState(record)) }),
+    { requirePersist: true },
+  );
   return toQueueState(next);
+}
+
+/**
+ * Membawa antrean dari tautan kru lama untuk wedding yang sama ke tautan ini (satu transaksi),
+ * agar check-in yang belum terkirim tidak tertinggal saat kru masuk lewat tautan baru.
+ */
+export async function adoptQueuesForWedding(
+  tokenKey: string,
+  weddingId: string,
+): Promise<CrewQueueState> {
+  if (typeof window === "undefined" || !window.indexedDB) throw new Error("storage_unavailable");
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_QUEUE, "readwrite");
+    const store = tx.objectStore(STORE_QUEUE);
+    let merged: CrewQueueState = { items: [], rejected: [], weddingId };
+    const req = store.getAll();
+    req.onsuccess = () => {
+      const records = req.result as QueueRecord[];
+      const own = records.find((r) => r.tokenKey === tokenKey) ?? null;
+      merged = mergeQueueStates({ ...toQueueState(own), weddingId }, merged);
+      for (const record of records) {
+        if (record.tokenKey === tokenKey || record.weddingId !== weddingId) continue;
+        merged = mergeQueueStates(merged, toQueueState(record));
+        store.delete(record.tokenKey);
+      }
+      store.put({ tokenKey, ...merged });
+    };
+    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => resolve(merged);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+const SESSION_CHOICE_PREFIX = "crew_session_choice_";
+
+/** Pilihan sesi acara per tautan kru, disimpan di perangkat (bukan di record sesi yang ikut tertimpa sinkronisasi). */
+export function loadSessionChoice(tokenKey: string): string | null {
+  try {
+    return window.localStorage.getItem(SESSION_CHOICE_PREFIX + tokenKey);
+  } catch {
+    return null;
+  }
+}
+
+export function saveSessionChoice(tokenKey: string, sessionId: string): void {
+  try {
+    window.localStorage.setItem(SESSION_CHOICE_PREFIX + tokenKey, sessionId);
+  } catch {
+    // Penyimpanan diblokir (mode privat): pilihan berlaku selama halaman terbuka.
+  }
 }
 
 export async function updateCachedGuests(

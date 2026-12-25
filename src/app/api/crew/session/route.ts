@@ -59,6 +59,7 @@ export async function POST(request: NextRequest) {
       ok: true,
       sessionToken: result.sessionToken,
       deviceId: result.deviceId,
+      weddingId: result.weddingId,
       weddingName: result.weddingName,
       sessions: result.sessions,
     },
