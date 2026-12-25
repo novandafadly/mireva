@@ -58,28 +58,52 @@ async function collectBucketPaths(bucketApi: StorageBucketLike, prefix: string):
   return files;
 }
 
+export type WeddingStorageRef = { bucket: string; path: string };
+
+/** Mengumpulkan path semua objek milik `weddingId` tanpa menghapus apa pun. */
+export async function collectWeddingStoragePaths(
+  serviceClient: StorageServiceClientLike,
+  weddingId: string,
+): Promise<WeddingStorageRef[]> {
+  const refs: WeddingStorageRef[] = [];
+  for (const bucket of WEDDING_STORAGE_BUCKETS) {
+    const paths = await collectBucketPaths(serviceClient.storage.from(bucket), weddingId);
+    for (const path of paths) refs.push({ bucket, path });
+  }
+  return refs;
+}
+
+/** Menghapus path yang sudah dikumpulkan; melempar galat pada kegagalan pertama. */
+export async function removeWeddingStoragePaths(
+  serviceClient: StorageServiceClientLike,
+  refs: WeddingStorageRef[],
+): Promise<number> {
+  const byBucket = new Map<string, string[]>();
+  for (const { bucket, path } of refs) {
+    byBucket.set(bucket, [...(byBucket.get(bucket) ?? []), path]);
+  }
+  let deleted = 0;
+  for (const [bucket, paths] of byBucket) {
+    const bucketApi = serviceClient.storage.from(bucket);
+    for (let i = 0; i < paths.length; i += REMOVE_BATCH_SIZE) {
+      const chunk = paths.slice(i, i + REMOVE_BATCH_SIZE);
+      const { error } = await bucketApi.remove(chunk);
+      if (error) throw new Error(error.message);
+      deleted += chunk.length;
+    }
+  }
+  return deleted;
+}
+
 /**
- * Menghapus seluruh objek milik `weddingId` di semua bucket `WEDDING_STORAGE_BUCKETS`.
- * Dipanggil SEBELUM `DELETE FROM public.weddings` untuk mencegah objek yatim (Vol. 02 §7).
+ * Mengumpulkan lalu menghapus seluruh objek milik `weddingId` di semua bucket
+ * `WEDDING_STORAGE_BUCKETS`. Penghapusan wedding permanen memakai dua langkah terpisah
+ * (kumpulkan, hapus baris DB, hapus berkas) agar galat DB tidak menghilangkan berkas.
  */
 export async function deleteAllWeddingStorageObjects(
   serviceClient: StorageServiceClientLike,
   weddingId: string,
 ): Promise<number> {
-  let deleted = 0;
-
-  for (const bucket of WEDDING_STORAGE_BUCKETS) {
-    const bucketApi = serviceClient.storage.from(bucket);
-    const paths = await collectBucketPaths(bucketApi, weddingId);
-    for (let i = 0; i < paths.length; i += REMOVE_BATCH_SIZE) {
-      const chunk = paths.slice(i, i + REMOVE_BATCH_SIZE);
-      const { error } = await bucketApi.remove(chunk);
-      if (error) {
-        throw new Error(error.message);
-      }
-      deleted += chunk.length;
-    }
-  }
-
-  return deleted;
+  const refs = await collectWeddingStoragePaths(serviceClient, weddingId);
+  return removeWeddingStoragePaths(serviceClient, refs);
 }
