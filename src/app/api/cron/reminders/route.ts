@@ -1,11 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { brand } from "@/config/brand";
+import { computeReminderHorizon, isWithinReminderHorizon } from "@/features/notifications/helpers";
 import {
-  computeReminderHorizon,
-  isWithinReminderHorizon,
-  resolveChecklistRecipients,
-} from "@/features/notifications/helpers";
+  buildReminderDigests,
+  isCreationDayTask,
+  sendWithRetry,
+  type ReminderItem,
+} from "@/features/notifications/digest";
 import { DEFAULT_TIMEZONE, isWeddingTimezone } from "@/lib/dates";
 import { getEmailSender } from "@/lib/email";
 import { reportEmailSendFailure } from "@/lib/email/reporting";
@@ -24,16 +26,6 @@ function verifyBearerSecret(authHeader: string | null, expectedSecret: string): 
   if (expectedBuf.length !== candidateBuf.length) return false;
   return timingSafeEqual(expectedBuf, candidateBuf);
 }
-
-type ReminderCandidate = {
-  weddingId: string;
-  weddingName: string;
-  dedupeKey: string;
-  kind: "payment_due" | "checklist_due";
-  title: string;
-  body: string;
-  assigneeMemberId: string | null;
-};
 
 /**
  * Cron harian terpadu (dipicu systemd timer di VPS OCI, D-032 / Phase 2.5):
@@ -63,64 +55,90 @@ export async function GET(request: Request) {
   // Ambil batas paling awal di zona Indonesia (WIT, UTC+9), lalu saring presisi per zona wedding.
   const maxHorizonDate = computeReminderHorizon(now, "Asia/Jayapura", 3);
 
+  // Urut berdasarkan tenggat lalu id supaya hasil stabil dan adil antar wedding; 200 baris
+  // per tabel per jalan (cron harian mengejar sisanya pada hari berikutnya bila perlu).
   const [paymentsRes, checklistRes] = await Promise.all([
     service
       .from("payments")
-      .select("id, wedding_id, label, amount, due_date, weddings (display_name, status, timezone)")
+      .select(
+        "id, wedding_id, label, amount, due_date, weddings (display_name, status, timezone, created_at)",
+      )
       .eq("status", "scheduled")
       .lte("due_date", maxHorizonDate)
+      .order("due_date", { ascending: true })
+      .order("id", { ascending: true })
       .limit(200),
     service
       .from("checklist_items")
       .select(
-        "id, wedding_id, title, due_date, assignee_member_id, weddings (display_name, status, timezone)",
+        "id, wedding_id, title, due_date, assignee_member_id, weddings (display_name, status, timezone, created_at)",
       )
       .in("status", ["todo", "in_progress"])
       .lte("due_date", maxHorizonDate)
+      .order("due_date", { ascending: true })
+      .order("id", { ascending: true })
       .limit(200),
   ]);
 
-  const candidates: ReminderCandidate[] = [];
+  const items: ReminderItem[] = [];
+
+  type WeddingJoin = {
+    display_name: string;
+    status: string;
+    timezone?: string;
+    created_at?: string;
+  };
+  const weddingOf = (value: unknown): WeddingJoin | null => {
+    const wedding = Array.isArray(value) ? value[0] : value;
+    return wedding && typeof wedding === "object" ? (wedding as WeddingJoin) : null;
+  };
 
   for (const row of paymentsRes.data ?? []) {
-    const wedding = Array.isArray(row.weddings) ? row.weddings[0] : row.weddings;
+    const wedding = weddingOf(row.weddings);
     if (!wedding || wedding.status !== "active" || !row.due_date) continue;
-    const rawTz = (wedding as { timezone?: string }).timezone ?? DEFAULT_TIMEZONE;
-    const tz = isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE;
+    const tz = isWeddingTimezone(wedding.timezone ?? "")
+      ? (wedding.timezone as never)
+      : DEFAULT_TIMEZONE;
     if (!isWithinReminderHorizon(row.due_date, now, tz, 3)) continue;
-    const nominal = typeof row.amount === "number" ? formatRupiah(row.amount) : "";
-    candidates.push({
+    items.push({
       weddingId: row.wedding_id,
       weddingName: wedding.display_name,
-      dedupeKey: `payment_due:${row.id}:${row.due_date}`,
+      timezone: tz,
+      createdAt: wedding.created_at ?? now.toISOString(),
       kind: "payment_due",
-      title: `Pengingat pembayaran: ${row.label}`,
-      body: `${wedding.display_name} — ${row.label} (${nominal}) jatuh tempo ${row.due_date}.`,
+      label: row.label,
+      amountLabel: typeof row.amount === "number" ? formatRupiah(row.amount) : undefined,
+      dueDate: row.due_date,
       assigneeMemberId: null,
     });
   }
 
   for (const row of checklistRes.data ?? []) {
-    const wedding = Array.isArray(row.weddings) ? row.weddings[0] : row.weddings;
+    const wedding = weddingOf(row.weddings);
     if (!wedding || wedding.status !== "active" || !row.due_date) continue;
-    const rawTz = (wedding as { timezone?: string }).timezone ?? DEFAULT_TIMEZONE;
-    const tz = isWeddingTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE;
+    const tz = isWeddingTimezone(wedding.timezone ?? "")
+      ? (wedding.timezone as never)
+      : DEFAULT_TIMEZONE;
     if (!isWithinReminderHorizon(row.due_date, now, tz, 3)) continue;
-    candidates.push({
+    const createdAt = wedding.created_at ?? now.toISOString();
+    // Tenggat yang terjepit ke hari pembuatan wedding bukan tenggat nyata.
+    if (isCreationDayTask({ dueDate: row.due_date, createdAt }, tz)) continue;
+    items.push({
       weddingId: row.wedding_id,
       weddingName: wedding.display_name,
-      dedupeKey: `checklist_due:${row.id}:${row.due_date}`,
+      timezone: tz,
+      createdAt,
       kind: "checklist_due",
-      title: `Pengingat tugas: ${row.title}`,
-      body: `${wedding.display_name} — tugas "${row.title}" memiliki tenggat ${row.due_date}.`,
+      label: row.title,
+      dueDate: row.due_date,
       assigneeMemberId: (row as { assignee_member_id?: string | null }).assignee_member_id ?? null,
     });
   }
 
-  const weddingIds = [...new Set(candidates.map((c) => c.weddingId))];
+  const weddingIds = [...new Set(items.map((c) => c.weddingId))];
   const assigneeMemberIds = [
     ...new Set(
-      candidates
+      items
         .map((c) => c.assigneeMemberId)
         .filter((id): id is string => typeof id === "string" && id.length > 0),
     ),
@@ -183,75 +201,65 @@ export async function GET(request: Request) {
   let failed = 0;
   let skippedDuplicates = 0;
 
-  for (const item of candidates) {
-    const ownerIds = ownersByWedding.get(item.weddingId) ?? [];
-    const assigneeUserId = item.assigneeMemberId
-      ? (userByMemberId.get(`${item.weddingId}:${item.assigneeMemberId}`) ?? null)
-      : null;
-    const recipientIds =
-      item.kind === "checklist_due"
-        ? resolveChecklistRecipients(ownerIds, assigneeUserId)
-        : ownerIds;
+  const digests = buildReminderDigests({ items, ownersByWedding, userByMemberId, now });
 
-    for (const ownerId of recipientIds) {
-      const recipient = emailByUser.get(ownerId);
-      const { data: enqueueRows, error: enqueueErr } = await service.rpc(
-        "rpc_enqueue_notification",
-        {
-          p_wedding_id: item.weddingId,
-          p_user_id: ownerId,
-          p_dedupe_key: `${item.dedupeKey}:${ownerId}`,
-          p_channel: sender && recipient ? "email" : "in_app",
-          p_kind: item.kind,
-          p_title: item.title,
-          p_body: item.body,
-        },
-      );
+  for (const digest of digests) {
+    const recipient = emailByUser.get(digest.userId);
+    const { data: enqueueRows, error: enqueueErr } = await service.rpc("rpc_enqueue_notification", {
+      p_wedding_id: digest.weddingId,
+      p_user_id: digest.userId,
+      p_dedupe_key: digest.dedupeKey,
+      p_channel: sender && recipient ? "email" : "in_app",
+      p_kind: "checklist_due",
+      p_title: digest.title,
+      p_body: digest.body,
+    });
 
-      if (enqueueErr || !Array.isArray(enqueueRows) || enqueueRows.length === 0) {
-        failed += 1;
-        continue;
-      }
+    if (enqueueErr || !Array.isArray(enqueueRows) || enqueueRows.length === 0) {
+      failed += 1;
+      continue;
+    }
 
-      const row = enqueueRows[0] as { id: string; inserted: boolean };
-      if (!row.inserted) {
-        skippedDuplicates += 1;
-        continue;
-      }
+    const row = enqueueRows[0] as { id: string; inserted: boolean };
+    if (!row.inserted) {
+      skippedDuplicates += 1;
+      continue;
+    }
 
-      enqueued += 1;
-      if (!sender || !recipient) {
-        await service.rpc("rpc_mark_notification_delivery", {
-          p_id: row.id,
-          p_status: "sent",
-          p_error_message: null,
-        });
-        sent += 1;
-        continue;
-      }
+    enqueued += 1;
+    if (!sender || !recipient) {
+      await service.rpc("rpc_mark_notification_delivery", {
+        p_id: row.id,
+        p_status: "sent",
+        p_error_message: null,
+      });
+      sent += 1;
+      continue;
+    }
 
-      try {
-        await sender.send({
-          to: recipient,
-          subject: `[${brand.name}] ${item.title}`,
-          text: item.body,
-        });
-        await service.rpc("rpc_mark_notification_delivery", {
-          p_id: row.id,
-          p_status: "sent",
-          p_error_message: null,
-        });
-        sent += 1;
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "send_failed";
-        reportEmailSendFailure(error, { context: "cron.reminders" });
-        await service.rpc("rpc_mark_notification_delivery", {
-          p_id: row.id,
-          p_status: "failed",
-          p_error_message: message,
-        });
-        failed += 1;
-      }
+    const result = await sendWithRetry(async () => {
+      await sender.send({
+        to: recipient,
+        subject: `[${brand.name}] ${digest.title}`,
+        text: digest.body,
+      });
+    });
+    if (result.ok) {
+      await service.rpc("rpc_mark_notification_delivery", {
+        p_id: row.id,
+        p_status: "sent",
+        p_error_message: null,
+      });
+      sent += 1;
+    } else {
+      const message = result.error instanceof Error ? result.error.message : "send_failed";
+      reportEmailSendFailure(result.error, { context: "cron.reminders" });
+      await service.rpc("rpc_mark_notification_delivery", {
+        p_id: row.id,
+        p_status: "failed",
+        p_error_message: message,
+      });
+      failed += 1;
     }
   }
 
