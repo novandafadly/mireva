@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { recordManualCheckin, voidCheckin, type EventDayActionState } from "./actions";
 import type { EventDayDashboardData } from "./queries";
+import { submitWithoutReset } from "@/lib/form-submit";
 
 function VoidButton({ weddingId, checkinId }: { weddingId: string; checkinId: string }) {
   const t = useTranslations("eventDay");
@@ -50,15 +51,27 @@ function ManualCheckinForm({
     recordManualCheckin.bind(null, weddingId),
     {},
   );
-  const [selectedGuestId, setSelectedGuestId] = useState(guests[0]?.id ?? "");
-  const [pax, setPax] = useState(guests[0]?.paxQuota ?? 1);
+  // Tamu dikosongkan setelah tiap check-in (tidak melompat ke pilihan pertama); sesi bertahan.
+  const [selectedGuestId, setSelectedGuestId] = useState("");
+  const [pax, setPax] = useState(1);
+  const [seenState, setSeenState] = useState(state);
+  if (seenState !== state) {
+    setSeenState(state);
+    if (state.saved) {
+      setSelectedGuestId("");
+      setPax(1);
+    }
+  }
 
   return (
     <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 shadow-card">
       <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
         {t("manualCheckin.title")}
       </h2>
-      <form action={action} className="grid gap-3 sm:grid-cols-[1fr_1fr_7rem_auto] sm:items-end">
+      <form
+        onSubmit={submitWithoutReset(action)}
+        className="grid gap-3 sm:grid-cols-[1fr_1fr_7rem_auto] sm:items-end"
+      >
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="manual-checkin-guest">{t("manualCheckin.guestLabel")}</Label>
           <select
@@ -74,6 +87,9 @@ function ManualCheckinForm({
             }}
             className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
           >
+            <option value="" disabled>
+              {t("manualCheckin.guestPlaceholder")}
+            </option>
             {guests.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
