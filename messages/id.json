@@ -1596,6 +1596,7 @@
     "attending": "Hadir",
     "declined": "Berhalangan",
     "paxLabel": "Jumlah hadir",
+    "paxChoose": "Pilih jumlah",
     "displayNameLabel": "Nama pada ucapan",
     "messageLabel": "Ucapan & doa (opsional)",
     "messagePlaceholder": "Tulis ucapan atau doa terbaik Anda…",
@@ -1616,6 +1617,7 @@
     "errors": {
       "deadline": "Maaf, batas waktu konfirmasi kehadiran sudah lewat.",
       "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "incomplete": "Jawab dulu untuk setiap acara, dan pilih jumlah orang yang hadir.",
       "generic": "Konfirmasi belum dapat disimpan. Coba lagi."
     },
     "openInvitation": "Buka Undangan",
