@@ -13,23 +13,30 @@ import { brand } from "@/config/brand";
 import {
   clearCrewSession,
   loadCachedGuests,
-  loadCheckinQueue,
+  loadCrewQueueState,
   loadCrewSession,
-  saveCachedGuests,
-  saveCheckinQueue,
   saveCrewSession,
+  updateCachedGuests,
+  updateCrewQueue,
 } from "./idb";
 import {
+  applySyncResults,
+  classifyScan,
+  dismissRejected,
+  enqueueOp,
   filterLocalGuests,
   flushOfflineQueue,
   isInvitedToSession,
+  markGuestCheckedIn,
   mergeDeltaGuests,
+  rejectInvalidOps,
   sessionProgress,
   type CheckinSyncItemResult,
   type CrewCachedGuest,
   type CrewSessionInfo,
   type QueuedCheckinOp,
   type VoidedCheckinRef,
+  type RejectedCheckin,
 } from "./sync";
 
 export type CrewViewMode = "home" | "scan" | "search" | "walk_in" | "gladi";
@@ -110,6 +117,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   const [sessionRevoked, setSessionRevoked] = useState(false);
   const [guests, setGuests] = useState<CrewCachedGuest[]>([]);
   const [queue, setQueue] = useState<QueuedCheckinOp[]>([]);
+  const [rejected, setRejected] = useState<RejectedCheckin[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
   const [syncing, setSyncing] = useState(false);
   const [banner, setBanner] = useState<{ kind: "info" | "warn" | "error"; text: string } | null>(
@@ -140,6 +148,10 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastScannedRef = useRef<{ code: string; at: number } | null>(null);
+  // Sinkronisasi memakai ref agar tidak bergantung pada nilai render yang basi.
+  const syncingRef = useRef(false);
+  // Kamera membaca handler terbaru lewat ref supaya aliran video tidak dibuka ulang tiap state berubah.
+  const handleQrRef = useRef<(code: string) => void>(() => undefined);
 
   useEffect(() => {
     if (mode === "gladi") return;
@@ -147,12 +159,13 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     void Promise.all([
       loadCrewSession(token),
       loadCachedGuests(token),
-      loadCheckinQueue(token),
+      loadCrewQueueState(token),
     ]).then(([savedSession, savedGuests, savedQueue]) => {
       if (!active) return;
       setSession(savedSession);
       setGuests(savedGuests);
-      setQueue(savedQueue);
+      setQueue(savedQueue.items);
+      setRejected(savedQueue.rejected);
       if (savedSession?.sessions[0]) {
         setSelectedSessionId(savedSession.sessions[0].id);
       }
@@ -164,19 +177,23 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   }, [token, mode]);
 
   const syncWithServer = useCallback(
-    async (
-      activeSession: CrewSessionInfo,
-      currentQueue: QueuedCheckinOp[],
-      currentGuests: CrewCachedGuest[],
-    ) => {
-      if (mode === "gladi" || syncing || sessionRevoked) return;
+    async (activeSession: CrewSessionInfo) => {
+      if (mode === "gladi" || syncingRef.current || sessionRevoked) return;
+      syncingRef.current = true;
       setSyncing(true);
       try {
-        // 1. Flush antrean check-in offline
-        let nextQueue = currentQueue;
-        if (currentQueue.length > 0) {
+        // 1. Flush antrean check-in offline. Antrean dibaca ulang dari penyimpanan (bukan dari
+        // render) dan hanya op yang dikonfirmasi server yang dihapus, sehingga check-in yang
+        // masuk selama request berjalan tidak ikut hilang.
+        const cleaned = await updateCrewQueue(token, (state) =>
+          rejectInvalidOps(state, new Date().toISOString()),
+        );
+        setQueue(cleaned.items);
+        setRejected(cleaned.rejected);
+
+        if (cleaned.items.length > 0) {
           let unauthorized = false;
-          const flushed = await flushOfflineQueue(currentQueue, async (batch) => {
+          const flushed = await flushOfflineQueue(cleaned.items, async (batch) => {
             const res = await fetch("/api/crew/checkins", {
               method: "POST",
               headers: {
@@ -193,17 +210,24 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             const json = (await res.json()) as { results: CheckinSyncItemResult[] };
             return json.results;
           });
+          if (flushed.results.length > 0) {
+            const next = await updateCrewQueue(token, (state) =>
+              applySyncResults(state, flushed.results, new Date().toISOString()),
+            );
+            setQueue(next.items);
+            setRejected(next.rejected);
+          }
           if (unauthorized) {
             setSessionRevoked(true);
             setBanner({ kind: "error", text: t("sessionRevokedBanner") });
             return;
           }
-          nextQueue = flushed.remaining;
-          setQueue(nextQueue);
-          await saveCheckinQueue(token, nextQueue);
 
+          const rejectedCount = flushed.results.filter((r) => r.status === "rejected").length;
           const dup = flushed.results.find((r) => r.status === "duplicate");
-          if (dup?.existingCheckin) {
+          if (rejectedCount > 0) {
+            setBanner({ kind: "error", text: t("rejectedNotice", { count: rejectedCount }) });
+          } else if (dup?.existingCheckin) {
             setBanner({
               kind: "warn",
               text: t("duplicateAlert", {
@@ -234,14 +258,17 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             activeCheckins: { guestId: string; eventSessionId: string }[];
             voidedCheckins?: VoidedCheckinRef[];
           };
-          const merged = mergeDeltaGuests(
-            currentGuests,
-            delta.guests,
-            delta.activeCheckins,
-            delta.voidedCheckins ?? [],
+          // Gabung ke cache TERBARU (bukan salinan sebelum request) agar tanda check-in lokal
+          // yang dibuat selama sinkronisasi tidak tertimpa.
+          const merged = await updateCachedGuests(token, (current) =>
+            mergeDeltaGuests(
+              current,
+              delta.guests,
+              delta.activeCheckins,
+              delta.voidedCheckins ?? [],
+            ),
           );
           setGuests(merged);
-          await saveCachedGuests(token, merged);
 
           const updatedSession: CrewSessionInfo = {
             ...activeSession,
@@ -254,10 +281,11 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       } catch {
         // Tetap aman saat offline — antrean tersimpan di IndexedDB.
       } finally {
+        syncingRef.current = false;
         setSyncing(false);
       }
     },
-    [mode, syncing, sessionRevoked, t, token],
+    [mode, sessionRevoked, t, token],
   );
 
   // Delta sync periodik setiap 10 detik + saat online kembali.
@@ -265,7 +293,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     if (mode === "gladi" || !session || sessionRevoked) return;
     const run = () => {
       if (navigator.onLine) {
-        void syncWithServer(session, queue, guests);
+        void syncWithServer(session);
       }
     };
     const timer = window.setInterval(run, 10_000);
@@ -274,7 +302,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       window.clearInterval(timer);
       window.removeEventListener("online", run);
     };
-  }, [mode, session, sessionRevoked, queue, guests, syncWithServer]);
+  }, [mode, session, sessionRevoked, syncWithServer]);
 
   async function enqueueCheckin(
     op: QueuedCheckinOp,
@@ -295,21 +323,20 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       if (!ok) return false;
     }
 
-    // Tandai lokal secara optimistik
-    let updatedGuests = guests;
-    if (op.guestId) {
-      updatedGuests = guests.map((g) =>
-        g.id === op.guestId && !g.checkedInSessionIds.includes(op.eventSessionId)
-          ? { ...g, checkedInSessionIds: [...g.checkedInSessionIds, op.eventSessionId] }
-          : g,
+    // Tandai lokal secara optimistik, lalu catat op. Keduanya baca-ubah-tulis atomik terhadap
+    // penyimpanan terbaru, jadi dua pemindaian cepat atau sinkronisasi yang sedang berjalan
+    // tidak menimpa satu sama lain.
+    const guestId = op.guestId;
+    if (guestId) {
+      const updatedGuests = await updateCachedGuests(token, (current) =>
+        markGuestCheckedIn(current, guestId, op.eventSessionId),
       );
       setGuests(updatedGuests);
-      await saveCachedGuests(token, updatedGuests);
     }
 
-    const nextQueue = [...queue, op];
-    setQueue(nextQueue);
-    await saveCheckinQueue(token, nextQueue);
+    const state = await updateCrewQueue(token, (current) => enqueueOp(current, op));
+    setQueue(state.items);
+    setRejected(state.rejected);
     playCheckinFeedback();
     setLastScanCard({
       name: guestForWarning?.name ?? op.walkInName ?? t("lastScan.unknownGuest"),
@@ -321,11 +348,43 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       notInvited,
     });
     setBanner({ kind: "info", text: t("queuedNotice") });
+    // Nilai dari tamu sebelumnya tidak boleh terbawa ke pemindaian berikutnya.
+    setPaxActual(1);
+    setSearchPaxRaw("");
+    setWithEnvelope(false);
+    setEnvelopeLabel("");
 
     if (session && !sessionRevoked && navigator.onLine) {
-      void syncWithServer(session, nextQueue, updatedGuests);
+      void syncWithServer(session);
     }
     return true;
+  }
+
+  async function clearRejected(clientOpId?: string) {
+    const next = await updateCrewQueue(token, (state) => dismissRejected(state, clientOpId));
+    setRejected(next.rejected);
+  }
+
+  function rejectedLabel(op: QueuedCheckinOp): string {
+    if (op.walkInName) return op.walkInName;
+    const guest = op.guestId ? guests.find((g) => g.id === op.guestId) : undefined;
+    if (guest) return guest.name;
+    return t("rejected.qrLabel", { suffix: (op.qrToken ?? "").slice(-4) });
+  }
+
+  function rejectedReason(reason: string): string {
+    switch (reason) {
+      case "guest_not_found":
+        return t("rejected.reason.guest_not_found");
+      case "invalid_qr":
+        return t("rejected.reason.invalid_qr");
+      case "invalid_session":
+        return t("rejected.reason.invalid_session");
+      case "invalid_op":
+        return t("rejected.reason.invalid_op");
+      default:
+        return t("rejected.reason.other");
+    }
   }
 
   async function handleSwitchDevice() {
@@ -341,37 +400,46 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     setBanner(null);
     setLastScanCard(null);
     setCameraActive(false);
-    if (!keepQueue) setQueue([]);
+    if (!keepQueue) {
+      setQueue([]);
+      setRejected([]);
+    }
   }
 
   // Camera QR scan loop via jsQR
-  const handleQrDetected = useCallback(
-    (code: string) => {
-      if (!selectedSessionId) return;
-      const found = guests.find((g) => g.qrToken === code);
-      if (found && found.checkedInSessionIds.includes(selectedSessionId)) {
-        setBanner({ kind: "warn", text: t("alreadyCheckedInLocal", { name: found.name }) });
-        return;
-      }
-      void enqueueCheckin(
-        {
-          clientOpId: newOpId(),
-          eventSessionId: selectedSessionId,
-          method: "qr",
-          guestId: found?.id,
-          qrToken: code,
-          paxActual,
-          checkedInAt: new Date().toISOString(),
-          ...(withEnvelope
-            ? { giftKind: "envelope_cash" as const, giftLabel: envelopeLabel.trim() }
-            : {}),
-        },
-        found,
-      );
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [guests, selectedSessionId, paxActual, withEnvelope, envelopeLabel, queue, session],
-  );
+  function handleQrDetected(rawCode: string) {
+    if (!selectedSessionId) return;
+    const code = rawCode.trim();
+    const scan = classifyScan(code, guests);
+    if (scan.kind === "invalid") {
+      setBanner({ kind: "error", text: t("scan.unknownCode") });
+      return;
+    }
+    const found = scan.kind === "known" ? scan.guest : undefined;
+    if (found && found.checkedInSessionIds.includes(selectedSessionId)) {
+      setBanner({ kind: "warn", text: t("alreadyCheckedInLocal", { name: found.name }) });
+      return;
+    }
+    void enqueueCheckin(
+      {
+        clientOpId: newOpId(),
+        eventSessionId: selectedSessionId,
+        method: "qr",
+        guestId: found?.id,
+        qrToken: code,
+        paxActual,
+        checkedInAt: new Date().toISOString(),
+        ...(withEnvelope
+          ? { giftKind: "envelope_cash" as const, giftLabel: envelopeLabel.trim() }
+          : {}),
+      },
+      found,
+    );
+  }
+
+  useEffect(() => {
+    handleQrRef.current = handleQrDetected;
+  });
 
   useEffect(() => {
     if (mode !== "scan" || !cameraActive) return;
@@ -413,10 +481,10 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                   lastScannedRef.current = { code: decoded.data, at: now };
                   if (!continuousScan) {
                     setCameraActive(false);
-                    handleQrDetected(decoded.data);
+                    handleQrRef.current(decoded.data);
                     return;
                   }
-                  handleQrDetected(decoded.data);
+                  handleQrRef.current(decoded.data);
                 }
               }
             }
@@ -436,7 +504,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       window.cancelAnimationFrame(rafId);
       stream?.getTracks().forEach((tr) => tr.stop());
     };
-  }, [mode, cameraActive, continuousScan, handleQrDetected, t]);
+  }, [mode, cameraActive, continuousScan, t]);
 
   async function handlePinLogin(event: React.FormEvent) {
     event.preventDefault();
@@ -472,7 +540,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       setSession(nextSession);
       await saveCrewSession(nextSession);
       if (nextSession.sessions[0]) setSelectedSessionId(nextSession.sessions[0].id);
-      void syncWithServer(nextSession, [], []);
+      void syncWithServer(nextSession);
     } catch {
       setAuthError("server_error");
     } finally {
@@ -677,7 +745,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
               type="button"
               aria-label={syncing ? t("syncing") : t("syncNow")}
               disabled={syncing || sessionRevoked}
-              onClick={() => void syncWithServer(session, queue, guests)}
+              onClick={() => void syncWithServer(session)}
               className="flex size-9 items-center justify-center rounded-full border border-nav-label/30 text-nav-text hover:bg-plum-surface disabled:opacity-50"
             >
               <RefreshCw
@@ -688,6 +756,52 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             </button>
           </div>
         </header>
+
+        {rejected.length > 0 ? (
+          <section
+            aria-label={t("rejected.title", { count: rejected.length })}
+            className="flex flex-col gap-2 rounded-2xl bg-late-wash p-4 text-late"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold">
+                  {t("rejected.title", { count: rejected.length })}
+                </h2>
+                <p className="text-xs">{t("rejected.hint")}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void clearRejected()}
+                className="min-h-11 shrink-0 rounded-full px-3 text-xs font-semibold underline underline-offset-4"
+              >
+                {t("rejected.dismissAll")}
+              </button>
+            </div>
+            <ul className="flex flex-col gap-1.5">
+              {rejected.map((item) => (
+                <li
+                  key={item.op.clientOpId}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-card px-3 py-2 text-xs text-foreground"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{rejectedLabel(item.op)}</span>
+                    <span className="block text-muted-foreground">
+                      {rejectedReason(item.reason)}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={t("rejected.dismissOne")}
+                    onClick={() => void clearRejected(item.op.clientOpId)}
+                    className="min-h-11 shrink-0 rounded-full px-3 font-semibold underline underline-offset-4"
+                  >
+                    {t("rejected.dismiss")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {/* Sesi aktif + progres hadir */}
         <section className="flex flex-col gap-2">
@@ -1049,12 +1163,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                               : {}),
                           },
                           guest,
-                        ).then((ok) => {
-                          if (ok) {
-                            setSearchPaxRaw("");
-                            setEnvelopeLabel("");
-                          }
-                        });
+                        );
                       }}
                     >
                       {checked ? t("search.alreadyCheckedIn") : t("search.checkInNow")}
@@ -1083,10 +1192,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                   ? { giftKind: "envelope_cash" as const, giftLabel: envelopeLabel.trim() }
                   : {}),
               }).then((ok) => {
-                if (ok) {
-                  setWalkInName("");
-                  setEnvelopeLabel("");
-                }
+                if (ok) setWalkInName("");
               });
             }}
           >
