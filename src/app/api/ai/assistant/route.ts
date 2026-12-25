@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { isAiAvailable } from "@/lib/ai/availability";
 import {
   getAssistantProvider,
   loadAssistantContext,
@@ -35,6 +36,7 @@ function fail(status: number, error: string, extra?: Record<string, unknown>) {
  *   pengguna menyetujui diff-nya (D-021). Isi prompt dan jawaban tidak pernah dicatat ke log.
  */
 export async function POST(request: NextRequest) {
+  if (!isAiAvailable()) return fail(503, "ai_unavailable");
   let body: unknown;
   try {
     body = await request.json();

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { canEdit } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { isAiAvailable } from "@/lib/ai/availability";
 import {
   ALLOWED_RECEIPT_MIME_TYPES,
   currentWibMonth,
@@ -30,6 +31,12 @@ const scanPayloadSchema = z.object({
  *   sebelum konfirmasi eksplisit oleh pengguna (D-021).
  */
 export async function POST(request: NextRequest) {
+  if (!isAiAvailable()) {
+    return NextResponse.json(
+      { ok: false, error: "ai_unavailable" },
+      { status: 503, headers: NO_STORE },
+    );
+  }
   let body: unknown;
   try {
     body = await request.json();

@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
 import { getReceiptScannerData } from "@/features/ai-receipt/queries";
 import { ReceiptScannerClient } from "@/features/ai-receipt/receipt-scanner-client";
+import { isAiAvailable } from "@/lib/ai/availability";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 
@@ -24,6 +25,25 @@ export default async function ReceiptScannerPage({
 
   if (!canView(context, "budget")) {
     return <p className="text-muted-foreground">Kamu nggak punya izin buat melihat fitur ini.</p>;
+  }
+
+  if (!isAiAvailable()) {
+    return (
+      <div className="flex flex-col gap-3">
+        <h1 className="font-heading text-4xl leading-none font-normal tracking-[-0.02em] md:text-5xl">
+          AI Pemindai Struk
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Pemindai struk belum tersedia saat ini. Kamu tetap bisa mencatat pembayaran secara manual.
+        </p>
+        <Link
+          href={`/app/w/${weddingId}/anggaran/pembayaran`}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Daftar Pembayaran
+        </Link>
+      </div>
+    );
   }
 
   const data = await getReceiptScannerData(weddingId);

@@ -23,6 +23,7 @@ import { getBudgetData } from "@/features/budget/queries";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { formatRupiah } from "@/lib/money";
+import { isAiAvailable } from "@/lib/ai/availability";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("budget");
@@ -160,10 +161,12 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
             initialGuests={data.guestEstimate}
             totalBudget={totals.totalBudget}
           />
-          <Link href={`${base}/anggaran/pindai-struk`} className={buttonVariants()}>
-            <ReceiptText aria-hidden="true" className="size-4" strokeWidth={1.6} />
-            Pindai struk
-          </Link>
+          {isAiAvailable() ? (
+            <Link href={`${base}/anggaran/pindai-struk`} className={buttonVariants()}>
+              <ReceiptText aria-hidden="true" className="size-4" strokeWidth={1.6} />
+              Pindai struk
+            </Link>
+          ) : null}
         </div>
       </header>
 
