@@ -43,6 +43,13 @@ import {
   type VoidedCheckinRef,
   type RejectedCheckin,
 } from "./sync";
+import {
+  disambiguation,
+  fetchWithTimeout,
+  loginErrorKey,
+  syncStatus,
+  type SyncAttempt,
+} from "./ui-state";
 
 export type CrewViewMode = "home" | "scan" | "search" | "walk_in" | "gladi";
 
@@ -125,6 +132,8 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   const [rejected, setRejected] = useState<RejectedCheckin[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
   const [syncing, setSyncing] = useState(false);
+  const [lastAttempt, setLastAttempt] = useState<SyncAttempt>("none");
+  const [online, setOnline] = useState(true);
   const [banner, setBanner] = useState<{ kind: "info" | "warn" | "error"; text: string } | null>(
     null,
   );
@@ -188,6 +197,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       if (mode === "gladi" || syncingRef.current || sessionRevoked) return;
       syncingRef.current = true;
       setSyncing(true);
+      let attemptFailed = false;
       try {
         // 1. Flush antrean check-in offline. Antrean dibaca ulang dari penyimpanan (bukan dari
         // render) dan hanya op yang dikonfirmasi server yang dihapus, sehingga check-in yang
@@ -201,7 +211,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         if (cleaned.items.length > 0) {
           let unauthorized = false;
           const flushed = await flushOfflineQueue(cleaned.items, async (batch) => {
-            const res = await fetch("/api/crew/checkins", {
+            const res = await fetchWithTimeout("/api/crew/checkins", {
               method: "POST",
               headers: {
                 "content-type": "application/json",
@@ -217,6 +227,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             const json = (await res.json()) as { results: CheckinSyncItemResult[] };
             return json.results;
           });
+          if (flushed.error !== undefined) attemptFailed = true;
           if (flushed.results.length > 0) {
             const next = await updateCrewQueue(token, (state) =>
               applySyncResults(state, flushed.results, new Date().toISOString()),
@@ -249,7 +260,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         const sinceQuery = activeSession.lastSyncAt
           ? `?since=${encodeURIComponent(activeSession.lastSyncAt)}`
           : "";
-        const guestsRes = await fetch(`/api/crew/guests${sinceQuery}`, {
+        const guestsRes = await fetchWithTimeout(`/api/crew/guests${sinceQuery}`, {
           headers: { authorization: `Bearer ${activeSession.sessionToken}` },
         });
         if (guestsRes.status === 401) {
@@ -257,6 +268,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
           setBanner({ kind: "error", text: t("sessionRevokedBanner") });
           return;
         }
+        if (!guestsRes.ok) attemptFailed = true;
         if (guestsRes.ok) {
           const delta = (await guestsRes.json()) as {
             serverTime: string;
@@ -298,14 +310,28 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
           await saveCrewSession(updatedSession);
         }
       } catch {
-        // Tetap aman saat offline — antrean tersimpan di IndexedDB.
+        // Tetap aman saat offline: antrean tersimpan di IndexedDB. Lencana status memberi tahu kru.
+        attemptFailed = true;
       } finally {
         syncingRef.current = false;
         setSyncing(false);
+        setLastAttempt(attemptFailed ? "failed" : "ok");
       }
     },
     [mode, sessionRevoked, t, token],
   );
+
+  // Status jaringan untuk lencana sinkron.
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
 
   // Delta sync periodik setiap 10 detik + saat online kembali.
   useEffect(() => {
@@ -538,12 +564,13 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     setAuthError(null);
     setLoggingIn(true);
     try {
-      const res = await fetch("/api/crew/session", {
+      const res = await fetchWithTimeout("/api/crew/session", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token, pin: pin.trim(), deviceName: deviceName.trim() }),
       });
-      const json = (await res.json()) as {
+      // Jawaban yang bukan JSON (galat server, proxy) bukan alasan menyebut PIN salah.
+      const json = (await res.json().catch(() => ({ error: "server_error" }))) as {
         ok?: boolean;
         sessionToken?: string;
         deviceId?: string;
@@ -553,7 +580,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
         error?: string;
       };
       if (!res.ok || !json.ok || !json.sessionToken || !json.deviceId) {
-        setAuthError(json.error ?? "invalid_pin");
+        setAuthError(res.status >= 500 ? "server_error" : (json.error ?? "server_error"));
         return;
       }
       const nextSession: CrewSessionInfo = {
@@ -579,7 +606,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       }
       void syncWithServer(nextSession);
     } catch {
-      setAuthError("server_error");
+      setAuthError("network_error");
     } finally {
       setLoggingIn(false);
     }
@@ -720,17 +747,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                 role="alert"
                 className="rounded-xl bg-late-wash px-3 py-2 text-sm font-semibold text-late"
               >
-                {t(
-                  (authError === "locked"
-                    ? "errors.locked"
-                    : authError === "expired"
-                      ? "errors.expired"
-                      : authError === "revoked"
-                        ? "errors.revoked"
-                        : authError === "rate_limited"
-                          ? "errors.rateLimited"
-                          : "errors.invalidPin") as "errors.invalidPin",
-                )}
+                {t(`errors.${loginErrorKey(authError)}` as "errors.invalidPin")}
               </p>
             ) : null}
             <Button type="submit" variant="lime" size="lg" disabled={loggingIn} className="w-full">
@@ -757,6 +774,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   }
 
   const base = `/crew/${token}`;
+  const crewSyncStatus = syncStatus({ online, pending: queue.length, lastAttempt });
   const progress = sessionProgress(guests, selectedSessionId);
   const checkedInCount = progress.checkedIn;
   const arrivalPct = progress.percent;
@@ -774,9 +792,18 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
             <span className="font-heading text-2xl leading-none">{brand.name}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-soon-wash/40 bg-plum-surface px-3 py-1 text-xs font-semibold text-soon-wash">
+            <span
+              role="status"
+              className={`inline-flex items-center gap-1.5 rounded-full border bg-plum-surface px-3 py-1 text-xs font-semibold ${
+                crewSyncStatus.kind === "synced"
+                  ? "border-lime/40 text-lime"
+                  : "border-soon-wash/40 text-soon-wash"
+              }`}
+            >
               <CloudOff aria-hidden="true" className="size-3.5" strokeWidth={1.8} />
-              {t("queueCount", { count: queue.length })}
+              {crewSyncStatus.kind === "synced"
+                ? t("syncStatus.synced")
+                : t(`syncStatus.${crewSyncStatus.kind}`, { count: crewSyncStatus.pending })}
             </span>
             <button
               type="button"
@@ -1185,6 +1212,13 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
                           </span>
                         ) : null}
                       </div>
+                      {disambiguation(guest, guests) ? (
+                        <p
+                          className={`text-xs font-semibold ${checked ? "text-foreground" : "text-lime"}`}
+                        >
+                          {disambiguation(guest, guests)}
+                        </p>
+                      ) : null}
                       <p className={`text-xs ${checked ? "text-foreground/80" : "text-nav-label"}`}>
                         Kuota {guest.paxQuota} pax{guest.notes ? ` · ${guest.notes}` : ""}
                       </p>

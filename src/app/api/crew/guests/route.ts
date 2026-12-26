@@ -5,6 +5,20 @@ import { createServiceClient } from "@/lib/supabase/service";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
+/** Nama grup dan 3 digit akhir nomor HP saja: cukup untuk membedakan tamu bernama sama. */
+function guestHints(
+  row: { phone_normalized?: unknown; group_id?: unknown },
+  groupNames: ReadonlyMap<string, string>,
+): { groupName?: string; phoneTail?: string } {
+  const groupName = typeof row.group_id === "string" ? (groupNames.get(row.group_id) ?? "") : "";
+  const digits =
+    typeof row.phone_normalized === "string" ? row.phone_normalized.replace(/\D/g, "") : "";
+  return {
+    ...(groupName ? { groupName } : {}),
+    ...(digits.length >= 3 ? { phoneTail: digits.slice(-3) } : {}),
+  };
+}
+
 export async function GET(request: NextRequest) {
   const lookup = await resolveCrewDevice(request.headers.get("authorization"));
   if (lookup.status === "unavailable") {
@@ -42,7 +56,9 @@ export async function GET(request: NextRequest) {
 
   let guestsQuery = supabase
     .from("guests")
-    .select("id, name, name_normalized, category, side, pax_quota, notes, qr_token")
+    .select(
+      "id, name, name_normalized, category, side, pax_quota, notes, qr_token, phone_normalized, group_id",
+    )
     .eq("wedding_id", device.weddingId)
     .order("name_normalized", { ascending: true });
   if (sinceDate) guestsQuery = guestsQuery.gte("updated_at", sinceDate);
@@ -68,7 +84,7 @@ export async function GET(request: NextRequest) {
     .eq("status", "attending");
   if (sinceDate) rsvpsQuery = rsvpsQuery.gte("updated_at", sinceDate);
 
-  const [sessionsRes, guestsRes, guestSessionsRes, checkinsRes, voidedRes, rsvpsRes] =
+  const [sessionsRes, guestsRes, guestSessionsRes, checkinsRes, voidedRes, rsvpsRes, groupsRes] =
     await Promise.all([
       supabase
         .from("event_sessions")
@@ -83,6 +99,7 @@ export async function GET(request: NextRequest) {
       checkinsQuery,
       voidedQuery,
       rsvpsQuery,
+      supabase.from("guest_groups").select("id, name").eq("wedding_id", device.weddingId),
     ]);
 
   const failed =
@@ -91,10 +108,15 @@ export async function GET(request: NextRequest) {
     guestSessionsRes.error ??
     checkinsRes.error ??
     voidedRes.error ??
-    rsvpsRes.error;
+    rsvpsRes.error ??
+    groupsRes.error;
   if (failed) {
     return NextResponse.json({ error: "server_error" }, { status: 500, headers: NO_STORE });
   }
+
+  const groupNames = new Map<string, string>(
+    (groupsRes.data ?? []).map((row) => [row.id as string, row.name as string]),
+  );
 
   const sessionsByGuest = new Map<string, string[]>();
   for (const row of guestSessionsRes.data ?? []) {
@@ -138,6 +160,7 @@ export async function GET(request: NextRequest) {
         paxQuota: Number(row.pax_quota),
         notes: row.notes as string,
         qrToken: row.qr_token as string,
+        ...guestHints(row, groupNames),
         sessionIds: sessionsByGuest.get(row.id as string) ?? [],
         checkedInSessionIds: checkedInByGuest.get(row.id as string) ?? [],
       })),

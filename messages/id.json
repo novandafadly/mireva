@@ -1651,6 +1651,7 @@
     "errors": {
       "deadline": "Maaf, batas waktu konfirmasi kehadiran sudah lewat.",
       "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "offline": "Tidak tersambung. Cek sinyal atau coba lagi sebentar lagi. PIN kamu belum diperiksa.",
       "incomplete": "Jawab dulu untuk setiap acara, dan pilih jumlah orang yang hadir.",
       "generic": "Konfirmasi belum dapat disimpan. Coba lagi."
     },
@@ -1762,6 +1763,12 @@
   "crew": {
     "loading": "Memuat mode crew…",
     "queueCount": "Antrean offline: {count}",
+    "syncStatus": {
+      "synced": "Tersinkron",
+      "offline": "Luring, {count} menunggu",
+      "failed": "Gagal kirim, {count} menunggu",
+      "waiting": "{count} menunggu dikirim"
+    },
     "syncNow": "Sinkronkan",
     "syncing": "Menyinkronkan…",
     "activeSession": "Sesi aktif",
