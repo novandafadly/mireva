@@ -41,3 +41,8 @@ Dokumen ini merangkum syarat G3 di `docs/plan/07-quality-cicd-and-golive.md` §6
 ## 5. Beta bertahap
 
 Satu wedding nyata dengan pengawasan, lalu 5, lalu 20, dengan evaluasi error, latensi, insiden, dan umpan balik di tiap tahap.
+
+## Turnstile dan pemantau luar (catatan operasional)
+
+- **Kunci Turnstile dibaca saat jalan.** `TURNSTILE_SECRET_KEY` dan kunci situs (`TURNSTILE_SITE_KEY`, atau `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) dibaca dari env container aplikasi (`app.env`), bukan dari variabel build GitHub. Isi keduanya di `app.env` lalu restart container. Bila kunci rahasia terisi tetapi kunci situs kosong, server menolak semua token dan widget tidak tampil; `/api/health/ready` menjawab 503 dan mencatat galat supaya terlihat.
+- **Pemantau luar.** Arahkan pemantau uptime dari luar server ke `https://<domain-aplikasi>/api/health/ready` dengan interval 1 sampai 5 menit dan peringatan setelah 2 kegagalan berturut-turut. Endpoint menjawab 503 bila Auth, database, atau konfigurasi Turnstile bermasalah. `/api/health` hanya cek proses dan dipakai Docker. Pemasangan pemantau milik pemilik.
