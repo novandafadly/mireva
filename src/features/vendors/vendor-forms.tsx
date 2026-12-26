@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass, summaryClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
@@ -499,19 +499,47 @@ export function LinkOfferToBudgetForm({
       budgetItems.find((item) => item.categoryId === vendor.categoryId)?.id ??
       "__new__",
   );
-  const [state, action, pending] = useActionState<VendorActionState, FormData>(
+  const [state, dispatch, actionPending] = useActionState<VendorActionState, FormData>(
     selectOfferAndLinkBudget.bind(null, weddingId, vendor.id),
     {},
   );
+  const [transitionPending, startTransition] = useTransition();
+  const pending = actionPending || transitionPending;
+  const formRef = useRef<HTMLFormElement>(null);
   const [dismissedState, setDismissedState] = useState<VendorActionState | null>(null);
   const confirmRequest = state.needsConfirm && dismissedState !== state ? state.needsConfirm : null;
+
+  // Dikirim lewat handler, bukan prop `action` pada form: React mengosongkan isian form setelah
+  // sebuah action selesai, sehingga konfirmasi akan mengirim paket lama dan jadwal kosong.
+  function send(confirm: boolean) {
+    const form = formRef.current;
+    if (!form) return;
+    if (confirm && !form.reportValidity()) return;
+    const data = new FormData(form);
+    if (confirm && confirmRequest) {
+      data.set("confirm", "yes");
+      data.set("confirmToken", confirmRequest.token);
+    }
+    startTransition(() => dispatch(data));
+  }
 
   if (offers.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("budgetLink.noOffers")}</p>;
   }
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      onSubmit={(event) => {
+        event.preventDefault();
+        send(false);
+      }}
+      onChange={() => {
+        // Isian berubah: konfirmasi yang tampil sudah tidak berlaku.
+        if (state.needsConfirm) setDismissedState(state);
+      }}
+      className="flex flex-col gap-4"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="link-offer-id">{t("budgetLink.offer")}</Label>
@@ -625,7 +653,7 @@ export function LinkOfferToBudgetForm({
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" name="confirm" value="yes" disabled={pending}>
+            <Button type="button" disabled={pending} onClick={() => send(true)}>
               {t("budgetLink.confirm.proceed")}
             </Button>
             {confirmRequest.existingItem ? (

@@ -120,7 +120,37 @@ describe("selectOfferAndLinkBudget: ganti paket", () => {
       ],
     });
     const result = await selectOfferAndLinkBudget(W, V, {}, form(newPlan));
-    expect(result).toEqual({ needsConfirm: { replaceCount: 1, replaceTotal: 400 } });
+    expect(result).toEqual({
+      needsConfirm: { replaceCount: 1, replaceTotal: 400, token: expect.any(String) },
+    });
+    expect(writes()).toEqual([]);
+  });
+
+  it("konfirmasi tanpa token yang cocok tidak menyimpan apa pun dan meminta konfirmasi ulang", async () => {
+    scenario({
+      payments: [
+        { id: "old", kind: "pelunasan", amount: 400, due_date: null, status: "scheduled" },
+      ],
+    });
+    const noToken = await selectOfferAndLinkBudget(W, V, {}, form({ ...newPlan, confirm: "yes" }));
+    expect(noToken.needsConfirm).toBeDefined();
+    expect(writes()).toEqual([]);
+
+    const first = await selectOfferAndLinkBudget(W, V, {}, form(newPlan));
+    // Isian berubah setelah konfirmasi diminta: token lama tidak berlaku.
+    const changed = await selectOfferAndLinkBudget(
+      W,
+      V,
+      {},
+      form({
+        ...newPlan,
+        dpAmount: "999",
+        confirm: "yes",
+        confirmToken: first.needsConfirm!.token,
+      }),
+    );
+    expect(changed.needsConfirm).toBeDefined();
+    expect(changed.needsConfirm!.token).not.toBe(first.needsConfirm!.token);
     expect(writes()).toEqual([]);
   });
 
@@ -131,7 +161,15 @@ describe("selectOfferAndLinkBudget: ganti paket", () => {
         { id: "old", kind: "pelunasan", amount: 400, due_date: "2027-03-01", status: "scheduled" },
       ],
     });
-    const result = await selectOfferAndLinkBudget(W, V, {}, form({ ...newPlan, confirm: "yes" }));
+    const first = await selectOfferAndLinkBudget(W, V, {}, form(newPlan));
+    const token = first.needsConfirm?.token ?? "";
+    expect(token).not.toBe("");
+    const result = await selectOfferAndLinkBudget(
+      W,
+      V,
+      {},
+      form({ ...newPlan, confirm: "yes", confirmToken: token }),
+    );
     expect(result).toEqual({ saved: true });
     const paymentWrites = writes().filter((op) => op.table === "payments");
     const cancel = paymentWrites.find((op) => op.calls.some((c) => c.name === "update"));
@@ -169,6 +207,7 @@ describe("selectOfferAndLinkBudget: ganti paket", () => {
         replaceCount: 0,
         replaceTotal: 0,
         existingItem: { id: "old-item", name: "Katering lama" },
+        token: expect.any(String),
       },
     });
     expect(writes()).toEqual([]);
@@ -215,7 +254,13 @@ describe("selectOfferAndLinkBudget: ganti paket", () => {
       payments: [{ id: "old", kind: "termin", amount: 5, due_date: null, status: "scheduled" }],
       failOn: "cancel",
     });
-    const result = await selectOfferAndLinkBudget(W, V, {}, form({ ...newPlan, confirm: "yes" }));
+    const first = await selectOfferAndLinkBudget(W, V, {}, form(newPlan));
+    const result = await selectOfferAndLinkBudget(
+      W,
+      V,
+      {},
+      form({ ...newPlan, confirm: "yes", confirmToken: first.needsConfirm?.token ?? "" }),
+    );
     expect(result.error).toBeDefined();
     expect(
       writes().some((op) => op.table === "payments" && op.calls.some((c) => c.name === "insert")),

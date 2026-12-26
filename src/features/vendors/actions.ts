@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -25,6 +26,8 @@ export type VendorActionState = {
     replaceCount: number;
     replaceTotal: number;
     existingItem?: { id: string; name: string };
+    /** Sidik isian dan dampak yang diminta untuk dikonfirmasi; dikirim balik saat konfirmasi. */
+    token: string;
   };
 };
 
@@ -391,14 +394,28 @@ export async function selectOfferAndLinkBudget(
     })),
   );
 
-  if ((plan.toCancel.length > 0 || otherLinkedItem) && !confirmed) {
-    return {
-      needsConfirm: {
-        replaceCount: plan.toCancel.length,
-        replaceTotal: plan.cancelTotal,
-        ...(otherLinkedItem ? { existingItem: otherLinkedItem } : {}),
-      },
-    };
+  if (plan.toCancel.length > 0 || otherLinkedItem) {
+    // Konfirmasi hanya berlaku untuk isian dan dampak yang sama persis dengan yang ditampilkan.
+    // Isian berubah, atau jadwal di server berubah, berarti konfirmasi diminta ulang.
+    const token = createHash("sha256")
+      .update(
+        JSON.stringify({
+          input: parsed.data,
+          cancel: plan.toCancel.map((p) => p.id).sort(),
+          item: otherLinkedItem?.id ?? null,
+        }),
+      )
+      .digest("hex");
+    if (!confirmed || text(formData, "confirmToken") !== token) {
+      return {
+        needsConfirm: {
+          replaceCount: plan.toCancel.length,
+          replaceTotal: plan.cancelTotal,
+          ...(otherLinkedItem ? { existingItem: otherLinkedItem } : {}),
+          token,
+        },
+      };
+    }
   }
 
   // 1. Lepas pilihan sebelumnya pada vendor ini, lalu tandai penawaran ini terpilih.
