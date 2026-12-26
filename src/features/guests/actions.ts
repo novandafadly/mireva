@@ -2,13 +2,17 @@
 
 import { refreshPublicInvitation } from "@/features/invitation/refresh";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { writeAuditLog } from "@/lib/audit";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
+import { canEdit, canView } from "@/features/members/access";
+import { getWeddingContext } from "@/features/weddings/queries";
 import { DEFAULT_TIMEZONE, isWeddingTimezone, localInputToInstant } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { generateToken } from "@/lib/tokens";
 import { applyBulkSessions } from "./bulk-sessions";
-import { countWeddingSessions, needsSessionChoice } from "./session-choice";
+import { countWeddingSessions, needsSessionChoice, planSessionChanges } from "./session-choice";
 import {
   bulkSessionsSchema,
   eventSessionSchema,
@@ -153,6 +157,8 @@ export async function updateGuest(
     sessionIds: texts(formData, "sessionIds"),
   });
   if (!validIds(weddingId, guestId) || !parsed.success) return { error: "invalidInput" };
+  const loadedSessionIds = texts(formData, "loadedSessionIds").filter((id) => validIds(id));
+  const changes = planSessionChanges(loadedSessionIds, parsed.data.sessionIds);
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -172,26 +178,103 @@ export async function updateGuest(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
-  const { error: clearErr } = await supabase
-    .from("guest_sessions")
-    .delete()
-    .eq("wedding_id", weddingId)
-    .eq("guest_id", guestId);
-  if (clearErr) return { error: errorKey(clearErr) };
-
-  if (parsed.data.sessionIds.length > 0) {
-    const { error: sessionErr } = await supabase.from("guest_sessions").insert(
-      parsed.data.sessionIds.map((sessionId) => ({
+  if (changes.add.length > 0) {
+    const { error: sessionErr } = await supabase.from("guest_sessions").upsert(
+      changes.add.map((sessionId) => ({
         wedding_id: weddingId,
         guest_id: guestId,
         event_session_id: sessionId,
       })),
+      { onConflict: "guest_id,event_session_id", ignoreDuplicates: true },
     );
     if (sessionErr) return { error: errorKey(sessionErr) };
   }
 
+  if (changes.remove.length > 0) {
+    const { error: clearErr } = await supabase
+      .from("guest_sessions")
+      .delete()
+      .eq("wedding_id", weddingId)
+      .eq("guest_id", guestId)
+      .in("event_session_id", changes.remove);
+    if (clearErr) return { error: errorKey(clearErr) };
+  }
+
   revalidateGuests(weddingId);
   return { saved: true };
+}
+
+/** `checkins` null: akses pengguna tidak boleh melihat check-in, jadi jumlahnya tidak diketahui. */
+export type DeleteImpact = { rsvps: number; checkins: number | null; invited?: number };
+
+/**
+ * Check-in hanya terbaca oleh yang punya akses hari H, sedangkan hapus tamu atau sesi cukup
+ * dengan izin ubah tamu. Tanpa akses hari H jumlahnya tidak dihitung (bukan dianggap 0).
+ */
+async function deleteScope(weddingId: string, userId: string) {
+  const context = await getWeddingContext(weddingId, userId);
+  return {
+    canDelete: context ? canEdit(context, "guests") : false,
+    canSeeCheckins: context ? canView(context, "event_day") : false,
+  };
+}
+
+async function countRows(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  table: "rsvps" | "checkins" | "guest_sessions",
+  weddingId: string,
+  column: "guest_id" | "event_session_id",
+  id: string,
+): Promise<number | null> {
+  const { count, error } = await supabase
+    .from(table)
+    .select("*", { count: "exact", head: true })
+    .eq("wedding_id", weddingId)
+    .eq(column, id);
+  return error ? null : (count ?? 0);
+}
+
+/** Jumlah RSVP dan check-in yang ikut hilang bila tamu dihapus, untuk dikonfirmasi lebih dulu. */
+export async function getGuestDeleteImpact(
+  weddingId: string,
+  guestId: string,
+): Promise<{ impact?: DeleteImpact; error?: string }> {
+  const user = await requireUser(guestsPath(weddingId));
+  if (!validIds(weddingId, guestId)) return { error: "invalidInput" };
+  const scope = await deleteScope(weddingId, user.id);
+  if (!scope.canDelete) return { error: "forbidden" };
+  const supabase = await createClient();
+  const [rsvps, checkins] = await Promise.all([
+    countRows(supabase, "rsvps", weddingId, "guest_id", guestId),
+    scope.canSeeCheckins
+      ? countRows(supabase, "checkins", weddingId, "guest_id", guestId)
+      : Promise.resolve(null),
+  ]);
+  if (rsvps === null || (scope.canSeeCheckins && checkins === null)) return { error: "unknown" };
+  return { impact: { rsvps, checkins } };
+}
+
+/** Jumlah RSVP, check-in, dan tamu terundang yang ikut hilang bila sesi dihapus. */
+export async function getSessionDeleteImpact(
+  weddingId: string,
+  sessionId: string,
+): Promise<{ impact?: DeleteImpact; error?: string }> {
+  const user = await requireUser(sessionsPath(weddingId));
+  if (!validIds(weddingId, sessionId)) return { error: "invalidInput" };
+  const scope = await deleteScope(weddingId, user.id);
+  if (!scope.canDelete) return { error: "forbidden" };
+  const supabase = await createClient();
+  const [rsvps, checkins, invited] = await Promise.all([
+    countRows(supabase, "rsvps", weddingId, "event_session_id", sessionId),
+    scope.canSeeCheckins
+      ? countRows(supabase, "checkins", weddingId, "event_session_id", sessionId)
+      : Promise.resolve(null),
+    countRows(supabase, "guest_sessions", weddingId, "event_session_id", sessionId),
+  ]);
+  if (rsvps === null || invited === null || (scope.canSeeCheckins && checkins === null)) {
+    return { error: "unknown" };
+  }
+  return { impact: { rsvps, checkins, invited } };
 }
 
 export async function deleteGuest(
@@ -199,10 +282,17 @@ export async function deleteGuest(
   guestId: string,
   _state: GuestActionState,
 ): Promise<GuestActionState> {
-  await requireUser(guestsPath(weddingId));
+  const user = await requireUser(guestsPath(weddingId));
   if (!validIds(weddingId, guestId)) return { error: "invalidInput" };
 
   const supabase = await createClient();
+  const scope = await deleteScope(weddingId, user.id);
+  const [rsvps, checkins] = await Promise.all([
+    countRows(supabase, "rsvps", weddingId, "guest_id", guestId),
+    scope.canSeeCheckins
+      ? countRows(supabase, "checkins", weddingId, "guest_id", guestId)
+      : Promise.resolve(null),
+  ]);
   const { data, error } = await supabase
     .from("guests")
     .delete()
@@ -211,6 +301,18 @@ export async function deleteGuest(
     .select("id");
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
+
+  after(async () => {
+    await writeAuditLog({
+      weddingId,
+      actorType: "user",
+      actorId: user.id,
+      action: "guest.deleted",
+      entityType: "guest",
+      entityId: guestId,
+      meta: { rsvps: rsvps ?? null, checkins: checkins ?? null },
+    });
+  });
 
   revalidateGuests(weddingId);
   return { saved: true };
@@ -552,10 +654,18 @@ export async function deleteEventSession(
   sessionId: string,
   _state: GuestActionState,
 ): Promise<GuestActionState> {
-  await requireUser(sessionsPath(weddingId));
+  const user = await requireUser(sessionsPath(weddingId));
   if (!validIds(weddingId, sessionId)) return { error: "invalidInput" };
 
   const supabase = await createClient();
+  const scope = await deleteScope(weddingId, user.id);
+  const [rsvps, checkins, invited] = await Promise.all([
+    countRows(supabase, "rsvps", weddingId, "event_session_id", sessionId),
+    scope.canSeeCheckins
+      ? countRows(supabase, "checkins", weddingId, "event_session_id", sessionId)
+      : Promise.resolve(null),
+    countRows(supabase, "guest_sessions", weddingId, "event_session_id", sessionId),
+  ]);
   const { data, error } = await supabase
     .from("event_sessions")
     .delete()
@@ -564,6 +674,18 @@ export async function deleteEventSession(
     .select("id");
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
+
+  after(async () => {
+    await writeAuditLog({
+      weddingId,
+      actorType: "user",
+      actorId: user.id,
+      action: "event_session.deleted",
+      entityType: "event_session",
+      entityId: sessionId,
+      meta: { rsvps: rsvps ?? null, checkins: checkins ?? null, invited: invited ?? null },
+    });
+  });
 
   await revalidateSessions(weddingId);
   return { saved: true };

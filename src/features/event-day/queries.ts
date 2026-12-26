@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { summarizeAttendance, type SessionAttendance } from "./summary";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 
 export type CheckinFeedItem = {
   id: string;
@@ -60,21 +61,33 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
       .select("id, name")
       .eq("wedding_id", weddingId)
       .order("sort_order", { ascending: true }),
-    supabase
-      .from("guests")
-      .select("id, name, pax_quota, category")
-      .eq("wedding_id", weddingId)
-      .order("name_normalized", { ascending: true }),
-    supabase
-      .from("rsvps")
-      .select("guest_id, pax_count")
-      .eq("wedding_id", weddingId)
-      .eq("status", "attending"),
-    supabase
-      .from("checkins")
-      .select("guest_id, event_session_id, pax_actual")
-      .eq("wedding_id", weddingId)
-      .is("voided_at", null),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("guests")
+        .select("id, name, pax_quota, category")
+        .eq("wedding_id", weddingId)
+        .order("name_normalized", { ascending: true })
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("rsvps")
+        .select("guest_id, pax_count")
+        .eq("wedding_id", weddingId)
+        .eq("status", "attending")
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("checkins")
+        .select("guest_id, event_session_id, pax_actual")
+        .eq("wedding_id", weddingId)
+        .is("voided_at", null)
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("checkins")
       .select("id, guest_id, event_session_id, pax_actual, method, checked_in_at, voided_at")

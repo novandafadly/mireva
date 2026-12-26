@@ -6,6 +6,7 @@ import { canView } from "@/features/members/access";
 import { buildFinalReportPdf, type FinalReport } from "@/features/weddings/final-report";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { createClient } from "@/lib/supabase/server";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 
 const idSchema = z.uuid();
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -67,16 +68,24 @@ export async function GET(_request: Request, context: { params: Promise<{ weddin
   if (canView(access, "guests")) {
     const [totalGuests, rsvps, checkins] = await Promise.all([
       count("guests"),
-      supabase
-        .from("rsvps")
-        .select("guest_id, pax_count")
-        .eq("wedding_id", weddingId)
-        .eq("status", "attending"),
-      supabase
-        .from("checkins")
-        .select("guest_id, pax_actual")
-        .eq("wedding_id", weddingId)
-        .is("voided_at", null),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("rsvps")
+          .select("guest_id, pax_count")
+          .eq("wedding_id", weddingId)
+          .eq("status", "attending")
+          .order("id")
+          .range(from, to),
+      ),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("checkins")
+          .select("guest_id, pax_actual")
+          .eq("wedding_id", weddingId)
+          .is("voided_at", null)
+          .order("id")
+          .range(from, to),
+      ),
     ]);
     attendingPaxForBudget = maxPerGuest(rsvps.data ?? [], "pax_count");
     report.guests = {

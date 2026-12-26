@@ -1355,6 +1355,9 @@
       "saved": "Tersimpan.",
       "delete": "Hapus",
       "deleteConfirm": "Hapus tamu \"{name}\"?",
+      "deleteConfirmImpact": "Hapus tamu \"{name}\"? RSVP ({rsvps}) dan catatan check-in ({checkins}) milik tamu ini ikut terhapus dan tidak bisa dikembalikan.",
+      "deleteConfirmImpactNoCheckins": "Hapus tamu \"{name}\"? RSVP ({rsvps}) milik tamu ini ikut terhapus. Catatan check-in tamu ini, bila ada, juga ikut terhapus, tetapi jumlahnya tidak bisa kamu lihat dengan akses saat ini. Semuanya tidak bisa dikembalikan.",
+      "impactFailed": "Dampak penghapusan belum bisa dicek. Coba lagi sebentar lagi.",
       "rotateToken": "Ganti token",
       "rotateConfirm": "Buat token undangan dan QR baru untuk \"{name}\"? Tautan dan QR lama akan langsung tidak berlaku."
     },
@@ -1431,6 +1434,9 @@
     "save": "Simpan",
     "delete": "Hapus",
     "deleteConfirm": "Hapus sesi \"{name}\"?",
+    "deleteConfirmImpact": "Hapus sesi \"{name}\"? {invited} tamu terundang dilepas dari sesi ini, dan RSVP ({rsvps}) serta catatan check-in ({checkins}) untuk sesi ini ikut terhapus dan tidak bisa dikembalikan.",
+    "deleteConfirmImpactNoCheckins": "Hapus sesi \"{name}\"? {invited} tamu terundang dilepas dari sesi ini dan RSVP ({rsvps}) untuk sesi ini ikut terhapus. Catatan check-in sesi ini, bila ada, juga ikut terhapus, tetapi jumlahnya tidak bisa kamu lihat dengan akses saat ini. Semuanya tidak bisa dikembalikan.",
+    "impactFailed": "Dampak penghapusan belum bisa dicek. Coba lagi sebentar lagi.",
     "kinds": {
       "akad": "Akad nikah",
       "pemberkatan": "Pemberkatan",
