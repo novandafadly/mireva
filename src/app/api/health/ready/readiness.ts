@@ -1,4 +1,5 @@
 import { publicEnv } from "@/lib/env";
+import { turnstileMisconfigured } from "@/lib/turnstile-config";
 
 const DEFAULT_TTL_MS = 10_000;
 const PROBE_TIMEOUT_MS = 3_000;
@@ -53,6 +54,12 @@ export async function probeDatabase(fetcher: Fetcher = fetch): Promise<boolean> 
  */
 export async function probeSupabaseHealth(): Promise<boolean> {
   const [auth, database] = await Promise.all([probeAuthHealth(), probeDatabase()]);
+  if (turnstileMisconfigured()) {
+    console.error(
+      "[readiness] TURNSTILE_SECRET_KEY terisi tetapi kunci situs kosong; formulir yang memakai Turnstile akan terkunci.",
+    );
+    return false;
+  }
   return auth && database;
 }
 
