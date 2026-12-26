@@ -139,3 +139,38 @@ describe("import-parser: header, sel, dan nomor tidak rapi", () => {
     expect(mapped[0]?.data.notes).toBe("Nomor lain: 123");
   });
 });
+
+describe("urutan prioritas judul nomor telepon", () => {
+  it('"Nomor | Nama | HP": nomor urut tidak dibaca sebagai nomor HP', () => {
+    const sheet = parseCsvText(
+      ["Nomor,Nama,HP", "1,Budi,081234567890", "2,Sari,081298765432"].join("\n"),
+    );
+    const mapping = guessColumnMapping(sheet.headers, sheet.rows);
+    expect(mapping.phone).toBe(2);
+    expect(mapping.name).toBe(1);
+    const mapped = mapParsedRows(sheet.rows, mapping);
+    expect(mapped[0]?.data.phone).toBe("081234567890");
+  });
+
+  it('"Nomor | Nama | HP": HP yang jelas menang walau "Nomor" berisi angka panjang', () => {
+    const sheet = parseCsvText(["Nomor,Nama,HP", "0812345678901,Budi,081200000001"].join("\n"));
+    expect(guessColumnMapping(sheet.headers, sheet.rows).phone).toBe(2);
+  });
+
+  it('lembar "Nama | Nomor" memakai kolom Nomor sebagai nomor telepon', () => {
+    const sheet = parseCsvText(["Nama,Nomor", "Budi,081234567890", "Sari,081298765432"].join("\n"));
+    const mapping = guessColumnMapping(sheet.headers, sheet.rows);
+    expect(mapping.phone).toBe(1);
+    expect(mapParsedRows(sheet.rows, mapping)[1]?.data.phone).toBe("081298765432");
+  });
+
+  it('"Nomor" yang isinya hanya nomor urut tidak dipetakan sebagai telepon', () => {
+    const sheet = parseCsvText(["Nomor,Nama", "1,Budi", "2,Sari", "3,Dewi"].join("\n"));
+    expect(guessColumnMapping(sheet.headers, sheet.rows).phone).toBeNull();
+  });
+
+  it('"Nomor Urut" dan "Nomor WhatsApp" dibedakan', () => {
+    expect(guessColumnMapping(["Nomor Urut", "Nama", "Nomor WhatsApp"]).phone).toBe(2);
+    expect(guessColumnMapping(["Nama", "Nomor Urut"]).phone).toBeNull();
+  });
+});

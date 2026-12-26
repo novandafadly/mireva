@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   deleted: [] as string[],
   audit: vi.fn(),
   afterFns: [] as (() => Promise<void> | void)[],
+  context: { role: "owner", status: "active", permissions: {} } as unknown,
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -18,6 +19,9 @@ vi.mock("next/server", () => ({
 vi.mock("@/lib/audit", () => ({ writeAuditLog: mocks.audit }));
 vi.mock("@/features/auth/session", () => ({
   requireUser: vi.fn().mockResolvedValue({ id: "user-1" }),
+}));
+vi.mock("@/features/weddings/queries", () => ({
+  getWeddingContext: vi.fn(async () => mocks.context),
 }));
 vi.mock("@/features/invitation/refresh", () => ({ refreshPublicInvitation: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -63,6 +67,7 @@ describe("dampak penghapusan tamu dan sesi", () => {
     mocks.deleted = [];
     mocks.afterFns = [];
     mocks.audit.mockClear();
+    mocks.context = { role: "owner", status: "active", permissions: {} };
   });
 
   it("melaporkan jumlah RSVP dan check-in tamu", async () => {
@@ -92,6 +97,48 @@ describe("dampak penghapusan tamu dan sesi", () => {
         entityId: G,
         meta: { rsvps: 2, checkins: 1 },
       }),
+    );
+  });
+
+  const collaborator = (permissions: Record<string, string>) => ({
+    role: "collaborator",
+    status: "active",
+    permissions,
+  });
+
+  it("anggota tanpa akses hari H tidak melihat 0 palsu: check-in null, bukan 0", async () => {
+    mocks.context = collaborator({ guests: "edit" });
+    mocks.counts = { rsvps: 3, checkins: 7 };
+    expect(await getGuestDeleteImpact(W, G)).toEqual({ impact: { rsvps: 3, checkins: null } });
+  });
+
+  it("sesi: anggota tanpa akses hari H juga mendapat check-in null", async () => {
+    mocks.context = collaborator({ guests: "edit" });
+    mocks.counts = { rsvps: 1, checkins: 9, guest_sessions: 4 };
+    expect(await getSessionDeleteImpact(W, G)).toEqual({
+      impact: { rsvps: 1, checkins: null, invited: 4 },
+    });
+  });
+
+  it("anggota dengan akses lihat hari H melihat jumlah yang benar", async () => {
+    mocks.context = collaborator({ guests: "edit", event_day: "view" });
+    mocks.counts = { rsvps: 3, checkins: 7 };
+    expect(await getGuestDeleteImpact(W, G)).toEqual({ impact: { rsvps: 3, checkins: 7 } });
+  });
+
+  it("tanpa izin ubah tamu, dampak tidak dibuka", async () => {
+    mocks.context = collaborator({ guests: "view", event_day: "view" });
+    expect(await getGuestDeleteImpact(W, G)).toEqual({ error: "forbidden" });
+    expect(await getSessionDeleteImpact(W, G)).toEqual({ error: "forbidden" });
+  });
+
+  it("audit mencatat null untuk check-in yang tidak bisa dihitung, bukan 0", async () => {
+    mocks.context = collaborator({ guests: "edit" });
+    mocks.counts = { rsvps: 2, checkins: 5 };
+    await deleteGuest(W, G, {});
+    for (const fn of mocks.afterFns) await fn();
+    expect(mocks.audit).toHaveBeenCalledWith(
+      expect.objectContaining({ meta: { rsvps: 2, checkins: null } }),
     );
   });
 });

@@ -16,8 +16,10 @@ export type ParsedSheet = {
 
 const HEADER_HINTS: Record<ColumnField, RegExp> = {
   name: /^(nama|name|tamu|guest)/i,
+  // Judul nomor telepon yang jelas. "Nomor" polos ada di WEAK_PHONE_HEADER, karena sering berarti
+  // nomor urut.
   phone:
-    /^(hp|no\.?\s*(hp|wa|whatsapp|telp|tlp|telepon|handphone|ponsel)|wa|whatsapp|telepon|telp|tlp|phone|handphone|ponsel|mobile|kontak|contact|nomor)/i,
+    /^(hp|no\.?\s*(hp|wa|whatsapp|telp|tlp|telepon|handphone|ponsel)|nomor\s*(hp|wa|whatsapp|telp|tlp|telepon|handphone|ponsel)|wa|whatsapp|telepon|telp|tlp|phone|handphone|ponsel|mobile|kontak|contact)/i,
   groupName: /^(grup|group|kelompok|lingkaran|instansi|kantor)/i,
   category: /^(kategori|category|tipe|jenis)/i,
   side: /^(pihak|side|keluarga)/i,
@@ -25,7 +27,18 @@ const HEADER_HINTS: Record<ColumnField, RegExp> = {
   notes: /^(catatan|notes?|keterangan|info)/i,
 };
 
-export function guessColumnMapping(headers: readonly string[]): ColumnMapping {
+const WEAK_PHONE_HEADER = /^nomor(?!\s*(urut|undangan|meja|kursi|antre|antri|tamu))/i;
+
+/** Kolom nomor urut: semua isinya bilangan bulat pendek (1, 2, 3, ...). */
+function looksLikeSequence(rows: readonly string[][], index: number): boolean {
+  const values = rows.map((row) => (row[index] ?? "").trim()).filter((value) => value !== "");
+  return values.length > 0 && values.every((value) => /^\d{1,3}\.?$/.test(value));
+}
+
+export function guessColumnMapping(
+  headers: readonly string[],
+  rows: readonly string[][] = [],
+): ColumnMapping {
   const mapping: ColumnMapping = {
     name: null,
     phone: null,
@@ -46,6 +59,18 @@ export function guessColumnMapping(headers: readonly string[]): ColumnMapping {
       }
     }
   });
+
+  // "Nomor" polos dipakai sebagai nomor telepon hanya bila tidak ada kolom telepon yang jelas,
+  // dan isinya bukan nomor urut.
+  if (mapping.phone === null) {
+    const weak = headers.findIndex(
+      (header, index) =>
+        WEAK_PHONE_HEADER.test(header.trim()) &&
+        !Object.values(mapping).includes(index) &&
+        !looksLikeSequence(rows, index),
+    );
+    if (weak >= 0) mapping.phone = weak;
+  }
 
   // Fallback: jika kolom nama tidak terdeteksi, pilih kolom pertama.
   if (mapping.name === null && headers.length > 0) {
@@ -78,7 +103,9 @@ function findHeaderRowIndex(rows: readonly string[][]): number {
     const filled = cells.filter((cell) => cell !== "");
     if (filled.length < 2) continue;
     const hitsName = cells.some((cell) => HEADER_HINTS.name.test(cell));
-    const hitsPhone = cells.some((cell) => HEADER_HINTS.phone.test(cell));
+    const hitsPhone = cells.some(
+      (cell) => HEADER_HINTS.phone.test(cell) || WEAK_PHONE_HEADER.test(cell),
+    );
     if (hitsName || hitsPhone) return i;
   }
   return 0;

@@ -312,11 +312,17 @@ export function GuestRowCard({
                     setImpactError(true);
                     return;
                   }
-                  const message = t("form.deleteConfirmImpact", {
-                    name: guest.name,
-                    rsvps: res.impact.rsvps,
-                    checkins: res.impact.checkins,
-                  });
+                  const message =
+                    res.impact.checkins === null
+                      ? t("form.deleteConfirmImpactNoCheckins", {
+                          name: guest.name,
+                          rsvps: res.impact.rsvps,
+                        })
+                      : t("form.deleteConfirmImpact", {
+                          name: guest.name,
+                          rsvps: res.impact.rsvps,
+                          checkins: res.impact.checkins,
+                        });
                   if (window.confirm(message)) startTransition(() => deleteAction());
                 });
               }}

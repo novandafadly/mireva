@@ -117,7 +117,7 @@ export function GuestImportClient({
         setSheet(null);
         setMapping(null);
       } else {
-        const guessed = guessColumnMapping(parsed.headers);
+        const guessed = guessColumnMapping(parsed.headers, parsed.rows);
         setSheet(parsed);
         setMapping(guessed);
         // Secara bawaan, lewati baris duplikat (user tetap bisa menyertakannya).

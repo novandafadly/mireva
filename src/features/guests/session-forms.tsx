@@ -211,12 +211,19 @@ export function EventSessionCard({
                     setImpactError(true);
                     return;
                   }
-                  const message = t("deleteConfirmImpact", {
-                    name: session.name,
-                    rsvps: res.impact.rsvps,
-                    checkins: res.impact.checkins,
-                    invited: res.impact.invited ?? 0,
-                  });
+                  const message =
+                    res.impact.checkins === null
+                      ? t("deleteConfirmImpactNoCheckins", {
+                          name: session.name,
+                          rsvps: res.impact.rsvps,
+                          invited: res.impact.invited ?? 0,
+                        })
+                      : t("deleteConfirmImpact", {
+                          name: session.name,
+                          rsvps: res.impact.rsvps,
+                          checkins: res.impact.checkins,
+                          invited: res.impact.invited ?? 0,
+                        });
                   if (window.confirm(message)) startTransition(() => deleteAction());
                 });
               }}
