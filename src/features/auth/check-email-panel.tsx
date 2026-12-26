@@ -10,6 +10,9 @@ import { cooldownRemaining } from "./cooldown";
 import { TurnstileWidget } from "./turnstile-widget";
 
 /**
+ * Hitung mundur tidak berada di area live: pembaca layar hanya mengumumkan hasil kirim ulang
+ * (alert di bawah), bukan angka yang berubah tiap detik.
+ *
  * Layar sesudah daftar: menunjukkan alamat yang dituju, kirim ulang dengan jeda, ganti email,
  * dan saran cek spam. Teksnya sama untuk email baru maupun yang sudah terdaftar, supaya tidak
  * membocorkan siapa yang sudah punya akun.
@@ -41,7 +44,7 @@ export function CheckEmailPanel({
   }, [remaining]);
 
   return (
-    <div className="flex flex-col gap-4" role="status" aria-live="polite">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">

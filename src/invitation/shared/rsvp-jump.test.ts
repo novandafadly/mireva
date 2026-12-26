@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { INVITATION_TEMPLATES, TEMPLATE_KEYS } from "../templates";
@@ -9,7 +10,7 @@ describe("tombol Konfirmasi kehadiran di hero", () => {
   it("menuju formulir RSVP dan memakai warna aksen template", () => {
     const template = INVITATION_TEMPLATES["kertas-klasik"];
     const html = renderToStaticMarkup(
-      <RsvpJump label="Konfirmasi kehadiran" template={template} />,
+      createElement(RsvpJump, { label: "Konfirmasi kehadiran", template }),
     );
     expect(html).toContain('href="#rsvp"');
     expect(html).toContain("Konfirmasi kehadiran");
