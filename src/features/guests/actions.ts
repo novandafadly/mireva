@@ -8,7 +8,7 @@ import { DEFAULT_TIMEZONE, isWeddingTimezone, localInputToInstant } from "@/lib/
 import { createClient } from "@/lib/supabase/server";
 import { generateToken } from "@/lib/tokens";
 import { applyBulkSessions } from "./bulk-sessions";
-import { countWeddingSessions, needsSessionChoice } from "./session-choice";
+import { countWeddingSessions, needsSessionChoice, planSessionChanges } from "./session-choice";
 import {
   bulkSessionsSchema,
   eventSessionSchema,
@@ -153,6 +153,8 @@ export async function updateGuest(
     sessionIds: texts(formData, "sessionIds"),
   });
   if (!validIds(weddingId, guestId) || !parsed.success) return { error: "invalidInput" };
+  const loadedSessionIds = texts(formData, "loadedSessionIds").filter((id) => validIds(id));
+  const changes = planSessionChanges(loadedSessionIds, parsed.data.sessionIds);
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -172,22 +174,26 @@ export async function updateGuest(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
-  const { error: clearErr } = await supabase
-    .from("guest_sessions")
-    .delete()
-    .eq("wedding_id", weddingId)
-    .eq("guest_id", guestId);
-  if (clearErr) return { error: errorKey(clearErr) };
-
-  if (parsed.data.sessionIds.length > 0) {
-    const { error: sessionErr } = await supabase.from("guest_sessions").insert(
-      parsed.data.sessionIds.map((sessionId) => ({
+  if (changes.add.length > 0) {
+    const { error: sessionErr } = await supabase.from("guest_sessions").upsert(
+      changes.add.map((sessionId) => ({
         wedding_id: weddingId,
         guest_id: guestId,
         event_session_id: sessionId,
       })),
+      { onConflict: "guest_id,event_session_id", ignoreDuplicates: true },
     );
     if (sessionErr) return { error: errorKey(sessionErr) };
+  }
+
+  if (changes.remove.length > 0) {
+    const { error: clearErr } = await supabase
+      .from("guest_sessions")
+      .delete()
+      .eq("wedding_id", weddingId)
+      .eq("guest_id", guestId)
+      .in("event_session_id", changes.remove);
+    if (clearErr) return { error: errorKey(clearErr) };
   }
 
   revalidateGuests(weddingId);

@@ -11,6 +11,7 @@ import {
   thankYouInputSchema,
   type ThankYouImportSource,
 } from "./schema";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 
 export type AlbumError = "invalidInput" | "forbidden" | "generic";
 export type AlbumActionState = {
@@ -196,26 +197,42 @@ export async function importThankYouRecipients(
       .select("guest_id")
       .eq("wedding_id", weddingId)
       .not("guest_id", "is", null),
-    supabase.from("guests").select("id, name").eq("wedding_id", weddingId).limit(1000),
-    supabase
-      .from("rsvps")
-      .select("guest_id")
-      .eq("wedding_id", weddingId)
-      .eq("status", "attending")
-      .limit(1000),
-    supabase
-      .from("checkins")
-      .select("guest_id")
-      .eq("wedding_id", weddingId)
-      .is("voided_at", null)
-      .not("guest_id", "is", null)
-      .limit(1000),
-    supabase
-      .from("gifts")
-      .select("guest_id, kind, label")
-      .eq("wedding_id", weddingId)
-      .not("guest_id", "is", null)
-      .limit(1000),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("guests")
+        .select("id, name")
+        .eq("wedding_id", weddingId)
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("rsvps")
+        .select("guest_id")
+        .eq("wedding_id", weddingId)
+        .eq("status", "attending")
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("checkins")
+        .select("guest_id")
+        .eq("wedding_id", weddingId)
+        .is("voided_at", null)
+        .not("guest_id", "is", null)
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("gifts")
+        .select("guest_id, kind, label")
+        .eq("wedding_id", weddingId)
+        .not("guest_id", "is", null)
+        .order("id")
+        .range(from, to),
+    ),
   ]);
 
   const guestsById = new Map<string, string>(

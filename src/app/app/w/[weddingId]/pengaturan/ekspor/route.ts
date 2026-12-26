@@ -2,11 +2,79 @@ import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { writeAuditLog } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import {
   buildWeddingExportBundle,
   formatWeddingExportCsv,
   type ExportRecord,
 } from "@/features/weddings/export";
+
+const EXPORT_TABLES: readonly (readonly [table: string, columns: string])[] = [
+  ["wedding_members", "id, user_id, role, permissions, display_name, created_at"],
+  ["event_sessions", "*"],
+  ["checklist_items", "*"],
+  ["rundown_items", "*"],
+  ["budget_categories", "*"],
+  ["budget_items", "*"],
+  ["payments", "*"],
+  ["vendors", "*"],
+  ["vendor_offers", "*"],
+  ["guest_groups", "*"],
+  [
+    "guests",
+    "id, wedding_id, group_id, name, phone, category, side, pax_quota, notes, source, sent_at, opened_at, created_at, updated_at",
+  ],
+  ["guest_sessions", "*"],
+  ["invitations", "*"],
+  ["rsvps", "*"],
+  ["guest_messages", "*"],
+  ["checkins", "*"],
+  ["gifts", "*"],
+  ["attachments", "id, entity_type, entity_id, file_name, mime_type, size_bytes, created_at"],
+  [
+    "notifications",
+    "id, wedding_id, user_id, kind, channel, title, body, status, sent_at, read_at, created_at",
+  ],
+  [
+    "registry_items",
+    "id, wedding_id, title, description, external_url, mode, target_amount, is_active, sort_order, created_at, updated_at",
+  ],
+  ["registry_claims", "*"],
+  ["parties", "*"],
+  ["budget_item_shares", "*"],
+  ["contributions", "*"],
+  ["guest_simulations", "*"],
+  ["savings_goals", "*"],
+  ["savings_deposits", "*"],
+  ["receipt_scans", "*"],
+  [
+    "orders",
+    "id, wedding_id, user_id, kind, plan_key, addon_key, quantity, amount_idr, provider, provider_order_id, status, paid_at, refunded_at, created_at, updated_at",
+  ],
+  ["addons", "*"],
+  ["moodboards", "*"],
+  ["moodboard_images", "id, wedding_id, moodboard_id, caption, palette, sort_order, created_at"],
+  [
+    "seserahan_items",
+    "id, wedding_id, name, quantity, estimated_amount, status, budget_item_id, notes, sort_order, created_at, updated_at",
+  ],
+  ["uniform_people", "*"],
+  [
+    "album_photos",
+    "id, wedding_id, uploader_name, mime_type, size_bytes, status, consent_given, consent_at, created_at",
+  ],
+  ["thank_you_messages", "*"],
+  ["ai_threads", "*"],
+  ["ai_messages", "*"],
+  ["ai_actions", "*"],
+];
+
+const EXPORT_BATCH_SIZE = 8;
+
+/** Kolom urutan stabil untuk paginasi; `guest_sessions` tidak punya kolom id (kunci gabungan). */
+function orderColumns(table: string): string[] {
+  return table === "guest_sessions" ? ["guest_id", "event_session_id"] : ["id"];
+}
 
 const idSchema = z.uuid();
 
@@ -71,181 +139,45 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
     );
   }
 
-  // Batching per fase agar tidak membanjiri pool koneksi DB dalam satu request.
-  const [
-    members,
-    sessions,
-    checklistItems,
-    rundownItems,
-    budgetCategories,
-    budgetItems,
-    payments,
-    vendors,
-    vendorOffers,
-    guestGroups,
-    guests,
-    guestSessions,
-    invitations,
-    rsvps,
-    guestMessages,
-    checkins,
-    gifts,
-    attachments,
-  ] = await Promise.all([
-    supabase
-      .from("wedding_members")
-      .select("id, user_id, role, permissions, display_name, created_at")
-      .eq("wedding_id", weddingId),
-    supabase.from("event_sessions").select("*").eq("wedding_id", weddingId),
-    supabase.from("checklist_items").select("*").eq("wedding_id", weddingId),
-    supabase.from("rundown_items").select("*").eq("wedding_id", weddingId),
-    supabase.from("budget_categories").select("*").eq("wedding_id", weddingId),
-    supabase.from("budget_items").select("*").eq("wedding_id", weddingId),
-    supabase.from("payments").select("*").eq("wedding_id", weddingId),
-    supabase.from("vendors").select("*").eq("wedding_id", weddingId),
-    supabase.from("vendor_offers").select("*").eq("wedding_id", weddingId),
-    supabase.from("guest_groups").select("*").eq("wedding_id", weddingId),
-    supabase
-      .from("guests")
-      .select(
-        "id, wedding_id, group_id, name, phone, category, side, pax_quota, notes, source, sent_at, opened_at, created_at, updated_at",
-      )
-      .eq("wedding_id", weddingId),
-    supabase.from("guest_sessions").select("*").eq("wedding_id", weddingId),
-    supabase.from("invitations").select("*").eq("wedding_id", weddingId),
-    supabase.from("rsvps").select("*").eq("wedding_id", weddingId),
-    supabase.from("guest_messages").select("*").eq("wedding_id", weddingId),
-    supabase.from("checkins").select("*").eq("wedding_id", weddingId),
-    supabase.from("gifts").select("*").eq("wedding_id", weddingId),
-    supabase
-      .from("attachments")
-      .select("id, entity_type, entity_id, file_name, mime_type, size_bytes, created_at")
-      .eq("wedding_id", weddingId),
-  ]);
-
-  const [
-    notifications,
-    registryItems,
-    registryClaims,
-    parties,
-    budgetItemShares,
-    contributions,
-    guestSimulations,
-    savingsGoals,
-    savingsDeposits,
-    receiptScans,
-  ] = await Promise.all([
-    supabase
-      .from("notifications")
-      .select(
-        "id, wedding_id, user_id, kind, channel, title, body, status, sent_at, read_at, created_at",
-      )
-      .eq("wedding_id", weddingId),
-    supabase
-      .from("registry_items")
-      .select(
-        "id, wedding_id, title, description, external_url, mode, target_amount, is_active, sort_order, created_at, updated_at",
-      )
-      .eq("wedding_id", weddingId),
-    supabase.from("registry_claims").select("*").eq("wedding_id", weddingId),
-    supabase.from("parties").select("*").eq("wedding_id", weddingId),
-    supabase.from("budget_item_shares").select("*").eq("wedding_id", weddingId),
-    supabase.from("contributions").select("*").eq("wedding_id", weddingId),
-    supabase.from("guest_simulations").select("*").eq("wedding_id", weddingId),
-    supabase.from("savings_goals").select("*").eq("wedding_id", weddingId),
-    supabase.from("savings_deposits").select("*").eq("wedding_id", weddingId),
-    supabase.from("receipt_scans").select("*").eq("wedding_id", weddingId),
-  ]);
-
-  const [
-    orders,
-    addons,
-    moodboards,
-    moodboardImages,
-    seserahanItems,
-    uniformPeople,
-    albumPhotos,
-    thankYouMessages,
-    aiThreads,
-    aiMessages,
-    aiActions,
-  ] = await Promise.all([
-    supabase
-      .from("orders")
-      .select(
-        "id, wedding_id, user_id, kind, plan_key, addon_key, quantity, amount_idr, provider, provider_order_id, status, paid_at, refunded_at, created_at, updated_at",
-      )
-      .eq("wedding_id", weddingId),
-    supabase.from("addons").select("*").eq("wedding_id", weddingId),
-    supabase.from("moodboards").select("*").eq("wedding_id", weddingId),
-    supabase
-      .from("moodboard_images")
-      .select("id, wedding_id, moodboard_id, caption, palette, sort_order, created_at")
-      .eq("wedding_id", weddingId),
-    supabase
-      .from("seserahan_items")
-      .select(
-        "id, wedding_id, name, quantity, estimated_amount, status, budget_item_id, notes, sort_order, created_at, updated_at",
-      )
-      .eq("wedding_id", weddingId),
-    supabase.from("uniform_people").select("*").eq("wedding_id", weddingId),
-    supabase
-      .from("album_photos")
-      .select(
-        "id, wedding_id, uploader_name, mime_type, size_bytes, status, consent_given, consent_at, created_at",
-      )
-      .eq("wedding_id", weddingId),
-    supabase.from("thank_you_messages").select("*").eq("wedding_id", weddingId),
-    supabase.from("ai_threads").select("*").eq("wedding_id", weddingId),
-    supabase.from("ai_messages").select("*").eq("wedding_id", weddingId),
-    supabase.from("ai_actions").select("*").eq("wedding_id", weddingId),
-  ]);
+  // Per batch agar tidak membanjiri pool koneksi DB. Tiap tabel dibaca per halaman sampai habis
+  // (batas 1.000 baris per permintaan) dan galat apa pun menggagalkan ekspor: berkas yang
+  // terpotong atau kosong diam-diam lebih berbahaya daripada tidak ada berkas.
+  const tables: Record<string, ExportRecord[]> = {};
+  try {
+    for (let i = 0; i < EXPORT_TABLES.length; i += EXPORT_BATCH_SIZE) {
+      const batch = EXPORT_TABLES.slice(i, i + EXPORT_BATCH_SIZE);
+      const loaded = await Promise.all(
+        batch.map(([table, columns]) =>
+          fetchAllRows((from, to) => {
+            let query = supabase
+              .from(table as never)
+              .select(columns)
+              .eq("wedding_id", weddingId);
+            for (const column of orderColumns(table)) query = query.order(column);
+            return query.range(from, to);
+          }),
+        ),
+      );
+      batch.forEach(([table], index) => {
+        tables[table] = loaded[index] as unknown as ExportRecord[];
+      });
+    }
+  } catch {
+    return NextResponse.json(
+      {
+        error: "export_failed",
+        message:
+          "Ekspor gagal karena sebagian data tidak bisa dibaca. Tidak ada berkas yang dibuat supaya kamu tidak menyimpan salinan yang tidak lengkap. Coba lagi sebentar lagi.",
+      },
+      { status: 500, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
 
   const exportedAt = new Date().toISOString();
   const bundle = buildWeddingExportBundle({
     exportedAt,
     wedding: wedding as ExportRecord,
-    tables: {
-      wedding_members: (members.data ?? []) as ExportRecord[],
-      event_sessions: (sessions.data ?? []) as ExportRecord[],
-      checklist_items: (checklistItems.data ?? []) as ExportRecord[],
-      rundown_items: (rundownItems.data ?? []) as ExportRecord[],
-      budget_categories: (budgetCategories.data ?? []) as ExportRecord[],
-      budget_items: (budgetItems.data ?? []) as ExportRecord[],
-      payments: (payments.data ?? []) as ExportRecord[],
-      vendors: (vendors.data ?? []) as ExportRecord[],
-      vendor_offers: (vendorOffers.data ?? []) as ExportRecord[],
-      guest_groups: (guestGroups.data ?? []) as ExportRecord[],
-      guests: (guests.data ?? []) as ExportRecord[],
-      guest_sessions: (guestSessions.data ?? []) as ExportRecord[],
-      invitations: (invitations.data ?? []) as ExportRecord[],
-      rsvps: (rsvps.data ?? []) as ExportRecord[],
-      guest_messages: (guestMessages.data ?? []) as ExportRecord[],
-      checkins: (checkins.data ?? []) as ExportRecord[],
-      gifts: (gifts.data ?? []) as ExportRecord[],
-      attachments: (attachments.data ?? []) as ExportRecord[],
-      notifications: (notifications.data ?? []) as ExportRecord[],
-      registry_items: (registryItems.data ?? []) as ExportRecord[],
-      registry_claims: (registryClaims.data ?? []) as ExportRecord[],
-      parties: (parties.data ?? []) as ExportRecord[],
-      budget_item_shares: (budgetItemShares.data ?? []) as ExportRecord[],
-      contributions: (contributions.data ?? []) as ExportRecord[],
-      guest_simulations: (guestSimulations.data ?? []) as ExportRecord[],
-      savings_goals: (savingsGoals.data ?? []) as ExportRecord[],
-      savings_deposits: (savingsDeposits.data ?? []) as ExportRecord[],
-      receipt_scans: (receiptScans.data ?? []) as ExportRecord[],
-      orders: (orders.data ?? []) as ExportRecord[],
-      addons: (addons.data ?? []) as ExportRecord[],
-      moodboards: (moodboards.data ?? []) as ExportRecord[],
-      moodboard_images: (moodboardImages.data ?? []) as ExportRecord[],
-      seserahan_items: (seserahanItems.data ?? []) as ExportRecord[],
-      uniform_people: (uniformPeople.data ?? []) as ExportRecord[],
-      album_photos: (albumPhotos.data ?? []) as ExportRecord[],
-      thank_you_messages: (thankYouMessages.data ?? []) as ExportRecord[],
-      ai_threads: (aiThreads.data ?? []) as ExportRecord[],
-      ai_messages: (aiMessages.data ?? []) as ExportRecord[],
-      ai_actions: (aiActions.data ?? []) as ExportRecord[],
-    },
+    tables,
   });
 
   after(async () => {
