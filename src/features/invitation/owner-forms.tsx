@@ -44,6 +44,7 @@ import {
   type MusicTrackKey,
 } from "./schema";
 import { submitWithoutReset } from "@/lib/form-submit";
+import { publishWarnings } from "./publish-check";
 import { guardNetwork, type NetworkAware } from "@/lib/network-guard";
 import { NetworkNotice } from "@/components/network-notice";
 
@@ -55,13 +56,19 @@ const selectClass =
 export function InvitationThemeForm({
   data,
   canEdit,
+  onSaved,
 }: {
   data: OwnerInvitationData;
   canEdit: boolean;
+  onSaved?: (result: InvitationActionState) => void;
 }) {
   const t = useTranslations("invitation");
   const [state, action, pending] = useActionState<InvitationActionState, FormData>(
-    saveInvitationTheme.bind(null, data.weddingId),
+    async (prev: InvitationActionState, formData: FormData) => {
+      const result = await saveInvitationTheme(data.weddingId, prev, formData);
+      if (result.saved) onSaved?.(result);
+      return result;
+    },
     {},
   );
   const template = getInvitationTemplate(data.templateKey);
@@ -168,9 +175,14 @@ export function InvitationEditorForm({
   formId,
   hideTemplatePicker = false,
   onDirtyChange,
+  knownVersion,
+  onKnownVersionChange,
 }: {
   data: OwnerInvitationData;
   canEdit: boolean;
+  /** Versi undangan bersama (Studio): simpan tema dan simpan isi memakai urutan versi yang sama. */
+  knownVersion?: string | null;
+  onKnownVersionChange?: (version: string | null) => void;
   controlledTemplateKey?: TemplateKey;
   onTemplateKeyChange?: (key: TemplateKey) => void;
   onSectionsChange?: (sections: InvitationSection[]) => void;
@@ -182,6 +194,15 @@ export function InvitationEditorForm({
   const [sections, setSections] = useState<InvitationSection[]>(data.sections);
   const [internalTemplateKey, setInternalTemplateKey] = useState<TemplateKey>(data.templateKey);
   const [basicDirty, setBasicDirty] = useState(false);
+  const [statusValue, setStatusValue] = useState<string>(data.status);
+  const [slugValue, setSlugValue] = useState<string>(data.slug);
+  // Versi undangan yang sedang dilihat; diperbarui dari hasil simpan sendiri.
+  const [internalVersion, setInternalVersion] = useState<string | null>(data.updatedAt);
+  const knownUpdatedAt = knownVersion !== undefined ? knownVersion : internalVersion;
+  const setKnownUpdatedAt = (version: string | null) => {
+    setInternalVersion(version);
+    onKnownVersionChange?.(version);
+  };
   const templateKey = controlledTemplateKey ?? internalTemplateKey;
   const setTemplateKey = (key: TemplateKey) => {
     setInternalTemplateKey(key);
@@ -190,7 +211,10 @@ export function InvitationEditorForm({
   const [state, action, pending] = useActionState<NetworkAware<InvitationActionState>, FormData>(
     guardNetwork(async (prev: InvitationActionState, formData: FormData) => {
       const result = await saveInvitation(data.weddingId, prev, formData);
-      if (result.saved) setBasicDirty(false);
+      if (result.saved) {
+        setBasicDirty(false);
+        if (result.updatedAt) setKnownUpdatedAt(result.updatedAt);
+      }
       return result;
     }),
     {},
@@ -212,6 +236,15 @@ export function InvitationEditorForm({
   }
 
   const premiumAllowed = can(data.entitlements, "invitation.premium_templates");
+
+  const warnings = publishWarnings({
+    dateStart: data.dateStart,
+    timezone: data.timezone,
+    sessions: data.sessions,
+  });
+  const publishingNow = statusValue === "published" && data.status !== "published";
+  const slugChangedAfterSend =
+    data.sentGuestCount > 0 && data.exists && slugValue.trim().toLowerCase() !== data.slug;
 
   const hero = sections.find((s) => s.type === "hero")!;
   const couple = sections.find((s) => s.type === "couple")!;
@@ -245,7 +278,18 @@ export function InvitationEditorForm({
   return (
     <form
       id={formId}
-      onSubmit={submitWithoutReset(action)}
+      onSubmit={(event) => {
+        // Peringatan sebelum terbit atau ganti alamat; pemilik tetap boleh melanjutkan.
+        if (publishingNow && warnings.length > 0 && !window.confirm(t("editor.publishConfirm"))) {
+          event.preventDefault();
+          return;
+        }
+        if (slugChangedAfterSend && !window.confirm(t("editor.slugChangeConfirm"))) {
+          event.preventDefault();
+          return;
+        }
+        submitWithoutReset(action)(event);
+      }}
       onChange={(event) => {
         const target = event.target as HTMLElement | null;
         if (
@@ -256,11 +300,14 @@ export function InvitationEditorForm({
           if (["slug", "status", "rsvpDeadline", "waMessageTemplate"].includes(target.name)) {
             setBasicDirty(true);
           }
+          if (target.name === "status") setStatusValue(target.value);
+          if (target.name === "slug") setSlugValue(target.value);
         }
       }}
       className="flex flex-col gap-6"
     >
       <input type="hidden" name="sectionsJson" value={serializedSections} />
+      <input type="hidden" name="expectedUpdatedAt" value={knownUpdatedAt ?? ""} />
       <input type="hidden" name="templateKey" value={templateKey} />
 
       <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
@@ -280,6 +327,11 @@ export function InvitationEditorForm({
               disabled={!canEdit}
             />
             <p className="text-xs text-muted-foreground">{t("editor.slugHint")}</p>
+            {slugChangedAfterSend ? (
+              <p role="alert" className="text-xs font-semibold text-soon">
+                {t("editor.slugChangeWarning", { count: data.sentGuestCount })}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="inv-status">{t("editor.status")}</Label>
@@ -293,6 +345,16 @@ export function InvitationEditorForm({
               <option value="draft">{t("statuses.draft")}</option>
               <option value="published">{t("statuses.published")}</option>
             </select>
+            {publishingNow && warnings.length > 0 ? (
+              <div role="status" className="rounded-xl bg-soon-wash px-3.5 py-3 text-xs text-soon">
+                <p className="font-semibold">{t("editor.publishWarningsTitle")}</p>
+                <ul className="mt-1 list-disc pl-4">
+                  {warnings.map((warning) => (
+                    <li key={warning}>{t(`editor.publishWarnings.${warning}`)}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="inv-deadline">{t("editor.rsvpDeadline")}</Label>

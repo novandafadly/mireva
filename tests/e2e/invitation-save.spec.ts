@@ -13,8 +13,19 @@ test.describe("Editor undangan: simpan berulang", () => {
     const status = page.locator("#inv-status");
     await expect(status).toBeVisible();
     await status.selectOption("published");
+    // Data contoh belum lengkap: peringatan tampil dan terbit meminta konfirmasi.
+    await expect(page.getByText("Sebelum diterbitkan, cek dulu:")).toBeVisible();
 
     const saveButton = page.getByRole("button", { name: "Simpan pengaturan undangan" }).first();
+    const savesBefore = (await (await request.get(`${MOCK}/__e2e/owner-invitation`)).json()).saves;
+    page.once("dialog", (dialog) => dialog.dismiss());
+    await saveButton.click();
+    await page.waitForTimeout(500);
+    const savesAfterCancel = (await (await request.get(`${MOCK}/__e2e/owner-invitation`)).json())
+      .saves;
+    expect(savesAfterCancel).toBe(savesBefore);
+
+    page.once("dialog", (dialog) => dialog.accept());
     await saveButton.click();
     await expect(
       page.getByText("Pengaturan undangan tersimpan", { exact: false }).first(),
