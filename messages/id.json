@@ -444,6 +444,29 @@
     "google": "Lanjut dengan Google",
     "or": "atau",
     "signOut": "Keluar",
+    "checkEmail": {
+      "title": "Cek email kamu",
+      "sentTo": "Kami kirim link konfirmasi ke",
+      "openLink": "Buka link itu untuk menyelesaikan pendaftaran.",
+      "spamHint": "Belum ada? Cek folder spam atau promosi, dan pastikan alamatnya benar.",
+      "resend": "Kirim ulang email",
+      "resendIn": "Kirim ulang dalam {seconds} detik",
+      "resent": "Kalau alamat itu bisa menerima email, link baru sudah dikirim.",
+      "changeEmail": "Ganti email",
+      "toSignIn": "Sudah konfirmasi? Masuk",
+      "errors": {
+        "invalidInput": "Cek lagi alamat emailnya ya.",
+        "rateLimited": "Kebanyakan percobaan nih. Tunggu sebentar, lalu coba lagi.",
+        "captchaFailed": "Verifikasi gagal. Muat ulang halaman lalu coba lagi.",
+        "generic": "Ada yang error. Coba lagi ya.",
+        "invalidCredentials": "Cek lagi alamat emailnya ya.",
+        "emailTaken": "Cek lagi alamat emailnya ya.",
+        "weakPassword": "Cek lagi isian kamu ya.",
+        "emailNotConfirmed": "Cek lagi alamat emailnya ya.",
+        "linkInvalid": "Ada yang error. Coba lagi ya.",
+        "passwordMismatch": "Cek lagi isian kamu ya."
+      }
+    },
     "notices": {
       "checkEmail": "Cek email kamu, lalu buka link konfirmasinya buat menyelesaikan pendaftaran.",
       "resetSent": "Jika email itu terdaftar, link untuk membuat sandi baru sudah dikirim.",
@@ -1332,6 +1355,9 @@
       "saved": "Tersimpan.",
       "delete": "Hapus",
       "deleteConfirm": "Hapus tamu \"{name}\"?",
+      "deleteConfirmImpact": "Hapus tamu \"{name}\"? RSVP ({rsvps}) dan catatan check-in ({checkins}) milik tamu ini ikut terhapus dan tidak bisa dikembalikan.",
+      "deleteConfirmImpactNoCheckins": "Hapus tamu \"{name}\"? RSVP ({rsvps}) milik tamu ini ikut terhapus. Catatan check-in tamu ini, bila ada, juga ikut terhapus, tetapi jumlahnya tidak bisa kamu lihat dengan akses saat ini. Semuanya tidak bisa dikembalikan.",
+      "impactFailed": "Dampak penghapusan belum bisa dicek. Coba lagi sebentar lagi.",
       "rotateToken": "Ganti token",
       "rotateConfirm": "Buat token undangan dan QR baru untuk \"{name}\"? Tautan dan QR lama akan langsung tidak berlaku."
     },
@@ -1408,6 +1434,9 @@
     "save": "Simpan",
     "delete": "Hapus",
     "deleteConfirm": "Hapus sesi \"{name}\"?",
+    "deleteConfirmImpact": "Hapus sesi \"{name}\"? {invited} tamu terundang dilepas dari sesi ini, dan RSVP ({rsvps}) serta catatan check-in ({checkins}) untuk sesi ini ikut terhapus dan tidak bisa dikembalikan.",
+    "deleteConfirmImpactNoCheckins": "Hapus sesi \"{name}\"? {invited} tamu terundang dilepas dari sesi ini dan RSVP ({rsvps}) untuk sesi ini ikut terhapus. Catatan check-in sesi ini, bila ada, juga ikut terhapus, tetapi jumlahnya tidak bisa kamu lihat dengan akses saat ini. Semuanya tidak bisa dikembalikan.",
+    "impactFailed": "Dampak penghapusan belum bisa dicek. Coba lagi sebentar lagi.",
     "kinds": {
       "akad": "Akad nikah",
       "pemberkatan": "Pemberkatan",
@@ -1673,6 +1702,7 @@
     "openWithoutMusic": "Buka tanpa musik",
     "coverMusicNote": "Musik pengiring akan diputar. Bisa dimatikan kapan saja.",
     "scrollHint": "Gulir ke bawah",
+    "rsvpJump": "Konfirmasi kehadiran",
     "countdownTitle": "Menuju hari bahagia",
     "countdownDays": "Hari",
     "countdownHours": "Jam",

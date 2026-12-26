@@ -25,6 +25,7 @@ import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./kk.css";
 import { kkBody, kkDisplay } from "./fonts";
+import { RsvpJump } from "../shared/rsvp-jump";
 import { Fleuron, Monogram, Stamp } from "./ornaments";
 
 const ROMAN: [number, string][] = [
@@ -152,6 +153,7 @@ async function KertasKlasikView({
             {section.data.subheadline ? (
               <p className="kk-muted kk-sub">{section.data.subheadline}</p>
             ) : null}
+            {guestSlot ? <RsvpJump label={t("rsvpJump")} template={template} /> : null}
             {section.data.coverImageUrl ? (
               <figure className="kk-plate">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

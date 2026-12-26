@@ -3,6 +3,7 @@ import { DEFAULT_TIMEZONE, isWeddingTimezone, type WeddingTimezone } from "@/lib
 import { normalizeGuestName, type GuestSide } from "@/lib/guests/normalize";
 import { createClient } from "@/lib/supabase/server";
 import type { EventSessionKind, GuestCategory } from "./schema";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 
 export type GuestGroup = {
   id: string;
@@ -103,7 +104,14 @@ export async function getGuestsImportContext(weddingId: string): Promise<{
 }> {
   const supabase = await createClient();
   const [guestsRes, sessionsRes] = await Promise.all([
-    supabase.from("guests").select("name_normalized, phone_normalized").eq("wedding_id", weddingId),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("guests")
+        .select("name_normalized, phone_normalized")
+        .eq("wedding_id", weddingId)
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("event_sessions")
       .select("id, kind, name, starts_at, ends_at, venue_name, venue_address, maps_url, sort_order")
@@ -139,31 +147,34 @@ export async function getGuestsPageData(
   const supabase = await createClient();
   const searchNorm = filters.q ? normalizeGuestName(filters.q) : "";
 
-  let guestQuery = supabase
-    .from("guests")
-    .select(
-      "id, name, name_normalized, phone, phone_normalized, group_id, category, side, pax_quota, notes, invite_token, qr_token, source",
-    )
-    .eq("wedding_id", weddingId)
-    .order("name_normalized", { ascending: true });
+  const buildGuestQuery = () => {
+    let guestQuery = supabase
+      .from("guests")
+      .select(
+        "id, name, name_normalized, phone, phone_normalized, group_id, category, side, pax_quota, notes, invite_token, qr_token, source",
+      )
+      .eq("wedding_id", weddingId)
+      .order("name_normalized", { ascending: true });
 
-  if (searchNorm !== "") {
-    // Memanfaatkan indeks GIN pg_trgm pada name_normalized.
-    guestQuery = guestQuery.ilike("name_normalized", `%${searchNorm}%`);
-  }
-  if (filters.side === "groom" || filters.side === "bride" || filters.side === "both") {
-    guestQuery = guestQuery.eq("side", filters.side);
-  }
-  if (
-    filters.category === "vip" ||
-    filters.category === "family" ||
-    filters.category === "regular"
-  ) {
-    guestQuery = guestQuery.eq("category", filters.category);
-  }
-  if (filters.groupId) {
-    guestQuery = guestQuery.eq("group_id", filters.groupId);
-  }
+    if (searchNorm !== "") {
+      // Memanfaatkan indeks GIN pg_trgm pada name_normalized.
+      guestQuery = guestQuery.ilike("name_normalized", `%${searchNorm}%`);
+    }
+    if (filters.side === "groom" || filters.side === "bride" || filters.side === "both") {
+      guestQuery = guestQuery.eq("side", filters.side);
+    }
+    if (
+      filters.category === "vip" ||
+      filters.category === "family" ||
+      filters.category === "regular"
+    ) {
+      guestQuery = guestQuery.eq("category", filters.category);
+    }
+    if (filters.groupId) {
+      guestQuery = guestQuery.eq("group_id", filters.groupId);
+    }
+    return guestQuery;
+  };
 
   const [weddingRes, guestsRes, allQuotaRes, groupsRes, sessionsRes, guestSessionsRes, statusRes] =
     await Promise.all([
@@ -172,8 +183,15 @@ export async function getGuestsPageData(
         .select("guest_quota_groom, guest_quota_bride, timezone")
         .eq("id", weddingId)
         .maybeSingle(),
-      guestQuery,
-      supabase.from("guests").select("side, pax_quota").eq("wedding_id", weddingId),
+      fetchAllResult((from, to) => buildGuestQuery().order("id").range(from, to)),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("guests")
+          .select("side, pax_quota")
+          .eq("wedding_id", weddingId)
+          .order("id")
+          .range(from, to),
+      ),
       supabase
         .from("guest_groups")
         .select("id, name")
@@ -186,11 +204,23 @@ export async function getGuestsPageData(
         )
         .eq("wedding_id", weddingId)
         .order("sort_order", { ascending: true }),
-      supabase
-        .from("guest_sessions")
-        .select("guest_id, event_session_id")
-        .eq("wedding_id", weddingId),
-      supabase.from("guest_status").select("guest_id, status").eq("wedding_id", weddingId),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("guest_sessions")
+          .select("guest_id, event_session_id")
+          .eq("wedding_id", weddingId)
+          .order("guest_id")
+          .order("event_session_id")
+          .range(from, to),
+      ),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("guest_status")
+          .select("guest_id, status")
+          .eq("wedding_id", weddingId)
+          .order("guest_id")
+          .range(from, to),
+      ),
     ]);
 
   const failed =

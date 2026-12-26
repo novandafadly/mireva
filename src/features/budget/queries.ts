@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { BudgetItemRow, PaymentRow } from "./calc";
 import { resolveCategoryIcon } from "./icons";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 
 export type BudgetCategory = { id: string; name: string; icon: string };
 export type BudgetItem = BudgetItemRow & { notes: string };
@@ -42,26 +43,38 @@ export async function getBudgetData(weddingId: string): Promise<BudgetData | nul
       .eq("wedding_id", weddingId)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
-    supabase
-      .from("budget_items")
-      .select(
-        "id, category_id, name, pricing_mode, estimated_amount, unit_price, pax_basis, pax_manual, notes",
-      )
-      .eq("wedding_id", weddingId)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("payments")
-      .select(
-        "id, budget_item_id, label, kind, amount, due_date, status, paid_at, method, notes, paid_by_party_id",
-      )
-      .eq("wedding_id", weddingId)
-      .order("due_date", { ascending: true, nullsFirst: false }),
-    supabase
-      .from("rsvps")
-      .select("guest_id, pax_count")
-      .eq("wedding_id", weddingId)
-      .eq("status", "attending"),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("budget_items")
+        .select(
+          "id, category_id, name, pricing_mode, estimated_amount, unit_price, pax_basis, pax_manual, notes",
+        )
+        .eq("wedding_id", weddingId)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true })
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("payments")
+        .select(
+          "id, budget_item_id, label, kind, amount, due_date, status, paid_at, method, notes, paid_by_party_id",
+        )
+        .eq("wedding_id", weddingId)
+        .order("due_date", { ascending: true, nullsFirst: false })
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("rsvps")
+        .select("guest_id, pax_count")
+        .eq("wedding_id", weddingId)
+        .eq("status", "attending")
+        .order("id")
+        .range(from, to),
+    ),
     supabase.from("parties").select("id, name").eq("wedding_id", weddingId).order("created_at"),
   ]);
   const failed = wedding.error ?? categories.error ?? items.error ?? payments.error ?? rsvps.error;

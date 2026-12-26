@@ -10,6 +10,7 @@ export const botaniDisplay = Cormorant_Garamond({
   style: ["normal", "italic"],
   variable: "--font-bt-display",
   display: "swap",
+  preload: false,
 });
 
 export const botaniBody = Jost({
@@ -17,4 +18,5 @@ export const botaniBody = Jost({
   weight: ["400", "500", "600"],
   variable: "--font-bt-body",
   display: "swap",
+  preload: false,
 });

@@ -343,3 +343,25 @@
   outline: 2px solid var(--iv-ess-accent, currentColor);
   outline-offset: 2px;
 }
+
+:where(.iv-rsvp-jump) {
+  align-items: center;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  font-size: 1rem;
+  font-weight: 600;
+  justify-content: center;
+  margin-top: 1.5rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  text-decoration: none;
+}
+
+:where(.iv-rsvp-jump:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+:where(#rsvp) {
+  scroll-margin-top: 1.5rem;
+}

@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { WeddingTimezone } from "@/lib/dates";
 import type { ChecklistRow } from "./summary";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 
 export type DashboardWedding = {
   dateStart: string | null;
@@ -57,8 +58,17 @@ export type RsvpSummary = {
 export async function getRsvpSummary(weddingId: string): Promise<RsvpSummary> {
   const supabase = await createClient();
   const [guestsRes, rsvpsRes] = await Promise.all([
-    supabase.from("guests").select("id").eq("wedding_id", weddingId),
-    supabase.from("rsvps").select("guest_id, status, pax_count").eq("wedding_id", weddingId),
+    fetchAllResult((from, to) =>
+      supabase.from("guests").select("id").eq("wedding_id", weddingId).order("id").range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("rsvps")
+        .select("guest_id, status, pax_count")
+        .eq("wedding_id", weddingId)
+        .order("id")
+        .range(from, to),
+    ),
   ]);
   const failed = guestsRes.error ?? rsvpsRes.error;
   if (failed) throw new Error(`Gagal memuat ringkasan RSVP: ${failed.message}`);

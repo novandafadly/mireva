@@ -9,6 +9,7 @@ export const aaDisplay = Marcellus({
   weight: "400",
   variable: "--font-aa-display",
   display: "swap",
+  preload: false,
 });
 
 export const aaBody = Lora({
@@ -17,4 +18,5 @@ export const aaBody = Lora({
   style: ["normal", "italic"],
   variable: "--font-aa-body",
   display: "swap",
+  preload: false,
 });

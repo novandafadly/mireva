@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolveCrewDevice } from "@/features/crew/auth";
 import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/lib/rate-limit";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 import { createServiceClient } from "@/lib/supabase/service";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -54,36 +55,6 @@ export async function GET(request: NextRequest) {
 
   const supabase = createServiceClient();
 
-  let guestsQuery = supabase
-    .from("guests")
-    .select(
-      "id, name, name_normalized, category, side, pax_quota, notes, qr_token, phone_normalized, group_id",
-    )
-    .eq("wedding_id", device.weddingId)
-    .order("name_normalized", { ascending: true });
-  if (sinceDate) guestsQuery = guestsQuery.gte("updated_at", sinceDate);
-
-  let checkinsQuery = supabase
-    .from("checkins")
-    .select("guest_id, event_session_id, pax_actual, checked_in_at, voided_at")
-    .eq("wedding_id", device.weddingId)
-    .is("voided_at", null);
-  if (sinceDate) checkinsQuery = checkinsQuery.gte("received_at", sinceDate);
-
-  let voidedQuery = supabase
-    .from("checkins")
-    .select("guest_id, event_session_id")
-    .eq("wedding_id", device.weddingId)
-    .not("voided_at", "is", null);
-  if (sinceDate) voidedQuery = voidedQuery.gte("voided_at", sinceDate);
-
-  let rsvpsQuery = supabase
-    .from("rsvps")
-    .select("guest_id, event_session_id, pax_count")
-    .eq("wedding_id", device.weddingId)
-    .eq("status", "attending");
-  if (sinceDate) rsvpsQuery = rsvpsQuery.gte("updated_at", sinceDate);
-
   const [sessionsRes, guestsRes, guestSessionsRes, checkinsRes, voidedRes, rsvpsRes, groupsRes] =
     await Promise.all([
       supabase
@@ -91,14 +62,52 @@ export async function GET(request: NextRequest) {
         .select("id, name, kind")
         .eq("wedding_id", device.weddingId)
         .order("sort_order", { ascending: true }),
-      guestsQuery,
-      supabase
-        .from("guest_sessions")
-        .select("guest_id, event_session_id")
-        .eq("wedding_id", device.weddingId),
-      checkinsQuery,
-      voidedQuery,
-      rsvpsQuery,
+      fetchAllResult((from, to) => {
+        let query = supabase
+          .from("guests")
+          .select(
+            "id, name, name_normalized, category, side, pax_quota, notes, qr_token, phone_normalized, group_id",
+          )
+          .eq("wedding_id", device.weddingId);
+        if (sinceDate) query = query.gte("updated_at", sinceDate);
+        return query.order("name_normalized", { ascending: true }).order("id").range(from, to);
+      }),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("guest_sessions")
+          .select("guest_id, event_session_id")
+          .eq("wedding_id", device.weddingId)
+          .order("guest_id")
+          .order("event_session_id")
+          .range(from, to),
+      ),
+      fetchAllResult((from, to) => {
+        let query = supabase
+          .from("checkins")
+          .select("guest_id, event_session_id, pax_actual, checked_in_at, voided_at")
+          .eq("wedding_id", device.weddingId)
+          .is("voided_at", null);
+        if (sinceDate) query = query.gte("received_at", sinceDate);
+        return query.order("id").range(from, to);
+      }),
+      fetchAllResult((from, to) => {
+        let query = supabase
+          .from("checkins")
+          .select("guest_id, event_session_id")
+          .eq("wedding_id", device.weddingId)
+          .not("voided_at", "is", null);
+        if (sinceDate) query = query.gte("voided_at", sinceDate);
+        return query.order("id").range(from, to);
+      }),
+      fetchAllResult((from, to) => {
+        let query = supabase
+          .from("rsvps")
+          .select("guest_id, event_session_id, pax_count")
+          .eq("wedding_id", device.weddingId)
+          .eq("status", "attending");
+        if (sinceDate) query = query.gte("updated_at", sinceDate);
+        return query.order("id").range(from, to);
+      }),
       supabase.from("guest_groups").select("id, name").eq("wedding_id", device.weddingId),
     ]);
 

@@ -178,6 +178,7 @@ export function PublicGuestRsvpSlot({
 
   return (
     <section
+      id="rsvp"
       aria-label={t("rsvpTitle")}
       style={{ backgroundColor: template.cardBg, borderColor: template.border }}
       className="flex flex-col gap-5 rounded-2xl border p-6 shadow-xs"
@@ -216,7 +217,7 @@ export function PublicGuestRsvpSlot({
                 >
                   <p className="font-semibold">{session.name}</p>
                   <div className="flex flex-wrap items-center gap-3">
-                    <label className="flex items-center gap-2 text-sm">
+                    <label className="flex min-h-12 items-center gap-2 text-base">
                       <input
                         type="radio"
                         name={`rsvp-${session.id}`}
@@ -232,7 +233,7 @@ export function PublicGuestRsvpSlot({
                       />
                       <span>{t("attending")}</span>
                     </label>
-                    <label className="flex items-center gap-2 text-sm">
+                    <label className="flex min-h-12 items-center gap-2 text-base">
                       <input
                         type="radio"
                         name={`rsvp-${session.id}`}
@@ -248,7 +249,7 @@ export function PublicGuestRsvpSlot({
                     </label>
 
                     {draft.status === "attending" && guest.paxQuota > 1 ? (
-                      <label className="ml-auto flex items-center gap-2 text-sm">
+                      <label className="ml-auto flex min-h-12 items-center gap-2 text-base">
                         <span>{t("paxLabel")}</span>
                         <select
                           value={draft.paxCount > 0 ? String(draft.paxCount) : ""}
@@ -262,7 +263,7 @@ export function PublicGuestRsvpSlot({
                             );
                           }}
                           style={{ borderColor: template.border }}
-                          className="h-10 rounded-lg border bg-white px-2 text-sm"
+                          className="h-12 rounded-lg border bg-white px-2 text-base"
                         >
                           <option value="" disabled>
                             {t("paxChoose")}
@@ -292,7 +293,7 @@ export function PublicGuestRsvpSlot({
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
               style={{ borderColor: template.border }}
-              className="h-11 rounded-lg border bg-white px-3 text-sm"
+              className="h-12 rounded-lg border bg-white px-3 text-base"
             />
           </div>
 
@@ -308,7 +309,7 @@ export function PublicGuestRsvpSlot({
               onChange={(event) => setMessage(event.target.value)}
               placeholder={t("messagePlaceholder")}
               style={{ borderColor: template.border }}
-              className="rounded-lg border bg-white p-3 text-sm"
+              className="rounded-lg border bg-white p-3 text-base"
             />
           </div>
 
@@ -335,7 +336,7 @@ export function PublicGuestRsvpSlot({
             type="submit"
             disabled={submitting}
             style={{ backgroundColor: template.accent }}
-            className="min-h-11 rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            className="min-h-12 rounded-lg px-4 py-2.5 text-base font-semibold text-white disabled:opacity-60"
           >
             {submitting ? t("submitting") : t("submit")}
           </button>
