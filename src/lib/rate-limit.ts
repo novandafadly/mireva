@@ -34,6 +34,9 @@ export const RATE_LIMIT_POLICIES = {
   aiReceiptScanUser: { limit: 10, windowSeconds: 60 },
   publicAlbumIp: { limit: 120, windowSeconds: 60 },
   publicAlbumSlug: { limit: 600, windowSeconds: 60 },
+  // Masuk, daftar, lupa sandi, dan kirim ulang: batas per IP klien dan per email.
+  authIp: { limit: 20, windowSeconds: 60 },
+  authEmail: { limit: 8, windowSeconds: 600 },
 } as const;
 
 /**

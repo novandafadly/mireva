@@ -457,6 +457,7 @@
       "rateLimited": "Kebanyakan percobaan nih. Tunggu sebentar, lalu coba lagi.",
       "invalidInput": "Cek lagi isian kamu ya.",
       "linkInvalid": "Link tidak berlaku atau sudah kedaluwarsa. Minta link baru.",
+      "captchaFailed": "Verifikasi gagal. Muat ulang halaman lalu coba lagi.",
       "generic": "Ada yang error. Coba lagi ya.",
       "passwordMismatch": "Konfirmasi sandi belum sama. Coba ketik ulang ya."
     },
