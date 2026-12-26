@@ -3,6 +3,7 @@ import {
   countWeddingSessions,
   initialSessionSelection,
   needsSessionChoice,
+  planSessionChanges,
 } from "./session-choice";
 
 describe("initialSessionSelection", () => {
@@ -39,5 +40,20 @@ describe("countWeddingSessions", () => {
     expect(await countWeddingSessions(table({ data: null, error: { message: "x" } }), "w")).toBe(
       null,
     );
+  });
+});
+
+describe("planSessionChanges", () => {
+  it("hanya melepas sesi yang tampil di formulir dan tidak lagi dicentang", () => {
+    expect(planSessionChanges(["a", "b"], ["a"])).toEqual({ remove: ["b"], add: ["a"] });
+  });
+
+  it("sesi yang tidak termuat di formulir tidak pernah dilepas", () => {
+    const plan = planSessionChanges(["a"], ["a"]);
+    expect(plan.remove).toEqual([]);
+  });
+
+  it("tanpa daftar termuat (klien lama) tidak ada yang dilepas", () => {
+    expect(planSessionChanges([], ["a"])).toEqual({ remove: [], add: ["a"] });
   });
 });

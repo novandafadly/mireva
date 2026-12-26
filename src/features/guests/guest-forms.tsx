@@ -144,6 +144,11 @@ function GuestFields({
       </div>
       <fieldset className="flex flex-col gap-2 sm:col-span-2">
         <legend className="text-sm font-medium">{t("form.sessions")}</legend>
+        {guest
+          ? sessions.map((session) => (
+              <input key={session.id} type="hidden" name="loadedSessionIds" value={session.id} />
+            ))
+          : null}
         {!guest && sessions.length > 1 ? (
           <p className="text-xs text-muted-foreground">{t("form.sessionsRequiredHint")}</p>
         ) : null}

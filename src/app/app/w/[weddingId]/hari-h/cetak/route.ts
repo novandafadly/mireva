@@ -5,6 +5,7 @@ import { buildGuestListPdf, buildRundownPdf } from "@/features/event-day/pdf";
 import { orderRundownForPrint, type RundownItem } from "@/features/rundown/schema";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { DEFAULT_TIMEZONE, formatClock, isWeddingTimezone } from "@/lib/dates";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 import { createClient } from "@/lib/supabase/server";
 
 const idSchema = z.uuid();
@@ -154,22 +155,49 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
   }
 
   const [guestsRes, rsvpsRes, groupsRes, guestSessionsRes, sessionsRes] = await Promise.all([
-    supabase
-      .from("guests")
-      .select("id, name, category, side, pax_quota, notes, group_id")
-      .eq("wedding_id", weddingId),
-    supabase.from("rsvps").select("guest_id, status, pax_count").eq("wedding_id", weddingId),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("guests")
+        .select("id, name, category, side, pax_quota, notes, group_id")
+        .eq("wedding_id", weddingId)
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("rsvps")
+        .select("guest_id, status, pax_count")
+        .eq("wedding_id", weddingId)
+        .order("id")
+        .range(from, to),
+    ),
     supabase.from("guest_groups").select("id, name").eq("wedding_id", weddingId),
-    supabase
-      .from("guest_sessions")
-      .select("guest_id, event_session_id")
-      .eq("wedding_id", weddingId),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("guest_sessions")
+        .select("guest_id, event_session_id")
+        .eq("wedding_id", weddingId)
+        .order("guest_id")
+        .order("event_session_id")
+        .range(from, to),
+    ),
     supabase
       .from("event_sessions")
       .select("id, name")
       .eq("wedding_id", weddingId)
       .order("sort_order", { ascending: true }),
   ]);
+
+  if (guestsRes.error || rsvpsRes.error || groupsRes.error || guestSessionsRes.error) {
+    return NextResponse.json(
+      {
+        error: "load_failed",
+        message:
+          "Daftar tamu tidak bisa dimuat sekarang, jadi PDF tidak dibuat. Coba lagi sebentar lagi.",
+      },
+      { status: 500, headers: NO_STORE },
+    );
+  }
 
   const groupNameById = new Map<string, string>();
   for (const grp of groupsRes.data ?? []) {
