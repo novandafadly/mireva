@@ -1227,6 +1227,14 @@
       "dueDate": "Jatuh tempo",
       "submit": "Simpan pilihan & tautkan anggaran",
       "saved": "Penawaran dipilih dan ditautkan ke anggaran.",
+      "confirm": {
+        "title": "Cek dulu sebelum disimpan. Belum ada yang berubah.",
+        "replace": "Vendor ini masih punya {count} jadwal bayar yang belum dibayar dengan total {total}. Jadwal itu akan ditandai dibatalkan dan diganti jadwal dari paket ini. Pembayaran yang sudah lunas tidak diubah.",
+        "existingItem": "Vendor ini sudah terhubung ke item anggaran \"{name}\". Membuat item baru bisa membuat biayanya terhitung dua kali. Kamu bisa memakai item yang sudah ada, atau tetap membuat item baru.",
+        "proceed": "Lanjutkan simpan",
+        "useExisting": "Pakai item yang sudah ada",
+        "cancel": "Batal"
+      },
       "linkedPaymentsTitle": "Pembayaran terkait vendor ini",
       "noLinkedPayments": "Belum ada jadwal pembayaran yang ditautkan ke vendor ini.",
       "paymentKinds": {

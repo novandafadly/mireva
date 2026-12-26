@@ -15,11 +15,17 @@ import {
   vendorSchema,
   type SchedulePaymentKind,
 } from "./schema";
-import { dropExistingPayments } from "./payment-dedupe";
+import { planVendorSchedule } from "./payment-dedupe";
 
 export type VendorActionState = {
   error?: "invalidInput" | "forbidden" | "notFound" | "generic";
   saved?: boolean;
+  /** Belum ada yang disimpan: pengguna perlu mengonfirmasi dulu (ganti jadwal lama, item ganda). */
+  needsConfirm?: {
+    replaceCount: number;
+    replaceTotal: number;
+    existingItem?: { id: string; name: string };
+  };
 };
 
 const idSchema = z.uuid();
@@ -320,6 +326,7 @@ export async function selectOfferAndLinkBudget(
     pelunasanDueDate: text(formData, "pelunasanDueDate"),
   });
   if (!parsed.success) return { error: "invalidInput" };
+  const confirmed = text(formData, "confirm") === "yes";
 
   const supabase = await createClient();
   const [{ data: vendor }, { data: offer }] = await Promise.all([
@@ -338,6 +345,61 @@ export async function selectOfferAndLinkBudget(
       .maybeSingle(),
   ]);
   if (!vendor || !offer) return { error: "notFound" };
+
+  // Baca dulu semua yang diperlukan. Gagal membaca menghentikan proses, bukan dianggap kosong.
+  const { data: vendorPayments, error: paymentsErr } = await supabase
+    .from("payments")
+    .select("id, kind, amount, due_date, status")
+    .eq("wedding_id", weddingId)
+    .eq("vendor_id", vendorId)
+    .neq("status", "cancelled");
+  if (paymentsErr) return { error: errorKey(paymentsErr) };
+
+  let reusedItemId: string | null = null;
+  let otherLinkedItem: { id: string; name: string } | null = null;
+  if (parsed.data.budgetItemId === "__new__") {
+    const { data: linked, error: linkedErr } = await supabase
+      .from("budget_items")
+      .select("id, name")
+      .eq("wedding_id", weddingId)
+      .eq("vendor_id", vendorId);
+    if (linkedErr) return { error: errorKey(linkedErr) };
+    const sameName = (linked ?? []).find((item) => item.name === parsed.data.newItemName);
+    if (sameName) reusedItemId = sameName.id as string;
+    else if (linked?.length) {
+      otherLinkedItem = { id: linked[0].id as string, name: linked[0].name as string };
+    }
+  }
+
+  const scheduleRows = parsed.data.payments.map((payment) => ({
+    wedding_id: weddingId,
+    vendor_id: vendorId,
+    label: paymentLabel(payment.kind, vendor.name as string),
+    kind: payment.kind,
+    amount: payment.amount,
+    due_date: payment.dueDate,
+    status: "scheduled" as const,
+  }));
+  const plan = planVendorSchedule(
+    scheduleRows,
+    (vendorPayments ?? []).map((p) => ({
+      id: p.id as string,
+      kind: p.kind as string,
+      amount: Number(p.amount),
+      due_date: (p.due_date as string | null) ?? null,
+      status: p.status as string,
+    })),
+  );
+
+  if ((plan.toCancel.length > 0 || otherLinkedItem) && !confirmed) {
+    return {
+      needsConfirm: {
+        replaceCount: plan.toCancel.length,
+        replaceTotal: plan.cancelTotal,
+        ...(otherLinkedItem ? { existingItem: otherLinkedItem } : {}),
+      },
+    };
+  }
 
   // 1. Lepas pilihan sebelumnya pada vendor ini, lalu tandai penawaran ini terpilih.
   const { error: clearErr } = await supabase
@@ -360,18 +422,7 @@ export async function selectOfferAndLinkBudget(
 
   // 2. Tautkan ke item anggaran (buat baru atau perbarui item yang ada).
   let targetBudgetItemId: string;
-  let reusedItemId: string | null = null;
-  if (parsed.data.budgetItemId === "__new__") {
-    // Pilih ulang penawaran yang sama: pakai item anggaran yang sudah terhubung, jangan buat lagi.
-    const { data: linked } = await supabase
-      .from("budget_items")
-      .select("id")
-      .eq("wedding_id", weddingId)
-      .eq("vendor_id", vendorId)
-      .eq("name", parsed.data.newItemName)
-      .limit(1);
-    reusedItemId = (linked?.[0]?.id as string | undefined) ?? null;
-  }
+  // Pilih ulang penawaran yang sama: item anggaran yang sudah terhubung dipakai lagi.
   if (reusedItemId) {
     targetBudgetItemId = reusedItemId;
   } else if (parsed.data.budgetItemId === "__new__") {
@@ -415,38 +466,26 @@ export async function selectOfferAndLinkBudget(
     targetBudgetItemId = updated[0].id as string;
   }
 
-  // 3. Buat jadwal pembayaran (opsional: DP / termin / pelunasan).
-  if (parsed.data.payments.length > 0) {
-    const rows = parsed.data.payments.map((payment) => ({
-      wedding_id: weddingId,
-      budget_item_id: targetBudgetItemId,
-      vendor_id: vendorId,
-      label: paymentLabel(payment.kind, vendor.name as string),
-      kind: payment.kind,
-      amount: payment.amount,
-      due_date: payment.dueDate,
-      status: "scheduled" as const,
-    }));
-    const { data: existingPayments, error: existingErr } = await supabase
+  // 3. Jadwal pembayaran. Jadwal lama yang belum dibayar dan tidak ada lagi di paket ini
+  // ditandai dibatalkan (tidak dihapus); pembayaran lunas tidak disentuh.
+  if (plan.toCancel.length > 0) {
+    const { error: cancelErr } = await supabase
       .from("payments")
-      .select("kind, amount, due_date")
+      .update({ status: "cancelled" })
+      .in(
+        "id",
+        plan.toCancel.map((p) => p.id),
+      )
       .eq("wedding_id", weddingId)
-      .eq("budget_item_id", targetBudgetItemId)
       .eq("vendor_id", vendorId)
-      .neq("status", "cancelled");
-    if (existingErr) return { error: errorKey(existingErr) };
-    const newRows = dropExistingPayments(
-      rows,
-      (existingPayments ?? []).map((p) => ({
-        kind: p.kind as string,
-        amount: Number(p.amount),
-        due_date: (p.due_date as string | null) ?? null,
-      })),
-    );
-    if (newRows.length > 0) {
-      const { error: payErr } = await supabase.from("payments").insert(newRows);
-      if (payErr) return { error: errorKey(payErr) };
-    }
+      .eq("status", "scheduled");
+    if (cancelErr) return { error: errorKey(cancelErr) };
+  }
+  if (plan.toInsert.length > 0) {
+    const { error: payErr } = await supabase
+      .from("payments")
+      .insert(plan.toInsert.map((row) => ({ ...row, budget_item_id: targetBudgetItemId })));
+    if (payErr) return { error: errorKey(payErr) };
   }
 
   revalidateVendors(weddingId, vendorId);
