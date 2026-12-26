@@ -1,6 +1,6 @@
 # Status Proyek dan Dokumen Serah Terima (Handoff): Mireva
 
-**Tanggal pembaruan:** 25 Desember 2026  
+**Tanggal pembaruan:** 26 Desember 2026  
 **Branch utama:** `main` (lihat `git log` untuk commit terbaru; hash tidak dicatat di sini karena cepat basi)
 
 Dokumen ini adalah titik masuk bagi pemilik produk, insinyur, dan sesi AI berikutnya. Bacalah Bagian 1 dan 2 dulu: dua menit cukup untuk tahu posisi sekarang, apa yang menunggu pemilik, dan apa langkah berikutnya. Riwayat kemajuan per PR ada di [CHANGELOG.md](./CHANGELOG.md).
@@ -9,8 +9,9 @@ Dokumen ini adalah titik masuk bagi pemilik produk, insinyur, dan sesi AI beriku
 
 ## 1. Posisi Saat Ini
 
-- **Kode:** Gate G0, Phase 1, Phase 2, Phase 3, redesign D-042, Paket A sampai E (PR #86 sampai #90), PR #91, serta perbaikan audit #93 sampai #101 (mode crew, formulir, penghapusan permanen, undangan anggota, RSVP, fitur AI disembunyikan tanpa kunci, urutan rundown cetak, refresh realtime) sudah ter-merge ke `main` dan ter-deploy. Semua butir P1 di [docs/product/gaps.md](./product/gaps.md) bagian 5 sudah dikerjakan (galeri demo template, coba template dengan data pasangan, tautan kalender, wishlist, dan album untuk tamu, serta pencarian, filter, dan progres kirim undangan). Rinciannya ada di CHANGELOG.
+- **Kode:** Gate G0, Phase 1, Phase 2, Phase 3, redesign D-042, Paket A sampai E (PR #86 sampai #90), PR #91, serta perbaikan audit #93 sampai #101 (mode crew, formulir, penghapusan permanen, undangan anggota, RSVP, fitur AI disembunyikan tanpa kunci, urutan rundown cetak, refresh realtime) dan perbaikan sebelum beta #103 sampai #110 (sesi per tamu, saringan belum menjawab, izin undangan anggota, peringatan ganti tanggal, isian aman saat jaringan putus, pemeriksaan database di readiness, ringkasan email pengingat, perbaikan kecil) sudah ter-merge ke `main` dan ter-deploy. Semua butir P1 di [docs/product/gaps.md](./product/gaps.md) bagian 5 sudah dikerjakan (galeri demo template, coba template dengan data pasangan, tautan kalender, wishlist, dan album untuk tamu, serta pencarian, filter, dan progres kirim undangan). Rinciannya ada di CHANGELOG.
 - **Produksi:** 31 migrasi terpasang, terbaru `20261225000100_storage_read_scope_and_audit_fk.sql` (dipasang 25 Desember 2026 setelah backup; migrasi sebelumnya `20261224000100` dipasang 24 Desember 2026). Deploy tidak menjalankan migrasi, jadi setiap PR yang menambah migrasi harus diterapkan manual sebelum merge; langkahnya di [docs/runbooks/prod-migrations.md](./runbooks/prod-migrations.md).
+- **Batasan yang diketahui:** (1) Bila pengiriman email ringkasan pengingat gagal, ringkasan hari itu tidak dikirim ulang pada hari yang sama; percobaan ulang hanya sampai 3 kali dalam satu proses. Mengulang lintas hari butuh kolom percobaan di database. (2) Saat tanggal wedding berubah, jadwal acara dan tenggat checklist tidak bergeser otomatis; pengguna hanya mendapat peringatan dan tautan untuk memeriksanya.
 - **Email dan pendaftaran:** Resend dan SMTP aktif sejak 21 Desember 2026 dengan pengirim di domain utama. Pendaftaran terbuka (`DISABLE_SIGNUP=false`). Pendaftaran dengan konfirmasi email, masuk, lupa sandi, dan ganti sandi sudah diuji.
 - **Template:** 6 template, 4 premium (`daun-botani`, `senja-terakota`, `adat-anggun`, `sinema-hangat`) dan 2 gratis (`kertas-klasik`, `minimalis-modern`). Saklar `paywall_enabled` masih `false` (beta, pernikahan yang dibuat saat beta mendapat grandfathering).
 - **Keputusan 24 Desember 2026:** Mode Grup WA tidak dibuat. Undangan tetap memakai tautan personal `?to=` agar daftar hadir akurat.
@@ -47,13 +48,14 @@ Butir berikut tidak dapat diselesaikan agen AI karena menyangkut akun produksi, 
 | 4 | **Domain produk (opsional) dan DNS email** | Resend sudah aktif. Sisa: putuskan apakah produk memakai domain khusus, dan bila ya, atur DNS (SPF, DKIM, DMARC) serta ganti `EMAIL_FROM`. | Disarankan G3 |
 | 5 | **Midtrans (KYC dan uji sandbox)** | Daftar akun Midtrans Individu (KTP dan NPWP pribadi, sesuai D-035), isi `PAYMENT_PROVIDER=midtrans` dan `MIDTRANS_SERVER_KEY` sandbox di server, arahkan webhook ke `/api/webhooks/payment` di domain aplikasi, dan loloskan uji sukses, kedaluwarsa, webhook ganda, dan urutan terbalik sebelum kunci produksi. | Wajib G3 |
 | 6 | **Harga paket, add-on, dan template premium** | Konfirmasi harga final paket `paid` (placeholder seed Rp149.000; baseline rencana Rp149.000 sampai Rp199.000), harga `addon_catalog` (placeholder: storage 1 GB Rp29.000, 250 foto Rp19.000, 100 ribu token AI Rp25.000), perlu tidaknya add-on kuota tamu atau sesi, dan pembagian 4 template premium vs 2 gratis. | Wajib G3 |
-| 7 | **Legal (`/syarat` dan `/privasi`)** | Tentukan kebijakan refund dan pajak (dengan peninjauan hukum) lalu tulis di `/syarat`. Perbarui `/privasi` untuk persetujuan UU PDP foto album bersama, penggunaan data oleh Asisten AI (saat ini baru Pemindai Struk), dan unggah audio dengan pernyataan hak pakai. | Wajib G3 |
+| 7 | **Legal (`/syarat` dan `/privasi`)** | Tentukan kebijakan refund dan pajak (dengan peninjauan hukum) lalu tulis di `/syarat`. Perbarui `/privasi` untuk persetujuan UU PDP foto album bersama, penggunaan data oleh Asisten AI (saat ini baru Pemindai Struk), dan unggah audio dengan pernyataan hak pakai. Putuskan juga kontak bantuan yang dicantumkan di halaman tersebut. | Wajib G3 |
 | 8 | **`ANTHROPIC_API_KEY`** | Sediakan kunci di env server produksi. Tanpa kunci, Pemindai Struk dan Asisten AI disembunyikan dan route AI membalas 503 (PR #100). | Wajib G3 |
 | 9 | **Cloudflare R2** | Putuskan apakah foto album tetap di Supabase Storage (`wedding-files`) atau pindah ke R2 (D-033; R2 bebas biaya egress). | Wajib G3 |
 | 10 | **Cloudflare Turnstile** | Buat `TURNSTILE_SECRET_KEY` dan `NEXT_PUBLIC_TURNSTILE_SITE_KEY` untuk unggah album tamu publik dan alur auth (D-034). Kosong berarti verifikasi dilewati, hanya rate limit. | Disarankan keras G3 |
 | 11 | **Reviewer manusia konten adat** | Tugaskan narasumber untuk meninjau 8 template adat (Jawa, Sunda, Minang, Batak, Bugis, Betawi, Bali, nasional) agar statusnya naik dari `draft` ke `reviewed` (D-023, DG-13). | Wajib G2 dan komersial |
 | 12 | **Sentry di produksi** | Pastikan `NEXT_PUBLIC_SENTRY_DSN` aktif dan verifikasi ulang bahwa PII serta prompt dan respons AI tidak ikut terkirim. | Disarankan G1 dan G3 |
-| 13 | **Keputusan produk kecil** | Tautan wishlist dan album di undangan selalu tampil; bila pasangan belum mengisi, tamu melihat halaman kosong. Putuskan apakah tautan disembunyikan saat kosong. | Opsional |
+| 13 | **Sisa operasional sebelum beta** | Pasang pemantau dari luar untuk `/api/health/ready` (kini mendeteksi database mati), sesuaikan batas permintaan di server depan, dan pastikan pembaruan sertifikat otomatis berjalan dan terpantau. Butir lain sebelum beta sudah ada di butir 2 (gladi di HP asli), 7 (privasi dan kontak bantuan), dan 10 (Turnstile). | Disarankan G1 dan G3 |
+| 14 | **Keputusan produk kecil** | Tautan wishlist dan album di undangan selalu tampil; bila pasangan belum mengisi, tamu melihat halaman kosong. Putuskan apakah tautan disembunyikan saat kosong. | Opsional |
 
 ---
 
