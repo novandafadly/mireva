@@ -81,7 +81,14 @@ export async function authenticateCrewSession(params: {
   // 2. Verifikasi PIN dengan scrypt.
   const validPin = await verifyPin(params.pin, access.pin_hash as string);
   if (!validPin) {
-    const nextAttempts = Number(access.failed_attempts ?? 0) + 1;
+    // Setelah masa kunci lewat, hitungan salah mulai dari nol. Tanpa ini satu salah ketik
+    // setelah kunci terbuka langsung mengunci lagi 15 menit.
+    const lockExpired =
+      access.locked_until !== null &&
+      access.locked_until !== undefined &&
+      new Date(access.locked_until as string).getTime() <= now.getTime();
+    const previousAttempts = lockExpired ? 0 : Number(access.failed_attempts ?? 0);
+    const nextAttempts = previousAttempts + 1;
     const shouldLock = nextAttempts >= MAX_PIN_ATTEMPTS;
     const lockedUntil = shouldLock
       ? new Date(now.getTime() + LOCKOUT_MINUTES * 60_000).toISOString()

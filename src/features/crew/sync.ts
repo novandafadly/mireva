@@ -1,3 +1,5 @@
+import { matchesNameQuery } from "./ui-state";
+
 export type CrewSessionInfo = {
   tokenKey: string;
   sessionToken: string;
@@ -23,6 +25,10 @@ export type CrewCachedGuest = {
   checkedInSessionIds: string[];
   /** Jumlah hadir menurut RSVP "hadir" per sesi acara (opsional: cache lama belum memilikinya). */
   rsvpPax?: Record<string, number>;
+  /** Nama grup tamu, untuk membedakan tamu bernama sama (opsional: cache lama belum memilikinya). */
+  groupName?: string;
+  /** 3 digit terakhir nomor HP, hanya untuk membedakan tamu bernama sama. */
+  phoneTail?: string;
 };
 
 export type QueuedCheckinOp = {
@@ -234,9 +240,8 @@ export function filterLocalGuests(
   guests: readonly CrewCachedGuest[],
   query: string,
 ): CrewCachedGuest[] {
-  const q = query.trim().toLowerCase();
-  if (q === "") return guests.slice(0, 50);
-  return guests.filter((g) => g.nameNormalized.includes(q)).slice(0, 50);
+  if (query.trim() === "") return guests.slice(0, 50);
+  return guests.filter((g) => matchesNameQuery(g.name, query)).slice(0, 50);
 }
 
 /**

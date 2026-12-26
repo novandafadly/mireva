@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicInvitation } from "@/features/invitation/refresh";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
@@ -54,7 +55,8 @@ function revalidateGuests(weddingId: string) {
   revalidatePath(`/app/w/${weddingId}/dasbor`);
 }
 
-function revalidateSessions(weddingId: string) {
+async function revalidateSessions(weddingId: string) {
+  await refreshPublicInvitation(weddingId);
   revalidatePath(sessionsPath(weddingId));
   revalidatePath(guestsPath(weddingId));
   revalidatePath(`/app/w/${weddingId}/rundown`);
@@ -487,7 +489,7 @@ export async function createEventSession(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
-  revalidateSessions(weddingId);
+  await revalidateSessions(weddingId);
   return { saved: true };
 }
 
@@ -541,7 +543,7 @@ export async function updateEventSession(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
-  revalidateSessions(weddingId);
+  await revalidateSessions(weddingId);
   return { saved: true };
 }
 
@@ -563,6 +565,6 @@ export async function deleteEventSession(
   if (error) return { error: errorKey(error) };
   if (!data?.length) return { error: "forbidden" };
 
-  revalidateSessions(weddingId);
+  await revalidateSessions(weddingId);
   return { saved: true };
 }
