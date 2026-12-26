@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import {
@@ -10,6 +11,7 @@ import {
   DEFAULT_TIMEZONE,
   isWeddingTimezone,
 } from "@/lib/dates";
+import { writeAuditLog } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
 import { generatePin, generateToken, hashPin, hashToken } from "@/lib/tokens";
 
@@ -36,7 +38,7 @@ export async function createCrewAccessLink(
   _state: EventDayActionState,
   formData: FormData,
 ): Promise<EventDayActionState> {
-  await requireUser(`/app/w/${weddingId}/hari-h/crew`);
+  const user = await requireUser(`/app/w/${weddingId}/hari-h/crew`);
   const labelRaw = formData.get("label");
   const label = typeof labelRaw === "string" ? labelRaw.trim() : "";
   if (!validIds(weddingId) || label.length === 0 || label.length > 80) {
@@ -88,6 +90,18 @@ export async function createCrewAccessLink(
   if (error) return { error: error.code === "42501" ? "forbidden" : "generic" };
   if (!data?.length) return { error: "forbidden" };
 
+  after(async () => {
+    await writeAuditLog({
+      weddingId,
+      actorType: "user",
+      actorId: user.id,
+      action: "crew_access.created",
+      entityType: "crew_access",
+      entityId: data[0]?.id as string | undefined,
+      meta: { expiresAt },
+    });
+  });
+
   revalidateEventDay(weddingId);
   return { created: { label, token: rawToken, pin: rawPin } };
 }
@@ -97,7 +111,7 @@ export async function revokeCrewAccess(
   accessId: string,
   _state: EventDayActionState,
 ): Promise<EventDayActionState> {
-  await requireUser(`/app/w/${weddingId}/hari-h/crew`);
+  const user = await requireUser(`/app/w/${weddingId}/hari-h/crew`);
   if (!validIds(weddingId, accessId)) return { error: "invalidInput" };
 
   const supabase = await createClient();
@@ -111,6 +125,17 @@ export async function revokeCrewAccess(
   if (error) return { error: error.code === "42501" ? "forbidden" : "generic" };
   if (!data?.length) return { error: "forbidden" };
 
+  after(async () => {
+    await writeAuditLog({
+      weddingId,
+      actorType: "user",
+      actorId: user.id,
+      action: "crew_access.revoked",
+      entityType: "crew_access",
+      entityId: accessId,
+    });
+  });
+
   revalidateEventDay(weddingId);
   return { saved: true };
 }
@@ -120,7 +145,7 @@ export async function revokeCrewDevice(
   deviceId: string,
   _state: EventDayActionState,
 ): Promise<EventDayActionState> {
-  await requireUser(`/app/w/${weddingId}/hari-h/crew`);
+  const user = await requireUser(`/app/w/${weddingId}/hari-h/crew`);
   if (!validIds(weddingId, deviceId)) return { error: "invalidInput" };
 
   const supabase = await createClient();
@@ -133,6 +158,17 @@ export async function revokeCrewDevice(
 
   if (error) return { error: error.code === "42501" ? "forbidden" : "generic" };
   if (!data?.length) return { error: "forbidden" };
+
+  after(async () => {
+    await writeAuditLog({
+      weddingId,
+      actorType: "user",
+      actorId: user.id,
+      action: "crew_device.revoked",
+      entityType: "crew_device",
+      entityId: deviceId,
+    });
+  });
 
   revalidateEventDay(weddingId);
   return { saved: true };
