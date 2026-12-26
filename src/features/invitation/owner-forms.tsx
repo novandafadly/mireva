@@ -36,6 +36,7 @@ import {
 import {
   buildWaShareUrl,
   DEFAULT_WA_FOLLOWUP_TEMPLATE,
+  DEFAULT_WA_TEMPLATE,
   formatWaMessage,
   moveSection,
   MUSIC_TRACK_KEYS,
@@ -318,6 +319,30 @@ export function InvitationEditorForm({
             <p className="text-xs text-muted-foreground">
               {String(t.raw("editor.waTemplateHint"))}
             </p>
+            {canEdit && data.waMessageTemplate !== DEFAULT_WA_TEMPLATE ? (
+              <div className="flex flex-col items-start gap-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const field = document.getElementById("inv-wa-template");
+                    if (!(field instanceof HTMLTextAreaElement)) return;
+                    const setter = Object.getOwnPropertyDescriptor(
+                      HTMLTextAreaElement.prototype,
+                      "value",
+                    )?.set;
+                    setter?.call(field, DEFAULT_WA_TEMPLATE);
+                    field.dispatchEvent(new Event("input", { bubbles: true }));
+                  }}
+                >
+                  {t("editor.waTemplateUseLatest")}
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  {t("editor.waTemplateUseLatestHint")}
+                </p>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
@@ -1041,6 +1066,7 @@ export function SendGuestRow({
   origin,
   slug,
   waMessageTemplate,
+  coupleName,
   canEditGuests,
   isFollowupMode,
 }: {
@@ -1049,6 +1075,7 @@ export function SendGuestRow({
   origin: string;
   slug: string;
   waMessageTemplate: string;
+  coupleName: string;
   canEditGuests: boolean;
   isFollowupMode: boolean;
 }) {
@@ -1060,7 +1087,7 @@ export function SendGuestRow({
   const [marking, startMark] = useTransition();
 
   const inviteUrl = `${origin}/u/${slug}?to=${encodeURIComponent(guest.inviteToken)}`;
-  const vars = buildGuestMessageVars(guest);
+  const vars = buildGuestMessageVars(guest, coupleName);
   const fullMessage = formatWaMessage(waMessageTemplate, guest.name, inviteUrl, vars);
   const waUrl = buildWaShareUrl(
     guest.phoneNormalized,
@@ -1182,6 +1209,7 @@ export function SendGuestList({
   origin,
   slug,
   waMessageTemplate,
+  coupleName = "",
   canEditGuests = true,
 }: {
   weddingId: string;
@@ -1191,6 +1219,7 @@ export function SendGuestList({
   origin: string;
   slug: string;
   waMessageTemplate: string;
+  coupleName?: string;
   canEditGuests?: boolean;
 }) {
   const t = useTranslations("invitation");
@@ -1352,6 +1381,7 @@ export function SendGuestList({
               origin={origin}
               slug={slug}
               waMessageTemplate={activeTemplate}
+              coupleName={coupleName}
               canEditGuests={canEditGuests}
               isFollowupMode={isFollowupMode}
             />

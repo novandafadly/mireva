@@ -384,6 +384,8 @@ export async function getInvitationSendData(weddingId: string): Promise<{
   slug: string | null;
   status: "draft" | "published";
   waMessageTemplate: string;
+  /** "Rina & Dimas", dipakai untuk variabel `{mempelai}` di pesan WhatsApp. */
+  coupleName: string;
   groups: { id: string; name: string }[];
   sessions: { id: string; name: string }[];
   guests: InvitationSendGuest[];
@@ -391,7 +393,11 @@ export async function getInvitationSendData(weddingId: string): Promise<{
   const supabase = await createClient();
   const [weddingRes, invRes, guestsRes, statusRes, groupsRes, sessionsRes, guestSessionsRes] =
     await Promise.all([
-      supabase.from("weddings").select("date_start, timezone").eq("id", weddingId).maybeSingle(),
+      supabase
+        .from("weddings")
+        .select("date_start, timezone, partner_a_name, partner_b_name")
+        .eq("id", weddingId)
+        .maybeSingle(),
       supabase
         .from("invitations")
         .select("slug, status, wa_message_template")
@@ -460,6 +466,10 @@ export async function getInvitationSendData(weddingId: string): Promise<{
     status: (invRes.data?.status as "draft" | "published" | undefined) ?? "draft",
     waMessageTemplate:
       (invRes.data?.wa_message_template as string | undefined) || DEFAULT_WA_TEMPLATE,
+    coupleName: [weddingRes.data?.partner_a_name, weddingRes.data?.partner_b_name]
+      .map((value) => String(value ?? "").trim())
+      .filter(Boolean)
+      .join(" & "),
     groups,
     sessions: orderedSessions.map(({ id, name }) => ({ id, name })),
     guests: (guestsRes.data ?? []).map((row) => {

@@ -333,18 +333,40 @@ export function defaultInvitationSections(
   ];
 }
 
+/**
+ * Teks bawaan memakai bagian opsional `[[ ... ]]`: bagian itu dibuang utuh bila salah satu
+ * variabel di dalamnya kosong, sehingga pesan tidak berisi kata pengisi seperti "lokasi di undangan".
+ */
 export const DEFAULT_WA_TEMPLATE =
-  "Halo Bapak/Ibu/Saudara/i {nama}, dengan penuh kebahagiaan kami mengundang Bapak/Ibu/Saudara/i ke pernikahan kami. Informasi lengkap & konfirmasi kehadiran dapat dibuka di: {link}";
+  "Halo {sapaan}, dengan penuh kebahagiaan kami mengundang Bapak/Ibu/Saudara/i ke pernikahan[[ {mempelai}]][[ pada {tanggal}]][[ di {lokasi}]]. Informasi lengkap & konfirmasi kehadiran dapat dibuka di: {link}";
 
 export const DEFAULT_WA_FOLLOWUP_TEMPLATE =
-  "Halo Bapak/Ibu/Saudara/i {nama}, sekadar mengingatkan konfirmasi kehadiran (RSVP) untuk acara kami ({sesi}, {tanggal} di {lokasi}). Undangan berlaku untuk {kuota}. Mohon konfirmasi melalui tautan: {link}";
+  "Halo {sapaan}, sekadar mengingatkan konfirmasi kehadiran (RSVP) untuk pernikahan[[ {mempelai}]][[ ({sesi})]][[ pada {tanggal}]][[ di {lokasi}]].[[ Undangan berlaku untuk {kuota}.]] Mohon konfirmasi melalui tautan: {link}";
 
 export type WaTemplateVars = {
   sesi?: string;
   tanggal?: string;
   lokasi?: string;
   kuota?: string;
+  mempelai?: string;
 };
+
+const HONORIFIC =
+  /^(bapak|bpk|pak|ibu|bu|keluarga|saudara|saudari|sdr|sdri|kakak|kak|mas|mbak|abang|bang|dr|drs|dra|prof|ir|h|hj|haji|hajjah|om|tante|tan|eyang|opa|oma)\b\.?/i;
+
+/** Nama yang sudah diawali sebutan hormat tidak perlu disapa "Bapak/Ibu/Saudara/i" lagi. */
+export function hasHonorific(name: string): boolean {
+  return HONORIFIC.test(name.trim());
+}
+
+export function greetingFor(name: string): string {
+  const clean = name.trim();
+  return hasHonorific(clean) ? clean : `Bapak/Ibu/Saudara/i ${clean}`;
+}
+
+const LEGACY_GREETING = /Bapak\/Ibu\/Saudara\/i \{nama\}/g;
+const PLACEHOLDER = /\{(nama|sapaan|link|sesi|tanggal|lokasi|kuota|mempelai)\}/g;
+const OPTIONAL = /\[\[([\s\S]*?)\]\]/g;
 
 export function formatWaMessage(
   template: string,
@@ -352,14 +374,37 @@ export function formatWaMessage(
   inviteUrl: string,
   vars?: WaTemplateVars,
 ): string {
-  const source = template.trim() || DEFAULT_WA_TEMPLATE;
-  return source
-    .replaceAll("{nama}", guestName)
-    .replaceAll("{link}", inviteUrl)
-    .replaceAll("{sesi}", vars?.sesi?.trim() || "acara kami")
-    .replaceAll("{tanggal}", vars?.tanggal?.trim() || "jadwal di undangan")
-    .replaceAll("{lokasi}", vars?.lokasi?.trim() || "lokasi di undangan")
-    .replaceAll("{kuota}", vars?.kuota?.trim() || "sesuai undangan");
+  const values: Record<string, string> = {
+    nama: guestName,
+    sapaan: greetingFor(guestName),
+    link: inviteUrl,
+    sesi: vars?.sesi?.trim() ?? "",
+    tanggal: vars?.tanggal?.trim() ?? "",
+    lokasi: vars?.lokasi?.trim() ?? "",
+    kuota: vars?.kuota?.trim() ?? "",
+    mempelai: vars?.mempelai?.trim() ?? "",
+  };
+  // Pengganti untuk teks lama yang tersimpan: kata pengisi hanya berlaku di luar bagian opsional.
+  const legacyFiller: Record<string, string> = {
+    sesi: "acara kami",
+    tanggal: "jadwal di undangan",
+    lokasi: "lokasi di undangan",
+    kuota: "sesuai undangan",
+  };
+
+  let source = template.trim() || DEFAULT_WA_TEMPLATE;
+  // Teks lama "Bapak/Ibu/Saudara/i {nama}" tidak boleh menjadi "Bapak/Ibu/Saudara/i Bapak Budi".
+  if (hasHonorific(guestName)) source = source.replace(LEGACY_GREETING, "{nama}");
+
+  const kept = source.replace(OPTIONAL, (_match, inner: string) => {
+    const names = [...inner.matchAll(PLACEHOLDER)].map((m) => m[1] as string);
+    return names.some((name) => (values[name] ?? "") === "") ? "" : inner;
+  });
+  // Satu putaran agar nilai yang berisi "{link}" atau "[[" tidak diproses lagi.
+  return kept.replace(PLACEHOLDER, (_match, name: string) => {
+    const value = values[name] ?? "";
+    return value || legacyFiller[name] || "";
+  });
 }
 
 /** Membentuk URL `https://wa.me/...` untuk kirim personal ke tamu. */
