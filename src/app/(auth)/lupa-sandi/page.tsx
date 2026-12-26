@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requestPasswordReset } from "@/features/auth/actions";
-import { AuthForm } from "@/features/auth/auth-form";
+import { AuthFormWithCaptcha as AuthForm } from "@/features/auth/auth-form-runtime";
 import { AuthShell, authLinkClass } from "@/features/auth/auth-shell";
 
 export async function generateMetadata(): Promise<Metadata> {

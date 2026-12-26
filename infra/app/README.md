@@ -32,7 +32,22 @@ EMAIL_FROM=
 CRON_SECRET=<acak 32 byte, mis. openssl rand -hex 32>
 ```
 
-Pasang `nginx-site.conf` (ganti `__DOMAIN__` dan `__UPSTREAM__`: `127.0.0.1:3000` bila nginx dan aplikasi satu VM). Karena sertifikat belum ada, pasang dulu hanya blok port 80, terbitkan sertifikat dengan `certbot certonly --webroot -w /var/www/html -d <domain-aplikasi>`, baru pasang seluruh berkas dan reload nginx. Di server Supabase, isi `SITE_URL` dengan `https://<domain-aplikasi>` dan `ADDITIONAL_REDIRECT_URLS` dengan `https://<domain-aplikasi>/**`.
+Pasang `nginx-site.conf` (ganti `__DOMAIN__` dan `__UPSTREAM__`: `127.0.0.1:3000` bila nginx dan aplikasi satu VM). Karena sertifikat belum ada, pasang dulu hanya blok port 80, terbitkan sertifikat dengan `certbot certonly --webroot -w /var/www/html -d <domain-aplikasi>`, baru pasang seluruh berkas dan reload nginx.
+
+### Pembaruan sertifikat otomatis
+
+Pasang hook supaya nginx memuat sertifikat baru setelah pembaruan:
+
+```bash
+sudo mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+sudo tee /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh >/dev/null <<'EOF'
+#!/bin/sh
+nginx -t && systemctl reload nginx
+EOF
+sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+```
+
+Uji dengan `sudo certbot renew --dry-run` dan pastikan timer `certbot` aktif (`systemctl list-timers`). Di server Supabase, isi `SITE_URL` dengan `https://<domain-aplikasi>` dan `ADDITIONAL_REDIRECT_URLS` dengan `https://<domain-aplikasi>/**`.
 
 Jaringan OCI: buka ingress TCP 80 dan 443 di security list VCN **dan** di iptables instance (image Ubuntu OCI menolak semuanya selain 22 secara bawaan).
 
@@ -60,7 +75,7 @@ Bila nginx berada di VM A dan aplikasi di VM B (mis. VM B hanya punya IP privat)
    - `DEPLOY_HOST`: `deploy@<host>`.
    - `DEPLOY_JUMP_HOST` (opsional): `<user>@<host-perantara>`, lihat bagian jaringan privat di atas.
    - Job `deploy` berjalan di runner ARM asli (`ubuntu-24.04-arm`, gratis untuk repo publik) dan membangun `linux/arm64`, sesuai server aarch64. Variable `DEPLOY_PLATFORM` tidak dipakai lagi. Bila server pindah ke x86_64, ganti `runs-on` dan `platforms` di `ci.yml`.
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, serta opsional `NEXT_PUBLIC_SENTRY_DSN` dan `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Nilai ini tertanam di bundel browser, jadi bukan rahasia.
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, serta opsional `NEXT_PUBLIC_SENTRY_DSN`. Nilai ini tertanam di bundel browser, jadi bukan rahasia. Kunci Turnstile tidak termasuk: kunci situs dan kunci rahasia dibaca saat jalan dari `app.env`, jadi isi keduanya di sana (`TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY`) lalu restart container.
 5. Ruleset `main` seperti di README utama (wajib PR dan status check `check` serta `database`).
 
 Port 22 harus terbuka dari internet karena alamat IP runner GitHub berubah-ubah. Matikan login sandi (`PasswordAuthentication no`) dan pasang `fail2ban`. Alternatifnya, jalankan self-hosted runner di server dan tutup port 22.

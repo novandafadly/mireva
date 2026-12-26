@@ -83,23 +83,44 @@ export function extractPalette(rgba: ArrayLike<number>, count = 5): string[] {
   return chosen.map(toHex);
 }
 
+/** Warna template yang menjadi lawan kontras tema turunan. */
+export type ThemeBase = { pageBg: string; cardBg: string; textPrimary: string };
+
+const LIGHT_BASE: ThemeBase = { pageBg: "#ffffff", cardBg: "#ffffff", textPrimary: "#1c1c1c" };
+
 /**
- * Menurunkan tema dari palet: aksen paling jenuh digelapkan sampai kontras 4.5:1
- * terhadap kartu putih; latar halaman dan aksen lembut dibuat sangat terang.
+ * Menurunkan tema dari palet. Aksen paling jenuh disesuaikan sampai kontras 4.5:1 terhadap
+ * kartu template: digelapkan di template terang, diterangkan di template gelap. Latar halaman
+ * dan aksen lembut dicampur dari warna template sendiri supaya teks template tetap terbaca.
  */
-export function deriveTheme(palette: readonly string[]): InvitationTheme {
+export function deriveTheme(
+  palette: readonly string[],
+  base: ThemeBase = LIGHT_BASE,
+): InvitationTheme {
   if (palette.length === 0) throw new Error("palette_empty");
   const colors = palette.map(fromHex);
-  const base = colors.reduce((best, c) => (saturation(c) > saturation(best) ? c : best));
+  const picked = colors.reduce((best, c) => (saturation(c) > saturation(best) ? c : best));
+  const dark = contrastRatio("#ffffff", base.pageBg) > contrastRatio("#15110f", base.pageBg);
+  const toward: Rgb = dark ? [255, 255, 255] : [0, 0, 0];
 
-  let accent = toHex(base);
-  for (let step = 0; step < 20 && contrastRatio(accent, "#ffffff") < 4.5; step++) {
-    accent = toHex(mix(fromHex(accent), [0, 0, 0], 0.12));
+  let accent = toHex(picked);
+  const soft = (hex: string) =>
+    dark
+      ? toHex(mix(fromHex(base.pageBg), fromHex(hex), 0.12))
+      : toHex(mix(fromHex(hex), [255, 255, 255], 0.88));
+  for (
+    let step = 0;
+    step < 24 &&
+    (contrastRatio(accent, base.cardBg) < 4.5 || contrastRatio(accent, soft(accent)) < 3);
+    step++
+  ) {
+    accent = toHex(mix(fromHex(accent), toward, 0.12));
   }
-  const accentRgb = fromHex(accent);
   return {
     accent,
-    accentSoft: toHex(mix(accentRgb, [255, 255, 255], 0.88)),
-    pageBg: toHex(mix(accentRgb, [255, 255, 255], 0.96)),
+    accentSoft: soft(accent),
+    pageBg: dark
+      ? toHex(mix(fromHex(base.pageBg), fromHex(accent), 0.05))
+      : toHex(mix(fromHex(accent), [255, 255, 255], 0.96)),
   };
 }
