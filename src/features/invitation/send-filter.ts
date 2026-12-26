@@ -37,9 +37,13 @@ export function filterSendGuests(
   });
 }
 
-/** Menyiapkan variabel tambahan ({sesi}, {tanggal}, {lokasi}, {kuota}) untuk pesan WhatsApp. */
-export function buildGuestMessageVars(guest: InvitationSendGuest): WaTemplateVars {
+/** Menyiapkan variabel tambahan ({mempelai}, {sesi}, {tanggal}, {lokasi}, {kuota}) untuk pesan WhatsApp. */
+export function buildGuestMessageVars(
+  guest: InvitationSendGuest,
+  mempelai: string = "",
+): WaTemplateVars {
   return {
+    mempelai,
     sesi: guest.sessionSummary ?? "",
     tanggal: guest.eventDateLabel ?? "",
     lokasi: guest.venueLabel ?? "",

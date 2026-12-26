@@ -8,7 +8,11 @@ import {
 } from "@/invitation/templates";
 import {
   buildWaShareUrl,
+  DEFAULT_WA_FOLLOWUP_TEMPLATE,
+  DEFAULT_WA_TEMPLATE,
   defaultInvitationSections,
+  formatWaMessage,
+  greetingFor,
   invitationConfigSchema,
   invitationSectionSchema,
   invitationSlugSchema,
@@ -188,5 +192,67 @@ describe("template premium", () => {
     const match = /new\.template_key in \(([^)]*)\)/.exec(sql);
     const keys = [...(match?.[1] ?? "").matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
     expect([...keys].sort()).toEqual([...PREMIUM_TEMPLATE_KEYS].sort());
+  });
+});
+
+describe("pesan WhatsApp bawaan", () => {
+  const link = "https://example.test/u/rina-dimas?to=tok";
+  const full = {
+    mempelai: "Rina & Dimas",
+    tanggal: "Sabtu, 3 Okt 2026",
+    lokasi: "Gedung Serbaguna",
+    sesi: "Akad & Resepsi",
+    kuota: "2 orang",
+  };
+
+  it("menyebut nama mempelai, tanggal, dan lokasi", () => {
+    const text = formatWaMessage(DEFAULT_WA_TEMPLATE, "Budi", link, full);
+    expect(text).toContain("Bapak/Ibu/Saudara/i Budi");
+    expect(text).toContain("pernikahan Rina & Dimas pada Sabtu, 3 Okt 2026 di Gedung Serbaguna.");
+    expect(text).toContain(link);
+  });
+
+  it("membuang bagian yang kosong tanpa kata pengisi", () => {
+    const text = formatWaMessage(DEFAULT_WA_TEMPLATE, "Budi", link, { mempelai: "Rina & Dimas" });
+    expect(text).toContain("ke pernikahan Rina & Dimas. Informasi");
+    expect(text).not.toMatch(/jadwal di undangan|lokasi di undangan|\[\[|\]\]|\{/);
+    const bare = formatWaMessage(DEFAULT_WA_TEMPLATE, "Budi", link);
+    expect(bare).toContain("ke pernikahan. Informasi");
+  });
+
+  it("pengingat RSVP juga membuang bagian kosong", () => {
+    const text = formatWaMessage(DEFAULT_WA_FOLLOWUP_TEMPLATE, "Budi", link, {
+      mempelai: "Rina & Dimas",
+      tanggal: "Sabtu, 3 Okt 2026",
+    });
+    expect(text).toContain("untuk pernikahan Rina & Dimas pada Sabtu, 3 Okt 2026. Mohon");
+    expect(text).not.toMatch(/acara kami|sesuai undangan|\(\)|undangan berlaku/i);
+    const withQuota = formatWaMessage(DEFAULT_WA_FOLLOWUP_TEMPLATE, "Budi", link, full);
+    expect(withQuota).toContain("(Akad & Resepsi)");
+    expect(withQuota).toContain("Undangan berlaku untuk 2 orang.");
+  });
+
+  it("sapaan tidak dobel bila nama sudah diawali sebutan hormat", () => {
+    for (const name of ["Bapak Budi", "Ibu Sari", "Keluarga Wijaya", "Dr. Andi", "Pak Joko"]) {
+      const text = formatWaMessage(DEFAULT_WA_TEMPLATE, name, link);
+      expect(text.startsWith(`Halo ${name},`), name).toBe(true);
+    }
+    expect(greetingFor("Budi")).toBe("Bapak/Ibu/Saudara/i Budi");
+    expect(greetingFor("Bambang")).toBe("Bapak/Ibu/Saudara/i Bambang");
+  });
+
+  it("teks lama yang tersimpan tidak berubah, kecuali sapaan dobel", () => {
+    const legacy = "Halo Bapak/Ibu/Saudara/i {nama}, lokasi {lokasi}: {link}";
+    expect(formatWaMessage(legacy, "Budi", link)).toBe(
+      `Halo Bapak/Ibu/Saudara/i Budi, lokasi lokasi di undangan: ${link}`,
+    );
+    expect(formatWaMessage(legacy, "Ibu Sari", link)).toBe(
+      `Halo Ibu Sari, lokasi lokasi di undangan: ${link}`,
+    );
+  });
+
+  it("nilai tamu yang berisi placeholder tidak diproses ulang", () => {
+    const text = formatWaMessage("Halo {nama}: {link}", "{link}[[x]]", link);
+    expect(text).toBe(`Halo {link}[[x]]: ${link}`);
   });
 });
