@@ -44,14 +44,14 @@ describe("auth actions", () => {
     auth.resend.mockResolvedValue({ error: null });
   });
 
-  it("memeriksa batas laju per IP dan per email sebelum masuk", async () => {
+  it("memeriksa batas laju per IP dan per pasangan email dan IP sebelum masuk", async () => {
     await expect(
       signIn({}, form({ email: "Rina@Example.com", password: "password123" })),
     ).rejects.toThrow("NEXT_REDIRECT");
     const checks = rateLimitMock.mock.calls[0]![0] as { key: string }[];
     expect(checks.map((c) => c.key)).toEqual([
       "auth:signin:ip:203.0.113.7",
-      "auth:signin:email:rina@example.com",
+      "auth:signin:email-ip:rina@example.com:203.0.113.7",
     ]);
   });
 

@@ -25,22 +25,41 @@ export function captchaTokenFrom(formData: FormData): string | undefined {
 export async function authAllowed(action: AuthAction, email: string | null): Promise<boolean> {
   try {
     const ip = clientIpFromHeaders(await headers());
-    const checks: RateLimitCheck[] = [
-      {
-        key: `auth:${action}:ip:${ip}`,
-        limit: RATE_LIMIT_POLICIES.authIp.limit,
-        windowSeconds: RATE_LIMIT_POLICIES.authIp.windowSeconds,
-      },
-    ];
-    if (email) {
-      checks.push({
-        key: `auth:${action}:email:${email.trim().toLowerCase()}`,
-        limit: RATE_LIMIT_POLICIES.authEmail.limit,
-        windowSeconds: RATE_LIMIT_POLICIES.authEmail.windowSeconds,
-      });
-    }
-    return (await checkRateLimits(checks)).allowed;
+    return (await checkRateLimits(authRateLimitChecks(action, email, ip))).allowed;
   } catch {
     return true;
   }
+}
+
+/**
+ * Daftar batas yang diperiksa untuk satu percobaan. Untuk masuk, kunci email digabung dengan IP:
+ * kunci email saja membiarkan siapa pun menahan login orang lain dengan sengaja salah sandi dari
+ * mana saja. Batas per IP tetap membatasi satu sumber yang mencoba banyak email. Untuk daftar,
+ * lupa sandi, dan kirim ulang, batas per email bertujuan membatasi email yang dikirim ke satu
+ * alamat, jadi tidak digabung dengan IP.
+ */
+export function authRateLimitChecks(
+  action: AuthAction,
+  email: string | null,
+  ip: string,
+): RateLimitCheck[] {
+  const checks: RateLimitCheck[] = [
+    {
+      key: `auth:${action}:ip:${ip}`,
+      limit: RATE_LIMIT_POLICIES.authIp.limit,
+      windowSeconds: RATE_LIMIT_POLICIES.authIp.windowSeconds,
+    },
+  ];
+  if (email) {
+    const normalized = email.trim().toLowerCase();
+    checks.push({
+      key:
+        action === "signin"
+          ? `auth:signin:email-ip:${normalized}:${ip}`
+          : `auth:${action}:email:${normalized}`,
+      limit: RATE_LIMIT_POLICIES.authEmail.limit,
+      windowSeconds: RATE_LIMIT_POLICIES.authEmail.windowSeconds,
+    });
+  }
+  return checks;
 }
