@@ -444,6 +444,29 @@
     "google": "Lanjut dengan Google",
     "or": "atau",
     "signOut": "Keluar",
+    "checkEmail": {
+      "title": "Cek email kamu",
+      "sentTo": "Kami kirim link konfirmasi ke",
+      "openLink": "Buka link itu untuk menyelesaikan pendaftaran.",
+      "spamHint": "Belum ada? Cek folder spam atau promosi, dan pastikan alamatnya benar.",
+      "resend": "Kirim ulang email",
+      "resendIn": "Kirim ulang dalam {seconds} detik",
+      "resent": "Kalau alamat itu bisa menerima email, link baru sudah dikirim.",
+      "changeEmail": "Ganti email",
+      "toSignIn": "Sudah konfirmasi? Masuk",
+      "errors": {
+        "invalidInput": "Cek lagi alamat emailnya ya.",
+        "rateLimited": "Kebanyakan percobaan nih. Tunggu sebentar, lalu coba lagi.",
+        "captchaFailed": "Verifikasi gagal. Muat ulang halaman lalu coba lagi.",
+        "generic": "Ada yang error. Coba lagi ya.",
+        "invalidCredentials": "Cek lagi alamat emailnya ya.",
+        "emailTaken": "Cek lagi alamat emailnya ya.",
+        "weakPassword": "Cek lagi isian kamu ya.",
+        "emailNotConfirmed": "Cek lagi alamat emailnya ya.",
+        "linkInvalid": "Ada yang error. Coba lagi ya.",
+        "passwordMismatch": "Cek lagi isian kamu ya."
+      }
+    },
     "notices": {
       "checkEmail": "Cek email kamu, lalu buka link konfirmasinya buat menyelesaikan pendaftaran.",
       "resetSent": "Jika email itu terdaftar, link untuk membuat sandi baru sudah dikirim.",
@@ -1679,6 +1702,7 @@
     "openWithoutMusic": "Buka tanpa musik",
     "coverMusicNote": "Musik pengiring akan diputar. Bisa dimatikan kapan saja.",
     "scrollHint": "Gulir ke bawah",
+    "rsvpJump": "Konfirmasi kehadiran",
     "countdownTitle": "Menuju hari bahagia",
     "countdownDays": "Hari",
     "countdownHours": "Jam",

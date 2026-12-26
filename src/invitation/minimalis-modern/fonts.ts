@@ -10,6 +10,7 @@ export const mmDisplay = Bricolage_Grotesque({
   weight: ["500", "700"],
   variable: "--font-mm-display",
   display: "swap",
+  preload: false,
 });
 
 export const mmBody = Inter_Tight({
@@ -17,4 +18,5 @@ export const mmBody = Inter_Tight({
   weight: ["400", "500", "600"],
   variable: "--font-mm-body",
   display: "swap",
+  preload: false,
 });

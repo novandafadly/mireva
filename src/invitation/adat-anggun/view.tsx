@@ -25,6 +25,7 @@ import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./adat.css";
 import { aaBody, aaDisplay } from "./fonts";
+import { RsvpJump } from "../shared/rsvp-jump";
 import { ArchClipDefs, ArchFrame, CornerMark, DiamondDivider, InitialMedal } from "./ornaments";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -171,6 +172,7 @@ async function AdatAnggunView({
             {section.data.subheadline ? (
               <p className="aa-hero-sub aa-muted">{section.data.subheadline}</p>
             ) : null}
+            {guestSlot ? <RsvpJump label={t("rsvpJump")} template={template} /> : null}
           </div>
           {countdownTarget ? (
             <div className="aa-countdown">

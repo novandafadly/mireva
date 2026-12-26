@@ -26,6 +26,7 @@ import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./senja.css";
 import { senjaBody, senjaDisplay } from "./fonts";
+import { RsvpJump } from "../shared/rsvp-jump";
 import { ArchInitial, HorizonMark, PathSegment, SunArcs } from "./ornaments";
 
 function Portrait({ initial, photoUrl, alt }: { initial: string; photoUrl: string; alt: string }) {
@@ -130,6 +131,7 @@ async function SenjaTerakotaView({
             {section.data.subheadline ? (
               <p className="iv-muted mt-2 max-w-sm">{section.data.subheadline}</p>
             ) : null}
+            {guestSlot ? <RsvpJump label={t("rsvpJump")} template={template} /> : null}
             <p className="iv-label iv-muted mt-6">{t("scrollHint")}</p>
           </div>
         </header>,

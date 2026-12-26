@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AuthFormState } from "./actions";
+import { CheckEmailPanel } from "./check-email-panel";
 import { TurnstileWidget } from "./turnstile-widget";
 
 type Field = "fullName" | "email" | "password" | "newPassword" | "confirmPassword";
@@ -43,8 +44,20 @@ export function AuthForm({
   const [state, formAction, pending] = useActionState(action, {});
   const [shown, setShown] = useState(false);
   const [values, setValues] = useState<Partial<Record<Field, string>>>({});
+  const [dismissed, setDismissed] = useState<AuthFormState | null>(null);
 
-  if (state.notice) {
+  if (state.notice === "checkEmail" && state !== dismissed && values.email) {
+    return (
+      <CheckEmailPanel
+        email={values.email}
+        nextPath={nextPath}
+        turnstileSiteKey={turnstileSiteKey}
+        onChangeEmail={() => setDismissed(state)}
+      />
+    );
+  }
+
+  if (state.notice && state !== dismissed) {
     return (
       <Alert role="status">
         <AlertDescription>{t(`notices.${state.notice}`)}</AlertDescription>
