@@ -18,6 +18,7 @@ import {
   visibleSections,
   type InvitationSection,
 } from "./schema";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 
 export type PublicEventSession = {
   id: string;
@@ -417,22 +418,40 @@ export async function getInvitationSendData(weddingId: string): Promise<{
         .select("slug, status, wa_message_template")
         .eq("wedding_id", weddingId)
         .maybeSingle(),
-      supabase
-        .from("guests")
-        .select("id, name, phone_normalized, invite_token, sent_at, opened_at, group_id, pax_quota")
-        .eq("wedding_id", weddingId)
-        .order("name_normalized", { ascending: true }),
-      supabase.from("guest_status").select("guest_id, status").eq("wedding_id", weddingId),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("guests")
+          .select(
+            "id, name, phone_normalized, invite_token, sent_at, opened_at, group_id, pax_quota",
+          )
+          .eq("wedding_id", weddingId)
+          .order("name_normalized", { ascending: true })
+          .order("id")
+          .range(from, to),
+      ),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("guest_status")
+          .select("guest_id, status")
+          .eq("wedding_id", weddingId)
+          .order("guest_id")
+          .range(from, to),
+      ),
       supabase.from("guest_groups").select("id, name").eq("wedding_id", weddingId).order("name"),
       supabase
         .from("event_sessions")
         .select("id, name, starts_at, venue_name, venue_address")
         .eq("wedding_id", weddingId)
         .order("sort_order", { ascending: true }),
-      supabase
-        .from("guest_sessions")
-        .select("guest_id, event_session_id")
-        .eq("wedding_id", weddingId),
+      fetchAllResult((from, to) =>
+        supabase
+          .from("guest_sessions")
+          .select("guest_id, event_session_id")
+          .eq("wedding_id", weddingId)
+          .order("guest_id")
+          .order("event_session_id")
+          .range(from, to),
+      ),
     ]);
   const failed =
     weddingRes.error ??
