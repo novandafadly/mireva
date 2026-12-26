@@ -48,7 +48,7 @@ Formulir masuk, daftar, lupa sandi, dan kirim ulang konfirmasi menampilkan widge
 
 Captcha di GoTrue dan widget di aplikasi harus dinyalakan bersamaan. Bila GoTrue mewajibkan captcha tetapi widget belum tampil, semua orang gagal masuk. Bila widget tampil tetapi GoTrue belum menyalakan captcha, token diabaikan dan tidak ada perlindungan tambahan. Urutan aman: isi kunci situs dan kunci rahasia, nyalakan captcha di GoTrue (`GOTRUE_SECURITY_CAPTCHA_ENABLED=true`, `GOTRUE_SECURITY_CAPTCHA_PROVIDER=turnstile`, `GOTRUE_SECURITY_CAPTCHA_SECRET=<kunci rahasia>`), restart keduanya, lalu uji masuk dan daftar.
 
-Batas laju aplikasi: 20 percobaan per menit per IP klien dan 8 per 10 menit per email, untuk masing-masing aksi. Batas di sisi GoTrue diatur lewat env, misalnya:
+Batas laju aplikasi: 20 percobaan per menit per IP klien untuk masing-masing aksi, dan 8 per 10 menit per email (untuk masuk, per pasangan email dan IP, supaya percobaan salah dari satu sumber tidak menahan login pemilik akun dari tempat lain). Batas di sisi GoTrue diatur lewat env, misalnya:
 
 ```
 GOTRUE_RATE_LIMIT_EMAIL_SENT=30
@@ -56,3 +56,8 @@ GOTRUE_RATE_LIMIT_TOKEN_REFRESH=150
 ```
 
 Sesuaikan angkanya dengan lalu lintas nyata setelah gladi. Isi nilai di server, bukan di repo.
+
+## Turnstile dan pemantau luar (catatan operasional)
+
+- **Kunci Turnstile dibaca saat jalan.** `TURNSTILE_SECRET_KEY` dan kunci situs (`TURNSTILE_SITE_KEY`, atau `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) dibaca dari env container aplikasi (`app.env`), bukan dari variabel build GitHub. Isi keduanya di `app.env` lalu restart container. Bila kunci rahasia terisi tetapi kunci situs kosong, server menolak semua token dan widget tidak tampil; `/api/health/ready` menjawab 503 dan mencatat galat supaya terlihat.
+- **Pemantau luar.** Arahkan pemantau uptime dari luar server ke `https://<domain-aplikasi>/api/health/ready` dengan interval 1 sampai 5 menit dan peringatan setelah 2 kegagalan berturut-turut. Endpoint menjawab 503 bila Auth, database, atau konfigurasi Turnstile bermasalah. `/api/health` hanya cek proses dan dipakai Docker. Pemasangan pemantau milik pemilik.
