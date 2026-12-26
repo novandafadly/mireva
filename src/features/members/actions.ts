@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { writeAuditLog } from "@/lib/audit";
 import { getEmailSender } from "@/lib/email";
 import { reportEmailSendFailure } from "@/lib/email/reporting";
 import { memberInviteEmail } from "@/lib/email/templates";
@@ -131,6 +133,17 @@ export async function createInvite(
     }
   }
 
+  after(async () => {
+    await writeAuditLog({
+      weddingId,
+      actorType: "user",
+      actorId: user.id,
+      action: "member.invited",
+      entityType: "wedding_invite",
+      meta: { role: parsed.data.role, emailed },
+    });
+  });
+
   revalidatePath(membersPath(weddingId));
   return { created: { link, email: parsed.data.email, emailed } };
 }
@@ -138,15 +151,28 @@ export async function createInvite(
 export type MemberActionState = { error?: MemberErrorKey; saved?: boolean };
 
 export async function revokeInvite(weddingId: string, inviteId: string): Promise<void> {
-  await requireUser(membersPath(weddingId));
+  const user = await requireUser(membersPath(weddingId));
   if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(inviteId).success) return;
 
   const supabase = await createClient();
-  await supabase
+  const { data } = await supabase
     .from("wedding_invites")
     .update({ revoked_at: new Date().toISOString() })
     .eq("id", inviteId)
-    .eq("wedding_id", weddingId);
+    .eq("wedding_id", weddingId)
+    .select("id");
+  if (data?.length) {
+    after(async () => {
+      await writeAuditLog({
+        weddingId,
+        actorType: "user",
+        actorId: user.id,
+        action: "member.invite_revoked",
+        entityType: "wedding_invite",
+        entityId: inviteId,
+      });
+    });
+  }
   revalidatePath(membersPath(weddingId));
 }
 
@@ -156,7 +182,7 @@ export async function updateMemberPermissions(
   _state: MemberActionState,
   formData: FormData,
 ): Promise<MemberActionState> {
-  await requireUser(membersPath(weddingId));
+  const user = await requireUser(membersPath(weddingId));
   const permissions = permissionsSchema.safeParse(permissionsFromForm(formData));
   if (
     !idSchema.safeParse(weddingId).success ||
@@ -178,6 +204,18 @@ export async function updateMemberPermissions(
   // RLS menyaring baris tanpa galat: nol baris berarti pemanggil bukan owner.
   if (!data?.length) return { error: "forbidden" };
 
+  after(async () => {
+    await writeAuditLog({
+      weddingId,
+      actorType: "user",
+      actorId: user.id,
+      action: "member.permissions_changed",
+      entityType: "wedding_member",
+      entityId: memberId,
+      meta: { modules: Object.keys(permissions.data).length },
+    });
+  });
+
   revalidatePath(membersPath(weddingId));
   return { saved: true };
 }
@@ -187,7 +225,7 @@ export async function removeMember(
   memberId: string,
   _state: MemberActionState,
 ): Promise<MemberActionState> {
-  await requireUser(membersPath(weddingId));
+  const user = await requireUser(membersPath(weddingId));
   if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(memberId).success) {
     return { error: "invalidInput" };
   }
@@ -201,6 +239,17 @@ export async function removeMember(
     .select("id");
   if (error) return { error: memberErrorKey(error) };
   if (!data?.length) return { error: "forbidden" };
+
+  after(async () => {
+    await writeAuditLog({
+      weddingId,
+      actorType: "user",
+      actorId: user.id,
+      action: "member.removed",
+      entityType: "wedding_member",
+      entityId: memberId,
+    });
+  });
 
   revalidatePath(membersPath(weddingId));
   return {};
