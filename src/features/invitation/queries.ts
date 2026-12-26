@@ -93,6 +93,10 @@ export type OwnerInvitationData = {
   sessions: PublicEventSession[];
   messages: (PublicGuestMessage & { isHidden: boolean })[];
   entitlements: { limits: unknown };
+  /** Versi undangan tersimpan saat editor dibuka; null bila undangan belum pernah disimpan. */
+  updatedAt: string | null;
+  /** Jumlah tamu yang sudah ditandai dikirimi undangan (dipakai untuk peringatan ganti alamat). */
+  sentGuestCount: number;
 };
 
 export type InvitationSendGuest = {
@@ -275,7 +279,7 @@ export async function getOwnerInvitationData(
   weddingId: string,
 ): Promise<OwnerInvitationData | null> {
   const supabase = await createClient();
-  const [weddingRes, invRes, sessionsRes, messagesRes] = await Promise.all([
+  const [weddingRes, invRes, sessionsRes, messagesRes, sentRes] = await Promise.all([
     supabase
       .from("weddings")
       .select("id, display_name, partner_a_name, partner_b_name, date_start, timezone, limits")
@@ -283,7 +287,9 @@ export async function getOwnerInvitationData(
       .maybeSingle(),
     supabase
       .from("invitations")
-      .select("slug, template_key, status, theme, sections, rsvp_deadline, wa_message_template")
+      .select(
+        "slug, template_key, status, theme, sections, rsvp_deadline, wa_message_template, updated_at",
+      )
       .eq("wedding_id", weddingId)
       .maybeSingle(),
     supabase
@@ -297,9 +303,15 @@ export async function getOwnerInvitationData(
       .eq("wedding_id", weddingId)
       .order("created_at", { ascending: false })
       .limit(100),
+    supabase
+      .from("guests")
+      .select("id", { count: "exact", head: true })
+      .eq("wedding_id", weddingId)
+      .not("sent_at", "is", null),
   ]);
 
-  const failed = weddingRes.error ?? invRes.error ?? sessionsRes.error ?? messagesRes.error;
+  const failed =
+    weddingRes.error ?? invRes.error ?? sessionsRes.error ?? messagesRes.error ?? sentRes.error;
   if (failed) throw new Error(`Gagal memuat data undangan: ${failed.message}`);
   if (!weddingRes.data) return null;
 
@@ -341,6 +353,8 @@ export async function getOwnerInvitationData(
       createdAt: row.created_at as string,
     })),
     entitlements: { limits },
+    updatedAt: (inv?.updated_at as string | null | undefined) ?? null,
+    sentGuestCount: sentRes.count ?? 0,
   };
 }
 

@@ -29,8 +29,11 @@ export type InvitationActionState = {
     | "premiumRequired"
     | "lowContrast"
     | "sessionsOutsideDates"
+    | "stale"
     | "generic";
   saved?: boolean;
+  /** Versi tersimpan terbaru; dikirim balik pada simpan berikutnya untuk mendeteksi simpanan lain. */
+  updatedAt?: string;
 };
 
 const idSchema = z.uuid();
@@ -97,7 +100,7 @@ export async function saveInvitation(
       .maybeSingle(),
     supabase
       .from("invitations")
-      .select("id, slug, status, published_at, sections")
+      .select("id, slug, status, published_at, sections, updated_at")
       .eq("wedding_id", weddingId)
       .maybeSingle(),
   ]);
@@ -131,6 +134,14 @@ export async function saveInvitation(
     if (outside.length > 0) return { error: "sessionsOutsideDates" };
   }
 
+  // Versi yang dibuka pemilik harus sama dengan yang tersimpan. Bila kolaborator lain sudah
+  // menyimpan, menimpa akan menghapus isi dan foto yang ia tambahkan.
+  const expectedUpdatedAt = text(formData, "expectedUpdatedAt");
+  const storedUpdatedAt = (existing?.updated_at as string | undefined) ?? "";
+  if (existing && expectedUpdatedAt && expectedUpdatedAt !== storedUpdatedAt) {
+    return { error: "stale" };
+  }
+
   const publishedAt =
     parsed.data.status === "published"
       ? ((existing?.published_at as string | null | undefined) ?? new Date().toISOString())
@@ -147,12 +158,17 @@ export async function saveInvitation(
     published_at: publishedAt,
   };
 
+  let update = supabase.from("invitations").update(payload).eq("wedding_id", weddingId);
+  // Syarat versi ikut di UPDATE supaya pemeriksaan dan penulisan tidak bisa terselip simpanan lain.
+  if (existing && expectedUpdatedAt) update = update.eq("updated_at", expectedUpdatedAt);
   const response = existing
-    ? await supabase.from("invitations").update(payload).eq("wedding_id", weddingId).select("slug")
-    : await supabase.from("invitations").insert(payload).select("slug");
+    ? await update.select("slug, updated_at")
+    : await supabase.from("invitations").insert(payload).select("slug, updated_at");
 
   if (response.error) return { error: errorKey(response.error) };
-  if (!response.data?.length) return { error: "forbidden" };
+  if (!response.data?.length) {
+    return { error: existing && expectedUpdatedAt ? "stale" : "forbidden" };
+  }
 
   if (existing?.sections) {
     const oldPaths = extractInvitationMediaPaths(existing.sections, weddingId);
@@ -174,7 +190,8 @@ export async function saveInvitation(
   updateTag(`invitation:${newSlug}`);
 
   revalidateOwnerPages(weddingId);
-  return { saved: true };
+  const savedAt = response.data[0]?.updated_at;
+  return typeof savedAt === "string" ? { saved: true, updatedAt: savedAt } : { saved: true };
 }
 
 export async function toggleMessageHidden(

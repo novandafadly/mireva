@@ -5,6 +5,9 @@ const WEDDING_ID = "11111111-1111-4111-8111-111111111111";
 let weddingRow: Record<string, unknown>;
 let existingInvitation: Record<string, unknown> | null;
 let sessionRows: { name: string; starts_at: string | null }[];
+let updateRows: unknown[] = [
+  { slug: "rina-dimas", updated_at: "2026-12-26T10:00:05.000000+00:00" },
+];
 const writes: string[] = [];
 
 function chain(result: () => unknown) {
@@ -25,7 +28,7 @@ const fakeSupabase = {
         ...base,
         update: () => {
           writes.push("update");
-          return chain(() => [{ slug: "rina-dimas" }]);
+          return chain(() => updateRows);
         },
         insert: () => {
           writes.push("insert");
@@ -46,8 +49,9 @@ vi.mock("@/lib/supabase/server", () => ({ createClient: async () => fakeSupabase
 import { saveInvitation } from "./actions";
 import { defaultInvitationSections } from "./schema";
 
-function form(status: "draft" | "published"): FormData {
+function form(status: "draft" | "published", expectedUpdatedAt?: string): FormData {
   const data = new FormData();
+  if (expectedUpdatedAt !== undefined) data.set("expectedUpdatedAt", expectedUpdatedAt);
   data.set("slug", "rina-dimas");
   data.set("templateKey", "kertas-klasik");
   data.set("status", status);
@@ -77,13 +81,58 @@ describe("saveInvitation: terbit saat tanggal sesi tidak cocok", () => {
 
   it("menerbitkan bila semua sesi cocok", async () => {
     const result = await saveInvitation(WEDDING_ID, {}, form("published"));
-    expect(result).toEqual({ saved: true });
+    expect(result).toEqual({ saved: true, updatedAt: "2026-12-26T10:00:05.000000+00:00" });
     expect(writes).toEqual(["update"]);
   });
 
   it("menyimpan draf walau tanggal sesi belum cocok", async () => {
     sessionRows = [{ name: "Resepsi", starts_at: "2027-05-30T05:00:00Z" }];
     const result = await saveInvitation(WEDDING_ID, {}, form("draft"));
-    expect(result).toEqual({ saved: true });
+    expect(result).toMatchObject({ saved: true });
+  });
+});
+
+describe("saveInvitation: versi sudah berubah", () => {
+  const VERSION = "2026-12-26T10:00:00.000000+00:00";
+
+  beforeEach(() => {
+    writes.length = 0;
+    weddingRow = { timezone: "Asia/Jakarta", date_start: "2027-06-12", date_end: null };
+    existingInvitation = {
+      id: "i1",
+      slug: "rina-dimas",
+      status: "draft",
+      sections: [],
+      updated_at: VERSION,
+    };
+    sessionRows = [{ name: "Akad", starts_at: "2027-06-12T02:00:00Z" }];
+    updateRows = [{ slug: "rina-dimas", updated_at: "2026-12-26T10:00:05.000000+00:00" }];
+  });
+
+  it("menolak simpan bila versi yang dibuka sudah lebih lama dari yang tersimpan", async () => {
+    const result = await saveInvitation(
+      WEDDING_ID,
+      {},
+      form("draft", "2026-12-26T09:00:00.000000+00:00"),
+    );
+    expect(result).toEqual({ error: "stale" });
+    expect(writes).toEqual([]);
+  });
+
+  it("menyimpan bila versi cocok", async () => {
+    const result = await saveInvitation(WEDDING_ID, {}, form("draft", VERSION));
+    expect(result).toMatchObject({ saved: true });
+    expect(writes).toEqual(["update"]);
+  });
+
+  it("tetap menyimpan bila klien tidak mengirim versi (kompatibel dengan klien lama)", async () => {
+    const result = await saveInvitation(WEDDING_ID, {}, form("draft"));
+    expect(result).toMatchObject({ saved: true });
+  });
+
+  it("menolak bila versi berubah di antara pemeriksaan dan penulisan", async () => {
+    updateRows = [];
+    const result = await saveInvitation(WEDDING_ID, {}, form("draft", VERSION));
+    expect(result).toEqual({ error: "stale" });
   });
 });
