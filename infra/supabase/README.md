@@ -55,7 +55,23 @@ Baca dulu daftar migrasi yang akan diterapkan. Bila database sudah berisi data, 
 
 ## Akses publik & jaringan privat
 
-- `nginx-site.conf` meneruskan hanya `/auth/v1`, `/rest/v1`, `/storage/v1` (tanpa protokol S3), dan `/realtime/v1` (WebSocket, aktif mulai modul 1.8) dengan TLS 1.2/1.3, HSTS, `server_tokens off`, dan `limit_req`. Ganti `__DOMAIN__` dan `__UPSTREAM__`, pasang setelah DNS mengarah ke server proxy, lalu terbitkan sertifikat dengan `certbot`.
+- `nginx-site.conf` meneruskan hanya `/auth/v1`, `/rest/v1`, `/storage/v1` (tanpa protokol S3), dan `/realtime/v1` (WebSocket, aktif mulai modul 1.8) dengan TLS 1.2/1.3, HSTS, `server_tokens off`, dan `limit_req`. Ganti `__DOMAIN__` dan `__UPSTREAM__`, pasang setelah DNS mengarah ke server proxy, lalu terbitkan sertifikat dengan `certbot`. Ganti juga `__APP_SERVER_IP__` dengan alamat keluar server aplikasi: alamat itu dikecualikan dari `limit_req` umum (`geo` dan `map`, kunci kosong berarti tidak dibatasi) supaya semua pengunjung tidak dihitung sebagai satu klien. Batas per pengunjung tetap dijaga aplikasi. Jangan commit alamat asli.
+
+### Pembaruan sertifikat otomatis
+
+Certbot memperbarui sertifikat, tetapi nginx baru memakai berkas baru setelah reload. Pasang hook supaya reload ikut berjalan:
+
+```bash
+sudo mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+sudo tee /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh >/dev/null <<'EOF'
+#!/bin/sh
+nginx -t && systemctl reload nginx
+EOF
+sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+```
+
+Uji tanpa menerbitkan sertifikat sungguhan: `sudo certbot renew --dry-run`. Pastikan keluarannya sukses dan `systemctl list-timers` menampilkan timer `certbot`. Pasang juga pemantau yang memberi tahu bila masa berlaku sertifikat tinggal kurang dari 14 hari.
+
 - `install.sh` otomatis menjalankan `patch-envoy-lds.sh` (SEC-04) agar log Envoy tidak mencatat query string dan CORS dibatasi ke `${SITE_URL}`. Skrip ini juga menambahkan `${SITE_URL}` ke `sed` di `docker-entrypoint.sh` Envoy, dan `compose.mireva.yml` meneruskan `SITE_URL` ke service `api-gw`; setelah mengubah salah satunya, buat ulang container: `docker compose up -d --force-recreate api-gw`, serta menyetel `DISABLE_SIGNUP=true` sebagai bawaan aman hingga SMTP siap.
 - Komunikasi lintas VM wajib lewat tunnel terenkripsi WireGuard `/30` (atau loopback bila aplikasi dan Supabase di satu VM OCI, D-034). `firewall.sh` membatasi port gateway baik di `iptables` maupun `ip6tables` (`DOCKER-USER`).
 - Auth membatasi laju per IP. Lihat D-034 untuk strategi auth klien + Cloudflare Turnstile agar tidak terjadi shared-IP lockout.
