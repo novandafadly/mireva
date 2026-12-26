@@ -31,6 +31,7 @@ import { can } from "@/lib/entitlements";
 import { saveInvitationTheme } from "./actions";
 import { InvitationEditorForm, InvitationThemeForm, MessageModerationRow } from "./owner-forms";
 import type { OwnerInvitationData } from "./queries";
+import { nextKnownVersion } from "./version";
 import type { InvitationSection } from "./schema";
 import { accentPresetsForTemplate, type AccentPreset } from "./theme-presets";
 
@@ -56,6 +57,10 @@ export function StudioWorkspace({
   const [sections, setSections] = useState<InvitationSection[]>(data.sections);
   const [isDirty, setIsDirty] = useState(false);
   const [themeOverride, setThemeOverride] = useState<unknown>(data.theme);
+  // Versi undangan yang dikenal editor; dipakai bersama oleh simpan tema dan simpan isi.
+  const [knownVersion, setKnownVersion] = useState<string | null>(data.updatedAt);
+  const advanceVersion = (result: { updatedAt?: string; previousUpdatedAt?: string }) =>
+    setKnownVersion((known) => nextKnownVersion(known, result));
   const [themeFeedback, setThemeFeedback] = useState<{
     kind: "saved" | "error";
     text: string;
@@ -144,6 +149,7 @@ export function StudioWorkspace({
         setThemeOverride(data.theme);
         setThemeFeedback({ kind: "error", text: t(`errors.${res.error}`) });
       } else {
+        advanceVersion(res);
         setThemeFeedback({ kind: "saved", text: `Warna aksen ${preset.label} disimpan.` });
       }
     });
@@ -161,6 +167,7 @@ export function StudioWorkspace({
         setThemeOverride(data.theme);
         setThemeFeedback({ kind: "error", text: t(`errors.${res.error}`) });
       } else {
+        advanceVersion(res);
         setThemeFeedback({ kind: "saved", text: "Warna dikembalikan ke bawaan template." });
       }
     });
@@ -685,12 +692,15 @@ export function StudioWorkspace({
           formId={STUDIO_EDITOR_FORM_ID}
           hideTemplatePicker
           onDirtyChange={handleDirtyChange}
+          knownVersion={knownVersion}
+          onKnownVersionChange={setKnownVersion}
         />
         {data.exists ? (
           <InvitationThemeForm
             key={JSON.stringify(themeOverride ?? {})}
             data={{ ...data, theme: themeOverride as OwnerInvitationData["theme"] }}
             canEdit={canEdit}
+            onSaved={advanceVersion}
           />
         ) : null}
       </div>

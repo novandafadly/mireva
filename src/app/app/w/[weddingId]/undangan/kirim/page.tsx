@@ -72,6 +72,7 @@ export default async function InvitationSendPage({
           origin={origin}
           slug={data.slug}
           waMessageTemplate={data.waMessageTemplate}
+          coupleName={data.coupleName}
           canEditGuests={canEditGuests}
         />
       )}

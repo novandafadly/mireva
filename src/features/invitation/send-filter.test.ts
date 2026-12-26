@@ -145,8 +145,9 @@ describe("filterSendGuests", () => {
 
 describe("buildGuestMessageVars & resolveSendTemplate", () => {
   it("menyiapkan variabel lengkap termasuk sesi, tanggal, lokasi, dan kuota", () => {
-    const vars = buildGuestMessageVars(guests[0]!);
+    const vars = buildGuestMessageVars(guests[0]!, "Rina & Dimas");
     expect(vars).toEqual({
+      mempelai: "Rina & Dimas",
       sesi: "Akad Nikah & Resepsi",
       tanggal: "12 Jun 2027 · 08.00 WIB",
       lokasi: "Pendopo Utama Bandung",

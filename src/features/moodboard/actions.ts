@@ -5,6 +5,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { getInvitationTemplate } from "@/invitation/templates";
 import { deriveTheme } from "./palette";
 import {
   captionSchema,
@@ -240,17 +241,19 @@ export async function applyPalette(
   if (!idSchema.safeParse(weddingId).success || !colors.success) return { error: "invalidInput" };
 
   const supabase = await createClient();
+  const { data: invitation } = await supabase
+    .from("invitations")
+    .select("slug, template_key")
+    .eq("wedding_id", weddingId)
+    .maybeSingle();
+  // Tema diturunkan terhadap warna template yang sedang aktif (terang atau gelap).
+  const template = getInvitationTemplate(String(invitation?.template_key ?? ""));
   const { error } = await supabase.rpc("rpc_apply_moodboard_theme", {
     p_wedding_id: weddingId,
-    p_theme: deriveTheme(colors.data),
+    p_theme: deriveTheme(colors.data, template),
   });
   if (error) return { error: errorFor(error) };
 
-  const { data: invitation } = await supabase
-    .from("invitations")
-    .select("slug")
-    .eq("wedding_id", weddingId)
-    .maybeSingle();
   // Read-your-own-writes: segarkan cache /u/[slug] segera.
   if (invitation?.slug) updateTag(`invitation:${String(invitation.slug).toLowerCase()}`);
   revalidatePath(`/app/w/${weddingId}/undangan`);

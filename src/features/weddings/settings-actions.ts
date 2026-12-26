@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/session";
+import { refreshPublicInvitation } from "@/features/invitation/refresh";
 import { writeAuditLog } from "@/lib/audit";
 import { collectWeddingStoragePaths, removeWeddingStoragePaths } from "@/lib/storage-buckets";
 import { weddingDatesChanged } from "./date-check";
@@ -94,6 +95,7 @@ export async function updateWeddingSettings(
   if (!data?.length) return { error: "forbidden" };
 
   revalidateWedding(weddingId);
+  await refreshPublicInvitation(weddingId);
   const dateChanged = before
     ? weddingDatesChanged(
         {
@@ -126,6 +128,7 @@ export async function setWeddingStatus(
   if (!data?.length) return { error: "forbidden" };
 
   revalidateWedding(weddingId);
+  await refreshPublicInvitation(weddingId);
   return { saved: true };
 }
 

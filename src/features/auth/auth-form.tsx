@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AuthFormState } from "./actions";
+import { TurnstileWidget } from "./turnstile-widget";
 
 type Field = "fullName" | "email" | "password" | "newPassword" | "confirmPassword";
 
@@ -26,6 +27,7 @@ export function AuthForm({
   nextPath,
   hint,
   aside,
+  turnstileSiteKey,
 }: {
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
   fields: Field[];
@@ -34,6 +36,8 @@ export function AuthForm({
   hint?: string;
   /** Tautan kecil di bawah kolom terakhir, mis. "Lupa sandi?". */
   aside?: ReactNode;
+  /** Kosong berarti Turnstile tidak dipakai dan formulir bekerja seperti biasa. */
+  turnstileSiteKey?: string;
 }) {
   const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(action, {});
@@ -102,6 +106,7 @@ export function AuthForm({
         );
       })}
       {aside}
+      {turnstileSiteKey ? <TurnstileWidget siteKey={turnstileSiteKey} resetKey={state} /> : null}
       {state.error ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{t(`errors.${state.error}`)}</AlertDescription>

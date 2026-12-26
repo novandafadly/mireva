@@ -457,6 +457,7 @@
       "rateLimited": "Kebanyakan percobaan nih. Tunggu sebentar, lalu coba lagi.",
       "invalidInput": "Cek lagi isian kamu ya.",
       "linkInvalid": "Link tidak berlaku atau sudah kedaluwarsa. Minta link baru.",
+      "captchaFailed": "Verifikasi gagal. Muat ulang halaman lalu coba lagi.",
       "generic": "Ada yang error. Coba lagi ya.",
       "passwordMismatch": "Konfirmasi sandi belum sama. Coba ketik ulang ya."
     },
@@ -1051,7 +1052,7 @@
       "title": "Arsipkan wedding",
       "body": "Wedding yang diarsipkan menjadi mode baca-saja sehingga tidak dapat diubah lagi oleh anggota maupun panitia.",
       "archiveButton": "Arsipkan wedding",
-      "confirmArchive": "Arsipkan wedding ini? Seluruh modul akan menjadi baca-saja sampai diaktifkan lagi.",
+      "confirmArchive": "Arsipkan wedding ini? Seluruh modul menjadi baca-saja. Undangan publik, daftar hadiah, dan album tamu juga tidak bisa dibuka tamu sampai wedding diaktifkan lagi.",
       "archivedTitle": "Wedding diarsipkan",
       "archivedBody": "Wedding ini sedang dalam mode baca-saja. Aktifkan kembali bila kamu perlu mengubah data.",
       "unarchiveButton": "Batal arsipkan",
@@ -1492,7 +1493,19 @@
       "status": "Status",
       "rsvpDeadline": "Batas waktu RSVP (opsional)",
       "waTemplate": "Template pesan WhatsApp",
-      "waTemplateHint": "Gunakan {nama}, {link}, {sesi}, {tanggal}, {lokasi}, dan {kuota} untuk personalisasi otomatis.",
+      "waTemplateHint": "Variabel otomatis: {sapaan} (nama dengan sebutan hormat), {nama}, {mempelai}, {link}, {sesi}, {tanggal}, {lokasi}, dan {kuota}. Bagian di dalam [[ ... ]] hanya muncul bila semua variabel di dalamnya terisi.",
+      "waTemplateUseLatest": "Pakai teks terbaru",
+      "waTemplateUseLatestHint": "Mengganti isian di atas dengan teks bawaan terbaru. Teks tersimpanmu baru berubah setelah kamu menyimpan.",
+      "publishWarningsTitle": "Sebelum diterbitkan, cek dulu:",
+      "publishWarnings": {
+        "noDate": "Tanggal pernikahan belum diisi, jadi tamu tidak melihat tanggal acara.",
+        "noSessions": "Belum ada sesi acara, jadi tamu tidak punya acara untuk di-RSVP.",
+        "noVenue": "Ada sesi acara tanpa nama tempat dan alamat.",
+        "defaultTime": "Ada sesi acara yang masih memakai jam bawaan (08.00 atau 11.00). Pastikan jamnya sudah benar."
+      },
+      "publishConfirm": "Undangan akan terbit dengan hal-hal di atas belum dilengkapi. Tetap terbitkan?",
+      "slugChangeWarning": "{count} tamu sudah ditandai dikirimi undangan. Mengganti alamat membuat link yang sudah mereka terima tidak bisa dibuka lagi. Kirim ulang semua link bila alamat tetap diganti.",
+      "slugChangeConfirm": "Alamat undangan akan berubah dan link lama milik tamu yang sudah dikirimi tidak akan berfungsi. Tetap simpan?",
       "templateTitle": "Pilih template orisinal",
       "sectionsTitle": "Bagian undangan",
       "visible": "Tampilkan",
@@ -1576,7 +1589,7 @@
       "templateModeLabel": "Mode pesan WhatsApp",
       "modeInvite": "Undangan baru",
       "modeFollowup": "Pengingat RSVP",
-      "varsHint": "Variabel otomatis: {nama}, {link}, {sesi}, {tanggal}, {lokasi}, {kuota}.",
+      "varsHint": "Variabel otomatis: {sapaan}, {nama}, {mempelai}, {link}, {sesi}, {tanggal}, {lokasi}, {kuota}.",
       "progress": "{sent} dari {total} tamu sudah dikirimi tautan",
       "progressDetail": "{opened} sudah membuka, {responded} sudah menjawab RSVP.",
       "searchLabel": "Cari tamu",
@@ -1603,7 +1616,8 @@
       "generic": "Terjadi kesalahan. Coba lagi.",
       "premiumRequired": "Template ini khusus paket berbayar. Pilih template lain atau tingkatkan paket.",
       "lowContrast": "Warna terlalu pudar sehingga teks sulit dibaca. Pilih aksen lebih gelap atau latar lebih terang.",
-      "sessionsOutsideDates": "Undangan belum bisa diterbitkan: tanggal sesi acara ada di luar tanggal pernikahan. Periksa dulu sesi acara kamu."
+      "sessionsOutsideDates": "Undangan belum bisa diterbitkan: tanggal sesi acara ada di luar tanggal pernikahan. Periksa dulu sesi acara kamu.",
+      "stale": "Undangan ini sudah diubah orang lain sejak kamu membukanya. Muat ulang halaman supaya perubahan mereka tidak tertimpa, lalu ulangi perubahanmu."
     }
   },
   "publicInvitation": {

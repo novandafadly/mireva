@@ -93,6 +93,10 @@ export type OwnerInvitationData = {
   sessions: PublicEventSession[];
   messages: (PublicGuestMessage & { isHidden: boolean })[];
   entitlements: { limits: unknown };
+  /** Versi undangan tersimpan saat editor dibuka; null bila undangan belum pernah disimpan. */
+  updatedAt: string | null;
+  /** Jumlah tamu yang sudah ditandai dikirimi undangan (dipakai untuk peringatan ganti alamat). */
+  sentGuestCount: number;
 };
 
 export type InvitationSendGuest = {
@@ -275,7 +279,7 @@ export async function getOwnerInvitationData(
   weddingId: string,
 ): Promise<OwnerInvitationData | null> {
   const supabase = await createClient();
-  const [weddingRes, invRes, sessionsRes, messagesRes] = await Promise.all([
+  const [weddingRes, invRes, sessionsRes, messagesRes, sentRes] = await Promise.all([
     supabase
       .from("weddings")
       .select("id, display_name, partner_a_name, partner_b_name, date_start, timezone, limits")
@@ -283,7 +287,9 @@ export async function getOwnerInvitationData(
       .maybeSingle(),
     supabase
       .from("invitations")
-      .select("slug, template_key, status, theme, sections, rsvp_deadline, wa_message_template")
+      .select(
+        "slug, template_key, status, theme, sections, rsvp_deadline, wa_message_template, updated_at",
+      )
       .eq("wedding_id", weddingId)
       .maybeSingle(),
     supabase
@@ -297,9 +303,15 @@ export async function getOwnerInvitationData(
       .eq("wedding_id", weddingId)
       .order("created_at", { ascending: false })
       .limit(100),
+    supabase
+      .from("guests")
+      .select("id", { count: "exact", head: true })
+      .eq("wedding_id", weddingId)
+      .not("sent_at", "is", null),
   ]);
 
-  const failed = weddingRes.error ?? invRes.error ?? sessionsRes.error ?? messagesRes.error;
+  const failed =
+    weddingRes.error ?? invRes.error ?? sessionsRes.error ?? messagesRes.error ?? sentRes.error;
   if (failed) throw new Error(`Gagal memuat data undangan: ${failed.message}`);
   if (!weddingRes.data) return null;
 
@@ -341,6 +353,8 @@ export async function getOwnerInvitationData(
       createdAt: row.created_at as string,
     })),
     entitlements: { limits },
+    updatedAt: (inv?.updated_at as string | null | undefined) ?? null,
+    sentGuestCount: sentRes.count ?? 0,
   };
 }
 
@@ -384,6 +398,8 @@ export async function getInvitationSendData(weddingId: string): Promise<{
   slug: string | null;
   status: "draft" | "published";
   waMessageTemplate: string;
+  /** "Rina & Dimas", dipakai untuk variabel `{mempelai}` di pesan WhatsApp. */
+  coupleName: string;
   groups: { id: string; name: string }[];
   sessions: { id: string; name: string }[];
   guests: InvitationSendGuest[];
@@ -391,7 +407,11 @@ export async function getInvitationSendData(weddingId: string): Promise<{
   const supabase = await createClient();
   const [weddingRes, invRes, guestsRes, statusRes, groupsRes, sessionsRes, guestSessionsRes] =
     await Promise.all([
-      supabase.from("weddings").select("date_start, timezone").eq("id", weddingId).maybeSingle(),
+      supabase
+        .from("weddings")
+        .select("date_start, timezone, partner_a_name, partner_b_name")
+        .eq("id", weddingId)
+        .maybeSingle(),
       supabase
         .from("invitations")
         .select("slug, status, wa_message_template")
@@ -460,6 +480,10 @@ export async function getInvitationSendData(weddingId: string): Promise<{
     status: (invRes.data?.status as "draft" | "published" | undefined) ?? "draft",
     waMessageTemplate:
       (invRes.data?.wa_message_template as string | undefined) || DEFAULT_WA_TEMPLATE,
+    coupleName: [weddingRes.data?.partner_a_name, weddingRes.data?.partner_b_name]
+      .map((value) => String(value ?? "").trim())
+      .filter(Boolean)
+      .join(" & "),
     groups,
     sessions: orderedSessions.map(({ id, name }) => ({ id, name })),
     guests: (guestsRes.data ?? []).map((row) => {
