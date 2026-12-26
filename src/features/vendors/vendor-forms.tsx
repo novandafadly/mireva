@@ -503,6 +503,8 @@ export function LinkOfferToBudgetForm({
     selectOfferAndLinkBudget.bind(null, weddingId, vendor.id),
     {},
   );
+  const [dismissedState, setDismissedState] = useState<VendorActionState | null>(null);
+  const confirmRequest = state.needsConfirm && dismissedState !== state ? state.needsConfirm : null;
 
   if (offers.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("budgetLink.noOffers")}</p>;
@@ -601,6 +603,48 @@ export function LinkOfferToBudgetForm({
         <p role="status" className="text-sm font-medium text-brand-text">
           {t("budgetLink.saved")}
         </p>
+      ) : null}
+
+      {confirmRequest ? (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-2xl border border-border bg-background p-4 text-sm"
+        >
+          <p className="font-semibold">{t("budgetLink.confirm.title")}</p>
+          {confirmRequest.replaceCount > 0 ? (
+            <p>
+              {t("budgetLink.confirm.replace", {
+                count: confirmRequest.replaceCount,
+                total: formatRupiah(confirmRequest.replaceTotal),
+              })}
+            </p>
+          ) : null}
+          {confirmRequest.existingItem ? (
+            <p>
+              {t("budgetLink.confirm.existingItem", { name: confirmRequest.existingItem.name })}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" name="confirm" value="yes" disabled={pending}>
+              {t("budgetLink.confirm.proceed")}
+            </Button>
+            {confirmRequest.existingItem ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setSelectedBudgetItem(confirmRequest.existingItem!.id);
+                  setDismissedState(state);
+                }}
+              >
+                {t("budgetLink.confirm.useExisting")}
+              </Button>
+            ) : null}
+            <Button type="button" variant="outline" onClick={() => setDismissedState(state)}>
+              {t("budgetLink.confirm.cancel")}
+            </Button>
+          </div>
+        </div>
       ) : null}
 
       <div>
