@@ -1,4 +1,5 @@
 import { allocateByBasisPoints } from "@/lib/money";
+import { itemEstimate } from "@/features/budget/calc";
 
 export type FinanceParty = {
   id: string;
@@ -74,20 +75,16 @@ export type GiftRecapSummary = {
   netWeddingCost: number;
 };
 
-/** Hitung estimasi efektif satu item anggaran untuk jumlah pax tertentu (guest_estimate/rsvp/manual). */
+/**
+ * Estimasi efektif satu item. Memakai rumus anggaran yang sama (`itemEstimate`) supaya angka di
+ * keuangan lanjutan, XLSX, dan PDF tidak berbeda dari halaman anggaran: item basis RSVP jatuh ke
+ * perkiraan tamu selama belum ada RSVP hadir, bukan menjadi Rp0.
+ */
 export function resolveEffectiveEstimate(
   item: FinanceBudgetItem,
   counts: { guestEstimate: number; rsvpAttendingPax: number },
 ): number {
-  if (item.pricingMode === "fixed") return item.estimatedAmount;
-  const unit = item.unitPrice ?? 0;
-  const pax =
-    item.paxBasis === "rsvp"
-      ? counts.rsvpAttendingPax
-      : item.paxBasis === "manual"
-        ? (item.paxManual ?? 0)
-        : counts.guestEstimate;
-  return unit * pax;
+  return itemEstimate({ ...item, categoryId: "" }, counts.guestEstimate, counts.rsvpAttendingPax);
 }
 
 /** Hitung simulasi total anggaran bila seluruh item per_pax memakai `simulatedPax`. */
@@ -181,6 +178,17 @@ export function computePartyBalances(input: {
       netBalance: totalFunded - allocatedEstimate,
     };
   });
+}
+
+/**
+ * Pihak yang punya pembayaran langsung sekaligus kontribusi berisiko tercatat dua kali: uang yang
+ * sama bisa masuk sebagai kontribusi (transfer ke pasangan) dan lagi sebagai pembayaran yang
+ * ditandai dibayar pihak itu. Angka tidak diubah, hanya diberi peringatan.
+ */
+export function hasDoubleCountRisk(
+  party: Pick<PartyBalanceSummary, "paidDirectly" | "contributed">,
+): boolean {
+  return party.paidDirectly > 0 && party.contributed > 0;
 }
 
 /** Kelompokkan arus kas pembayaran per bulan (`YYYY-MM`). */

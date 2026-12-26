@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { itemEstimate } from "@/features/budget/calc";
 import { allocateByBasisPoints } from "@/lib/money";
 import {
   computeGiftRecap,
   computeMonthlyCashflow,
   computePartyBalances,
+  hasDoubleCountRisk,
+  resolveEffectiveEstimate,
   simulateBudgetForPax,
 } from "./calc";
 
@@ -158,5 +161,44 @@ describe("keuangan lanjutan: properti basis poin & perhitungan", () => {
     expect(recap.totalMonetaryGifts).toBe(35_000_000);
     expect(recap.itemCount).toBe(1);
     expect(recap.netWeddingCost).toBe(65_000_000);
+  });
+});
+
+describe("estimasi efektif item basis RSVP", () => {
+  const item = {
+    id: "i1",
+    name: "Katering",
+    categoryName: "Katering",
+    pricingMode: "per_pax" as const,
+    estimatedAmount: 0,
+    unitPrice: 200_000,
+    paxBasis: "rsvp" as const,
+    paxManual: null,
+  };
+
+  it("memakai perkiraan tamu selama belum ada RSVP hadir, bukan Rp0", () => {
+    expect(resolveEffectiveEstimate(item, { guestEstimate: 300, rsvpAttendingPax: 0 })).toBe(
+      60_000_000,
+    );
+  });
+
+  it("memakai jumlah hadir nyata begitu ada RSVP", () => {
+    expect(resolveEffectiveEstimate(item, { guestEstimate: 300, rsvpAttendingPax: 120 })).toBe(
+      24_000_000,
+    );
+  });
+
+  it("sama persis dengan rumus halaman anggaran", () => {
+    for (const pax of [0, 50, 400]) {
+      expect(resolveEffectiveEstimate(item, { guestEstimate: 300, rsvpAttendingPax: pax })).toBe(
+        itemEstimate({ ...item, categoryId: "c" }, 300, pax),
+      );
+    }
+  });
+
+  it("peringatan hitung ganda hanya bila ada pembayaran langsung dan kontribusi", () => {
+    expect(hasDoubleCountRisk({ paidDirectly: 1, contributed: 1 })).toBe(true);
+    expect(hasDoubleCountRisk({ paidDirectly: 0, contributed: 1 })).toBe(false);
+    expect(hasDoubleCountRisk({ paidDirectly: 1, contributed: 0 })).toBe(false);
   });
 });

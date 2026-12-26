@@ -15,6 +15,7 @@ import {
   vendorSchema,
   type SchedulePaymentKind,
 } from "./schema";
+import { dropExistingPayments } from "./payment-dedupe";
 
 export type VendorActionState = {
   error?: "invalidInput" | "forbidden" | "notFound" | "generic";
@@ -359,7 +360,21 @@ export async function selectOfferAndLinkBudget(
 
   // 2. Tautkan ke item anggaran (buat baru atau perbarui item yang ada).
   let targetBudgetItemId: string;
+  let reusedItemId: string | null = null;
   if (parsed.data.budgetItemId === "__new__") {
+    // Pilih ulang penawaran yang sama: pakai item anggaran yang sudah terhubung, jangan buat lagi.
+    const { data: linked } = await supabase
+      .from("budget_items")
+      .select("id")
+      .eq("wedding_id", weddingId)
+      .eq("vendor_id", vendorId)
+      .eq("name", parsed.data.newItemName)
+      .limit(1);
+    reusedItemId = (linked?.[0]?.id as string | undefined) ?? null;
+  }
+  if (reusedItemId) {
+    targetBudgetItemId = reusedItemId;
+  } else if (parsed.data.budgetItemId === "__new__") {
     const { data: created, error: createErr } = await supabase
       .from("budget_items")
       .insert({
@@ -412,8 +427,26 @@ export async function selectOfferAndLinkBudget(
       due_date: payment.dueDate,
       status: "scheduled" as const,
     }));
-    const { error: payErr } = await supabase.from("payments").insert(rows);
-    if (payErr) return { error: errorKey(payErr) };
+    const { data: existingPayments, error: existingErr } = await supabase
+      .from("payments")
+      .select("kind, amount, due_date")
+      .eq("wedding_id", weddingId)
+      .eq("budget_item_id", targetBudgetItemId)
+      .eq("vendor_id", vendorId)
+      .neq("status", "cancelled");
+    if (existingErr) return { error: errorKey(existingErr) };
+    const newRows = dropExistingPayments(
+      rows,
+      (existingPayments ?? []).map((p) => ({
+        kind: p.kind as string,
+        amount: Number(p.amount),
+        due_date: (p.due_date as string | null) ?? null,
+      })),
+    );
+    if (newRows.length > 0) {
+      const { error: payErr } = await supabase.from("payments").insert(newRows);
+      if (payErr) return { error: errorKey(payErr) };
+    }
   }
 
   revalidateVendors(weddingId, vendorId);
