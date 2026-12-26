@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { startTransition, useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass, summaryClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   createGuest,
   createGuestGroup,
   deleteGuest,
+  getGuestDeleteImpact,
   deleteGuestGroup,
   renameGuestGroup,
   rotateGuestTokens,
@@ -245,6 +246,8 @@ export function GuestRowCard({
     deleteGuest.bind(null, weddingId, guest.id),
     {},
   );
+  const [checkingImpact, startImpactCheck] = useTransition();
+  const [impactError, setImpactError] = useState(false);
   const [rotateState, rotateAction, rotating] = useActionState<GuestActionState>(
     rotateGuestTokens.bind(null, weddingId, guest.id),
     {},
@@ -301,22 +304,45 @@ export function GuestRowCard({
                 {t("form.rotateToken")}
               </Button>
             </form>
-            <form
-              action={deleteAction}
-              onSubmit={(event) => {
-                if (!window.confirm(t("form.deleteConfirm", { name: guest.name }))) {
-                  event.preventDefault();
-                }
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={deleting || checkingImpact}
+              onClick={() => {
+                setImpactError(false);
+                startImpactCheck(async () => {
+                  const res = await getGuestDeleteImpact(weddingId, guest.id);
+                  if (!res.impact) {
+                    setImpactError(true);
+                    return;
+                  }
+                  const message =
+                    res.impact.checkins === null
+                      ? t("form.deleteConfirmImpactNoCheckins", {
+                          name: guest.name,
+                          rsvps: res.impact.rsvps,
+                        })
+                      : t("form.deleteConfirmImpact", {
+                          name: guest.name,
+                          rsvps: res.impact.rsvps,
+                          checkins: res.impact.checkins,
+                        });
+                  if (window.confirm(message)) startTransition(() => deleteAction());
+                });
               }}
             >
-              <Button type="submit" variant="ghost" size="sm" disabled={deleting}>
-                {t("form.delete")}
-              </Button>
-            </form>
+              {t("form.delete")}
+            </Button>
           </div>
         ) : null}
       </div>
 
+      {impactError ? (
+        <p role="alert" className="text-sm font-semibold text-soon">
+          {t("form.impactFailed")}
+        </p>
+      ) : null}
       {(deleteState.error ?? rotateState.error) ? (
         <p role="alert" className="text-sm font-semibold text-soon">
           {t(`errors.${(deleteState.error ?? rotateState.error)!}`)}
