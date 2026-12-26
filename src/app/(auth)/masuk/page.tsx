@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { resendConfirmationEmail, signIn } from "@/features/auth/actions";
-import { AuthForm } from "@/features/auth/auth-form";
+import { AuthFormWithCaptcha as AuthForm } from "@/features/auth/auth-form-runtime";
 import { ChevronRight } from "lucide-react";
 import { AuthShell, authLinkClass } from "@/features/auth/auth-shell";
 import { GoogleButton } from "@/features/auth/google-button";

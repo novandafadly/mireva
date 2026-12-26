@@ -5,6 +5,7 @@ import { safeNextPath } from "@/lib/redirects";
 import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "./session";
+import { authAllowed, captchaTokenFrom } from "./guard";
 import {
   authErrorKey,
   emailOnlySchema,
@@ -34,9 +35,14 @@ export async function signIn(_state: AuthFormState, formData: FormData): Promise
     password: formData.get("password"),
   });
   if (!parsed.success) return { error: "invalidInput" };
+  if (!(await authAllowed("signin", parsed.data.email))) return { error: "rateLimited" };
 
+  const captchaToken = captchaTokenFrom(formData);
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({
+    ...parsed.data,
+    ...(captchaToken ? { options: { captchaToken } } : {}),
+  });
   if (error) return { error: authErrorKey(error.code) };
 
   redirect(nextPathFrom(formData));
@@ -50,7 +56,10 @@ export async function signUp(_state: AuthFormState, formData: FormData): Promise
   });
   if (!parsed.success) return { error: "invalidInput" };
 
+  if (!(await authAllowed("signup", parsed.data.email))) return { error: "rateLimited" };
+
   const nextPath = nextPathFrom(formData);
+  const captchaToken = captchaTokenFrom(formData);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
@@ -58,6 +67,7 @@ export async function signUp(_state: AuthFormState, formData: FormData): Promise
     options: {
       data: { full_name: parsed.data.fullName },
       emailRedirectTo: await callbackUrl(nextPath),
+      ...(captchaToken ? { captchaToken } : {}),
     },
   });
   if (error) return { error: authErrorKey(error.code) };
@@ -84,11 +94,18 @@ export async function requestPasswordReset(
   const parsed = emailOnlySchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) return { error: "invalidInput" };
 
+  if (!(await authAllowed("reset", parsed.data.email))) return { error: "rateLimited" };
+
+  const captchaToken = captchaTokenFrom(formData);
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: await callbackUrl("/atur-sandi"),
+    ...(captchaToken ? { captchaToken } : {}),
   });
-  if (error && authErrorKey(error.code) === "rateLimited") return { error: "rateLimited" };
+  if (error) {
+    const key = authErrorKey(error.code);
+    if (key === "rateLimited" || key === "captchaFailed") return { error: key };
+  }
 
   // Jawaban sama untuk email terdaftar maupun tidak, supaya tidak membocorkan
   // siapa yang punya akun.
@@ -102,13 +119,22 @@ export async function resendConfirmationEmail(
   const parsed = emailOnlySchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) return { error: "invalidInput" };
 
+  if (!(await authAllowed("resend", parsed.data.email))) return { error: "rateLimited" };
+
+  const captchaToken = captchaTokenFrom(formData);
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: parsed.data.email,
-    options: { emailRedirectTo: await callbackUrl(nextPathFrom(formData)) },
+    options: {
+      emailRedirectTo: await callbackUrl(nextPathFrom(formData)),
+      ...(captchaToken ? { captchaToken } : {}),
+    },
   });
-  if (error && authErrorKey(error.code) === "rateLimited") return { error: "rateLimited" };
+  if (error) {
+    const key = authErrorKey(error.code);
+    if (key === "rateLimited" || key === "captchaFailed") return { error: key };
+  }
 
   // Jawaban netral agar tidak membocorkan status registrasi email.
   return { notice: "confirmResent" };

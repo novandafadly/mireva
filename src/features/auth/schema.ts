@@ -31,6 +31,7 @@ export type AuthErrorKey =
   | "rateLimited"
   | "invalidInput"
   | "linkInvalid"
+  | "captchaFailed"
   | "generic";
 
 const ERROR_KEYS: Record<string, AuthErrorKey> = {
@@ -41,6 +42,7 @@ const ERROR_KEYS: Record<string, AuthErrorKey> = {
   email_not_confirmed: "emailNotConfirmed",
   over_email_send_rate_limit: "rateLimited",
   over_request_rate_limit: "rateLimited",
+  captcha_failed: "captchaFailed",
 };
 
 /** Memetakan kode galat Supabase Auth ke kunci pesan di `messages/id.json`. */

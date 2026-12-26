@@ -41,3 +41,18 @@ Dokumen ini merangkum syarat G3 di `docs/plan/07-quality-cicd-and-golive.md` §6
 ## 5. Beta bertahap
 
 Satu wedding nyata dengan pengawasan, lalu 5, lalu 20, dengan evaluasi error, latensi, insiden, dan umpan balik di tiap tahap.
+
+## Captcha di formulir akun
+
+Formulir masuk, daftar, lupa sandi, dan kirim ulang konfirmasi menampilkan widget Turnstile hanya bila kunci situs terisi di `app.env` (`TURNSTILE_SITE_KEY`). Tanpa kunci, formulir bekerja seperti biasa dan hanya batas laju yang melindungi. Aplikasi meneruskan token ke Auth sebagai `captchaToken` dan tidak memverifikasinya sendiri, karena token hanya sekali pakai.
+
+Captcha di GoTrue dan widget di aplikasi harus dinyalakan bersamaan. Bila GoTrue mewajibkan captcha tetapi widget belum tampil, semua orang gagal masuk. Bila widget tampil tetapi GoTrue belum menyalakan captcha, token diabaikan dan tidak ada perlindungan tambahan. Urutan aman: isi kunci situs dan kunci rahasia, nyalakan captcha di GoTrue (`GOTRUE_SECURITY_CAPTCHA_ENABLED=true`, `GOTRUE_SECURITY_CAPTCHA_PROVIDER=turnstile`, `GOTRUE_SECURITY_CAPTCHA_SECRET=<kunci rahasia>`), restart keduanya, lalu uji masuk dan daftar.
+
+Batas laju aplikasi: 20 percobaan per menit per IP klien dan 8 per 10 menit per email, untuk masing-masing aksi. Batas di sisi GoTrue diatur lewat env, misalnya:
+
+```
+GOTRUE_RATE_LIMIT_EMAIL_SENT=30
+GOTRUE_RATE_LIMIT_TOKEN_REFRESH=150
+```
+
+Sesuaikan angkanya dengan lalu lintas nyata setelah gladi. Isi nilai di server, bukan di repo.
