@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { summarizeAttendance, type SessionAttendance } from "./summary";
 
 export type CheckinFeedItem = {
   id: string;
@@ -29,6 +30,7 @@ export type EventDayDashboardData = {
     checkedInGuests: number;
     checkedInPax: number;
     overQuotaCount: number;
+    perSession: SessionAttendance[];
   };
   sessions: { id: string; name: string }[];
   guests: EventDayGuestOption[];
@@ -70,7 +72,7 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
       .eq("status", "attending"),
     supabase
       .from("checkins")
-      .select("guest_id, pax_actual")
+      .select("guest_id, event_session_id, pax_actual")
       .eq("wedding_id", weddingId)
       .is("voided_at", null),
     supabase
@@ -112,21 +114,20 @@ export async function getEventDayDashboardData(weddingId: string): Promise<Event
   }
   const rsvpAttendingPax = [...rsvpMaxByGuest.values()].reduce((sum, pax) => sum + pax, 0);
 
-  const activeRows = allCheckinsRes.data ?? [];
-  const checkedInPax = activeRows.reduce((sum, row) => sum + Number(row.pax_actual), 0);
-  const overQuotaCount = activeRows.filter((row) => {
-    const quota = guestMap.get(row.guest_id as string)?.paxQuota ?? 1;
-    return Number(row.pax_actual) > quota;
-  }).length;
+  const summary = summarizeAttendance(
+    (allCheckinsRes.data ?? []).map((row) => ({
+      guestId: row.guest_id as string,
+      eventSessionId: row.event_session_id as string,
+      paxActual: Number(row.pax_actual),
+    })),
+    new Map([...guestMap].map(([id, guest]) => [id, guest.paxQuota])),
+    (sessionsRes.data ?? []).map((row) => ({ id: row.id as string, name: row.name as string })),
+  );
 
   return {
     totalInvitedGuests: (guestsRes.data ?? []).length,
     rsvpAttendingPax,
-    summary: {
-      checkedInGuests: activeRows.length,
-      checkedInPax,
-      overQuotaCount,
-    },
+    summary,
     sessions: (sessionsRes.data ?? []).map((s) => ({
       id: s.id as string,
       name: s.name as string,

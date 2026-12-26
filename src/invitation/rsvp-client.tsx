@@ -27,8 +27,8 @@ async function buildQrCardDataUrl(
     const img = new Image();
     img.onload = () => {
       try {
-        const w = 440;
-        const h = 560;
+        const w = 480;
+        const h = 640;
         const canvas = document.createElement("canvas");
         canvas.width = w;
         canvas.height = h;
@@ -49,10 +49,10 @@ async function buildQrCardDataUrl(
         ctx.fillStyle = "#5c4d55";
         ctx.font = "400 14px sans-serif";
         ctx.fillText(`Kuota maks. ${paxQuota} orang`, w / 2, 136);
-        ctx.drawImage(img, (w - 300) / 2, 162, 300, 300);
+        ctx.drawImage(img, (w - 380) / 2, 160, 380, 380);
         ctx.fillStyle = "#5c4d55";
         ctx.font = "500 13px sans-serif";
-        ctx.fillText("Tunjukkan kepada panitia di meja penerima tamu", w / 2, 504);
+        ctx.fillText("Tunjukkan kepada panitia di meja penerima tamu", w / 2, 584);
         resolve(canvas.toDataURL("image/png"));
       } catch {
         resolve(qrDataUrl);
@@ -111,7 +111,7 @@ export function PublicGuestRsvpSlot({
     let active = true;
     // Pustaka QR dimuat saat dibutuhkan agar tidak membebani bundel undangan tamu lain.
     void import("qrcode")
-      .then(({ default: QRCode }) => QRCode.toDataURL(qrToken, { width: 320, margin: 1 }))
+      .then(({ default: QRCode }) => QRCode.toDataURL(qrToken, { width: 480, margin: 2 }))
       .then((rawUrl) =>
         buildQrCardDataUrl(
           rawUrl,
@@ -358,9 +358,9 @@ export function PublicGuestRsvpSlot({
               <img
                 src={qrDataUrl}
                 alt={t("qrAlt", { name: guest.name })}
-                width={220}
-                height={220}
-                className="mt-1 rounded-lg bg-white p-2"
+                width={280}
+                height={373}
+                className="mt-1 h-auto w-full max-w-72 rounded-lg bg-white p-2"
               />
               <a
                 href={qrDataUrl}

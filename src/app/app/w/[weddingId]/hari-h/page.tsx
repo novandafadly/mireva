@@ -55,6 +55,12 @@ export default async function EventDayPage({ params }: PageProps<"/app/w/[weddin
         </div>
       </header>
 
+      {!canView(context, "guests") ? (
+        <p role="note" className="rounded-2xl bg-soon-wash px-4 py-3 text-sm text-soon">
+          {t("guestsHidden")}
+        </p>
+      ) : null}
+
       <EventDayRealtimeDashboard
         weddingId={weddingId}
         initial={data}

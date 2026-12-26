@@ -214,7 +214,7 @@ export function EventDayRealtimeDashboard({
     });
   }, [initial.checkins, sessionFilter, searchQuery]);
 
-  const { checkedInGuests, checkedInPax, overQuotaCount } = initial.summary;
+  const { checkedInGuests, checkedInPax, overQuotaCount, perSession } = initial.summary;
 
   return (
     <div className="flex flex-col gap-6">
@@ -257,6 +257,21 @@ export function EventDayRealtimeDashboard({
             </dd>
           </div>
         </dl>
+        {perSession.length > 1 ? (
+          <ul
+            aria-label={t("stats.perSessionLabel")}
+            className="relative mt-5 flex flex-wrap gap-x-5 gap-y-1 border-t border-nav-text/15 pt-4 text-xs text-nav-label"
+          >
+            {perSession.map((item) => (
+              <li key={item.sessionId}>
+                <span className="font-semibold text-nav-text">{item.name}</span>
+                {": "}
+                {t("stats.perSessionValue", { guests: item.guests, pax: item.pax })}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className="relative mt-3 text-xs text-nav-label">{t("stats.uniqueNote")}</p>
       </section>
 
       {canEdit && initial.guests.length > 0 && initial.sessions.length > 0 ? (
