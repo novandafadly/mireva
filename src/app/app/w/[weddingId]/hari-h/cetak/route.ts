@@ -29,6 +29,19 @@ export async function GET(request: Request, context: { params: Promise<{ wedding
     return NextResponse.json({ error: "forbidden" }, { status: 403, headers: NO_STORE });
   }
 
+  const wantsGuestList = new URL(request.url).searchParams.get("doc") === "tamu";
+  if (wantsGuestList && !canView(access, "guests")) {
+    // Tanpa izin modul Tamu, RLS mengembalikan daftar kosong dan PDF akan tampak "0 tamu".
+    return NextResponse.json(
+      {
+        error: "forbidden_guests",
+        message:
+          "Kamu tidak punya izin melihat daftar tamu, jadi PDF daftar tamu tidak bisa dibuat. Minta pemilik wedding membuka izin modul Tamu.",
+      },
+      { status: 403, headers: NO_STORE },
+    );
+  }
+
   const { data: wedding } = await supabase
     .from("weddings")
     .select("display_name, date_start, timezone")

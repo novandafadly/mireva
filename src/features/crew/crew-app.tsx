@@ -43,6 +43,7 @@ import {
   type VoidedCheckinRef,
   type RejectedCheckin,
 } from "./sync";
+import { CAMERA_CONSTRAINTS, cameraNeedsRestart, centerCropRect } from "./camera";
 
 export type CrewViewMode = "home" | "scan" | "search" | "walk_in" | "gladi";
 
@@ -147,6 +148,9 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
   const [envelopeLabel, setEnvelopeLabel] = useState("");
   const [walkInName, setWalkInName] = useState("");
   const [cameraActive, setCameraActive] = useState(false);
+  // Naik setiap kali kamera perlu dimulai ulang (mis. HP dibuka dari kunci layar).
+  const [cameraEpoch, setCameraEpoch] = useState(0);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
   const [continuousScan, setContinuousScan] = useState(true);
 
   // Gladi (100% local, zero server calls)
@@ -476,9 +480,8 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
 
     async function startCamera() {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-        });
+        stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
+        cameraStreamRef.current = stream;
         if (cancelled) {
           stream.getTracks().forEach((tr) => tr.stop());
           return;
@@ -492,11 +495,22 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
           if (cancelled) return;
           const canvas = canvasRef.current;
           if (video.readyState === video.HAVE_ENOUGH_DATA && canvas) {
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            const ctx = canvas.getContext("2d");
+            const crop = centerCropRect(video.videoWidth, video.videoHeight);
+            canvas.width = crop.size;
+            canvas.height = crop.size;
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
             if (ctx) {
-              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              ctx.drawImage(
+                video,
+                crop.sx,
+                crop.sy,
+                crop.size,
+                crop.size,
+                0,
+                0,
+                crop.size,
+                crop.size,
+              );
               const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
               const decoded = jsQR(imgData.data, imgData.width, imgData.height);
               if (decoded?.data) {
@@ -530,8 +544,23 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       cancelled = true;
       window.cancelAnimationFrame(rafId);
       stream?.getTracks().forEach((tr) => tr.stop());
+      cameraStreamRef.current = null;
     };
-  }, [mode, cameraActive, continuousScan, t]);
+  }, [mode, cameraActive, cameraEpoch, continuousScan, t]);
+
+  // Setelah HP dikunci lalu dibuka lagi, peramban menghentikan kamera. Mulai ulang otomatis
+  // supaya kru tidak perlu mematikan dan menyalakan pemindai.
+  useEffect(() => {
+    if (mode !== "scan" || !cameraActive) return;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (cameraNeedsRestart(cameraStreamRef.current?.getTracks())) {
+        setCameraEpoch((n) => n + 1);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [mode, cameraActive]);
 
   async function handlePinLogin(event: React.FormEvent) {
     event.preventDefault();

@@ -1695,12 +1695,16 @@
     "title": "Check-in Hari H",
     "lead": "Pantau kehadiran tamu secara langsung (realtime) dan kelola akses perangkat kru penerima tamu.",
     "noAccess": "Kamu tidak punya izin melihat modul Hari H pada wedding ini.",
+    "guestsHidden": "Kamu belum punya izin melihat modul Tamu, jadi nama dan jumlah tamu di halaman ini tidak tampil lengkap (bukan berarti belum ada tamu). Minta pemilik wedding membuka izin modul Tamu.",
     "crewLink": "Kelola link & PIN crew",
     "backToDashboard": "Kembali ke dasbor Hari H",
     "realtimeConnected": "Realtime tersambung",
     "realtimeConnecting": "Menyambungkan pembaruan langsung…",
     "stats": {
       "checkedInGuests": "Tamu sudah check-in",
+      "perSessionLabel": "Kehadiran per sesi",
+      "perSessionValue": "{guests} tamu, {pax} orang",
+      "uniqueNote": "Total dihitung per tamu, jadi tamu yang hadir di dua sesi tidak dihitung dua kali.",
       "checkedInPax": "Total orang hadir",
       "rsvpPax": "Perkiraan pax RSVP",
       "overQuota": "Melebihi kuota"
