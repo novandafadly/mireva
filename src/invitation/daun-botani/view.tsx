@@ -25,6 +25,7 @@ import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./botani.css";
 import { botaniBody, botaniDisplay } from "./fonts";
+import { RsvpJump } from "../shared/rsvp-jump";
 import { ArchFrame, Sprig, SprigDivider } from "./ornaments";
 
 function Portrait({
@@ -140,6 +141,7 @@ async function DaunBotaniView({
               {section.data.subheadline ? (
                 <p className="iv-muted mt-3 max-w-sm">{section.data.subheadline}</p>
               ) : null}
+              {guestSlot ? <RsvpJump label={t("rsvpJump")} template={template} /> : null}
             </div>
             <p className="bt-scroll-cue iv-label iv-muted">{t("scrollHint")}</p>
           </div>

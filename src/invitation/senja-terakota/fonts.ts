@@ -10,6 +10,7 @@ export const senjaDisplay = Fraunces({
   style: ["normal", "italic"],
   variable: "--font-st-display",
   display: "swap",
+  preload: false,
 });
 
 export const senjaBody = Figtree({
@@ -17,4 +18,5 @@ export const senjaBody = Figtree({
   weight: ["400", "500", "600"],
   variable: "--font-st-body",
   display: "swap",
+  preload: false,
 });

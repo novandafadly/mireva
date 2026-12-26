@@ -2,9 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { sessionsOutsideWeddingDates } from "@/features/weddings/date-check";
 import { requireUser } from "@/features/auth/session";
+import { writeAuditLog } from "@/lib/audit";
 import { DEFAULT_TIMEZONE, isWeddingTimezone, localInputToInstant } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { getInvitationTemplate } from "@/invitation/templates";
@@ -19,6 +21,7 @@ import {
   type InvitationAudioMeta,
   type InvitationImageMeta,
 } from "./media";
+import { diffPaymentInfo } from "./payment-audit";
 import { invitationConfigSchema, type InvitationSection } from "./schema";
 
 export type InvitationActionState = {
@@ -73,7 +76,7 @@ export async function saveInvitation(
   _state: InvitationActionState,
   formData: FormData,
 ): Promise<InvitationActionState> {
-  await requireUser(invitationPath(weddingId));
+  const user = await requireUser(invitationPath(weddingId));
   if (!validIds(weddingId)) return { error: "invalidInput" };
 
   let rawSections: unknown = [];
@@ -182,6 +185,24 @@ export async function saveInvitation(
         .remove(orphanPaths)
         .catch(() => undefined);
     }
+  }
+
+  // Jejak perubahan rekening/QRIS: jumlahnya saja, tanpa nomor rekening atau alamat gambar.
+  const paymentChange = existing
+    ? diffPaymentInfo(existing.sections as unknown[] | null, parsed.data.sections)
+    : diffPaymentInfo(null, parsed.data.sections);
+  if (paymentChange) {
+    after(async () => {
+      await writeAuditLog({
+        weddingId,
+        actorType: "user",
+        actorId: user.id,
+        action: "invitation.payment_info_changed",
+        entityType: "invitation",
+        entityId: existing?.id ? String(existing.id) : null,
+        meta: { ...paymentChange },
+      });
+    });
   }
 
   const oldSlug = existing?.slug ? String(existing.slug).toLowerCase() : null;

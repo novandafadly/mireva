@@ -24,6 +24,7 @@ import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./mm.css";
 import { mmBody, mmDisplay } from "./fonts";
+import { RsvpJump } from "../shared/rsvp-jump";
 import { InitialPlate, PlusMark } from "./ornaments";
 
 /** Tanggal numerik DD / MM / YYYY dalam zona waktu pernikahan. */
@@ -170,6 +171,7 @@ async function MinimalisModernView({
           {section.data.subheadline ? (
             <p className="mm-muted mm-sub">{section.data.subheadline}</p>
           ) : null}
+          {guestSlot ? <RsvpJump label={t("rsvpJump")} template={template} /> : null}
           {section.data.coverImageUrl ? (
             <div className="mm-hero-media">
               {/* eslint-disable-next-line @next/next/no-img-element */}

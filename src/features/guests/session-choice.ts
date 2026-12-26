@@ -13,6 +13,23 @@ export function needsSessionChoice(totalSessions: number, chosenCount: number): 
   return totalSessions > 1 && chosenCount === 0;
 }
 
+/**
+ * Perubahan sesi saat tamu diedit. Hanya sesi yang ikut tampil di formulir (`loaded`) yang boleh
+ * dilepas: sesi lain yang tidak termuat tetap menempel pada tamu. Tanpa daftar `loaded` (klien
+ * lama), tidak ada yang dilepas.
+ */
+export function planSessionChanges(
+  loaded: readonly string[],
+  chosen: readonly string[],
+): { remove: string[]; add: string[] } {
+  const chosenSet = new Set(chosen);
+  const loadedSet = new Set(loaded);
+  return {
+    remove: [...loadedSet].filter((id) => !chosenSet.has(id)),
+    add: [...chosenSet],
+  };
+}
+
 type SessionsTable = {
   select(columns: string): {
     eq(

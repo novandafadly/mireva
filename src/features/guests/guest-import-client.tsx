@@ -71,7 +71,7 @@ export function GuestImportClient({
 
   const mapped = useMemo(() => {
     if (!sheet || !mapping) return [];
-    const rows = mapParsedRows(sheet.rows, mapping);
+    const rows = mapParsedRows(sheet.rows, mapping, sheet.firstDataRow);
     const dupFlags = detectImportDuplicates(
       rows.map((r) => r.data),
       existing,
@@ -117,11 +117,11 @@ export function GuestImportClient({
         setSheet(null);
         setMapping(null);
       } else {
-        const guessed = guessColumnMapping(parsed.headers);
+        const guessed = guessColumnMapping(parsed.headers, parsed.rows);
         setSheet(parsed);
         setMapping(guessed);
         // Secara bawaan, lewati baris duplikat (user tetap bisa menyertakannya).
-        const initialMapped = mapParsedRows(parsed.rows, guessed);
+        const initialMapped = mapParsedRows(parsed.rows, guessed, parsed.firstDataRow);
         const dupFlags = detectImportDuplicates(
           initialMapped.map((r) => r.data),
           existing,

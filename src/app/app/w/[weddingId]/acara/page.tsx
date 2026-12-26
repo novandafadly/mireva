@@ -7,6 +7,7 @@ import { AddEventSessionForm, EventSessionCard } from "@/features/guests/session
 import { canEdit } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
 import { formatClock, timezoneLabel } from "@/lib/dates";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,22 +28,34 @@ export default async function EventSessionsPage({ params }: PageProps<"/app/w/[w
     getTranslations("sessions"),
     getFormatter(),
     listEventSessions(weddingId),
-    supabase.from("guest_sessions").select("event_session_id").eq("wedding_id", weddingId),
-    supabase
-      .from("rsvps")
-      .select("event_session_id, pax_count")
-      .eq("wedding_id", weddingId)
-      .eq("status", "attending"),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("guest_sessions")
+        .select("event_session_id")
+        .eq("wedding_id", weddingId)
+        .order("guest_id")
+        .order("event_session_id")
+        .range(from, to),
+    ),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("rsvps")
+        .select("event_session_id, pax_count")
+        .eq("wedding_id", weddingId)
+        .eq("status", "attending")
+        .order("id")
+        .range(from, to),
+    ),
   ]);
   if (!data) notFound();
 
   const invitedCounts = new Map<string, number>();
-  for (const row of guestSessionsRes.data ?? []) {
+  for (const row of guestSessionsRes) {
     const sid = row.event_session_id as string;
     invitedCounts.set(sid, (invitedCounts.get(sid) ?? 0) + 1);
   }
   const attendingPaxBySession = new Map<string, number>();
-  for (const row of rsvpsRes.data ?? []) {
+  for (const row of rsvpsRes) {
     const sid = row.event_session_id as string;
     attendingPaxBySession.set(
       sid,

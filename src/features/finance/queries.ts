@@ -17,6 +17,7 @@ import {
   type MonthlyCashflowRow,
   type PartyBalanceSummary,
 } from "./calc";
+import { fetchAllResult } from "@/lib/supabase/paginate";
 
 export type ContributionDetail = {
   id: string;
@@ -111,35 +112,53 @@ export async function getAdvancedFinanceData(
 
   const [catsRes, itemsRes, paymentsRes, rsvpsRes, giftsRes, guestsRes] = await Promise.all([
     supabase.from("budget_categories").select("id, name").eq("wedding_id", weddingId),
-    supabase
-      .from("budget_items")
-      .select(
-        "id, category_id, name, pricing_mode, estimated_amount, unit_price, pax_basis, pax_manual",
-      )
-      .eq("wedding_id", weddingId)
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("payments")
-      .select("id, budget_item_id, label, amount, status, due_date, paid_at, paid_by_party_id")
-      .eq("wedding_id", weddingId)
-      .order("due_date", { ascending: true, nullsFirst: false }),
-    supabase
-      .from("rsvps")
-      .select("guest_id, pax_count")
-      .eq("wedding_id", weddingId)
-      .eq("status", "attending"),
-    supabase
-      .from("gifts")
-      .select("id, guest_id, kind, amount, label, description, source, guests (name)")
-      .eq("wedding_id", weddingId)
-      .order("created_at", { ascending: false }),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("budget_items")
+        .select(
+          "id, category_id, name, pricing_mode, estimated_amount, unit_price, pax_basis, pax_manual",
+        )
+        .eq("wedding_id", weddingId)
+        .order("sort_order", { ascending: true })
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("payments")
+        .select("id, budget_item_id, label, amount, status, due_date, paid_at, paid_by_party_id")
+        .eq("wedding_id", weddingId)
+        .order("due_date", { ascending: true, nullsFirst: false })
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("rsvps")
+        .select("guest_id, pax_count")
+        .eq("wedding_id", weddingId)
+        .eq("status", "attending")
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("gifts")
+        .select("id, guest_id, kind, amount, label, description, source, guests (name)")
+        .eq("wedding_id", weddingId)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
     // Kosong bila kolaborator tak punya izin guests:view (RLS).
-    supabase
-      .from("guests")
-      .select("id, name")
-      .eq("wedding_id", weddingId)
-      .order("name")
-      .limit(1000),
+    fetchAllResult((from, to) =>
+      supabase
+        .from("guests")
+        .select("id, name")
+        .eq("wedding_id", weddingId)
+        .order("name")
+        .range(from, to),
+    ),
   ]);
 
   const catName = new Map<string, string>();
