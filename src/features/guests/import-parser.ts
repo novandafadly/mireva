@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import type { GuestSide } from "@/lib/guests/normalize";
+import { normalizeGuestPhone, type GuestSide } from "@/lib/guests/normalize";
 import type { GuestCategory, ImportGuestRow } from "./schema";
 
 export type ColumnField =
@@ -10,11 +10,14 @@ export type ColumnMapping = Record<ColumnField, number | null>;
 export type ParsedSheet = {
   headers: string[];
   rows: string[][];
+  /** Nomor baris (1-based) data pertama di berkas asli, setelah baris judul dilewati. */
+  firstDataRow?: number;
 };
 
 const HEADER_HINTS: Record<ColumnField, RegExp> = {
   name: /^(nama|name|tamu|guest)/i,
-  phone: /^(hp|no\.?\s*hp|wa|whatsapp|telepon|telp|phone|nomor)/i,
+  phone:
+    /^(hp|no\.?\s*(hp|wa|whatsapp|telp|tlp|telepon|handphone|ponsel)|wa|whatsapp|telepon|telp|tlp|phone|handphone|ponsel|mobile|kontak|contact|nomor)/i,
   groupName: /^(grup|group|kelompok|lingkaran|instansi|kantor)/i,
   category: /^(kategori|category|tipe|jenis)/i,
   side: /^(pihak|side|keluarga)/i,
@@ -51,20 +54,69 @@ export function guessColumnMapping(headers: readonly string[]): ColumnMapping {
   return mapping;
 }
 
+/**
+ * Mengubah baris mentah menjadi lembar. Baris judul di atas tabel ("Daftar Tamu Undangan",
+ * tanggal, dan sejenisnya) dilewati: header dicari di 10 baris pertama sebagai baris dengan
+ * minimal dua sel terisi yang cocok dengan kolom nama atau nomor.
+ */
+export function sheetFromRows(allRows: readonly string[][]): ParsedSheet {
+  const rows = allRows.filter((row) => row.some((cell) => cell.trim() !== ""));
+  if (rows.length === 0) return { headers: [], rows: [] };
+  const headerIndex = findHeaderRowIndex(rows);
+  const headerRow = rows[headerIndex]!;
+  return {
+    headers: headerRow.map((cell, index) => cell || `Kolom ${index + 1}`),
+    rows: rows.slice(headerIndex + 1),
+    firstDataRow: headerIndex + 2,
+  };
+}
+
+function findHeaderRowIndex(rows: readonly string[][]): number {
+  const limit = Math.min(rows.length, 10);
+  for (let i = 0; i < limit; i += 1) {
+    const cells = rows[i]!.map((cell) => cell.trim());
+    const filled = cells.filter((cell) => cell !== "");
+    if (filled.length < 2) continue;
+    const hitsName = cells.some((cell) => HEADER_HINTS.name.test(cell));
+    const hitsPhone = cells.some((cell) => HEADER_HINTS.phone.test(cell));
+    if (hitsName || hitsPhone) return i;
+  }
+  return 0;
+}
+
 export function parseCsvText(csvText: string): ParsedSheet {
   const parsed = Papa.parse<string[]>(csvText, {
     header: false,
     skipEmptyLines: "greedy",
   });
-  const rows = parsed.data
-    .map((row) => row.map((cell) => (cell ?? "").trim()))
-    .filter((row) => row.some((cell) => cell !== ""));
-  if (rows.length === 0) return { headers: [], rows: [] };
-  const [headerRow, ...dataRows] = rows;
-  return {
-    headers: headerRow!.map((cell, index) => cell || `Kolom ${index + 1}`),
-    rows: dataRows,
-  };
+  return sheetFromRows(parsed.data.map((row) => row.map((cell) => (cell ?? "").trim())));
+}
+
+/** Nilai sel Excel menjadi teks, termasuk teks kaya (richText), tautan, dan hasil rumus. */
+export function excelCellToString(cell: unknown): string {
+  if (cell === null || cell === undefined) return "";
+  if (typeof cell === "string") return cell.trim();
+  if (typeof cell === "number" || typeof cell === "boolean") return String(cell);
+  if (cell instanceof Date) return cell.toISOString().slice(0, 10);
+  if (typeof cell === "object") {
+    const obj = cell as Record<string, unknown>;
+    if (Array.isArray(obj.richText)) {
+      return obj.richText
+        .map((part) =>
+          part && typeof part === "object" && "text" in part
+            ? String((part as { text: unknown }).text)
+            : "",
+        )
+        .join("")
+        .trim();
+    }
+    if (typeof obj.text === "string") return obj.text.trim();
+    if (obj.text && typeof obj.text === "object") return excelCellToString(obj.text);
+    if ("result" in obj && obj.result !== undefined) return excelCellToString(obj.result);
+    if (typeof obj.hyperlink === "string") return obj.hyperlink.trim();
+    if ("error" in obj) return "";
+  }
+  return String(cell).trim();
 }
 
 /**
@@ -83,25 +135,11 @@ export async function parseExcelArrayBuffer(buffer: ArrayBuffer): Promise<Parsed
     const values = row.values;
     if (!Array.isArray(values)) return;
     // ExcelJS row.values menggunakan indeks 1-based (index 0 kosong).
-    const cells = values.slice(1).map((cell) => {
-      if (cell === null || cell === undefined) return "";
-      if (typeof cell === "object" && "text" in cell && typeof cell.text === "string") {
-        return cell.text.trim();
-      }
-      if (typeof cell === "object" && "result" in cell && cell.result !== undefined) {
-        return String(cell.result).trim();
-      }
-      return String(cell).trim();
-    });
+    const cells = values.slice(1).map(excelCellToString);
     if (cells.some((c) => c !== "")) allRows.push(cells);
   });
 
-  if (allRows.length === 0) return { headers: [], rows: [] };
-  const [headerRow, ...dataRows] = allRows;
-  return {
-    headers: headerRow!.map((cell, index) => cell || `Kolom ${index + 1}`),
-    rows: dataRows,
-  };
+  return sheetFromRows(allRows);
 }
 
 function mapCategory(raw: string): GuestCategory {
@@ -128,6 +166,37 @@ function mapPaxQuota(raw: string): number {
   return Math.min(parsed, 50);
 }
 
+/** Pemisah dua nomor dalam satu sel: garis miring, koma, titik koma, baris baru, "dan", "atau". */
+const PHONE_SEPARATOR = /\s*(?:\/|,|;|\n|&|\bdan\b|\batau\b)\s*/i;
+
+/** Nomor yang masuk akal: 8 sampai 15 digit setelah normalisasi (standar E.164). */
+export function isPlausiblePhone(raw: string): boolean {
+  const normalized = normalizeGuestPhone(raw);
+  if (!normalized) return false;
+  const digits = normalized.replace(/\D/g, "");
+  if (digits.length < 8 || digits.length > 15) return false;
+  if (normalized.startsWith("+62")) return digits.length >= 10 && digits.length <= 14;
+  return true;
+}
+
+/**
+ * Memecah isi sel nomor. Nomor pertama yang wajar jadi nomor utama; nomor lain yang wajar dan
+ * potongan yang tidak wajar dikembalikan agar masuk catatan, tidak hilang diam-diam.
+ */
+export function splitPhoneCell(raw: string): { phone: string | null; extras: string[] } {
+  const parts = raw
+    .split(PHONE_SEPARATOR)
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+  let phone: string | null = null;
+  const extras: string[] = [];
+  for (const part of parts) {
+    if (phone === null && isPlausiblePhone(part)) phone = part;
+    else extras.push(part);
+  }
+  return { phone, extras };
+}
+
 export type MappedImportRow = {
   rowIndex: number;
   data: ImportGuestRow;
@@ -137,24 +206,29 @@ export type MappedImportRow = {
 export function mapParsedRows(
   rows: readonly string[][],
   mapping: ColumnMapping,
+  firstDataRow = 2,
 ): MappedImportRow[] {
   const read = (row: readonly string[], col: number | null) =>
     col === null ? "" : (row[col] ?? "").trim();
 
   return rows.map((row, index) => {
     const name = read(row, mapping.name).slice(0, 120);
-    const phoneRaw = read(row, mapping.phone).slice(0, 40);
+    const { phone, extras } = splitPhoneCell(read(row, mapping.phone));
     const groupName = read(row, mapping.groupName).slice(0, 80);
     const category = mapCategory(read(row, mapping.category));
     const side = mapSide(read(row, mapping.side));
     const paxQuota = mapPaxQuota(read(row, mapping.paxQuota));
-    const notes = read(row, mapping.notes).slice(0, 500);
+    const baseNotes = read(row, mapping.notes);
+    const notes = [baseNotes, extras.length > 0 ? `Nomor lain: ${extras.join(", ")}` : ""]
+      .filter((part) => part !== "")
+      .join(" | ")
+      .slice(0, 500);
 
     return {
-      rowIndex: index + 2, // baris ke-1 adalah header
+      rowIndex: index + firstDataRow,
       data: {
         name,
-        phone: phoneRaw === "" ? null : phoneRaw,
+        phone: phone === null ? null : phone.slice(0, 40),
         groupName,
         category,
         side,

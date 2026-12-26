@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { guessColumnMapping, mapParsedRows, parseCsvText } from "./import-parser";
+import {
+  excelCellToString,
+  guessColumnMapping,
+  isPlausiblePhone,
+  mapParsedRows,
+  parseCsvText,
+  splitPhoneCell,
+} from "./import-parser";
 import { detectImportDuplicates } from "./schema";
 
 describe("import-parser (CSV klien)", () => {
@@ -67,5 +74,68 @@ describe("import-parser (CSV klien)", () => {
     expect(mapped).toHaveLength(500);
     expect(flags.every((f) => f === null)).toBe(true);
     expect(elapsedMs).toBeLessThan(2000);
+  });
+});
+
+describe("import-parser: header, sel, dan nomor tidak rapi", () => {
+  it("mengenali judul kolom nomor yang umum dipakai", () => {
+    for (const header of ["No. WA", "No Telp", "Handphone", "Kontak", "No. HP", "Nomor WhatsApp"]) {
+      const mapping = guessColumnMapping(["Nama Tamu", header]);
+      expect(mapping.phone, header).toBe(1);
+      expect(mapping.name, header).toBe(0);
+    }
+  });
+
+  it("melewati baris judul di atas tabel dan menjaga nomor baris asli", () => {
+    const csv = ["Daftar Tamu Undangan", "Nama,No. WA", "Rina,081234567890"].join("\n");
+    const sheet = parseCsvText(csv);
+    expect(sheet.headers).toEqual(["Nama", "No. WA"]);
+    expect(sheet.rows).toEqual([["Rina", "081234567890"]]);
+    const mapped = mapParsedRows(sheet.rows, guessColumnMapping(sheet.headers), sheet.firstDataRow);
+    expect(mapped[0]?.rowIndex).toBe(3);
+  });
+
+  it("membaca sel teks kaya Excel dan hasil rumus", () => {
+    expect(excelCellToString({ richText: [{ text: "08123" }, { text: "45678" }] })).toBe(
+      "0812345678",
+    );
+    expect(excelCellToString({ text: "Budi", hyperlink: "mailto:b@x.id" })).toBe("Budi");
+    expect(excelCellToString({ formula: "A1", result: 81234567890 })).toBe("81234567890");
+    expect(excelCellToString(null)).toBe("");
+  });
+
+  it("dua nomor dalam satu sel: yang pertama jadi nomor utama, sisanya ke catatan", () => {
+    const { phone, extras } = splitPhoneCell("0812-3456-7890 / 0857 1111 2222");
+    expect(phone).toBe("0812-3456-7890");
+    expect(extras).toEqual(["0857 1111 2222"]);
+
+    const mapped = mapParsedRows([["Rina", "081234567890 dan 085711112222", "Meja 1"]], {
+      name: 0,
+      phone: 1,
+      groupName: null,
+      category: null,
+      side: null,
+      paxQuota: null,
+      notes: 2,
+    });
+    expect(mapped[0]?.data.phone).toBe("081234567890");
+    expect(mapped[0]?.data.notes).toBe("Meja 1 | Nomor lain: 085711112222");
+  });
+
+  it("nomor tidak wajar tidak disimpan sebagai nomor tetapi tetap tercatat", () => {
+    expect(isPlausiblePhone("12345")).toBe(false);
+    expect(isPlausiblePhone("081234567890")).toBe(true);
+    expect(isPlausiblePhone("+14155550123")).toBe(true);
+    const mapped = mapParsedRows([["Rina", "123", ""]], {
+      name: 0,
+      phone: 1,
+      groupName: null,
+      category: null,
+      side: null,
+      paxQuota: null,
+      notes: 2,
+    });
+    expect(mapped[0]?.data.phone).toBeNull();
+    expect(mapped[0]?.data.notes).toBe("Nomor lain: 123");
   });
 });
