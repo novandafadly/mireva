@@ -16,7 +16,11 @@ export function applyThemeOverride(
   const parsed = themeSchema.safeParse(theme);
   if (!parsed.success) return template;
   const { font, ...colors } = parsed.data;
-  return { ...template, ...colors, ...(font ? { fontClass: FONT_CLASS[font] } : {}) };
+  const fontPart = font ? { fontClass: FONT_CLASS[font] } : {};
+  // Warna yang tidak terbaca di template aktif (mis. tema terang di template gelap) diabaikan,
+  // tetapi pilihan font tetap dipakai.
+  if (!validateCustomTheme(parsed.data, template).ok) return { ...template, ...fontPart };
+  return { ...template, ...colors, ...fontPart };
 }
 
 export type CustomThemeResult =

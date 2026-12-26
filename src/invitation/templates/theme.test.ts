@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/features/moodboard/palette";
+import { deriveTheme } from "@/features/moodboard/palette";
 import { applyThemeOverride, guestPageThemeVars, validateCustomTheme } from "./theme";
 import { getInvitationTemplate, TEMPLATE_KEYS } from "./index";
 
@@ -110,5 +111,49 @@ describe("guestPageThemeVars", () => {
     expect(result.template.fontClass).toBe("font-sans");
     expect(result.isDark).toBe(false);
     expect(result.onAccent).toBe("#ffffff");
+  });
+});
+
+describe("tema turunan dan override per template", () => {
+  const palettes = [
+    ["#ffd1dc"],
+    ["#f7e08a", "#fafafa"],
+    ["#0a3d62"],
+    ["#e84393"],
+    ["#111111"],
+    ["#ffffff"],
+    ["#2e5a44", "#e2be8d"],
+    ["#a44e36"],
+  ];
+
+  it("deriveTheme lolos validateCustomTheme dan teks terbaca di setiap palet kali enam template", () => {
+    for (const key of TEMPLATE_KEYS) {
+      const template = getInvitationTemplate(key);
+      for (const palette of palettes) {
+        const theme = deriveTheme(palette, template);
+        expect(validateCustomTheme(theme, template).ok, `${key} ${palette.join(",")}`).toBe(true);
+        expect(contrastRatio(template.textPrimary, theme.pageBg)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(theme.accent, template.cardBg)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(theme.accent, theme.accentSoft)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it("mengabaikan warna yang tidak terbaca di template aktif tetapi tetap memakai font", () => {
+    const dark = getInvitationTemplate("sinema-hangat");
+    const lightTheme = { accent: "#2e5a44", accentSoft: "#e7f0eb", pageBg: "#faf7f2" };
+    const result = applyThemeOverride(dark, { ...lightTheme, font: "sans" });
+    expect(result.pageBg).toBe(dark.pageBg);
+    expect(result.accent).toBe(dark.accent);
+    expect(result.fontClass).toBe("font-sans");
+    expect(applyThemeOverride(dark, lightTheme)).toEqual(dark);
+  });
+
+  it("tetap menerapkan warna yang terbaca", () => {
+    const template = getInvitationTemplate("sinema-hangat");
+    const theme = deriveTheme(["#0a3d62"], template);
+    const result = applyThemeOverride(template, theme);
+    expect(result.accent).toBe(theme.accent);
+    expect(result.pageBg).toBe(theme.pageBg);
   });
 });
