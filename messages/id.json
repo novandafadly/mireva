@@ -1091,7 +1091,7 @@
   "legal": {
     "privacy": {
       "title": "Kebijakan Privasi",
-      "updated": "Diperbarui 1 Desember 2026",
+      "updated": "Diperbarui 26 Desember 2026",
       "signIn": "Masuk",
       "lead": "{brand} berkomitmen melindungi data pribadi Anda sesuai Undang-Undang Perlindungan Data Pribadi (UU PDP).",
       "sections": {
@@ -1100,26 +1100,36 @@
           "body": "Layanan {brand} dikelola secara independen sebagai pengendali data untuk data akun, rencana pernikahan, daftar tamu, dan berkas lampiran yang Anda unggah."
         },
         "collected": {
-          "title": "2. Data yang Dikumpulkan dan Minimisasi",
-          "body": "Kami hanya mengumpulkan data yang diperlukan untuk perencanaan pernikahan Anda: nama, alamat email, data rencana/anggaran, serta daftar tamu yang Anda masukkan. Nomor telepon tamu bersifat opsional dan file impor CSV/Excel diproses langsung di browser tanpa mengunggah berkas mentah."
+          "title": "2. Data yang Dikumpulkan",
+          "body": "Dari pemilik akun: nama, alamat email, serta data rencana pernikahan seperti checklist, anggaran, vendor, daftar tamu, dan berkas lampiran. Nomor telepon tamu bersifat opsional, dan file impor CSV atau Excel diproses di browser tanpa mengunggah berkas mentah. Dari tamu yang membuka undangan: RSVP (nama, jumlah hadir, pilihan sesi) dan ucapan di buku tamu. Dari tamu yang mengunggah ke album: foto, nama pengunggah yang diisi sendiri, dan persetujuan unggah beserta waktunya. Dari tamu yang memilih kado di daftar hadiah: nama dan kontak yang diisi sendiri. Pada hari acara: catatan kehadiran (check-in) per tamu dan sesi. Bila pemilik mengunggah musik latar: berkas audio itu."
+        },
+        "ai": {
+          "title": "3. Fitur AI",
+          "body": "Fitur AI hanya berjalan saat kamu memakainya. Asisten AI mengirim nama pernikahan, judul tugas checklist, nama sesi acara, nama dan perkiraan biaya pos anggaran, serta jumlah undangan. Daftar nama tamu tidak dikirim. Pemindai Struk mengirim foto atau teks struk yang kamu pilih. Teks struk disensor dari email, nomor telepon, dan angka panjang mirip nomor rekening sebelum dikirim, tetapi foto struk dikirim apa adanya, jadi hindari memotret struk yang memuat data pribadi yang tidak perlu. Hasil bacaan disimpan sebagai usulan yang kamu setujui sendiri."
         },
         "subprocessors": {
-          "title": "3. Sub-prosesor dan Infrastruktur",
-          "body": "Data disimpan dan diproses menggunakan infrastruktur server OCI (database & aplikasi), Cloudflare & R2 (jaringan, proteksi WAF/Turnstile, penyimpanan media, dan cadangan terenkripsi), Resend (pengiriman email transaksional), Sentry (pelacakan galat tanpa PII dan tanpa data AI), Anthropic Claude (khusus saat Anda secara eksplisit memakai fitur AI Pemindai Struk — isi struk dapat memuat data pribadi dan disensor sebelum diproses), serta Midtrans saat fitur pembayaran paket diaktifkan."
+          "title": "4. Sub-prosesor dan Infrastruktur",
+          "body": "Data disimpan dan diproses di server OCI (database dan aplikasi). Penyedia lain yang dipakai sesuai fitur yang aktif: Cloudflare (jaringan, proteksi, dan Turnstile), R2 atau OCI Object Storage (cadangan terenkripsi), Resend (email transaksional), Sentry (pelacakan galat tanpa data pribadi), Anthropic Claude (hanya untuk fitur AI di atas), dan Midtrans saat pembayaran paket diaktifkan. Daftar ini mengikuti fitur yang benar-benar menyala di layanan."
         },
         "retention": {
-          "title": "4. Retensi dan Cadangan",
-          "body": "Data pernikahan disimpan selama akun Anda aktif, termasuk saat wedding diarsipkan dalam mode baca-saja. Cadangan terenkripsi disimpan berkala untuk pemulihan bencana dan dihapus otomatis mengikuti siklus retensi."
+          "title": "5. Retensi dan Cadangan",
+          "body": "Data pernikahan disimpan selama akun aktif, termasuk saat pernikahan diarsipkan dalam mode baca-saja. Cadangan basis data dan berkas dienkripsi sebelum keluar dari server. Salinan di server dihapus otomatis setelah beberapa hari. Salinan di penyimpanan luar tidak dihapus otomatis oleh skrip cadangan, jadi data yang dihapus dari layanan baru hilang dari salinan luar setelah salinan itu dibersihkan oleh pengelola. Lama penyimpanan salinan luar ditetapkan pengelola dan akan dicantumkan di sini."
         },
         "rights": {
-          "title": "5. Hak Pemilik Data",
+          "title": "6. Hak Pemilik Data",
           "body": "Anda berhak mengakses, memperbaiki, mengekspor, serta meminta penghapusan permanen atas data wedding Anda di {brand}. Saat penghapusan permanen dijalankan, seluruh berkas lampiran dan media terkait dihapus bersama catatan basis data."
         }
+      },
+      "contact": {
+        "title": "7. Kontak",
+        "set": "Untuk pertanyaan atau permintaan terkait data pribadi, hubungi {name} di {email}.",
+        "setNoName": "Untuk pertanyaan atau permintaan terkait data pribadi, hubungi {email}.",
+        "unset": "Kontak pengelola data akan dicantumkan di halaman ini sebelum layanan dibuka untuk umum."
       }
     },
     "terms": {
       "title": "Syarat & Ketentuan",
-      "updated": "Diperbarui 1 Desember 2026",
+      "updated": "Diperbarui 26 Desember 2026",
       "signIn": "Masuk",
       "lead": "Dengan menggunakan {brand}, Anda menyetujui syarat penggunaan berikut.",
       "sections": {
