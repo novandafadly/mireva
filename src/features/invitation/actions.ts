@@ -34,6 +34,8 @@ export type InvitationActionState = {
   saved?: boolean;
   /** Versi tersimpan terbaru; dikirim balik pada simpan berikutnya untuk mendeteksi simpanan lain. */
   updatedAt?: string;
+  /** Hanya simpan tema: versi sebelum simpan ini, supaya klien tahu simpanan tema ini berurutan dengan versinya. */
+  previousUpdatedAt?: string;
 };
 
 const idSchema = z.uuid();
@@ -274,7 +276,7 @@ export async function saveInvitationTheme(
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("invitations")
-    .select("slug, template_key")
+    .select("slug, template_key, updated_at")
     .eq("wedding_id", weddingId)
     .maybeSingle();
   if (!existing) return { error: "invalidInput" };
@@ -294,17 +296,27 @@ export async function saveInvitationTheme(
     theme = result.theme;
   }
 
-  const response = await supabase
+  const previousUpdatedAt =
+    typeof existing.updated_at === "string" ? existing.updated_at : undefined;
+  let update = supabase
     .from("invitations")
     .update({ theme: theme as never })
-    .eq("wedding_id", weddingId)
-    .select("slug");
+    .eq("wedding_id", weddingId);
+  // Simpan tema hanya menimpa warna dan font, tetapi memajukan versi undangan. Menguncinya ke
+  // versi yang baru dibaca menjaga urutan versi tetap jujur bila ada simpanan lain di antaranya.
+  if (previousUpdatedAt) update = update.eq("updated_at", previousUpdatedAt);
+  const response = await update.select("slug, updated_at");
   if (response.error) return { error: errorKey(response.error) };
-  if (!response.data?.length) return { error: "forbidden" };
+  if (!response.data?.length) return { error: previousUpdatedAt ? "stale" : "forbidden" };
 
   updateTag(`invitation:${String(existing.slug).toLowerCase()}`);
   revalidateOwnerPages(weddingId);
-  return { saved: true };
+  const savedAt = response.data[0]?.updated_at;
+  return {
+    saved: true,
+    ...(typeof savedAt === "string" ? { updatedAt: savedAt } : {}),
+    ...(previousUpdatedAt ? { previousUpdatedAt } : {}),
+  };
 }
 
 /**

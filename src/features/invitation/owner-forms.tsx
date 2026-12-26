@@ -55,13 +55,19 @@ const selectClass =
 export function InvitationThemeForm({
   data,
   canEdit,
+  onSaved,
 }: {
   data: OwnerInvitationData;
   canEdit: boolean;
+  onSaved?: (result: InvitationActionState) => void;
 }) {
   const t = useTranslations("invitation");
   const [state, action, pending] = useActionState<InvitationActionState, FormData>(
-    saveInvitationTheme.bind(null, data.weddingId),
+    async (prev: InvitationActionState, formData: FormData) => {
+      const result = await saveInvitationTheme(data.weddingId, prev, formData);
+      if (result.saved) onSaved?.(result);
+      return result;
+    },
     {},
   );
   const template = getInvitationTemplate(data.templateKey);
@@ -168,9 +174,14 @@ export function InvitationEditorForm({
   formId,
   hideTemplatePicker = false,
   onDirtyChange,
+  knownVersion,
+  onKnownVersionChange,
 }: {
   data: OwnerInvitationData;
   canEdit: boolean;
+  /** Versi undangan bersama (Studio): simpan tema dan simpan isi memakai urutan versi yang sama. */
+  knownVersion?: string | null;
+  onKnownVersionChange?: (version: string | null) => void;
   controlledTemplateKey?: TemplateKey;
   onTemplateKeyChange?: (key: TemplateKey) => void;
   onSectionsChange?: (sections: InvitationSection[]) => void;
@@ -185,7 +196,12 @@ export function InvitationEditorForm({
   const [statusValue, setStatusValue] = useState<string>(data.status);
   const [slugValue, setSlugValue] = useState<string>(data.slug);
   // Versi undangan yang sedang dilihat; diperbarui dari hasil simpan sendiri.
-  const [knownUpdatedAt, setKnownUpdatedAt] = useState<string | null>(data.updatedAt);
+  const [internalVersion, setInternalVersion] = useState<string | null>(data.updatedAt);
+  const knownUpdatedAt = knownVersion !== undefined ? knownVersion : internalVersion;
+  const setKnownUpdatedAt = (version: string | null) => {
+    setInternalVersion(version);
+    onKnownVersionChange?.(version);
+  };
   const templateKey = controlledTemplateKey ?? internalTemplateKey;
   const setTemplateKey = (key: TemplateKey) => {
     setInternalTemplateKey(key);

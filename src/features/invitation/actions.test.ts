@@ -46,7 +46,8 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/features/auth/session", () => ({ requireUser: async () => ({ id: "user-1" }) }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => fakeSupabase }));
 
-import { saveInvitation } from "./actions";
+import { saveInvitation, saveInvitationTheme } from "./actions";
+import { nextKnownVersion } from "./version";
 import { defaultInvitationSections } from "./schema";
 
 function form(status: "draft" | "published", expectedUpdatedAt?: string): FormData {
@@ -134,5 +135,59 @@ describe("saveInvitation: versi sudah berubah", () => {
     updateRows = [];
     const result = await saveInvitation(WEDDING_ID, {}, form("draft", VERSION));
     expect(result).toEqual({ error: "stale" });
+  });
+});
+
+describe("saveInvitationTheme: urutan versi", () => {
+  const VERSION = "2026-12-26T10:00:00.000000+00:00";
+  const AFTER = "2026-12-26T10:00:05.000000+00:00";
+
+  function themeForm(): FormData {
+    const data = new FormData();
+    data.set("accent", "#7a1f3d");
+    data.set("accentSoft", "#f3dce3");
+    data.set("pageBg", "#fffaf5");
+    return data;
+  }
+
+  beforeEach(() => {
+    writes.length = 0;
+    existingInvitation = {
+      id: "i1",
+      slug: "rina-dimas",
+      template_key: "kertas-klasik",
+      updated_at: VERSION,
+    };
+    updateRows = [{ slug: "rina-dimas", updated_at: AFTER }];
+  });
+
+  it("mengembalikan versi sebelum dan sesudah simpan", async () => {
+    const result = await saveInvitationTheme(WEDDING_ID, {}, themeForm());
+    expect(result).toEqual({ saved: true, updatedAt: AFTER, previousUpdatedAt: VERSION });
+  });
+
+  it("menolak sebagai stale bila versi berubah di antara baca dan tulis", async () => {
+    updateRows = [];
+    const result = await saveInvitationTheme(WEDDING_ID, {}, themeForm());
+    expect(result).toEqual({ error: "stale" });
+  });
+});
+
+describe("nextKnownVersion", () => {
+  const V1 = "2026-12-26T10:00:00.000000+00:00";
+  const V2 = "2026-12-26T10:00:05.000000+00:00";
+  const V3 = "2026-12-26T10:00:09.000000+00:00";
+
+  it("maju bila simpan tema berurutan dari versi yang dilihat: simpan warna lalu simpan isi berhasil", () => {
+    expect(nextKnownVersion(V1, { updatedAt: V2, previousUpdatedAt: V1 })).toBe(V2);
+  });
+
+  it("tidak maju bila ada simpanan lain di antaranya: simpanan orang lain tetap ditolak", () => {
+    // Editor melihat V1, orang lain menyimpan (jadi V2), lalu tema disimpan di atas V2 (jadi V3).
+    expect(nextKnownVersion(V1, { updatedAt: V3, previousUpdatedAt: V2 })).toBe(V1);
+  });
+
+  it("tanpa versi baru, versi yang dikenal tidak berubah", () => {
+    expect(nextKnownVersion(V1, {})).toBe(V1);
   });
 });
