@@ -18,7 +18,7 @@ describe("tombol Konfirmasi kehadiran di hero", () => {
 
   it("memilih teks gelap di atas aksen terang dan putih di atas aksen gelap", () => {
     expect(readableTextOn("#E2BE8D")).toBe("#111111");
-    expect(readableTextOn("#2E5A44")).toBe("#FFFFFF");
+    expect(readableTextOn("#1F3A5F")).toBe("#FFFFFF");
     expect(readableTextOn("bukan-warna")).toBe("#FFFFFF");
   });
 
