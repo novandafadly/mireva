@@ -12,6 +12,7 @@ export const sinemaDisplay = Instrument_Serif({
   style: ["normal", "italic"],
   variable: "--font-sh-display",
   display: "swap",
+  preload: false,
 });
 
 export const sinemaBody = Plus_Jakarta_Sans({
@@ -19,6 +20,7 @@ export const sinemaBody = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
   variable: "--font-sh-body",
   display: "swap",
+  preload: false,
 });
 
 export const sinemaMono = DM_Mono({
@@ -26,6 +28,7 @@ export const sinemaMono = DM_Mono({
   weight: ["400", "500"],
   variable: "--font-sh-mono",
   display: "swap",
+  preload: false,
 });
 
 export const sinemaArabic = Amiri({

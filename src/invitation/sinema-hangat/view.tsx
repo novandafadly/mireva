@@ -20,6 +20,7 @@ import {
 } from "../shared/prepare";
 import type { TemplateViewProps } from "../shared/types";
 import { sinemaArabic, sinemaBody, sinemaDisplay, sinemaMono } from "./fonts";
+import { RsvpJump } from "../shared/rsvp-jump";
 import { SinemaSessionTabs } from "./session-tabs";
 import "./sinema.css";
 
@@ -127,6 +128,7 @@ async function SinemaHangatView({
             {section.data.subheadline ? (
               <p className="sh-hero-sub">{section.data.subheadline}</p>
             ) : null}
+            {guestSlot ? <RsvpJump label={t("rsvpJump")} template={template} /> : null}
           </div>
         </header>,
       );
