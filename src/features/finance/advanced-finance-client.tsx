@@ -309,22 +309,25 @@ export function PartiesAndContributionsSection({
             <form action={contribAction} className="flex flex-col gap-3">
               <p className="text-sm font-semibold">Catat kontribusi dana</p>
               <div className="flex flex-wrap gap-2 sm:flex-nowrap">
-                <select name="partyId" className={`${fieldClass} h-12 flex-1`}>
-                  {parties.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-                <Input
-                  name="amount"
-                  required
-                  inputMode="numeric"
-                  placeholder="Nominal (Rp)"
-                  className="sm:w-40"
-                />
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <Label htmlFor="contrib-party">Pihak</Label>
+                  <select id="contrib-party" name="partyId" className={`${fieldClass} h-12 w-full`}>
+                    {parties.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1.5 sm:w-40">
+                  <Label htmlFor="contrib-amount">Nominal (Rp)</Label>
+                  <Input id="contrib-amount" name="amount" required inputMode="numeric" />
+                </div>
               </div>
-              <Input name="notes" maxLength={500} placeholder="Catatan transfer (opsional)" />
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="contrib-notes">Catatan transfer (opsional)</Label>
+                <Input id="contrib-notes" name="notes" maxLength={500} />
+              </div>
               <ActionFeedback state={contribState} />
               <Button
                 type="submit"
@@ -586,8 +589,11 @@ function SavingsGoalCard({
       {editable ? (
         <form action={depAction} className="flex flex-col gap-2 pt-1">
           <input type="hidden" name="goalId" value={goal.id} />
-          <div className="flex gap-2">
-            <Input name="amount" required inputMode="numeric" placeholder="Setor (Rp)" />
+          <div className="flex items-end gap-2">
+            <div className="flex flex-1 flex-col gap-1.5">
+              <Label htmlFor={`deposit-${goal.id}`}>Setor (Rp)</Label>
+              <Input id={`deposit-${goal.id}`} name="amount" required inputMode="numeric" />
+            </div>
             <Button type="submit" size="sm" variant="outline" disabled={depositing}>
               Catat Setoran
             </Button>
@@ -714,22 +720,19 @@ export function SavingsSection({
 
       {editable ? (
         <form action={action} className="flex flex-col gap-2 border-t border-line-2 pt-4">
-          <div className="flex flex-wrap gap-2">
-            <Input
-              name="title"
-              required
-              maxLength={120}
-              placeholder="Nama target tabungan"
-              className="min-w-48 flex-1"
-            />
-            <Input
-              name="targetAmount"
-              required
-              inputMode="numeric"
-              placeholder="Target (Rp)"
-              className="w-40"
-            />
-            <Input name="targetDate" type="date" className="w-40" />
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex min-w-48 flex-1 flex-col gap-1.5">
+              <Label htmlFor="goal-title">Nama target tabungan</Label>
+              <Input id="goal-title" name="title" required maxLength={120} />
+            </div>
+            <div className="flex w-40 flex-col gap-1.5">
+              <Label htmlFor="goal-amount">Target (Rp)</Label>
+              <Input id="goal-amount" name="targetAmount" required inputMode="numeric" />
+            </div>
+            <div className="flex w-40 flex-col gap-1.5">
+              <Label htmlFor="goal-date">Tanggal target</Label>
+              <Input id="goal-date" name="targetDate" type="date" />
+            </div>
             <Button type="submit" size="sm" disabled={pending}>
               Tambah target
             </Button>
