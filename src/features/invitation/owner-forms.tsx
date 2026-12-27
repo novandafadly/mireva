@@ -177,6 +177,7 @@ export function InvitationEditorForm({
   onDirtyChange,
   knownVersion,
   onKnownVersionChange,
+  availableCatalogTracks = [],
 }: {
   data: OwnerInvitationData;
   canEdit: boolean;
@@ -189,6 +190,7 @@ export function InvitationEditorForm({
   formId?: string;
   hideTemplatePicker?: boolean;
   onDirtyChange?: (dirty: boolean) => void;
+  availableCatalogTracks?: readonly MusicTrackKey[];
 }) {
   const t = useTranslations("invitation");
   const [sections, setSections] = useState<InvitationSection[]>(data.sections);
@@ -1021,6 +1023,7 @@ export function InvitationEditorForm({
             customAudioUrl={music.data.customAudioUrl}
             customAudioTitle={music.data.customAudioTitle}
             audioRightsConfirmed={music.data.audioRightsConfirmed}
+            availableCatalogTracks={availableCatalogTracks}
             canEdit={canEdit}
             onChange={(patch) =>
               updateSection("music", (s) => ({

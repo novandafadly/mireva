@@ -58,3 +58,22 @@ Isi baris sampai 24 Desember 2026 dipindahkan apa adanya; baris yang ditandai op
 | 25 Des 2026 | #108 | `/api/health/ready` ikut memeriksa database lewat satu kueri ringan dengan batas waktu 3 detik, dan menjawab 503 bila database tidak menjawab. Tanpa migrasi | Pasang pemantau dari luar untuk endpoint ini |
 | 25 Des 2026 | #109 | Email pengingat dikelompokkan menjadi satu ringkasan per orang per wedding per hari; tugas yang tenggatnya terjepit ke hari wedding dibuat dilewati; kueri sumber diurutkan sebelum batas 200 baris; kirim ulang sampai 3 kali dalam satu proses. Tanpa migrasi | - |
 | 25 Des 2026 | #110 | Perbaikan kecil: laporan akhir tidak error saat amplop melebihi pembayaran, galat database tidak lagi tersimpan di cache sebagai undangan tidak ditemukan, bar simpan Studio tidak tertutup menu bawah di HP, konfirmasi sebelum "Cabut link" crew, dan tautan peta dibuat dari nama dan alamat tempat bila kosong. Tanpa migrasi | - |
+| 26 Des 2026 | #111 | Pembaruan `docs/STATUS.md` dan `docs/CHANGELOG.md` untuk perbaikan pra-beta (#103 sampai #110). Tanpa kode | - |
+| 26 Des 2026 | #112 | Penguatan infra: kunci rate-limit proxy, hook reload sertifikat, kunci runtime Turnstile, dan catatan pemantauan. Tanpa migrasi | Pastikan env Turnstile & pemantau siap |
+| 26 Des 2026 | #113 | Auth: batas laju pada formulir akun dan widget captcha (Turnstile) opsional. Tanpa migrasi | Isi kunci Turnstile di produksi bila diaktifkan |
+| 27 Des 2026 | #114 | Halaman `/privasi`: daftar data lebih lengkap dan perbaikan pernyataan (draf menunggu teks pemilik). Tanpa migrasi | Tinjau hukum & isi kontak bantuan |
+| 26 Des 2026 | #115 | Tema undangan: menjaga kontras keterbacaan teks di seluruh template. Tanpa migrasi | - |
+| 26 Des 2026 | #116 | Pesan WhatsApp: nama pasangan rapi, tanpa kata pengisi dan tanpa sapaan ganda. Tanpa migrasi | - |
+| 26 Des 2026 | #117 | Simpan & terbitkan undangan: peringatan, penjaga versi lama (*stale-version guard*), dan penyegaran cache. Tanpa migrasi | - |
+| 26 Des 2026 | #118 | Mode crew: pencarian tamu, pesan masuk lebih jelas, dan status sinkronisasi. Tanpa migrasi | - |
+| 26 Des 2026 | #119 | Pemindaian kamera, ukuran QR tamu, total dasbor Hari H, dan pesan izin lebih jelas. Tanpa migrasi | - |
+| 26 Des 2026 | #120 | Pembacaan himpunan data lengkap secara berhalaman (*pagination*) agar tidak terpotong batas baris. Tanpa migrasi | - |
+| 27 Des 2026 | #121 | Penyelarasan estimasi keuangan dan pencegahan duplikasi jadwal pembayaran vendor (form tautan penawaran menjaga isian saat konfirmasi). Tanpa migrasi | - |
+| 26 Des 2026 | #122 | Menampilkan dampak penghapusan tamu/sesi dan peningkatan impor tamu. Tanpa migrasi | - |
+| 26 Des 2026 | #123 | Konfirmasi pendaftaran lebih jelas (`check-email-panel`, cooldown) dan tombol lompat ke RSVP pada undangan. Tanpa migrasi | - |
+| 26 Des 2026 | #124 | Mencatat entri audit untuk perubahan pengaturan (anggota, pembayaran undangan, Hari H). Tanpa migrasi | - |
+| 27 Des 2026 | #125 | Keandalan galat baca, unggahan (fallback jaringan), dan konsistensi hitungan biaya bersih serta draf RSVP per sesi. Tanpa migrasi | - |
+| 27 Des 2026 | #126 | Peningkatan dasbor Hari H, umpan balik layar crew, urutan cetak daftar tamu, dan petunjuk izin anggota. Tanpa migrasi | - |
+| 27 Des 2026 | #127 | Tata letak ponsel (submenu, dialog pencarian, daftar, dan komponen `AmountInput` bertitik ribuan). Tanpa migrasi | - |
+| 27 Des 2026 | #129 | Mengurangi bobot bundel klien (pisahkan `app-env` dari Zod) dan menambah kerangka muat (`loading.tsx`) workspace. Tanpa migrasi | - |
+| 27 Des 2026 | #130 | Menjaga halaman privat keluar dari cache browser (`sw-cache-rules`) dan membersihkannya saat keluar (*sign-out*). Tanpa migrasi | - |

@@ -14,10 +14,10 @@ import {
   firstSessionStart,
   formatLongDate,
   galleryColumns,
-  musicAudioUrlOf,
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
+import { resolveServerMusicAudioUrl } from "../catalog-audio.server";
 import type { TemplateViewProps } from "../shared/types";
 import { sinemaArabic, sinemaBody, sinemaDisplay, sinemaMono } from "./fonts";
 import { RsvpJump } from "../shared/rsvp-jump";
@@ -387,7 +387,7 @@ async function SinemaHangatView({
       <InvitationGate
         className="sh-col"
         trackKey={trackKey}
-        musicAudioUrl={musicAudioUrlOf(invitation.sections)}
+        musicAudioUrl={resolveServerMusicAudioUrl(invitation.sections)}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
         storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}
