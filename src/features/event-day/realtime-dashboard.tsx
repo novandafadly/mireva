@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { recordManualCheckin, voidCheckin, type EventDayActionState } from "./actions";
+import { startFallbackRefresh } from "./fallback-refresh";
 import type { EventDayDashboardData } from "./queries";
 import { submitWithoutReset } from "@/lib/form-submit";
 import { createThrottledRefresh } from "@/lib/throttle";
@@ -204,6 +205,12 @@ export function EventDayRealtimeDashboard({
       void supabase.removeChannel(channel);
     };
   }, [weddingId, router]);
+
+  // Realtime putus atau belum tersambung: muat ulang berkala agar angka tidak membeku.
+  useEffect(() => {
+    if (connected) return;
+    return startFallbackRefresh(() => router.refresh());
+  }, [connected, router]);
 
   const filteredCheckins = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
