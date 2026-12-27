@@ -5,8 +5,9 @@ import { z } from "zod";
  * hanya `publicEnv()` yang aman dipakai di browser.
  */
 
-export const APP_ENVS = ["local", "staging", "production"] as const;
-export type AppEnv = (typeof APP_ENVS)[number];
+import { APP_ENVS } from "./app-env";
+
+export { APP_ENVS, resolveAppEnv, type AppEnv } from "./app-env";
 
 const optionalUrl = z
   .union([z.literal(""), z.url()])
@@ -70,15 +71,6 @@ export function parsePublicEnv(raw: RawEnv): PublicEnv {
 
 export function parseServerEnv(raw: RawEnv): ServerEnv {
   return parse(serverSchema, raw);
-}
-
-/** Menentukan tag environment aplikasi (`local|staging|production`) untuk observability. */
-export function resolveAppEnv(raw: RawEnv = process.env): AppEnv {
-  const explicit = raw.NEXT_PUBLIC_APP_ENV?.trim();
-  if (explicit === "local" || explicit === "staging" || explicit === "production") {
-    return explicit;
-  }
-  return raw.NODE_ENV === "production" ? "production" : "local";
 }
 
 /** Nama variabel ditulis lengkap supaya Next.js bisa menyisipkannya ke bundel klien. */

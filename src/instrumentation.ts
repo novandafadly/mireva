@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { resolveAppEnv } from "@/lib/env";
+import { resolveAppEnv } from "@/lib/app-env";
 import { sentryOptions } from "@/lib/sentry-options";
 
 export function register() {

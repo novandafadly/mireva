@@ -1,4 +1,4 @@
-import { resolveAppEnv } from "@/lib/env";
+import { resolveAppEnv } from "@/lib/app-env";
 import { sentryOptions } from "@/lib/sentry-options";
 
 // Muat SDK Sentry di browser secara dinamis agar tidak membebani bundel awal / TBT
