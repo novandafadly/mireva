@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   disambiguation,
+  feedbackProfile,
   fetchWithTimeout,
   loginErrorKey,
   matchesNameQuery,
@@ -117,5 +118,22 @@ describe("disambiguation", () => {
   it("menampilkan pihak, grup, dan 3 digit akhir nomor bila nama sama", () => {
     expect(disambiguation(all[0]!, all)).toBe("Pihak pria · Kantor · HP ...421");
     expect(disambiguation(all[1]!, all)).toBe("Pihak wanita · HP ...908");
+  });
+});
+
+describe("feedbackProfile", () => {
+  it("tiga hasil memakai pola yang berbeda satu sama lain", () => {
+    const patterns = (["success", "already", "failure"] as const).map((kind) =>
+      JSON.stringify(feedbackProfile(kind)),
+    );
+    expect(new Set(patterns).size).toBe(3);
+  });
+
+  it("sudah masuk berbunyi dua kali, gagal lebih rendah dan lebih panjang dari berhasil", () => {
+    expect(feedbackProfile("already").tones).toHaveLength(2);
+    const ok = feedbackProfile("success").tones[0]!;
+    const fail = feedbackProfile("failure").tones[0]!;
+    expect(fail.hz).toBeLessThan(ok.hz);
+    expect(fail.seconds).toBeGreaterThan(ok.seconds);
   });
 });

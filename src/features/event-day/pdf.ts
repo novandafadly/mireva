@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { nameInitial, sortGuestsByName } from "./guest-order";
 
 export type RundownPdfItem = {
   sessionName: string;
@@ -160,9 +161,7 @@ export async function buildGuestListPdf(input: {
   const pageHeight = 841.89;
   const margin = 40;
 
-  const sorted = [...input.guests].sort((a, b) =>
-    a.name.localeCompare(b.name, "id", { sensitivity: "base" }),
-  );
+  const sorted = sortGuestsByName(input.guests);
 
   let pageNum = 1;
   let page = doc.addPage([pageWidth, pageHeight]);
@@ -231,13 +230,26 @@ export async function buildGuestListPdf(input: {
       guest.notes?.trim() ? `Catatan: ${guest.notes.trim()}` : "",
     ].filter(Boolean);
     const hasDetail = detailParts.length > 0;
+    const initial = nameInitial(guest.name);
+    const startsLetter = index === 0 || nameInitial(sorted[index - 1]!.name) !== initial;
     const rowHeight = hasDetail ? 26 : 15;
 
-    if (y < margin + rowHeight + 8) {
+    if (y < margin + rowHeight + (startsLetter ? 20 : 0) + 8) {
       pageNum += 1;
       page = doc.addPage([pageWidth, pageHeight]);
       y = pageHeight - margin;
       drawTableHeader();
+    }
+
+    if (startsLetter) {
+      page.drawText(initial, { x: margin, y, size: 11, font: bold, color: PLUM_ACCENT });
+      page.drawLine({
+        start: { x: margin + 16, y: y + 4 },
+        end: { x: pageWidth - margin, y: y + 4 },
+        thickness: 0.4,
+        color: rgb(0.8, 0.8, 0.8),
+      });
+      y -= 18;
     }
 
     const cat = categoryLabels[guest.category] ?? guest.category;

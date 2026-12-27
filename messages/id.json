@@ -579,6 +579,9 @@
       "seserahan": "Seserahan dan seragam",
       "album": "Album dan terima kasih"
     },
+    "hints": {
+      "eventDayNeedsGuests": "Untuk melihat nama tamu di dasbor Hari H dan mencetak PDF daftar tamu, beri juga izin Tamu."
+    },
     "levels": {
       "none": "Tanpa akses",
       "view": "Lihat",
@@ -1818,7 +1821,8 @@
       "activeDevice": "Aktif",
       "revokeLink": "Cabut link",
       "revokeLinkConfirm": "Cabut link crew ini? Semua perangkat yang memakainya langsung kehilangan akses.",
-      "revokeDevice": "Cabut perangkat"
+      "revokeDevice": "Cabut perangkat",
+      "revokeDeviceConfirm": "Cabut perangkat ini? Perangkat langsung keluar dari mode crew dan harus masuk lagi dengan PIN."
     },
     "errors": {
       "invalidInput": "Periksa kembali isian kamu.",

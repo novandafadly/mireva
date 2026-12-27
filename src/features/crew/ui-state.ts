@@ -107,3 +107,34 @@ export function disambiguation(
     .filter(Boolean)
     .join(" · ");
 }
+
+export type FeedbackKind = "success" | "already" | "failure";
+
+export type FeedbackProfile = {
+  /** Pola getar dalam milidetik (getar, jeda, getar, ...). */
+  vibrate: number[];
+  /** Nada berurutan: frekuensi Hz dan durasi detik. */
+  tones: { hz: number; seconds: number }[];
+};
+
+/**
+ * Tiga hasil pindai harus terdengar dan terasa berbeda: berhasil satu nada tinggi pendek,
+ * sudah masuk dua nada sedang, gagal satu nada rendah panjang. Kru yang melihat antrean tamu
+ * tidak perlu menatap layar untuk tahu hasilnya.
+ */
+export function feedbackProfile(kind: FeedbackKind): FeedbackProfile {
+  switch (kind) {
+    case "success":
+      return { vibrate: [80], tones: [{ hz: 880, seconds: 0.12 }] };
+    case "already":
+      return {
+        vibrate: [60, 70, 60],
+        tones: [
+          { hz: 660, seconds: 0.1 },
+          { hz: 660, seconds: 0.1 },
+        ],
+      };
+    case "failure":
+      return { vibrate: [220], tones: [{ hz: 220, seconds: 0.35 }] };
+  }
+}

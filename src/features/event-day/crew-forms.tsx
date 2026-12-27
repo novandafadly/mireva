@@ -217,7 +217,12 @@ function CrewDeviceRow({
         </span>
       </div>
       {canEdit && !device.revokedAt ? (
-        <form action={revokeAction}>
+        <form
+          action={revokeAction}
+          onSubmit={(event) => {
+            if (!window.confirm(t("crew.revokeDeviceConfirm"))) event.preventDefault();
+          }}
+        >
           <Button type="submit" variant="ghost" size="sm" disabled={revoking}>
             {t("crew.revokeDevice")}
           </Button>
