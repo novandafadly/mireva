@@ -187,25 +187,17 @@ export function GiftsManager({
             Catat Amplop / Kado Manual
           </h2>
           <form action={action} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <select name="kind" defaultValue="envelope_cash" className={`${fieldClass} h-12`}>
-              <option value="envelope_cash">Amplop Tunai</option>
-              <option value="envelope_digital">Amplop Digital</option>
-              <option value="gift_item">Kado Barang</option>
-            </select>
-            <Input name="label" required maxLength={120} placeholder="Nama pengirim / label kado" />
-            <AmountInput
-              name="amount"
-
-              placeholder="Nominal Rp (opsional utk barang)"
-            />
-            {guests.length > 0 ? (
-              <select name="guestId" defaultValue="" className={`${fieldClass} h-12`}>
-                <option value="">Tautkan ke tamu (opsional)</option>
-                {guests.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gift-kind">Jenis</Label>
+              <select
+                id="gift-kind"
+                name="kind"
+                defaultValue="envelope_cash"
+                className={`${fieldClass} h-12`}
+              >
+                <option value="envelope_cash">Amplop Tunai</option>
+                <option value="envelope_digital">Amplop Digital</option>
+                <option value="gift_item">Kado Barang</option>
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
@@ -214,12 +206,7 @@ export function GiftsManager({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="gift-amount">Nominal (Rp)</Label>
-              <Input
-                id="gift-amount"
-                name="amount"
-                inputMode="numeric"
-                aria-describedby="gift-amount-hint"
-              />
+              <AmountInput id="gift-amount" name="amount" aria-describedby="gift-amount-hint" />
               <p id="gift-amount-hint" className="text-xs text-muted-foreground">
                 Boleh kosong untuk kado barang.
               </p>
