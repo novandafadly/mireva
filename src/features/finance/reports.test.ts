@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
+import { netCostLine } from "./calc";
 import { buildGiftsCsv, formatGiftKind, formatGiftSource } from "./labels";
 import { buildFinancialReportPdf, buildFinancialReportXlsx } from "./reports";
 
@@ -102,5 +103,30 @@ describe("label dan CSV amplop/kado", () => {
     expect(csv).toContain('"\'=SUM(A1)"');
     expect(csv).toContain('"Amplop Digital"');
     expect(csv).toContain('"Manual"');
+  });
+});
+
+describe("amplop melebihi realisasi (surplus)", () => {
+  const SURPLUS = {
+    ...SAMPLE,
+    giftRecap: { ...SAMPLE.giftRecap, totalMonetaryGifts: 90_000_000, netWeddingCost: -15_000_000 },
+  };
+
+  it("satu aturan: biaya bersih positif, surplus positif dengan label sendiri", () => {
+    expect(netCostLine(40)).toEqual({ label: "Biaya bersih", amount: 40, isSurplus: false });
+    expect(netCostLine(-15)).toEqual({ label: "Surplus", amount: 15, isSurplus: true });
+    expect(netCostLine(0).isSurplus).toBe(false);
+  });
+
+  it("PDF tidak galat dan Excel menulis surplus sebagai angka positif berlabel", async () => {
+    const pdf = await buildFinancialReportPdf(SURPLUS);
+    expect((await PDFDocument.load(pdf)).getPageCount()).toBeGreaterThan(0);
+
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(Buffer.from(await buildFinancialReportXlsx(SURPLUS)) as never);
+    const rows: unknown[][] = [];
+    wb.worksheets[0]!.eachRow((row) => rows.push(row.values as unknown[]));
+    const net = rows.find((r) => String(r[1]).startsWith("Surplus"));
+    expect(net?.[2]).toBe(15_000_000);
   });
 });

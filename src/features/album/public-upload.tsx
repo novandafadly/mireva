@@ -5,6 +5,7 @@ import Script from "next/script";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
+import { withNetworkFallback } from "@/lib/upload-guard";
 import { ALBUM_BUCKET, ALBUM_MIME_TYPES, type AlbumMime } from "./schema";
 
 const MAX_SIDE = 1920;
@@ -27,6 +28,7 @@ const TEXT = {
     rate_limited: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
     turnstile_failed: "Verifikasi gagal. Muat ulang halaman lalu coba lagi.",
     generic: "Unggahan gagal. Coba lagi.",
+    network: "Koneksi terputus saat mengunggah. Periksa internet kamu, lalu coba lagi.",
   } as Record<string, string>,
 };
 
@@ -96,7 +98,11 @@ export function PublicAlbumUpload({
           consent,
           turnstileToken: String(data.get("cf-turnstile-response") ?? "") || undefined,
         }),
-      });
+      }).catch(() => null);
+      if (!response) {
+        setMessage({ kind: "error", text: TEXT.errors.network });
+        return;
+      }
       const body = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
@@ -110,15 +116,25 @@ export function PublicAlbumUpload({
         });
         return;
       }
-      const upload = await createClient()
-        .storage.from(ALBUM_BUCKET)
-        .uploadToSignedUrl(
-          body.path,
-          body.token,
-          new File([blob], "photo.jpg", { type: "image/jpeg" }),
-        );
-      if (upload.error) {
-        setMessage({ kind: "error", text: TEXT.errors.generic });
+      const signedPath = body.path;
+      const signedToken = body.token;
+      const uploadFailed = await withNetworkFallback(
+        async () =>
+          Boolean(
+            (
+              await createClient()
+                .storage.from(ALBUM_BUCKET)
+                .uploadToSignedUrl(
+                  signedPath,
+                  signedToken,
+                  new File([blob], "photo.jpg", { type: "image/jpeg" }),
+                )
+            ).error,
+          ),
+        true,
+      );
+      if (uploadFailed) {
+        setMessage({ kind: "error", text: TEXT.errors.network });
         return;
       }
       form.current?.reset();

@@ -1,11 +1,29 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
+import { privacyContact } from "@/config/privacy-contact";
 import { EditorialPageShell } from "@/features/landing/editorial-shell";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("legal.privacy");
   return { title: t("title") };
+}
+
+async function ContactBody() {
+  // Kontak dibaca saat jalan dari env container, bukan saat build.
+  await connection();
+  const t = await getTranslations("legal.privacy");
+  const contact = privacyContact();
+  if (!contact.email) return <>{t("contact.unset")}</>;
+  return (
+    <>
+      {contact.name
+        ? t("contact.set", { name: contact.name, email: contact.email })
+        : t("contact.setNoName", { email: contact.email })}
+    </>
+  );
 }
 
 export default async function PrivacyPage() {
@@ -16,6 +34,7 @@ export default async function PrivacyPage() {
       body: t("sections.controller.body", { brand: brand.name }),
     },
     { title: t("sections.collected.title"), body: t("sections.collected.body") },
+    { title: t("sections.ai.title"), body: t("sections.ai.body") },
     { title: t("sections.subprocessors.title"), body: t("sections.subprocessors.body") },
     { title: t("sections.retention.title"), body: t("sections.retention.body") },
     { title: t("sections.rights.title"), body: t("sections.rights.body", { brand: brand.name }) },
@@ -40,7 +59,7 @@ export default async function PrivacyPage() {
         </header>
 
         <div className="lp-panel rounded-3xl px-6 py-2 md:px-9">
-          {sections.map((section, index) => (
+          {[...sections, { title: t("contact.title"), body: null }].map((section, index) => (
             <section
               key={section.title}
               className="flex flex-col gap-2.5 py-7"
@@ -64,7 +83,11 @@ export default async function PrivacyPage() {
                 className="pl-10 text-sm leading-relaxed text-pretty md:text-[0.9375rem]"
                 style={{ color: "var(--lp-ink-2)" }}
               >
-                {section.body}
+                {section.body ?? (
+                  <Suspense fallback={null}>
+                    <ContactBody />
+                  </Suspense>
+                )}
               </p>
             </section>
           ))}

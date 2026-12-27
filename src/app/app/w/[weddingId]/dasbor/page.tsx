@@ -1,3 +1,4 @@
+import { taskHref } from "@/features/checklist/links";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -229,33 +230,35 @@ export default async function DashboardPage({ params }: PageProps<"/app/w/[weddi
                   {focus.map((item) => {
                     const isToday = item.dueDate !== null && item.dueDate === today;
                     return (
-                      <li
-                        key={item.id}
-                        className="flex min-h-14 items-center justify-between gap-3 py-3"
-                      >
-                        <span className="flex min-w-0 items-center gap-3">
-                          <Circle
-                            aria-hidden="true"
-                            className="size-5 shrink-0 text-input"
-                            strokeWidth={1.5}
-                          />
-                          <span className="min-w-0 truncate text-sm font-medium text-foreground">
-                            {item.title}
+                      <li key={item.id}>
+                        <Link
+                          href={taskHref(weddingId, item.id)}
+                          className="flex min-h-14 items-center justify-between gap-3 py-3 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <span className="flex min-w-0 items-center gap-3">
+                            <Circle
+                              aria-hidden="true"
+                              className="size-5 shrink-0 text-input"
+                              strokeWidth={1.5}
+                            />
+                            <span className="min-w-0 truncate text-sm font-medium text-foreground">
+                              {item.title}
+                            </span>
                           </span>
-                        </span>
-                        {item.dueDate === null ? null : item.overdue ? (
-                          <LateLabel>
-                            {t("lateDays", { days: daysBetween(item.dueDate, today) })}
-                          </LateLabel>
-                        ) : isToday ? (
-                          <span className="shrink-0 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-foreground">
-                            Hari ini
-                          </span>
-                        ) : (
-                          <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                            {formatShort(item.dueDate)}
-                          </span>
-                        )}
+                          {item.dueDate === null ? null : item.overdue ? (
+                            <LateLabel>
+                              {t("lateDays", { days: daysBetween(item.dueDate, today) })}
+                            </LateLabel>
+                          ) : isToday ? (
+                            <span className="shrink-0 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-foreground">
+                              Hari ini
+                            </span>
+                          ) : (
+                            <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                              {formatShort(item.dueDate)}
+                            </span>
+                          )}
+                        </Link>
                       </li>
                     );
                   })}

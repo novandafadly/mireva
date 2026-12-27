@@ -54,3 +54,22 @@ describe("generator PDF Hari-H (pdf-lib, tanpa Chromium)", () => {
     expect(bytes.byteLength).toBeGreaterThan(1000);
   });
 });
+
+describe("daftar tamu cetak dengan pemisah huruf", () => {
+  it("tetap menghasilkan PDF valid untuk nama bersapaan dan banyak halaman", async () => {
+    const guests = Array.from({ length: 120 }, (_, i) => ({
+      name: `${i % 3 === 0 ? "Bapak " : i % 3 === 1 ? "Ibu Dr. " : ""}${String.fromCharCode(65 + (i % 26))}ndi ${i}`,
+      category: "regular",
+      side: "both",
+      paxQuota: 2,
+      rsvpSummary: "-",
+      notes: "",
+    }));
+    const bytes = await buildGuestListPdf({
+      weddingName: "Rina & Dimas",
+      dateLabel: "12 Juni 2027",
+      guests,
+    });
+    expect(Buffer.from(bytes.slice(0, 5)).toString("ascii")).toBe("%PDF-");
+  });
+});

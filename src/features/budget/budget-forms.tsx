@@ -1,5 +1,6 @@
 "use client";
 
+import { AmountInput } from "@/components/amount-input";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -299,20 +300,19 @@ function ItemFields({
 
       <div className="flex flex-col gap-1.5 group-has-[option[value=per\_pax]:checked]/item:hidden sm:col-span-2">
         <Label htmlFor={id("estimate")}>{t("estimatedAmount")}</Label>
-        <Input
+        <AmountInput
           id={id("estimate")}
           name="estimatedAmount"
-          inputMode="numeric"
+
           defaultValue={item ? amountInput(item.estimatedAmount) : ""}
         />
       </div>
 
       <div className="hidden flex-col gap-1.5 group-has-[option[value=per\_pax]:checked]/item:flex">
         <Label htmlFor={id("price")}>{t("unitPrice")}</Label>
-        <Input
+        <AmountInput
           id={id("price")}
           name="unitPrice"
-          inputMode="numeric"
           defaultValue={item?.unitPrice ? amountInput(item.unitPrice) : ""}
         />
       </div>

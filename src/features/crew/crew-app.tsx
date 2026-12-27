@@ -43,6 +43,7 @@ import {
   type VoidedCheckinRef,
   type RejectedCheckin,
 } from "./sync";
+import { warmCrewPages } from "@/lib/sw-cache-rules";
 import { CAMERA_CONSTRAINTS, cameraNeedsRestart, centerCropRect } from "./camera";
 import {
   disambiguation,
@@ -50,6 +51,8 @@ import {
   loginErrorKey,
   syncStatus,
   type SyncAttempt,
+  feedbackProfile,
+  type FeedbackKind,
 } from "./ui-state";
 
 export type CrewViewMode = "home" | "scan" | "search" | "walk_in" | "gladi";
@@ -64,25 +67,33 @@ type LastScanSummary = {
   notInvited: boolean;
 };
 
-function playCheckinFeedback() {
+function playFeedback(kind: FeedbackKind) {
   try {
+    const profile = feedbackProfile(kind);
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-      navigator.vibrate(80);
+      navigator.vibrate(profile.vibrate);
     }
     if (typeof window !== "undefined" && typeof window.AudioContext === "function") {
       const ctx = new window.AudioContext();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = 880;
-      gain.gain.value = 0.08;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.12);
-      window.setTimeout(() => {
-        void ctx.close().catch(() => undefined);
-      }, 250);
+      let at = ctx.currentTime;
+      for (const tone of profile.tones) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = tone.hz;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(at);
+        osc.stop(at + tone.seconds);
+        at += tone.seconds + 0.06;
+      }
+      window.setTimeout(
+        () => {
+          void ctx.close().catch(() => undefined);
+        },
+        Math.ceil((at - ctx.currentTime) * 1000) + 150,
+      );
     }
   } catch {
     // Abaikan jika browser memblokir audio/getaran.
@@ -337,6 +348,15 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     };
   }, []);
 
+  // Panaskan cache halaman crew selagi masih ada sinyal, supaya mode ini terbuka di lokasi tanpa
+  // sinyal. Hanya mode crew yang boleh disimpan; antrean check-in ada di IndexedDB, bukan di sini.
+  useEffect(() => {
+    if (mode === "gladi" || typeof caches === "undefined" || !navigator.onLine) return;
+    void warmCrewPages(token, caches, (url) => fetch(url, { credentials: "same-origin" })).catch(
+      () => undefined,
+    );
+  }, [mode, token]);
+
   // Delta sync periodik setiap 10 detik + saat online kembali.
   useEffect(() => {
     if (mode === "gladi" || !session || sessionRevoked) return;
@@ -390,7 +410,7 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       ).catch(() => null);
       if (updatedGuests) setGuests(updatedGuests);
     }
-    playCheckinFeedback();
+    playFeedback("success");
     setLastScanCard({
       name: guestForWarning?.name ?? op.walkInName ?? t("lastScan.unknownGuest"),
       category: guestForWarning?.category ?? "regular",
@@ -469,11 +489,13 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
     const code = rawCode.trim();
     const scan = classifyScan(code, guests);
     if (scan.kind === "invalid") {
+      playFeedback("failure");
       setBanner({ kind: "error", text: t("scan.unknownCode") });
       return;
     }
     const found = scan.kind === "known" ? scan.guest : undefined;
     if (found && found.checkedInSessionIds.includes(selectedSessionId)) {
+      playFeedback("already");
       setBanner({ kind: "warn", text: t("alreadyCheckedInLocal", { name: found.name }) });
       return;
     }
@@ -947,76 +969,85 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
           </div>
         </section>
 
-        {/* Banner status / check-in berhasil (mint kontras tinggi) */}
-        {banner ? (
-          <div
-            role="status"
-            className={`flex flex-wrap items-center gap-3 rounded-2xl p-4 text-sm font-semibold ${
-              banner.kind === "error"
-                ? "bg-late-wash text-late"
-                : banner.kind === "warn"
-                  ? "bg-soon-wash text-soon"
-                  : "bg-ok-wash text-foreground"
-            }`}
-          >
-            {banner.kind === "info" ? (
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ok text-white">
-                <Check aria-hidden="true" className="size-5" strokeWidth={2.5} />
-              </span>
-            ) : null}
-            <p className="min-w-0 flex-1">{banner.text}</p>
-            {sessionRevoked ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => void handleSwitchDevice()}
-              >
-                {t("switchDevice")}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {/* Kartu konfirmasi tamu terakhir yang check-in */}
-        {lastScanCard ? (
-          <div className="flex flex-col gap-2 rounded-3xl border border-lime/40 bg-ok-wash p-4 text-foreground">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold tracking-wide text-ok uppercase">
-                {t("lastScan.heading")}
-              </span>
-              {lastScanCard.category === "vip" ? (
-                <span className="rounded-full bg-nav px-2.5 py-0.5 text-[11px] font-bold text-lime">
-                  VIP
+        {/* Saat memindai, hasil melayang di bawah supaya tinggi kamera tidak bergeser. */}
+        <div
+          className={
+            mode === "scan"
+              ? "pointer-events-none fixed inset-x-3 bottom-3 z-30 flex flex-col gap-2 [&>*]:pointer-events-auto"
+              : "contents"
+          }
+        >
+          {/* Banner status / check-in berhasil (mint kontras tinggi) */}
+          {banner ? (
+            <div
+              role="status"
+              className={`flex flex-wrap items-center gap-3 rounded-2xl p-4 text-sm font-semibold ${
+                banner.kind === "error"
+                  ? "bg-late-wash text-late"
+                  : banner.kind === "warn"
+                    ? "bg-soon-wash text-soon"
+                    : "bg-ok-wash text-foreground"
+              }`}
+            >
+              {banner.kind === "info" ? (
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ok text-white">
+                  <Check aria-hidden="true" className="size-5" strokeWidth={2.5} />
                 </span>
               ) : null}
+              <p className="min-w-0 flex-1">{banner.text}</p>
+              {sessionRevoked ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void handleSwitchDevice()}
+                >
+                  {t("switchDevice")}
+                </Button>
+              ) : null}
             </div>
-            <p className="font-heading text-2xl leading-tight font-normal">{lastScanCard.name}</p>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-foreground/80">
-              <span className="tabular-nums">
-                {t("lastScan.paxSummary", {
-                  actual: lastScanCard.paxActual,
-                  quota: lastScanCard.paxQuota,
-                })}
-              </span>
-              {lastScanCard.notes ? <span>· {lastScanCard.notes}</span> : null}
-            </div>
-            {lastScanCard.overQuota || lastScanCard.notInvited ? (
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {lastScanCard.overQuota ? (
-                  <span className="rounded-full bg-soon-wash px-2.5 py-0.5 text-[11px] font-semibold text-soon">
-                    {t("lastScan.overQuota")}
-                  </span>
-                ) : null}
-                {lastScanCard.notInvited ? (
-                  <span className="rounded-full bg-late-wash px-2.5 py-0.5 text-[11px] font-semibold text-late">
-                    {t("notInvitedSession")}
+          ) : null}
+
+          {/* Kartu konfirmasi tamu terakhir yang check-in */}
+          {lastScanCard && (!banner || banner.kind === "info") ? (
+            <div className="flex flex-col gap-2 rounded-3xl border border-lime/40 bg-ok-wash p-4 text-foreground">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold tracking-wide text-ok uppercase">
+                  {t("lastScan.heading")}
+                </span>
+                {lastScanCard.category === "vip" ? (
+                  <span className="rounded-full bg-nav px-2.5 py-0.5 text-[11px] font-bold text-lime">
+                    VIP
                   </span>
                 ) : null}
               </div>
-            ) : null}
-          </div>
-        ) : null}
+              <p className="font-heading text-2xl leading-tight font-normal">{lastScanCard.name}</p>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-foreground/80">
+                <span className="tabular-nums">
+                  {t("lastScan.paxSummary", {
+                    actual: lastScanCard.paxActual,
+                    quota: lastScanCard.paxQuota,
+                  })}
+                </span>
+                {lastScanCard.notes ? <span>· {lastScanCard.notes}</span> : null}
+              </div>
+              {lastScanCard.overQuota || lastScanCard.notInvited ? (
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {lastScanCard.overQuota ? (
+                    <span className="rounded-full bg-soon-wash px-2.5 py-0.5 text-[11px] font-semibold text-soon">
+                      {t("lastScan.overQuota")}
+                    </span>
+                  ) : null}
+                  {lastScanCard.notInvited ? (
+                    <span className="rounded-full bg-late-wash px-2.5 py-0.5 text-[11px] font-semibold text-late">
+                      {t("notInvitedSession")}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
 
         {mode === "home" ? (
           <section className="flex flex-col gap-3">

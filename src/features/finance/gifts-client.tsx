@@ -1,5 +1,6 @@
 "use client";
 
+import { AmountInput } from "@/components/amount-input";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { Download } from "lucide-react";
 import { fieldClass } from "@/components/form-styles";
@@ -66,9 +67,9 @@ function GiftRow({
               <option value="gift_item">Kado Barang</option>
             </select>
             <Input name="label" required maxLength={120} defaultValue={gift.label} />
-            <Input
+            <AmountInput
               name="amount"
-              inputMode="numeric"
+
               placeholder="Nominal (Rp)"
               defaultValue={gift.amount !== null ? amountInput(gift.amount) : ""}
             />
@@ -186,17 +187,25 @@ export function GiftsManager({
             Catat Amplop / Kado Manual
           </h2>
           <form action={action} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="gift-kind">Jenis</Label>
-              <select
-                id="gift-kind"
-                name="kind"
-                defaultValue="envelope_cash"
-                className={`${fieldClass} h-12`}
-              >
-                <option value="envelope_cash">Amplop Tunai</option>
-                <option value="envelope_digital">Amplop Digital</option>
-                <option value="gift_item">Kado Barang</option>
+            <select name="kind" defaultValue="envelope_cash" className={`${fieldClass} h-12`}>
+              <option value="envelope_cash">Amplop Tunai</option>
+              <option value="envelope_digital">Amplop Digital</option>
+              <option value="gift_item">Kado Barang</option>
+            </select>
+            <Input name="label" required maxLength={120} placeholder="Nama pengirim / label kado" />
+            <AmountInput
+              name="amount"
+
+              placeholder="Nominal Rp (opsional utk barang)"
+            />
+            {guests.length > 0 ? (
+              <select name="guestId" defaultValue="" className={`${fieldClass} h-12`}>
+                <option value="">Tautkan ke tamu (opsional)</option>
+                {guests.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="flex flex-col gap-1.5">

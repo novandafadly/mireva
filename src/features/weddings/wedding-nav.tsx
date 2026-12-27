@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -26,6 +27,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EDGE_SHADOW_STYLE, scrollLeftToCenter } from "./nav-scroll";
 
 export type NavKey =
   | "dashboard"
@@ -146,12 +148,29 @@ export function SubNav({ groups }: { groups: SubNavGroup[] }) {
   const activeGroup = groups.find((group) =>
     group.matchPrefixes.some((prefix) => matchesPrefix(pathname, prefix)),
   );
+  const navRef = useRef<HTMLElement>(null);
+
+  // Tautan aktif digulir ke tengah supaya terlihat di layar sempit.
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    nav.scrollLeft = scrollLeftToCenter({
+      containerWidth: nav.clientWidth,
+      scrollWidth: nav.scrollWidth,
+      itemLeft: active.offsetLeft,
+      itemWidth: active.offsetWidth,
+    });
+  }, [pathname, activeGroup?.key]);
+
   if (!activeGroup) return null;
 
   return (
     <div className="border-b border-border/80 bg-background/80">
       <nav
+        ref={navRef}
         aria-label={activeGroup.label}
+        style={EDGE_SHADOW_STYLE}
         className="mx-auto flex w-full max-w-6xl items-center gap-1 overflow-x-auto px-4 py-2 md:px-8"
       >
         {activeGroup.links.map((link) => {

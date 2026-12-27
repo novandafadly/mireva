@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { fieldClass } from "@/components/form-styles";
+import { permissionHintKey } from "./permission-hints";
 import { ACCESS_LEVELS, PHASE_ONE_MODULE_KEYS, type Permissions } from "./schema";
 
 /** Satu pilihan izin per modul. Nama kolom: `perm_<modul>`. */
@@ -17,6 +18,8 @@ export function PermissionFields({
     <div className="grid gap-3 sm:grid-cols-2">
       {PHASE_ONE_MODULE_KEYS.map((key) => {
         const id = `${idPrefix}-${key}`;
+        const hintKey = permissionHintKey(key);
+        const hintId = `${id}-hint`;
         return (
           <div key={key} className="flex flex-col gap-1.5">
             <label htmlFor={id} className="text-sm font-medium">
@@ -24,6 +27,7 @@ export function PermissionFields({
             </label>
             <select
               id={id}
+              aria-describedby={hintKey ? hintId : undefined}
               name={`perm_${key}`}
               defaultValue={defaults[key] ?? "none"}
               disabled={disabled}
@@ -35,6 +39,11 @@ export function PermissionFields({
                 </option>
               ))}
             </select>
+            {hintKey ? (
+              <p id={hintId} className="text-xs text-muted-foreground">
+                {t(`hints.${hintKey}`)}
+              </p>
+            ) : null}
           </div>
         );
       })}

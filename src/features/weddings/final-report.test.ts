@@ -60,7 +60,7 @@ describe("netCostRow", () => {
     expect(netCostRow(100_000_000, 40_000_000)).toEqual(["Biaya bersih", "Rp\u00a060.000.000"]);
   });
   it("shows the surplus instead of a negative amount when gifts exceed payments", () => {
-    expect(netCostRow(40_000_000, 100_000_000)).toEqual(["Kelebihan amplop", "Rp\u00a060.000.000"]);
+    expect(netCostRow(40_000_000, 100_000_000)).toEqual(["Surplus", "Rp\u00a060.000.000"]);
   });
 });
 

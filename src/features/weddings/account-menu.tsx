@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LogOut, Users } from "lucide-react";
+import { SignOutForm } from "@/components/sign-out-form";
 
 export type AccountMenuLink = { href: string; label: string };
 
@@ -107,7 +108,7 @@ export function AccountMenu({
             <Users aria-hidden="true" className="size-4 text-muted-foreground" strokeWidth={1.6} />
             {weddingsLabel}
           </Link>
-          <form action={signOutAction}>
+          <SignOutForm action={signOutAction}>
             <button
               type="submit"
               role="menuitem"
@@ -116,7 +117,7 @@ export function AccountMenu({
               <LogOut aria-hidden="true" className="size-4" strokeWidth={1.6} />
               {signOutLabel}
             </button>
-          </form>
+          </SignOutForm>
         </div>
       ) : null}
     </div>

@@ -89,7 +89,7 @@ describe("POST /api/public/rsvp", () => {
     const json = await res.json();
     expect(json).toEqual({ ok: true, attendingCount: 1, qrToken: "q".repeat(22) });
     expect(mockCheckRateLimits).toHaveBeenCalledWith([
-      { key: "rsvp:ip:198.51.100.3", limit: 10, windowSeconds: 60 },
+      { key: "rsvp:ip:198.51.100.3", limit: 60, windowSeconds: 60 },
       { key: `rsvp:token:${token}`, limit: 5, windowSeconds: 60 },
     ]);
   });

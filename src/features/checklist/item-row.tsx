@@ -18,6 +18,7 @@ import {
   updateChecklistItem,
   type ChecklistActionState,
 } from "./actions";
+import { taskAnchorId } from "./links";
 import { fieldClass, ItemFields, type AssigneeOption } from "./item-fields";
 import { STATUSES, type ChecklistItem } from "./schema";
 import { submitWithoutReset } from "@/lib/form-submit";
@@ -90,7 +91,10 @@ export function ItemRow({
   }
 
   return (
-    <li className="flex flex-col gap-3 border-t border-line-2 px-4 py-3 md:px-6">
+    <li
+      id={taskAnchorId(item.id)}
+      className="flex scroll-mt-24 flex-col gap-3 border-t border-line-2 px-4 py-3 md:px-6"
+    >
       <div className="flex items-start gap-3">
         {canSetStatus ? (
           <button

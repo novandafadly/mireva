@@ -155,12 +155,13 @@ export async function revokeInvite(weddingId: string, inviteId: string): Promise
   if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(inviteId).success) return;
 
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("wedding_invites")
     .update({ revoked_at: new Date().toISOString() })
     .eq("id", inviteId)
     .eq("wedding_id", weddingId)
     .select("id");
+  if (error) throw new Error("Gagal mencabut undangan");
   if (data?.length) {
     after(async () => {
       await writeAuditLog({
