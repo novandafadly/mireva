@@ -8,9 +8,12 @@ import {
   chooseAttending,
   chooseDeclined,
   choosePax,
+  draftFor,
   draftsComplete,
   draftsToPayload,
   initialDrafts,
+  reconcileDrafts,
+  updateDraft,
   type SessionDraft,
 } from "./rsvp-draft";
 import type { InvitationTemplate } from "./templates";
@@ -81,11 +84,16 @@ export function PublicGuestRsvpSlot({
   const invitedSet = new Set(guest.invitedSessionIds);
   const invitedSessions = sessions.filter((s) => invitedSet.has(s.id));
 
-  const [drafts, setDrafts] = useState<SessionDraft[]>(() =>
+  const [draftState, setDrafts] = useState<SessionDraft[]>(() =>
     initialDrafts(
       invitedSessions.map((session) => session.id),
       guest.rsvps,
     ),
+  );
+  // Draf selalu diselaraskan dengan daftar sesi terbaru menurut id, bukan urutan.
+  const drafts = reconcileDrafts(
+    draftState,
+    invitedSessions.map((session) => session.id),
   );
   const [displayName, setDisplayName] = useState(guest.name);
   const [message, setMessage] = useState("");
@@ -207,8 +215,9 @@ export function PublicGuestRsvpSlot({
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-3">
-            {invitedSessions.map((session, idx) => {
-              const draft = drafts[idx]!;
+            {invitedSessions.map((session) => {
+              const draft = draftFor(drafts, session.id);
+              if (!draft) return null;
               return (
                 <div
                   key={session.id}
@@ -225,8 +234,8 @@ export function PublicGuestRsvpSlot({
                         onChange={() => {
                           setErrorKey(null);
                           setDrafts((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? chooseAttending(item, guest.paxQuota) : item,
+                            updateDraft(prev, session.id, (item) =>
+                              chooseAttending(item, guest.paxQuota),
                             ),
                           );
                         }}
@@ -240,9 +249,7 @@ export function PublicGuestRsvpSlot({
                         checked={draft.status === "declined"}
                         onChange={() => {
                           setErrorKey(null);
-                          setDrafts((prev) =>
-                            prev.map((item, i) => (i === idx ? chooseDeclined(item) : item)),
-                          );
+                          setDrafts((prev) => updateDraft(prev, session.id, chooseDeclined));
                         }}
                       />
                       <span>{t("declined")}</span>
@@ -257,8 +264,8 @@ export function PublicGuestRsvpSlot({
                             const count = Number(event.target.value);
                             setErrorKey(null);
                             setDrafts((prev) =>
-                              prev.map((item, i) =>
-                                i === idx ? choosePax(item, count, guest.paxQuota) : item,
+                              updateDraft(prev, session.id, (item) =>
+                                choosePax(item, count, guest.paxQuota),
                               ),
                             );
                           }}

@@ -57,3 +57,27 @@ export function draftsToPayload(
     };
   });
 }
+
+/** Cari draf menurut id sesi, bukan urutan: urutan bergeser saat daftar sesi diperbarui. */
+export function draftFor(drafts: SessionDraft[], eventSessionId: string): SessionDraft | null {
+  return drafts.find((d) => d.eventSessionId === eventSessionId) ?? null;
+}
+
+/** Ubah draf satu sesi menurut id-nya; draf sesi lain tidak tersentuh. */
+export function updateDraft(
+  drafts: SessionDraft[],
+  eventSessionId: string,
+  change: (draft: SessionDraft) => SessionDraft,
+): SessionDraft[] {
+  return drafts.map((d) => (d.eventSessionId === eventSessionId ? change(d) : d));
+}
+
+/**
+ * Selaraskan draf dengan daftar sesi terbaru: sesi yang tetap mempertahankan jawabannya,
+ * sesi baru mulai kosong, sesi yang hilang dibuang.
+ */
+export function reconcileDrafts(drafts: SessionDraft[], sessionIds: string[]): SessionDraft[] {
+  return sessionIds.map(
+    (id) => draftFor(drafts, id) ?? { eventSessionId: id, status: null, paxCount: 0 },
+  );
+}

@@ -1,5 +1,6 @@
 import "server-only";
 import { can } from "@/lib/entitlements";
+import { assertOk } from "@/lib/supabase/assert-ok";
 import { createClient } from "@/lib/supabase/server";
 import {
   computeGiftRecap,
@@ -99,11 +100,12 @@ export async function getAdvancedFinanceData(
   weddingId: string,
 ): Promise<AdvancedFinanceData | null> {
   const supabase = await createClient();
-  const { data: wedding } = await supabase
+  const { data: wedding, error: weddingError } = await supabase
     .from("weddings")
     .select("id, display_name, guest_estimate, limits")
     .eq("id", weddingId)
     .maybeSingle();
+  assertOk({ error: weddingError }, "data wedding");
 
   if (!wedding) return null;
 
@@ -160,6 +162,13 @@ export async function getAdvancedFinanceData(
         .range(from, to),
     ),
   ]);
+
+  assertOk(catsRes, "kategori anggaran");
+  assertOk(itemsRes, "item anggaran");
+  assertOk(paymentsRes, "pembayaran");
+  assertOk(rsvpsRes, "RSVP");
+  assertOk(giftsRes, "hadiah");
+  assertOk(guestsRes, "daftar tamu");
 
   const catName = new Map<string, string>();
   for (const c of catsRes.data ?? []) catName.set(c.id, c.name);
@@ -259,6 +268,12 @@ export async function getAdvancedFinanceData(
         .eq("wedding_id", weddingId)
         .order("deposited_at", { ascending: false }),
     ]);
+    assertOk(partiesRes, "pihak keuangan");
+    assertOk(sharesRes, "pembagian biaya");
+    assertOk(contribRes, "kontribusi");
+    assertOk(simRes, "simulasi tamu");
+    assertOk(goalsRes, "target tabungan");
+    assertOk(depositsRes, "setoran tabungan");
 
     parties = (partiesRes.data ?? []).map((p) => ({ id: p.id, name: p.name, role: p.role }));
     const partyNameMap = new Map(parties.map((p) => [p.id, p.name]));

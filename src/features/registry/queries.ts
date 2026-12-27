@@ -1,5 +1,6 @@
 import "server-only";
 import { parseSections, visibleSections } from "@/features/invitation/schema";
+import { assertOk } from "@/lib/supabase/assert-ok";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { RegistryMode } from "./schema";
@@ -81,6 +82,10 @@ export async function getOwnerRegistryData(weddingId: string): Promise<{
       .eq("wedding_id", weddingId)
       .order("created_at", { ascending: false }),
   ]);
+
+  assertOk(invRes, "undangan");
+  assertOk(itemsRes, "daftar hadiah");
+  assertOk(claimsRes, "klaim hadiah");
 
   const nowMs = Date.now();
   const claimsByItem = new Map<string, OwnerRegistryClaim[]>();
@@ -177,6 +182,9 @@ export async function getPublicRegistryBySlug(
       .eq("wedding_id", inv.wedding_id)
       .in("status", ["pending", "confirmed"]),
   ]);
+
+  assertOk(itemsRes, "daftar hadiah");
+  assertOk(claimsRes, "klaim hadiah");
 
   const nowMs = Date.now();
   const activeByItem = new Map<string, { count: number; sum: number }>();

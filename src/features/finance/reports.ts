@@ -2,7 +2,12 @@ import ExcelJS from "exceljs";
 import { PDFDocument, StandardFonts, rgb, type PDFPage } from "pdf-lib";
 import { toWinAnsiSafe } from "@/features/event-day/pdf";
 import { formatRupiah } from "@/lib/money";
-import type { GiftRecapSummary, MonthlyCashflowRow, PartyBalanceSummary } from "./calc";
+import {
+  netCostLine,
+  type GiftRecapSummary,
+  type MonthlyCashflowRow,
+  type PartyBalanceSummary,
+} from "./calc";
 import { formatGiftKind, formatGiftSource, formatPartyRole, formatPaymentStatus } from "./labels";
 
 export type FinancialReportBudgetItem = {
@@ -59,7 +64,11 @@ export async function buildFinancialReportXlsx(input: FinancialReportInput): Pro
   summary.addRow(["Total Amplop Tunai", input.giftRecap.cashTotal]);
   summary.addRow(["Total Amplop Digital / Dana", input.giftRecap.digitalTotal]);
   summary.addRow(["Total Amplop Moneter", input.giftRecap.totalMonetaryGifts]);
-  summary.addRow(["Biaya Bersih (Realisasi - Amplop)", input.giftRecap.netWeddingCost]);
+  const netLine = netCostLine(input.giftRecap.netWeddingCost);
+  summary.addRow([
+    netLine.isSurplus ? "Surplus (Amplop - Realisasi)" : "Biaya Bersih (Realisasi - Amplop)",
+    netLine.amount,
+  ]);
 
   const partiesSheet = wb.addWorksheet("Patungan Pihak");
   partiesSheet.addRow([
@@ -188,7 +197,10 @@ export async function buildFinancialReportPdf(input: FinancialReportInput): Prom
     ["Total Realisasi Terbayar", formatRupiah(input.totalPaid)],
     ["Total Amplop Tunai", formatRupiah(input.giftRecap.cashTotal)],
     ["Total Amplop Digital / Dana", formatRupiah(input.giftRecap.digitalTotal)],
-    ["Biaya Bersih Pasca-Acara", formatRupiah(Math.max(0, input.giftRecap.netWeddingCost))],
+    [
+      `${netCostLine(input.giftRecap.netWeddingCost).label} Pasca-Acara`,
+      formatRupiah(netCostLine(input.giftRecap.netWeddingCost).amount),
+    ],
   ];
 
   for (const [label, value] of lines) {

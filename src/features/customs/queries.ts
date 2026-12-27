@@ -1,4 +1,5 @@
 import "server-only";
+import { assertOk } from "@/lib/supabase/assert-ok";
 import { createClient } from "@/lib/supabase/server";
 import {
   presentCustomTemplate,
@@ -45,6 +46,10 @@ export async function getWeddingCustomsData(weddingId: string): Promise<{
       .eq("wedding_id", weddingId)
       .like("template_key", "adat:%"),
   ]);
+
+  assertOk(weddingRes, "adat wedding");
+  assertOk(templatesRes, "templat adat");
+  assertOk(importedRes, "daftar tugas adat");
 
   const templates = (templatesRes.data ?? []).map((row) =>
     presentCustomTemplate({

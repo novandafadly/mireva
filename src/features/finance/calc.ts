@@ -211,6 +211,21 @@ export function computeMonthlyCashflow(payments: readonly FinancePayment[]): Mon
     .map(([month, values]) => ({ month, ...values }));
 }
 
+/**
+ * Satu aturan untuk biaya bersih di halaman, PDF, dan Excel. Rupiah tidak boleh negatif: amplop
+ * yang melebihi realisasi ditampilkan sebagai "Surplus" dengan nilai positif, bukan angka minus
+ * dan bukan dipotong menjadi nol.
+ */
+export function netCostLine(netWeddingCost: number): {
+  label: "Biaya bersih" | "Surplus";
+  amount: number;
+  isSurplus: boolean;
+} {
+  return netWeddingCost >= 0
+    ? { label: "Biaya bersih", amount: netWeddingCost, isSurplus: false }
+    : { label: "Surplus", amount: -netWeddingCost, isSurplus: true };
+}
+
 /** Rekap amplop tunai/digital, kado barang, dan biaya bersih pasca-acara. */
 export function computeGiftRecap(
   gifts: readonly FinanceGift[],

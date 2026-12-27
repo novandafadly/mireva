@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { toWinAnsiSafe } from "@/features/event-day/pdf";
+import { netCostLine } from "@/features/finance/calc";
 import { formatRupiah } from "@/lib/money";
 
 /**
@@ -26,8 +27,8 @@ type Row = readonly [label: string, value: string];
 
 /** Amplop yang melebihi pembayaran menghasilkan selisih negatif; Rupiah tidak boleh negatif. */
 export function netCostRow(totalPaid: number, monetaryGifts: number): Row {
-  const net = totalPaid - monetaryGifts;
-  return net >= 0 ? ["Biaya bersih", formatRupiah(net)] : ["Kelebihan amplop", formatRupiah(-net)];
+  const line = netCostLine(totalPaid - monetaryGifts);
+  return [line.label, formatRupiah(line.amount)];
 }
 
 function sections(report: FinalReport): { title: string; rows: Row[] }[] {

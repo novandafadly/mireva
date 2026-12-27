@@ -19,9 +19,9 @@ export type RateLimitResult = {
  * Endpoint crew pasca-login dibatasi per perangkat (bukan IP venue NAT).
  */
 export const RATE_LIMIT_POLICIES = {
-  publicRsvpIp: { limit: 10, windowSeconds: 60 },
+  publicRsvpIp: { limit: 60, windowSeconds: 60 },
   publicRsvpToken: { limit: 5, windowSeconds: 60 },
-  publicOpenedIp: { limit: 30, windowSeconds: 60 },
+  publicOpenedIp: { limit: 120, windowSeconds: 60 },
   publicOpenedToken: { limit: 3, windowSeconds: 60 },
   crewSessionIp: { limit: 10, windowSeconds: 60 },
   crewGuestsDevice: { limit: 120, windowSeconds: 60 },

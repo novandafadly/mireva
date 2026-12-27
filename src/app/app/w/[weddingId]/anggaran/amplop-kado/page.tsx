@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/session";
+import { netCostLine } from "@/features/finance/calc";
 import { GiftsManager } from "@/features/finance/gifts-client";
 import { getAdvancedFinanceData } from "@/features/finance/queries";
 import { canEdit, canView } from "@/features/members/access";
@@ -36,6 +37,7 @@ export default async function GiftRecapPage({
   if (!data) notFound();
 
   const { giftRecap } = data;
+  const netLine = netCostLine(giftRecap.netWeddingCost);
   const editable = canEdit(context, "budget") && context.status === "active";
 
   return (
@@ -82,9 +84,9 @@ export default async function GiftRecapPage({
           <div className="lg:border-l lg:border-nav-text/15 lg:pl-6">
             <dt className="text-xs text-nav-label">Biaya Bersih (Realisasi - Amplop)</dt>
             <dd className="mt-1 text-xl leading-tight font-bold text-lime tabular-nums md:text-2xl">
-              {giftRecap.netWeddingCost >= 0
-                ? formatRupiah(giftRecap.netWeddingCost)
-                : `Surplus ${formatRupiah(Math.abs(giftRecap.netWeddingCost))}`}
+              {netLine.isSurplus
+                ? `Surplus ${formatRupiah(netLine.amount)}`
+                : formatRupiah(netLine.amount)}
             </dd>
           </div>
         </dl>
