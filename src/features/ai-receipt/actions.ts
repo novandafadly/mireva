@@ -53,7 +53,7 @@ export async function confirmReceiptScanToPayment(
       wedding_id: weddingId,
       budget_item_id: budgetItemId,
       label,
-      kind: "installment",
+      kind: "termin",
       amount,
       status: "paid",
       paid_at: paidAt,

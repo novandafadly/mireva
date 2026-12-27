@@ -24,7 +24,12 @@ import {
   updateSavingsGoal,
   type FinanceActionState,
 } from "./actions";
-import type { FinanceBudgetItem, FinanceParty, PartyBalanceSummary } from "./calc";
+import {
+  hasDoubleCountRisk,
+  type FinanceBudgetItem,
+  type FinanceParty,
+  type PartyBalanceSummary,
+} from "./calc";
 import { formatPartyRole } from "./labels";
 import type { ContributionDetail, GuestSimulationView, SavingsGoalView } from "./queries";
 
@@ -89,6 +94,13 @@ function PartyRow({
           </span>
         </div>
       </div>
+      {hasDoubleCountRisk(party) ? (
+        <p className="text-xs text-muted-foreground">
+          Pihak ini punya pembayaran langsung dan kontribusi. Kalau uang yang sama dicatat di
+          keduanya, totalnya terhitung dua kali. Catat sebagai kontribusi bila uangnya diserahkan ke
+          pasangan, atau sebagai pembayaran langsung bila pihak ini yang membayar vendor.
+        </p>
+      ) : null}
       {editable ? (
         <details className="pt-1">
           <summary className="cursor-pointer text-xs font-medium text-brand-text underline underline-offset-4">
