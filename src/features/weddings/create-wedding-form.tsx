@@ -1,5 +1,7 @@
 "use client";
 
+import { FocusOnMount } from "@/components/form-error";
+import { invalidFieldProps } from "@/lib/form-a11y";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass } from "@/components/form-styles";
@@ -38,7 +40,11 @@ export function CreateWeddingForm({ initialDateStart }: { initialDateStart?: str
   }
 
   return (
-    <form onSubmit={submitWithoutReset(formAction)} className="flex flex-col gap-6">
+    <form
+      {...invalidFieldProps}
+      onSubmit={submitWithoutReset(formAction)}
+      className="flex flex-col gap-6"
+    >
       <fieldset className={fieldsetClass}>
         <legend className={legendClass}>{t("sections.couple")}</legend>
         <div className="clear-both flex flex-col gap-4">
@@ -238,9 +244,11 @@ export function CreateWeddingForm({ initialDateStart }: { initialDateStart?: str
 
       <NetworkNotice show={state.networkLost} />
       {state.error ? (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{t(`errors.${state.error}`)}</AlertDescription>
-        </Alert>
+        <FocusOnMount>
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{t(`errors.${state.error}`)}</AlertDescription>
+          </Alert>
+        </FocusOnMount>
       ) : null}
       <Button type="submit" className="w-full" disabled={pending}>
         {t("submit")}

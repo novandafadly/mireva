@@ -5,6 +5,7 @@ import { useActionState, useMemo, useState, useTransition } from "react";
 import { Download } from "lucide-react";
 import { fieldClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { amountInput, formatRupiah } from "@/lib/money";
 import { createGift, deleteGift, updateGift, type FinanceActionState } from "./actions";
@@ -186,35 +187,59 @@ export function GiftsManager({
             Catat Amplop / Kado Manual
           </h2>
           <form action={action} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <select name="kind" defaultValue="envelope_cash" className={`${fieldClass} h-12`}>
-              <option value="envelope_cash">Amplop Tunai</option>
-              <option value="envelope_digital">Amplop Digital</option>
-              <option value="gift_item">Kado Barang</option>
-            </select>
-            <Input name="label" required maxLength={120} placeholder="Nama pengirim / label kado" />
-            <AmountInput
-              name="amount"
-
-              placeholder="Nominal Rp (opsional utk barang)"
-            />
-            {guests.length > 0 ? (
-              <select name="guestId" defaultValue="" className={`${fieldClass} h-12`}>
-                <option value="">Tautkan ke tamu (opsional)</option>
-                {guests.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gift-kind">Jenis</Label>
+              <select
+                id="gift-kind"
+                name="kind"
+                defaultValue="envelope_cash"
+                className={`${fieldClass} h-12`}
+              >
+                <option value="envelope_cash">Amplop Tunai</option>
+                <option value="envelope_digital">Amplop Digital</option>
+                <option value="gift_item">Kado Barang</option>
               </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gift-label">Nama pengirim / label kado</Label>
+              <Input id="gift-label" name="label" required maxLength={120} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gift-amount">Nominal (Rp)</Label>
+              <AmountInput id="gift-amount" name="amount" aria-describedby="gift-amount-hint" />
+              <p id="gift-amount-hint" className="text-xs text-muted-foreground">
+                Boleh kosong untuk kado barang.
+              </p>
+            </div>
+            {guests.length > 0 ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="gift-guest">Tautkan ke tamu</Label>
+                <select
+                  id="gift-guest"
+                  name="guestId"
+                  defaultValue=""
+                  className={`${fieldClass} h-12`}
+                >
+                  <option value="">Tidak ditautkan (opsional)</option>
+                  {guests.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             ) : (
               <input type="hidden" name="guestId" value="" />
             )}
-            <Input
-              name="description"
-              maxLength={500}
-              placeholder="Catatan (mis. transfer bank / jenis barang)"
-              className="sm:col-span-2 lg:col-span-3"
-            />
+            <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
+              <Label htmlFor="gift-description">Catatan</Label>
+              <Input
+                id="gift-description"
+                name="description"
+                maxLength={500}
+                placeholder="Mis. transfer bank atau jenis barang"
+              />
+            </div>
             <Button type="submit" disabled={pending}>
               Simpan catatan
             </Button>

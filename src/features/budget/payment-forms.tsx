@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+import { invalidFieldProps } from "@/lib/form-a11y";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -25,9 +27,9 @@ function PaymentError({ states }: { states: BudgetActionState[] }) {
   const error = states.find((state) => state.error)?.error;
   if (!error) return null;
   return (
-    <p role="alert" className="font-semibold text-soon">
+    <FormError className="font-semibold text-soon">
       {t(error === "invalidInput" || error === "forbidden" ? error : "generic")}
-    </p>
+    </FormError>
   );
 }
 
@@ -158,7 +160,11 @@ export function AddPaymentForm({
       <summary className="flex min-h-14 cursor-pointer items-center px-5 font-semibold transition-opacity hover:opacity-80 md:px-6">
         {t("add")}
       </summary>
-      <form action={action} className="flex flex-col gap-4 border-t border-line-2 p-5 md:p-6">
+      <form
+        {...invalidFieldProps}
+        action={action}
+        className="flex flex-col gap-4 border-t border-line-2 p-5 md:p-6"
+      >
         <PaymentFields idPrefix="new-payment" items={items} parties={parties} />
         <PaymentError states={[state]} />
         <Button type="submit" className="sm:self-start" disabled={pending}>
@@ -211,7 +217,11 @@ export function PaymentControls({
       {payment.status === "scheduled" ? (
         <details>
           <summary className={summaryClass}>{t("markPaid")}</summary>
-          <form action={paidAction} className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-end">
+          <form
+            {...invalidFieldProps}
+            action={paidAction}
+            className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-end"
+          >
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={id("paid-at")}>{t("fields.paidAt")}</Label>
               <Input id={id("paid-at")} name="paidAt" type="date" required defaultValue={today} />
@@ -235,7 +245,7 @@ export function PaymentControls({
       <details>
         <summary className={summaryClass}>{t("edit")}</summary>
         <div className="flex flex-col gap-4 pt-2">
-          <form action={editAction} className="flex flex-col gap-4">
+          <form {...invalidFieldProps} action={editAction} className="flex flex-col gap-4">
             <PaymentFields
               idPrefix={id("edit")}
               items={items}
@@ -248,19 +258,20 @@ export function PaymentControls({
           </form>
           <div className="flex flex-wrap gap-2">
             {payment.status === "scheduled" ? (
-              <form action={cancelAction}>
+              <form {...invalidFieldProps} action={cancelAction}>
                 <Button type="submit" variant="outline" disabled={cancelling}>
                   {t("cancel")}
                 </Button>
               </form>
             ) : (
-              <form action={scheduleAction}>
+              <form {...invalidFieldProps} action={scheduleAction}>
                 <Button type="submit" variant="outline" disabled={scheduling}>
                   {t("reschedule")}
                 </Button>
               </form>
             )}
             <form
+              {...invalidFieldProps}
               action={deleteAction}
               onSubmit={(event) => {
                 if (!window.confirm(t("deleteConfirm", { label: payment.label }))) {

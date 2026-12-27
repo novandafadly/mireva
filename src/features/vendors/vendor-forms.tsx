@@ -1,12 +1,14 @@
 "use client";
 
 import { AmountInput } from "@/components/amount-input";
+import { FormError } from "@/components/form-error";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass, summaryClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { invalidFieldProps } from "@/lib/form-a11y";
 import { formatRupiah } from "@/lib/money";
 import {
   addVendorOffer,
@@ -176,12 +178,16 @@ export function AddVendorForm({
   return (
     <details className="rounded-3xl border border-border bg-card p-5 shadow-card">
       <summary className={summaryClass}>{t("form.addTitle")}</summary>
-      <form action={action} className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4">
+      <form
+        {...invalidFieldProps}
+        action={action}
+        className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4"
+      >
         <VendorFields categories={categories} idPrefix="new-vendor" />
         {state.error ? (
-          <p role="alert" className="text-sm font-semibold text-soon">
+          <FormError className="text-sm font-semibold text-soon">
             {t(`errors.${state.error}`)}
-          </p>
+          </FormError>
         ) : null}
         {state.saved ? (
           <p role="status" className="text-sm font-medium text-brand-text">
@@ -222,12 +228,12 @@ export function EditVendorForm({
       <h2 className="font-heading text-2xl leading-none font-normal tracking-[-0.015em]">
         {t("form.editTitle")}
       </h2>
-      <form action={action} className="flex flex-col gap-4">
+      <form {...invalidFieldProps} action={action} className="flex flex-col gap-4">
         <VendorFields categories={categories} vendor={vendor} idPrefix={`vendor-${vendor.id}`} />
         {state.error ? (
-          <p role="alert" className="text-sm font-semibold text-soon">
+          <FormError className="text-sm font-semibold text-soon">
             {t(`errors.${state.error}`)}
-          </p>
+          </FormError>
         ) : null}
         {state.saved ? (
           <p role="status" className="text-sm font-medium text-brand-text">
@@ -242,6 +248,7 @@ export function EditVendorForm({
       </form>
 
       <form
+        {...invalidFieldProps}
         action={deleteAction}
         onSubmit={(event) => {
           if (!window.confirm(t("form.deleteConfirm", { name: vendor.name }))) {
@@ -254,9 +261,9 @@ export function EditVendorForm({
           {t("form.delete")}
         </Button>
         {deleteState.error ? (
-          <p role="alert" className="mt-2 text-sm font-semibold text-soon">
+          <FormError className="mt-2 text-sm font-semibold text-soon">
             {t(`errors.${deleteState.error}`)}
-          </p>
+          </FormError>
         ) : null}
       </form>
     </div>
@@ -305,6 +312,7 @@ function OfferRow({
               {t("offers.edit")}
             </Button>
             <form
+              {...invalidFieldProps}
               action={deleteAction}
               onSubmit={(event) => {
                 if (!window.confirm(t("offers.deleteConfirm", { name: offer.packageName }))) {
@@ -326,13 +334,14 @@ function OfferRow({
       ) : null}
 
       {deleteState.error ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
+        <FormError className="text-sm font-semibold text-soon">
           {t(`errors.${deleteState.error}`)}
-        </p>
+        </FormError>
       ) : null}
 
       {editing && canEdit ? (
         <form
+          {...invalidFieldProps}
           action={updateAction}
           className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-3"
         >
@@ -379,9 +388,9 @@ function OfferRow({
             </div>
           </div>
           {updateState.error ? (
-            <p role="alert" className="text-sm font-semibold text-soon">
+            <FormError className="text-sm font-semibold text-soon">
               {t(`errors.${updateState.error}`)}
-            </p>
+            </FormError>
           ) : null}
           <div>
             <Button type="submit" disabled={updating}>
@@ -435,7 +444,11 @@ export function VendorOffersSection({
       {canEdit ? (
         <details className="rounded-2xl border border-border bg-background p-4">
           <summary className={summaryClass}>{t("offers.addTitle")}</summary>
-          <form action={action} className="mt-4 flex flex-col gap-3 border-t border-line-2 pt-4">
+          <form
+            {...invalidFieldProps}
+            action={action}
+            className="mt-4 flex flex-col gap-3 border-t border-line-2 pt-4"
+          >
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
                 <Label htmlFor="new-offer-name">{t("offers.packageName")}</Label>
@@ -465,9 +478,9 @@ export function VendorOffersSection({
               </div>
             </div>
             {state.error ? (
-              <p role="alert" className="text-sm font-semibold text-soon">
+              <FormError className="text-sm font-semibold text-soon">
                 {t(`errors.${state.error}`)}
-              </p>
+              </FormError>
             ) : null}
             <div>
               <Button type="submit" disabled={pending}>
@@ -530,6 +543,7 @@ export function LinkOfferToBudgetForm({
 
   return (
     <form
+      {...invalidFieldProps}
       ref={formRef}
       onSubmit={(event) => {
         event.preventDefault();
@@ -624,9 +638,9 @@ export function LinkOfferToBudgetForm({
       </fieldset>
 
       {state.error ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
+        <FormError className="text-sm font-semibold text-soon">
           {t(`errors.${state.error}`)}
-        </p>
+        </FormError>
       ) : null}
       {state.saved ? (
         <p role="status" className="text-sm font-medium text-brand-text">

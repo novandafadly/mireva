@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+import { invalidFieldProps } from "@/lib/form-a11y";
 import { startTransition, useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass, summaryClass } from "@/components/form-styles";
@@ -195,6 +197,7 @@ export function AddGuestForm({
     <details className="rounded-3xl border border-border bg-card p-5 shadow-card">
       <summary className={summaryClass}>{t("form.addTitle")}</summary>
       <form
+        {...invalidFieldProps}
         ref={formRef}
         onSubmit={submitWithoutReset(action)}
         className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4"
@@ -202,9 +205,9 @@ export function AddGuestForm({
         <GuestFields groups={groups} sessions={sessions} idPrefix="new-guest" />
         <NetworkNotice show={state.networkLost} />
         {state.error ? (
-          <p role="alert" className="text-sm font-semibold text-soon">
+          <FormError className="text-sm font-semibold text-soon">
             {t(`errors.${state.error}`)}
-          </p>
+          </FormError>
         ) : null}
         {state.saved ? (
           <p role="status" className="text-sm font-medium text-brand-text">
@@ -293,6 +296,7 @@ export function GuestRowCard({
               {t("form.edit")}
             </Button>
             <form
+              {...invalidFieldProps}
               action={rotateAction}
               onSubmit={(event) => {
                 if (!window.confirm(t("form.rotateConfirm", { name: guest.name }))) {
@@ -339,14 +343,12 @@ export function GuestRowCard({
       </div>
 
       {impactError ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
-          {t("form.impactFailed")}
-        </p>
+        <FormError className="text-sm font-semibold text-soon">{t("form.impactFailed")}</FormError>
       ) : null}
       {(deleteState.error ?? rotateState.error) ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
+        <FormError className="text-sm font-semibold text-soon">
           {t(`errors.${(deleteState.error ?? rotateState.error)!}`)}
-        </p>
+        </FormError>
       ) : null}
       {rotateState.saved ? (
         <p role="status" className="text-xs font-medium text-brand-text">
@@ -356,6 +358,7 @@ export function GuestRowCard({
 
       {editing && canEdit ? (
         <form
+          {...invalidFieldProps}
           action={updateAction}
           className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-3"
         >
@@ -366,9 +369,9 @@ export function GuestRowCard({
             idPrefix={`edit-guest-${guest.id}`}
           />
           {updateState.error ? (
-            <p role="alert" className="text-sm font-semibold text-soon">
+            <FormError className="text-sm font-semibold text-soon">
               {t(`errors.${updateState.error}`)}
-            </p>
+            </FormError>
           ) : null}
           {updateState.saved ? (
             <p role="status" className="text-sm font-medium text-brand-text">
@@ -394,6 +397,7 @@ export function AddGuestGroupForm({ weddingId }: { weddingId: string }) {
   );
   return (
     <form
+      {...invalidFieldProps}
       action={action}
       className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-card sm:flex-row sm:items-end"
     >
@@ -405,9 +409,9 @@ export function AddGuestGroupForm({ weddingId }: { weddingId: string }) {
         {t("groups.addSubmit")}
       </Button>
       {state.error ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
+        <FormError className="text-sm font-semibold text-soon">
           {t(`errors.${state.error}`)}
-        </p>
+        </FormError>
       ) : null}
     </form>
   );
@@ -448,7 +452,11 @@ export function GuestGroupRow({
   return (
     <li className="flex flex-col gap-2 rounded-3xl border border-border bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
-        <form action={renameAction} className="flex flex-1 flex-wrap items-center gap-2">
+        <form
+          {...invalidFieldProps}
+          action={renameAction}
+          className="flex flex-1 flex-wrap items-center gap-2"
+        >
           <Input
             name="name"
             defaultValue={group.name}
@@ -465,6 +473,7 @@ export function GuestGroupRow({
           </Button>
         </form>
         <form
+          {...invalidFieldProps}
           action={deleteAction}
           onSubmit={(event) => {
             if (!window.confirm(t("groups.deleteConfirm", { name: group.name }))) {
@@ -478,9 +487,9 @@ export function GuestGroupRow({
         </form>
       </div>
       {(renameState.error ?? deleteState.error) ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
+        <FormError className="text-sm font-semibold text-soon">
           {t(`errors.${(renameState.error ?? deleteState.error)!}`)}
-        </p>
+        </FormError>
       ) : null}
     </li>
   );
@@ -569,9 +578,9 @@ export function BulkSessionsForm({
           </div>
         )}
         {state?.error ? (
-          <p role="alert" className="text-sm font-semibold text-soon">
+          <FormError className="text-sm font-semibold text-soon">
             {t(`errors.${state.error}`)}
-          </p>
+          </FormError>
         ) : null}
         {state?.saved ? (
           <p role="status" className="text-sm font-semibold text-brand-text">

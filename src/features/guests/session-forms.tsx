@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+import { invalidFieldProps } from "@/lib/form-a11y";
 import { startTransition, useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass, summaryClass } from "@/components/form-styles";
@@ -121,12 +123,16 @@ export function AddEventSessionForm({
   return (
     <details className="rounded-3xl border border-border bg-card p-5 shadow-card">
       <summary className={summaryClass}>{t("addTitle")}</summary>
-      <form action={action} className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4">
+      <form
+        {...invalidFieldProps}
+        action={action}
+        className="mt-4 flex flex-col gap-4 border-t border-line-2 pt-4"
+      >
         <SessionFields timezone={timezone} idPrefix="new-session" />
         {state.error ? (
-          <p role="alert" className="text-sm font-semibold text-soon">
+          <FormError className="text-sm font-semibold text-soon">
             {t(`errors.${state.error}`)}
-          </p>
+          </FormError>
         ) : null}
         <div>
           <Button type="submit" disabled={pending}>
@@ -235,18 +241,17 @@ export function EventSessionCard({
       </div>
 
       {impactError ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
-          {t("impactFailed")}
-        </p>
+        <FormError className="text-sm font-semibold text-soon">{t("impactFailed")}</FormError>
       ) : null}
       {deleteState.error ? (
-        <p role="alert" className="text-sm font-semibold text-soon">
+        <FormError className="text-sm font-semibold text-soon">
           {t(`errors.${deleteState.error}`)}
-        </p>
+        </FormError>
       ) : null}
 
       {editing && canEdit ? (
         <form
+          {...invalidFieldProps}
           action={updateAction}
           className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4"
         >
@@ -256,9 +261,9 @@ export function EventSessionCard({
             idPrefix={`edit-session-${session.id}`}
           />
           {updateState.error ? (
-            <p role="alert" className="text-sm font-semibold text-soon">
+            <FormError className="text-sm font-semibold text-soon">
               {t(`errors.${updateState.error}`)}
-            </p>
+            </FormError>
           ) : null}
           <div>
             <Button type="submit" disabled={updating}>

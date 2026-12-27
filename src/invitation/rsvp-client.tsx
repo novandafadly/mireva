@@ -219,12 +219,12 @@ export function PublicGuestRsvpSlot({
               const draft = draftFor(drafts, session.id);
               if (!draft) return null;
               return (
-                <div
+                <fieldset
                   key={session.id}
                   style={{ borderColor: template.border }}
-                  className="flex flex-col gap-2 rounded-xl border p-4"
+                  className="flex min-w-0 flex-col gap-2 rounded-xl border p-4"
                 >
-                  <p className="font-semibold">{session.name}</p>
+                  <legend className="px-1 font-semibold">{session.name}</legend>
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="flex min-h-12 items-center gap-2 text-base">
                       <input
@@ -284,7 +284,7 @@ export function PublicGuestRsvpSlot({
                       </label>
                     ) : null}
                   </div>
-                </div>
+                </fieldset>
               );
             })}
           </div>
