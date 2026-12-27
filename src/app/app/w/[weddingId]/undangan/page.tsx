@@ -6,6 +6,7 @@ import { getOwnerInvitationData } from "@/features/invitation/queries";
 import { StudioWorkspace } from "@/features/invitation/studio-workspace";
 import { canEdit, canView } from "@/features/members/access";
 import { getWeddingContext } from "@/features/weddings/queries";
+import { listAvailableCatalogAudioKeys } from "@/invitation/catalog-audio.server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("invitation");
@@ -30,5 +31,11 @@ export default async function InvitationPage({ params }: PageProps<"/app/w/[wedd
 
   const editable = canEdit(context, "invitation");
 
-  return <StudioWorkspace data={data} canEdit={editable} />;
+  return (
+    <StudioWorkspace
+      data={data}
+      canEdit={editable}
+      availableCatalogTracks={listAvailableCatalogAudioKeys()}
+    />
+  );
 }

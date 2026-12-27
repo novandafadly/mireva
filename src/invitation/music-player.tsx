@@ -39,32 +39,16 @@ export function InvitationMusicToggle({
   const ctxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const catalogAvailableRef = useRef<string | null>(null);
   const activeModeRef = useRef<"audio" | "synth" | null>(null);
   const pausedByVisibilityRef = useRef(false);
 
   const builtInMp3 = catalogAudioUrl(trackKey);
-  const customSafeUrl =
-    trackKey === "custom" && audioUrl && /^https?:\/\//i.test(audioUrl) ? audioUrl : null;
-
-  // Cek ringan ketersediaan file katalog MP3 (HEAD, 0 byte audio diunduh).
-  useEffect(() => {
-    if (!builtInMp3) {
-      catalogAvailableRef.current = null;
-      return;
-    }
-    let cancelled = false;
-    fetch(builtInMp3, { method: "HEAD" })
-      .then((res) => {
-        if (!cancelled) catalogAvailableRef.current = res.ok ? builtInMp3 : null;
-      })
-      .catch(() => {
-        if (!cancelled) catalogAvailableRef.current = null;
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [builtInMp3]);
+  const isCustomTrack = trackKey === "custom";
+  const safeAudioUrl =
+    audioUrl &&
+    (isCustomTrack ? /^https?:\/\//i.test(audioUrl) : /^\/audio\/[a-z0-9-]+\.mp3$/i.test(audioUrl))
+      ? audioUrl
+      : null;
 
   const stop = useCallback(() => {
     pausedByVisibilityRef.current = false;
@@ -160,13 +144,10 @@ export function InvitationMusicToggle({
   const start = useCallback(() => {
     if (typeof window === "undefined") return;
     pausedByVisibilityRef.current = false;
-    const targetMp3 =
-      customSafeUrl ??
-      (builtInMp3 && catalogAvailableRef.current === builtInMp3 ? builtInMp3 : null);
 
-    if (targetMp3 && audioRef.current) {
-      if (audioRef.current.src !== targetMp3 && !audioRef.current.src.endsWith(targetMp3)) {
-        audioRef.current.src = targetMp3;
+    if (safeAudioUrl && audioRef.current) {
+      if (audioRef.current.src !== safeAudioUrl && !audioRef.current.src.endsWith(safeAudioUrl)) {
+        audioRef.current.src = safeAudioUrl;
       }
       activeModeRef.current = "audio";
       audioRef.current.loop = true;
@@ -186,7 +167,7 @@ export function InvitationMusicToggle({
     }
 
     startSynth();
-  }, [builtInMp3, customSafeUrl, startSynth]);
+  }, [builtInMp3, safeAudioUrl, startSynth]);
 
   useEffect(() => {
     if (!controllerRef) return;
@@ -231,7 +212,7 @@ export function InvitationMusicToggle({
   }, [startSignal, start]);
 
   if (trackKey === "none") return null;
-  if (trackKey === "custom" && !customSafeUrl) return null;
+  if (isCustomTrack && !safeAudioUrl) return null;
 
   return (
     <>

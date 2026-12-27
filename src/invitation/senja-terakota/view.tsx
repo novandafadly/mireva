@@ -18,10 +18,10 @@ import {
   formatLongDate,
   galleryColumns,
   initialOf,
-  musicAudioUrlOf,
   musicTrackOf,
   orderedSections,
 } from "../shared/prepare";
+import { resolveServerMusicAudioUrl } from "../catalog-audio.server";
 import { QuoteLines } from "../shared/quote-lines";
 import type { TemplateViewProps } from "../shared/types";
 import "./senja.css";
@@ -422,7 +422,7 @@ async function SenjaTerakotaView({
       <InvitationGate
         className="st-col"
         trackKey={trackKey}
-        musicAudioUrl={musicAudioUrlOf(invitation.sections)}
+        musicAudioUrl={resolveServerMusicAudioUrl(invitation.sections)}
         accent={template.accent}
         startOpen={isPreview && !previewCover}
         storageKey={isPreview ? undefined : `iv-open:${invitation.slug}`}

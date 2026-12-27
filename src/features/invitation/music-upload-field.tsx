@@ -28,6 +28,7 @@ export function InvitationMusicExtras({
   customAudioUrl,
   customAudioTitle,
   audioRightsConfirmed,
+  availableCatalogTracks = [],
   canEdit,
   onChange,
 }: {
@@ -36,6 +37,7 @@ export function InvitationMusicExtras({
   customAudioUrl: string;
   customAudioTitle: string;
   audioRightsConfirmed: boolean;
+  availableCatalogTracks?: readonly MusicTrackKey[];
   canEdit: boolean;
   onChange: (patch: {
     customAudioUrl?: string;
@@ -139,7 +141,12 @@ export function InvitationMusicExtras({
       stopPreview();
       return;
     }
-    const targetUrl = trackKey === "custom" ? customAudioUrl || null : catalogAudioUrl(trackKey);
+    const targetUrl =
+      trackKey === "custom"
+        ? customAudioUrl || null
+        : availableCatalogTracks.includes(trackKey)
+          ? catalogAudioUrl(trackKey)
+          : null;
     if (targetUrl && previewAudioRef.current) {
       previewAudioRef.current.src = targetUrl;
       try {

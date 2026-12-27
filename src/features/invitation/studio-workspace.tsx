@@ -32,7 +32,7 @@ import { saveInvitationTheme } from "./actions";
 import { InvitationEditorForm, InvitationThemeForm, MessageModerationRow } from "./owner-forms";
 import type { OwnerInvitationData } from "./queries";
 import { nextKnownVersion } from "./version";
-import type { InvitationSection } from "./schema";
+import type { InvitationSection, MusicTrackKey } from "./schema";
 import { accentPresetsForTemplate, type AccentPreset } from "./theme-presets";
 
 type StudioTab = "cover" | "inner" | "rsvp" | "kado";
@@ -47,9 +47,11 @@ function monogramOf(a: string, b: string): string {
 export function StudioWorkspace({
   data,
   canEdit,
+  availableCatalogTracks = [],
 }: {
   data: OwnerInvitationData;
   canEdit: boolean;
+  availableCatalogTracks?: readonly MusicTrackKey[];
 }) {
   const t = useTranslations("invitation");
   const [tab, setTab] = useState<StudioTab>("cover");
@@ -694,6 +696,7 @@ export function StudioWorkspace({
           onDirtyChange={handleDirtyChange}
           knownVersion={knownVersion}
           onKnownVersionChange={setKnownVersion}
+          availableCatalogTracks={availableCatalogTracks}
         />
         {data.exists ? (
           <InvitationThemeForm
