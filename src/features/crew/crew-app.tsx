@@ -43,6 +43,7 @@ import {
   type VoidedCheckinRef,
   type RejectedCheckin,
 } from "./sync";
+import { warmCrewPages } from "@/lib/sw-cache-rules";
 import { CAMERA_CONSTRAINTS, cameraNeedsRestart, centerCropRect } from "./camera";
 import {
   disambiguation,
@@ -336,6 +337,15 @@ export function CrewPwaApp({ token, mode }: { token: string; mode: CrewViewMode 
       window.removeEventListener("offline", update);
     };
   }, []);
+
+  // Panaskan cache halaman crew selagi masih ada sinyal, supaya mode ini terbuka di lokasi tanpa
+  // sinyal. Hanya mode crew yang boleh disimpan; antrean check-in ada di IndexedDB, bukan di sini.
+  useEffect(() => {
+    if (mode === "gladi" || typeof caches === "undefined" || !navigator.onLine) return;
+    void warmCrewPages(token, caches, (url) => fetch(url, { credentials: "same-origin" })).catch(
+      () => undefined,
+    );
+  }, [mode, token]);
 
   // Delta sync periodik setiap 10 detik + saat online kembali.
   useEffect(() => {
