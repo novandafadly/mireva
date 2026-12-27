@@ -3,9 +3,13 @@ import {
   chooseAttending,
   chooseDeclined,
   choosePax,
+  draftFor,
   draftsComplete,
   draftsToPayload,
   initialDrafts,
+  reconcileDrafts,
+  updateDraft,
+  type SessionDraft,
 } from "./rsvp-draft";
 
 describe("initialDrafts", () => {
@@ -83,5 +87,27 @@ describe("draftsToPayload", () => {
 
   it("menolak draf yang belum dijawab", () => {
     expect(() => draftsToPayload([{ eventSessionId: "s1", status: null, paxCount: 0 }])).toThrow();
+  });
+});
+
+describe("draf per id sesi", () => {
+  const drafts: SessionDraft[] = [
+    { eventSessionId: "akad", status: "attending", paxCount: 2 },
+    { eventSessionId: "resepsi", status: null, paxCount: 0 },
+  ];
+
+  it("mengubah hanya sesi bernama, walau urutan daftar berubah", () => {
+    const reordered = [drafts[1]!, drafts[0]!];
+    const next = updateDraft(reordered, "akad", (d) => ({ ...d, paxCount: 1 }));
+    expect(draftFor(next, "akad")?.paxCount).toBe(1);
+    expect(draftFor(next, "resepsi")).toEqual(drafts[1]);
+  });
+
+  it("menyelaraskan daftar sesi baru tanpa menggeser jawaban lama", () => {
+    const next = reconcileDrafts(drafts, ["siraman", "akad"]);
+    expect(next).toEqual([
+      { eventSessionId: "siraman", status: null, paxCount: 0 },
+      { eventSessionId: "akad", status: "attending", paxCount: 2 },
+    ]);
   });
 });

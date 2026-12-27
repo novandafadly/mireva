@@ -1,5 +1,6 @@
 "use client";
 
+import { withNetworkFallback } from "@/lib/upload-guard";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -66,7 +67,17 @@ async function compressInvitationImage(
   }
 }
 
-async function uploadInvitationImage(
+function uploadInvitationImage(
+  weddingId: string,
+  slot: InvitationImageSlot,
+  file: File,
+): Promise<{ publicUrl: string } | { error: UploadErrorCode }> {
+  return withNetworkFallback(() => uploadInvitationImageUnguarded(weddingId, slot, file), {
+    error: "upload" as const,
+  });
+}
+
+async function uploadInvitationImageUnguarded(
   weddingId: string,
   slot: InvitationImageSlot,
   file: File,

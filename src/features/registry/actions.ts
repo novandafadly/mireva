@@ -67,7 +67,12 @@ export async function deleteRegistryItem(weddingId: string, itemId: string): Pro
   if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(itemId).success) return;
 
   const supabase = await createClient();
-  await supabase.from("registry_items").delete().eq("id", itemId).eq("wedding_id", weddingId);
+  const { error } = await supabase
+    .from("registry_items")
+    .delete()
+    .eq("id", itemId)
+    .eq("wedding_id", weddingId);
+  if (error) throw new Error("Gagal menghapus item wishlist");
   revalidatePath(registryPath(weddingId));
 }
 
@@ -76,10 +81,11 @@ export async function confirmRegistryClaim(weddingId: string, claimId: string): 
   if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(claimId).success) return;
 
   const supabase = await createClient();
-  await supabase.rpc("rpc_confirm_registry_claim", {
+  const { error } = await supabase.rpc("rpc_confirm_registry_claim", {
     p_wedding_id: weddingId,
     p_claim_id: claimId,
   });
+  if (error) throw new Error("Gagal mengonfirmasi klaim");
   revalidatePath(registryPath(weddingId));
   revalidatePath(`/app/w/${weddingId}/hari-h`);
 }
@@ -89,10 +95,11 @@ export async function cancelRegistryClaim(weddingId: string, claimId: string): P
   if (!idSchema.safeParse(weddingId).success || !idSchema.safeParse(claimId).success) return;
 
   const supabase = await createClient();
-  await supabase
+  const { error } = await supabase
     .from("registry_claims")
     .update({ status: "cancelled" })
     .eq("id", claimId)
     .eq("wedding_id", weddingId);
+  if (error) throw new Error("Gagal membatalkan klaim");
   revalidatePath(registryPath(weddingId));
 }

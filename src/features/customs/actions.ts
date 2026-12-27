@@ -65,10 +65,11 @@ export async function importCustomTemplateToChecklist(
   if (!idSchema.safeParse(weddingId).success) return;
 
   const supabase = await createClient();
-  await supabase.rpc("rpc_import_custom_template", {
+  const { error } = await supabase.rpc("rpc_import_custom_template", {
     p_wedding_id: weddingId,
     p_custom_key: customKey,
   });
+  if (error) throw new Error("Gagal mengimpor templat adat");
 
   revalidatePath(adatPath(weddingId));
   revalidatePath(`/app/w/${weddingId}/checklist`);

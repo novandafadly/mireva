@@ -1,5 +1,6 @@
 "use client";
 
+import { withNetworkFallback } from "@/lib/upload-guard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -174,11 +175,15 @@ export function InvitationMusicExtras({
 
     setUploading(true);
     try {
-      const ticket = await prepareInvitationAudioUpload(weddingId, {
-        mimeType,
-        size: file.size,
-        rightsConfirmed: true,
-      });
+      const ticket = await withNetworkFallback(
+        () =>
+          prepareInvitationAudioUpload(weddingId, {
+            mimeType,
+            size: file.size,
+            rightsConfirmed: true,
+          }),
+        { error: "generic" as const },
+      );
       if ("error" in ticket) {
         setError(
           ticket.error === "forbidden"
@@ -188,10 +193,18 @@ export function InvitationMusicExtras({
         return;
       }
 
-      const { error: uploadError } = await createClient()
-        .storage.from(INVITATION_MEDIA_BUCKET)
-        .uploadToSignedUrl(ticket.path, ticket.token, toAudioUploadFile(file, mimeType));
-      if (uploadError) {
+      const uploadFailed = await withNetworkFallback(
+        async () =>
+          Boolean(
+            (
+              await createClient()
+                .storage.from(INVITATION_MEDIA_BUCKET)
+                .uploadToSignedUrl(ticket.path, ticket.token, toAudioUploadFile(file, mimeType))
+            ).error,
+          ),
+        true,
+      );
+      if (uploadFailed) {
         setError("Unggahan audio gagal. Periksa koneksi internet, lalu coba lagi.");
         return;
       }

@@ -1,5 +1,6 @@
 import "server-only";
 import { currentWibMonth } from "@/lib/ai/receipt";
+import { assertOk } from "@/lib/supabase/assert-ok";
 import { createClient } from "@/lib/supabase/server";
 
 export type OrderRow = {
@@ -34,12 +35,13 @@ export type BillingUsage = {
 /** RLS: hanya owner wedding yang melihat tagihan. */
 export async function listOrders(weddingId: string): Promise<OrderRow[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("orders")
     .select("id, kind, addon_key, quantity, amount_idr, status, payment_url, created_at")
     .eq("wedding_id", weddingId)
     .order("created_at", { ascending: false })
     .limit(20);
+  assertOk({ error }, "tagihan");
   return (data ?? []).map((row) => ({
     id: row.id,
     kind: row.kind as OrderRow["kind"],
@@ -54,11 +56,12 @@ export async function listOrders(weddingId: string): Promise<OrderRow[]> {
 
 export async function listAddonOptions(): Promise<AddonOption[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("addon_catalog")
     .select("key, name, price_idr, limit_key, increment")
     .eq("is_active", true)
     .order("price_idr");
+  assertOk({ error }, "katalog add-on");
   return (data ?? []).map((row) => ({
     key: row.key,
     name: row.name,
@@ -102,6 +105,12 @@ export async function getBillingUsage(weddingId: string): Promise<BillingUsage> 
       .eq("wedding_id", weddingId)
       .eq("month_wib", monthWib),
   ]);
+
+  assertOk(guestsRes, "pemakaian tamu");
+  assertOk(sessionsRes, "pemakaian sesi");
+  assertOk(membersRes, "pemakaian anggota");
+  assertOk(albumRes, "pemakaian album");
+  assertOk(aiRes, "pemakaian AI");
 
   const albumRows = albumRes.data ?? [];
   const totalBytes = albumRows.reduce((sum, row) => sum + Number(row.size_bytes ?? 0), 0);

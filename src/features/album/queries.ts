@@ -1,5 +1,6 @@
 import "server-only";
 import { can } from "@/lib/entitlements";
+import { assertOk } from "@/lib/supabase/assert-ok";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { ALBUM_BUCKET, type AlbumStatus } from "./schema";
@@ -32,12 +33,13 @@ export type PublicAlbum = {
 /** RLS membatasi ke anggota ber-izin `album`. URL bertanda tangan 1 jam. */
 export async function getAlbumPhotos(weddingId: string): Promise<AlbumPhoto[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("album_photos")
     .select("id, path, uploader_name, status, size_bytes")
     .eq("wedding_id", weddingId)
     .order("created_at", { ascending: false })
     .limit(500);
+  assertOk({ error }, "foto album");
   const rows = data ?? [];
   const urls = new Map<string, string>();
   if (rows.length > 0) {
@@ -60,11 +62,12 @@ export async function getAlbumPhotos(weddingId: string): Promise<AlbumPhoto[]> {
 
 export async function getThankYouMessages(weddingId: string): Promise<ThankYou[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("thank_you_messages")
     .select("id, guest_id, recipient_name, message, sent_at, guests (phone)")
     .eq("wedding_id", weddingId)
     .order("created_at");
+  assertOk({ error }, "ucapan terima kasih");
   return (data ?? []).map((row) => {
     const guest = Array.isArray(row.guests) ? row.guests[0] : row.guests;
     return {
@@ -82,14 +85,16 @@ export async function getThankYouMessages(weddingId: string): Promise<ThankYou[]
 export async function getPublicAlbum(slug: string): Promise<PublicAlbum | null> {
   const service = createServiceClient();
   const { data, error } = await service.rpc("rpc_public_album", { p_slug: slug });
-  if (error) return null;
+  // Galat basis data bukan "tidak ditemukan": dilempar supaya tidak tampil sebagai halaman 404.
+  if (error) throw new Error("Gagal memuat album publik");
   const rows: { path: string; uploader_name: string }[] = data ?? [];
-  const { data: info } = await service
+  const { data: info, error: infoError } = await service
     .from("invitations")
     .select("template_key, theme, weddings (display_name, status, limits)")
     .eq("slug", slug.trim().toLowerCase())
     .eq("status", "published")
     .maybeSingle();
+  if (infoError) throw new Error("Gagal memuat album publik");
   const wedding = Array.isArray(info?.weddings) ? info.weddings[0] : info?.weddings;
   if (!wedding || wedding.status !== "active") return null;
 

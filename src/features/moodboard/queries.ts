@@ -1,4 +1,5 @@
 import "server-only";
+import { assertOk } from "@/lib/supabase/assert-ok";
 import { createClient } from "@/lib/supabase/server";
 import { MOODBOARD_BUCKET } from "./schema";
 
@@ -22,7 +23,7 @@ function toPalette(value: unknown): string[] {
 /** RLS membatasi ke anggota ber-izin `moodboard`. URL gambar bertanda tangan 1 jam. */
 export async function getMoodboards(weddingId: string): Promise<MoodboardData[]> {
   const supabase = await createClient();
-  const [{ data: boards }, { data: images }] = await Promise.all([
+  const [boardsRes, imagesRes] = await Promise.all([
     supabase
       .from("moodboards")
       .select("id, title")
@@ -37,6 +38,10 @@ export async function getMoodboards(weddingId: string): Promise<MoodboardData[]>
       .order("created_at"),
   ]);
 
+  assertOk(boardsRes, "moodboard");
+  assertOk(imagesRes, "gambar moodboard");
+  const boards = boardsRes.data;
+  const images = imagesRes.data;
   const rows = images ?? [];
   const urls = new Map<string, string>();
   if (rows.length > 0) {

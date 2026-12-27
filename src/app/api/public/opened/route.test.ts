@@ -64,7 +64,7 @@ describe("POST /api/public/opened", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("private, no-store");
     expect(mockCheckRateLimits).toHaveBeenCalledWith([
-      { key: "opened:ip:203.0.113.11", limit: 30, windowSeconds: 60 },
+      { key: "opened:ip:203.0.113.11", limit: 120, windowSeconds: 60 },
       { key: `opened:token:${token}`, limit: 3, windowSeconds: 60 },
     ]);
     expect(mockRpc).toHaveBeenCalledWith("rpc_mark_invitation_opened", {

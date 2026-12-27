@@ -1,4 +1,5 @@
 import "server-only";
+import { assertOk } from "@/lib/supabase/assert-ok";
 import { createClient } from "@/lib/supabase/server";
 import { SESERAHAN_BUCKET, type ItemStatus, type PersonStatus } from "./schema";
 
@@ -28,12 +29,13 @@ export type BudgetOption = { id: string; name: string };
 /** RLS membatasi ke anggota ber-izin `seserahan`. URL foto bertanda tangan 1 jam. */
 export async function getSeserahan(weddingId: string): Promise<SeserahanItem[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("seserahan_items")
     .select("id, name, notes, quantity, estimated_amount, status, budget_item_id, photo_path")
     .eq("wedding_id", weddingId)
     .order("sort_order")
     .order("created_at");
+  assertOk({ error }, "daftar seserahan");
   const rows = data ?? [];
 
   const urls = new Map<string, string>();
@@ -61,12 +63,13 @@ export async function getSeserahan(weddingId: string): Promise<SeserahanItem[]> 
 
 export async function getUniformPeople(weddingId: string): Promise<UniformPerson[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("uniform_people")
     .select("id, name, role, size, color, notes, status")
     .eq("wedding_id", weddingId)
     .order("sort_order")
     .order("created_at");
+  assertOk({ error }, "daftar seragam");
   return (data ?? []).map((row) => ({
     ...row,
     notes: row.notes ?? "",
@@ -77,10 +80,11 @@ export async function getUniformPeople(weddingId: string): Promise<UniformPerson
 /** Pilihan item anggaran untuk ditautkan; kosong bila pengguna tak boleh melihat anggaran (RLS). */
 export async function getBudgetOptions(weddingId: string): Promise<BudgetOption[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("budget_items")
     .select("id, name")
     .eq("wedding_id", weddingId)
     .order("name");
+  assertOk({ error }, "pilihan item anggaran");
   return data ?? [];
 }
