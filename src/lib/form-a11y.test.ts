@@ -44,6 +44,34 @@ describe("penanda isian tidak sah", () => {
     expect(form.querySelector('[name="kota"]')!.hasAttribute("aria-invalid")).toBe(false);
   });
 
+  it("mencabut tanda pada select yang hanya memicu change", async () => {
+    await act(async () => {
+      root.render(
+        createElement(
+          "form",
+          { ...invalidFieldProps },
+          createElement(
+            "select",
+            { name: "jenis", required: true, "aria-label": "Jenis" },
+            createElement("option", { value: "" }, "Pilih"),
+            createElement("option", { value: "a" }, "A"),
+          ),
+        ),
+      );
+    });
+    const form = host.querySelector("form")!;
+    await act(async () => {
+      form.requestSubmit();
+    });
+    const select = form.querySelector("select")!;
+    expect(select.getAttribute("aria-invalid")).toBe("true");
+    await act(async () => {
+      select.value = "a";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(select.hasAttribute("aria-invalid")).toBe(false);
+  });
+
   it("mencabut tanda begitu isian diubah", async () => {
     const form = await mount();
     await act(async () => {

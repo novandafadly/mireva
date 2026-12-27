@@ -30,4 +30,6 @@ export function clearInvalid(event: FormEvent<HTMLFormElement>) {
 export const invalidFieldProps = {
   onInvalidCapture: markInvalid,
   onInputCapture: clearInvalid,
+  // select, radio, dan checkbox tidak selalu memicu `input` di semua peramban.
+  onChangeCapture: clearInvalid,
 } as const;
