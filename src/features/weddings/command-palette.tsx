@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import type { ModuleKey } from "@/features/members/schema";
@@ -205,127 +206,132 @@ export function CommandPalette({
         </kbd>
       </button>
 
-      {open ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Pencarian cepat ruang kerja"
-          className="fixed inset-0 z-50 flex items-start justify-center bg-nav/60 px-4 pt-20 pb-6 backdrop-blur-xs"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setOpen(false);
-          }}
-        >
-          <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-card">
-            <div className="flex items-center gap-2 border-b border-border px-4">
-              <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <input
-                ref={inputRef}
-                type="search"
-                role="combobox"
-                aria-expanded="true"
-                aria-controls={listboxId}
-                aria-activedescendant={activeOptionId}
-                aria-autocomplete="list"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setActiveIndex(0);
-                }}
-                onKeyDown={handleInputKeyDown}
-                placeholder="Cari halaman, tamu, vendor, tugas, anggaran..."
-                className="h-13 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              />
-              <button
-                type="button"
-                aria-label="Tutup pencarian"
-                onClick={() => setOpen(false)}
-                className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            </div>
-            <div id={listboxId} role="listbox" className="max-h-80 overflow-y-auto p-2">
-              {searching ? (
-                <p role="status" className="px-3 py-2 text-xs text-muted-foreground">
-                  Mencari data ruang kerja...
-                </p>
-              ) : null}
-              {groups.entries.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                  {searching
-                    ? "Menunggu hasil pencarian..."
-                    : "Tidak ada halaman atau data yang cocok."}
-                </p>
-              ) : (
-                groups.entries.map(([group, items], groupIdx) => {
-                  const groupLabelId = `${listboxId}-grp-${groupIdx}`;
-                  return (
-                    <div
-                      key={group}
-                      role="group"
-                      aria-labelledby={groupLabelId}
-                      className="mb-2 last:mb-0"
-                    >
-                      <p
-                        id={groupLabelId}
-                        className="px-3 pt-2 pb-1 font-mono text-[11px] font-medium tracking-wide text-muted-foreground uppercase"
-                      >
-                        {group}
-                      </p>
-                      <ul className="flex flex-col">
-                        {items.map(({ option, index }) => {
-                          const active = index === safeActiveIndex;
-                          return (
-                            <li
-                              key={option.id}
-                              id={`${listboxId}-opt-${index}`}
-                              role="option"
-                              aria-selected={active}
-                              ref={(el) => {
-                                optionRefs.current[index] = el;
-                              }}
-                              onMouseEnter={() => setActiveIndex(index)}
-                              onClick={() => navigate(option.href)}
-                              className={`flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
-                                active
-                                  ? "bg-nav-active font-semibold text-nav-active-foreground"
-                                  : "font-medium text-foreground hover:bg-muted"
-                              }`}
-                            >
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate">{option.label}</p>
-                                {option.subtitle ? (
-                                  <p
-                                    className={`truncate text-xs ${
+      {open
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Pencarian cepat ruang kerja"
+              className="fixed inset-0 z-50 flex items-start justify-center bg-nav/60 px-4 pt-20 pb-6 backdrop-blur-xs"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setOpen(false);
+              }}
+            >
+              <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-card">
+                <div className="flex items-center gap-2 border-b border-border px-4">
+                  <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                  <input
+                    ref={inputRef}
+                    type="search"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls={listboxId}
+                    aria-activedescendant={activeOptionId}
+                    aria-autocomplete="list"
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setActiveIndex(0);
+                    }}
+                    onKeyDown={handleInputKeyDown}
+                    placeholder="Cari halaman, tamu, vendor, tugas, anggaran..."
+                    className="h-13 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Tutup pencarian"
+                    onClick={() => setOpen(false)}
+                    className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <X aria-hidden="true" className="size-4" />
+                  </button>
+                </div>
+                <div id={listboxId} role="listbox" className="max-h-80 overflow-y-auto p-2">
+                  {searching ? (
+                    <p role="status" className="px-3 py-2 text-xs text-muted-foreground">
+                      Mencari data ruang kerja...
+                    </p>
+                  ) : null}
+                  {groups.entries.length === 0 ? (
+                    <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+                      {searching
+                        ? "Menunggu hasil pencarian..."
+                        : "Tidak ada halaman atau data yang cocok."}
+                    </p>
+                  ) : (
+                    groups.entries.map(([group, items], groupIdx) => {
+                      const groupLabelId = `${listboxId}-grp-${groupIdx}`;
+                      return (
+                        <div
+                          key={group}
+                          role="group"
+                          aria-labelledby={groupLabelId}
+                          className="mb-2 last:mb-0"
+                        >
+                          <p
+                            id={groupLabelId}
+                            className="px-3 pt-2 pb-1 font-mono text-[11px] font-medium tracking-wide text-muted-foreground uppercase"
+                          >
+                            {group}
+                          </p>
+                          <ul className="flex flex-col">
+                            {items.map(({ option, index }) => {
+                              const active = index === safeActiveIndex;
+                              return (
+                                <li
+                                  key={option.id}
+                                  id={`${listboxId}-opt-${index}`}
+                                  role="option"
+                                  aria-selected={active}
+                                  ref={(el) => {
+                                    optionRefs.current[index] = el;
+                                  }}
+                                  onMouseEnter={() => setActiveIndex(index)}
+                                  onClick={() => navigate(option.href)}
+                                  className={`flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                                    active
+                                      ? "bg-nav-active font-semibold text-nav-active-foreground"
+                                      : "font-medium text-foreground hover:bg-muted"
+                                  }`}
+                                >
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate">{option.label}</p>
+                                    {option.subtitle ? (
+                                      <p
+                                        className={`truncate text-xs ${
+                                          active
+                                            ? "text-nav-active-foreground/80"
+                                            : "text-muted-foreground"
+                                        }`}
+                                      >
+                                        {option.subtitle}
+                                      </p>
+                                    ) : null}
+                                  </div>
+                                  <span
+                                    aria-hidden="true"
+                                    className={`font-mono text-xs ${
                                       active
-                                        ? "text-nav-active-foreground/80"
+                                        ? "text-nav-active-foreground"
                                         : "text-muted-foreground"
                                     }`}
                                   >
-                                    {option.subtitle}
-                                  </p>
-                                ) : null}
-                              </div>
-                              <span
-                                aria-hidden="true"
-                                className={`font-mono text-xs ${
-                                  active ? "text-nav-active-foreground" : "text-muted-foreground"
-                                }`}
-                              >
-                                ↵
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </div>
-      ) : null}
+                                    ↵
+                                  </span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

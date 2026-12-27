@@ -1,5 +1,6 @@
 "use client";
 
+import { AmountInput } from "@/components/amount-input";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { fieldClass, summaryClass } from "@/components/form-styles";
@@ -348,10 +349,10 @@ function OfferRow({
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor={`offer-price-${offer.id}`}>{t("offers.price")}</Label>
-              <Input
+              <AmountInput
                 id={`offer-price-${offer.id}`}
                 name="price"
-                inputMode="numeric"
+
                 required
                 defaultValue={String(offer.price)}
               />
@@ -442,7 +443,7 @@ export function VendorOffersSection({
               </div>
               <div className="flex flex-col gap-1">
                 <Label htmlFor="new-offer-price">{t("offers.price")}</Label>
-                <Input id="new-offer-price" name="price" inputMode="numeric" required />
+                <AmountInput id="new-offer-price" name="price" required />
               </div>
               <div className="flex flex-col gap-1 sm:col-span-2">
                 <Label htmlFor="new-offer-inc">{t("offers.inclusions")}</Label>
@@ -612,7 +613,7 @@ export function LinkOfferToBudgetForm({
           <div key={kind} className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <Label htmlFor={`link-${amountKey}`}>{t(`budgetLink.${amountKey}`)}</Label>
-              <Input id={`link-${amountKey}`} name={amountKey} inputMode="numeric" />
+              <AmountInput id={`link-${amountKey}`} name={amountKey} />
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor={`link-${dateKey}`}>{t("budgetLink.dueDate")}</Label>

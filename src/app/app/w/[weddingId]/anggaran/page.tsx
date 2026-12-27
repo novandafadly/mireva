@@ -38,6 +38,17 @@ function formatCompactMoney(amount: number): string {
   return formatRupiah(amount);
 }
 
+function categoryStatus(
+  cat: { committed: number; realized: number },
+  committedLabel: string,
+): { label: string; cls: string; done: boolean } {
+  if (cat.committed > 0 && cat.realized >= cat.committed) {
+    return { label: "Lunas", cls: "bg-ok-wash text-ok", done: true };
+  }
+  if (cat.realized > 0) return { label: "Cicilan", cls: "bg-soon-wash text-soon", done: false };
+  return { label: committedLabel, cls: "bg-komitmen-wash text-komitmen", done: false };
+}
+
 export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingId]/anggaran">) {
   const { weddingId } = await params;
   const user = await requireUser(`/app/w/${weddingId}/anggaran`);
@@ -262,75 +273,113 @@ export default async function BudgetPage({ params }: PageProps<"/app/w/[weddingI
           {summary.categories.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">{t("empty")}</p>
           ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[30rem] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
-                    <th className="py-2.5 pr-3">Pos</th>
-                    <th className="py-2.5 px-3">Nilai kontrak</th>
-                    <th className="py-2.5 px-3">Dibayar</th>
-                    <th className="py-2.5 pl-3">Status</th>
-                    <th className="py-2.5 pl-2" aria-label="Buka" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/80">
-                  {summary.categories.map((cat, index) => {
-                    const status =
-                      cat.committed > 0 && cat.realized >= cat.committed
-                        ? { label: "Lunas", cls: "bg-ok-wash text-ok", done: true }
-                        : cat.realized > 0
-                          ? { label: "Cicilan", cls: "bg-soon-wash text-soon", done: false }
-                          : {
-                              label: t("summary.committed"),
-                              cls: "bg-komitmen-wash text-komitmen",
-                              done: false,
-                            };
-                    return (
-                      <tr key={cat.id}>
-                        <td className="py-3 pr-3">
-                          <span className="flex items-center gap-3">
-                            <span
-                              className={`grid size-9 shrink-0 place-items-center rounded-xl ${categoryColor(index).bg} ${categoryColor(index).fg}`}
-                            >
-                              <CategoryIcon
-                                name={iconById.get(cat.id) ?? DEFAULT_ICON}
-                                className="size-4"
-                              />
+            <>
+              <div className="mt-4 hidden overflow-x-auto sm:block">
+                <table className="w-full min-w-[30rem] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
+                      <th className="py-2.5 pr-3">Pos</th>
+                      <th className="py-2.5 px-3">Nilai kontrak</th>
+                      <th className="py-2.5 px-3">Dibayar</th>
+                      <th className="py-2.5 pl-3">Status</th>
+                      <th className="py-2.5 pl-2" aria-label="Buka" />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/80">
+                    {summary.categories.map((cat, index) => {
+                      const status = categoryStatus(cat, t("summary.committed"));
+                      return (
+                        <tr key={cat.id}>
+                          <td className="py-3 pr-3">
+                            <span className="flex items-center gap-3">
+                              <span
+                                className={`grid size-9 shrink-0 place-items-center rounded-xl ${categoryColor(index).bg} ${categoryColor(index).fg}`}
+                              >
+                                <CategoryIcon
+                                  name={iconById.get(cat.id) ?? DEFAULT_ICON}
+                                  className="size-4"
+                                />
+                              </span>
+                              <span className="font-semibold text-foreground">{cat.name}</span>
                             </span>
-                            <span className="font-semibold text-foreground">{cat.name}</span>
+                          </td>
+                          <td className="px-3 font-medium whitespace-nowrap tabular-nums">
+                            {formatCompactMoney(cat.committed)}
+                          </td>
+                          <td className="px-3 font-medium whitespace-nowrap tabular-nums">
+                            {formatCompactMoney(cat.realized)}
+                          </td>
+                          <td className="pl-3">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${status.cls}`}
+                            >
+                              {status.done ? (
+                                <Check aria-hidden="true" className="size-3.5" strokeWidth={2} />
+                              ) : null}
+                              {status.label}
+                            </span>
+                          </td>
+                          <td className="pl-2 text-right">
+                            <a
+                              href={`#category-${cat.id}`}
+                              aria-label={`Lihat detail ${cat.name}`}
+                              className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                              <ChevronRight aria-hidden="true" className="size-4" />
+                            </a>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <ul className="mt-4 flex flex-col divide-y divide-border/80 sm:hidden">
+                {summary.categories.map((cat, index) => {
+                  const status = categoryStatus(cat, t("summary.committed"));
+                  return (
+                    <li key={cat.id}>
+                      <a
+                        href={`#category-${cat.id}`}
+                        className="flex min-h-16 items-center gap-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <span
+                          className={`grid size-9 shrink-0 place-items-center rounded-xl ${categoryColor(index).bg} ${categoryColor(index).fg}`}
+                        >
+                          <CategoryIcon
+                            name={iconById.get(cat.id) ?? DEFAULT_ICON}
+                            className="size-4"
+                          />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="truncate font-semibold text-foreground">
+                              {cat.name}
+                            </span>
+                            <span
+                              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${status.cls}`}
+                            >
+                              {status.done ? (
+                                <Check aria-hidden="true" className="size-3.5" strokeWidth={2} />
+                              ) : null}
+                              {status.label}
+                            </span>
                           </span>
-                        </td>
-                        <td className="px-3 font-medium whitespace-nowrap tabular-nums">
-                          {formatCompactMoney(cat.committed)}
-                        </td>
-                        <td className="px-3 font-medium whitespace-nowrap tabular-nums">
-                          {formatCompactMoney(cat.realized)}
-                        </td>
-                        <td className="pl-3">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${status.cls}`}
-                          >
-                            {status.done ? (
-                              <Check aria-hidden="true" className="size-3.5" strokeWidth={2} />
-                            ) : null}
-                            {status.label}
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            Dibayar {formatCompactMoney(cat.realized)} dari{" "}
+                            {formatCompactMoney(cat.committed)}
                           </span>
-                        </td>
-                        <td className="pl-2 text-right">
-                          <a
-                            href={`#category-${cat.id}`}
-                            aria-label={`Lihat detail ${cat.name}`}
-                            className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-                          >
-                            <ChevronRight aria-hidden="true" className="size-4" />
-                          </a>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </span>
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-muted-foreground"
+                        />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
         </section>
       </div>
