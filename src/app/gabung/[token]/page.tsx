@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { PageLoading } from "@/components/page-loading";
+import { SignOutForm } from "@/components/sign-out-form";
 import { signOut } from "@/features/auth/actions";
 import { AuthShell, authLinkClass } from "@/features/auth/auth-shell";
 import { requireUser } from "@/features/auth/session";
@@ -33,12 +34,12 @@ async function Join({ params }: PageProps<"/gabung/[token]">) {
             <span className="min-w-0 text-muted-foreground">
               {t("join.signedInAs", { email: user.email })}
             </span>
-            <form action={signOut}>
+            <SignOutForm action={signOut}>
               <input type="hidden" name="lanjut" value={`/gabung/${token}`} />
               <button type="submit" className={authLinkClass}>
                 {t("auth.signOut")}
               </button>
-            </form>
+            </SignOutForm>
           </>
         ) : undefined
       }
