@@ -79,65 +79,6 @@ export default async function GuestsPage({
         </div>
       </header>
 
-      <section
-        aria-label={t("quota.title")}
-        className="relative overflow-hidden rounded-3xl bg-nav p-6 text-nav-text shadow-card md:p-7"
-      >
-        <BotanicalFlourish className="absolute -right-8 -bottom-6 h-44 w-60 text-nav-label/60" />
-        <dl className="relative grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-0">
-          <div className="lg:pr-6">
-            <dt className="text-xs text-nav-label">{t("quota.total")}</dt>
-            <dd className="mt-1 text-2xl leading-none font-bold text-lime tabular-nums md:text-3xl">
-              {t("paxCount", { pax: quotaSummary.totalPax })}
-            </dd>
-            <p className="mt-1.5 text-xs text-nav-label">
-              {t("count", { count: quotaSummary.totalRows })}
-            </p>
-          </div>
-
-          {(["groom", "bride"] as const).map((sideKey) => {
-            const item = quotaSummary[sideKey];
-            return (
-              <div key={sideKey} className="lg:border-l lg:border-nav-text/15 lg:px-6">
-                <dt className="text-xs text-nav-label">{t(`quota.${sideKey}`)}</dt>
-                <dd
-                  className={`mt-1 text-xl leading-tight font-bold tabular-nums md:text-2xl ${
-                    item.over ? "text-late-wash" : "text-white"
-                  }`}
-                >
-                  {item.quota !== null
-                    ? t("quota.usedOf", { pax: item.pax, quota: item.quota })
-                    : t("quota.noQuota", { pax: item.pax })}
-                </dd>
-                {item.over && item.quota !== null ? (
-                  <p role="alert" className="mt-1.5 text-xs font-semibold text-late-wash">
-                    {t("quota.overWarning", { diff: item.pax - item.quota })}
-                  </p>
-                ) : null}
-              </div>
-            );
-          })}
-
-          <div className="lg:border-l lg:border-nav-text/15 lg:pl-6">
-            <dt className="text-xs text-nav-label">{t("quota.both")}</dt>
-            <dd className="mt-1 text-xl leading-tight font-bold text-white tabular-nums md:text-2xl">
-              {t("paxCount", { pax: quotaSummary.both.pax })}
-            </dd>
-            <p className="mt-1.5 text-xs text-nav-label">
-              {t("count", { count: quotaSummary.both.rows })}
-            </p>
-          </div>
-        </dl>
-      </section>
-
-      {context.role === "owner" && context.status === "active" ? (
-        <GuestQuotaForm
-          weddingId={weddingId}
-          groomQuota={data.quotas.groom}
-          brideQuota={data.quotas.bride}
-        />
-      ) : null}
-
       <form
         method="get"
         aria-label={t("filters.label")}
@@ -203,6 +144,65 @@ export default async function GuestsPage({
           {t("filters.apply")}
         </button>
       </form>
+
+      <section
+        aria-label={t("quota.title")}
+        className="relative overflow-hidden rounded-3xl bg-nav p-6 text-nav-text shadow-card md:p-7"
+      >
+        <BotanicalFlourish className="absolute -right-8 -bottom-6 h-44 w-60 text-nav-label/60" />
+        <dl className="relative grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-0">
+          <div className="lg:pr-6">
+            <dt className="text-xs text-nav-label">{t("quota.total")}</dt>
+            <dd className="mt-1 text-2xl leading-none font-bold text-lime tabular-nums md:text-3xl">
+              {t("paxCount", { pax: quotaSummary.totalPax })}
+            </dd>
+            <p className="mt-1.5 text-xs text-nav-label">
+              {t("count", { count: quotaSummary.totalRows })}
+            </p>
+          </div>
+
+          {(["groom", "bride"] as const).map((sideKey) => {
+            const item = quotaSummary[sideKey];
+            return (
+              <div key={sideKey} className="lg:border-l lg:border-nav-text/15 lg:px-6">
+                <dt className="text-xs text-nav-label">{t(`quota.${sideKey}`)}</dt>
+                <dd
+                  className={`mt-1 text-xl leading-tight font-bold tabular-nums md:text-2xl ${
+                    item.over ? "text-late-wash" : "text-white"
+                  }`}
+                >
+                  {item.quota !== null
+                    ? t("quota.usedOf", { pax: item.pax, quota: item.quota })
+                    : t("quota.noQuota", { pax: item.pax })}
+                </dd>
+                {item.over && item.quota !== null ? (
+                  <p role="alert" className="mt-1.5 text-xs font-semibold text-late-wash">
+                    {t("quota.overWarning", { diff: item.pax - item.quota })}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
+
+          <div className="lg:border-l lg:border-nav-text/15 lg:pl-6">
+            <dt className="text-xs text-nav-label">{t("quota.both")}</dt>
+            <dd className="mt-1 text-xl leading-tight font-bold text-white tabular-nums md:text-2xl">
+              {t("paxCount", { pax: quotaSummary.both.pax })}
+            </dd>
+            <p className="mt-1.5 text-xs text-nav-label">
+              {t("count", { count: quotaSummary.both.rows })}
+            </p>
+          </div>
+        </dl>
+      </section>
+
+      {context.role === "owner" && context.status === "active" ? (
+        <GuestQuotaForm
+          weddingId={weddingId}
+          groomQuota={data.quotas.groom}
+          brideQuota={data.quotas.bride}
+        />
+      ) : null}
 
       {editable ? (
         <AddGuestForm weddingId={weddingId} groups={data.groups} sessions={data.sessions} />

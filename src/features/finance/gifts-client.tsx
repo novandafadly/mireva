@@ -1,5 +1,6 @@
 "use client";
 
+import { AmountInput } from "@/components/amount-input";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { Download } from "lucide-react";
 import { fieldClass } from "@/components/form-styles";
@@ -65,9 +66,9 @@ function GiftRow({
               <option value="gift_item">Kado Barang</option>
             </select>
             <Input name="label" required maxLength={120} defaultValue={gift.label} />
-            <Input
+            <AmountInput
               name="amount"
-              inputMode="numeric"
+
               placeholder="Nominal (Rp)"
               defaultValue={gift.amount !== null ? amountInput(gift.amount) : ""}
             />
@@ -191,9 +192,9 @@ export function GiftsManager({
               <option value="gift_item">Kado Barang</option>
             </select>
             <Input name="label" required maxLength={120} placeholder="Nama pengirim / label kado" />
-            <Input
+            <AmountInput
               name="amount"
-              inputMode="numeric"
+
               placeholder="Nominal Rp (opsional utk barang)"
             />
             {guests.length > 0 ? (

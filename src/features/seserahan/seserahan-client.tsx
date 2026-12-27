@@ -1,5 +1,6 @@
 "use client";
 
+import { AmountInput } from "@/components/amount-input";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { BotanicalFlourish } from "@/components/botanical-flourish";
@@ -195,9 +196,8 @@ function ItemRow({
                   defaultValue={item.quantity}
                   aria-label={t("quantity")}
                 />
-                <Input
+                <AmountInput
                   name="amount"
-                  inputMode="numeric"
                   defaultValue={item.estimatedAmount > 0 ? amountInput(item.estimatedAmount) : ""}
                   placeholder="0"
                   aria-label={t("amount")}
@@ -300,10 +300,10 @@ export function SeserahanWorkspace({
             <label htmlFor="seserahan-amount" className="text-sm font-medium">
               {t("amount")}
             </label>
-            <Input
+            <AmountInput
               id="seserahan-amount"
               name="amount"
-              inputMode="numeric"
+
               placeholder="500.000"
               disabled={pending}
             />

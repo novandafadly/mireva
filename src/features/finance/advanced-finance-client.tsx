@@ -1,5 +1,6 @@
 "use client";
 
+import { AmountInput } from "@/components/amount-input";
 import { useActionState, useState, useTransition } from "react";
 import { fieldClass } from "@/components/form-styles";
 import { Button } from "@/components/ui/button";
@@ -215,10 +216,10 @@ function ContributionRow({
             Ubah kontribusi
           </summary>
           <form action={action} className="mt-2 flex flex-wrap gap-2">
-            <Input
+            <AmountInput
               name="amount"
               required
-              inputMode="numeric"
+
               defaultValue={amountInput(item.amount)}
               className="w-36"
             />
@@ -316,10 +317,10 @@ export function PartiesAndContributionsSection({
                     </option>
                   ))}
                 </select>
-                <Input
+                <AmountInput
                   name="amount"
                   required
-                  inputMode="numeric"
+
                   placeholder="Nominal (Rp)"
                   className="sm:w-40"
                 />
@@ -587,7 +588,7 @@ function SavingsGoalCard({
         <form action={depAction} className="flex flex-col gap-2 pt-1">
           <input type="hidden" name="goalId" value={goal.id} />
           <div className="flex gap-2">
-            <Input name="amount" required inputMode="numeric" placeholder="Setor (Rp)" />
+            <AmountInput name="amount" required placeholder="Setor (Rp)" />
             <Button type="submit" size="sm" variant="outline" disabled={depositing}>
               Catat Setoran
             </Button>
@@ -638,10 +639,10 @@ function SavingsGoalCard({
               defaultValue={goal.title}
               className="min-w-40 flex-1"
             />
-            <Input
+            <AmountInput
               name="targetAmount"
               required
-              inputMode="numeric"
+
               defaultValue={amountInput(goal.targetAmount)}
               className="w-36"
             />
@@ -722,10 +723,10 @@ export function SavingsSection({
               placeholder="Nama target tabungan"
               className="min-w-48 flex-1"
             />
-            <Input
+            <AmountInput
               name="targetAmount"
               required
-              inputMode="numeric"
+
               placeholder="Target (Rp)"
               className="w-40"
             />
